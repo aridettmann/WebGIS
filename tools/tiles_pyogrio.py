@@ -94,6 +94,10 @@ def _clip(df, layer, cfg):
     sel = touching[inside | touching]
     if sel.any():
         orig = out.geometry.values[sel]
+        bad = ~shapely.is_valid(orig)
+        if bad.any():  # published shapes that are not valid cannot be cut: repair those first
+            orig = orig.copy()
+            orig[bad] = shapely.make_valid(orig[bad])
         cut = shapely.intersection(orig, mask)
         dims = shapely.get_dimensions(orig)
         # A cut can leave a collection (a polygon plus a touching line): keep the parts of the original's kind.
