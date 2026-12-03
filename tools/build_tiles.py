@@ -135,6 +135,7 @@ def state_config(cfg, state, states_file=None):
         else:
             layer.pop("clip_polygon", None)
         if block.get("file_suffix"):  # a rebuild under new names: the old tiles stay until the catalogue moves on
+            layer["file_before"] = file_stem(layer)  # the catalogue keeps this one until the new file is built
             layer["file"] = file_stem(layer) + block["file_suffix"]
     drop = set(block.get("drop_groups", []))
     planned = [p for p in cfg.get("planned", []) if p["id"] in set(block.get("planned", []))]
@@ -206,7 +207,7 @@ def run(cmd, env, log_lines):
 
 def layer_hash(layer, bbox):
     """Hash of the config entry (minus catalogue-only fields) so edits trigger a rebuild."""
-    relevant = {k: v for k, v in layer.items() if k not in ("catalog", "reader")}  # "reader": server-side reading only
+    relevant = {k: v for k, v in layer.items() if k not in ("catalog", "reader", "file_before")}  # "reader": server-side reading only
     relevant["_bbox"] = bbox
     return hashlib.sha256(json.dumps(relevant, sort_keys=True).encode()).hexdigest()[:16]
 
@@ -581,6 +582,8 @@ def write_catalog(cfg, path=None):
         if not c:
             continue
         f = out_dir / (file_stem(layer) + ".pmtiles")
+        if not f.exists() and layer.get("file_before") and (out_dir / (layer["file_before"] + ".pmtiles")).exists():
+            f = out_dir / (layer["file_before"] + ".pmtiles")  # a rebuild under a new name is not finished yet
         built = f.exists() and layer.get("enabled", True)
         entry = {"id": layer["id"], "oldId": layer.get("old_id"), "name": c["name"], "group": c.get("group"),
                  "order": c.get("order"), "kind": c["kind"],

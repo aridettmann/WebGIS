@@ -123,6 +123,25 @@ class StateOnlyLayers(unittest.TestCase):
             self.assertEqual(q["settings"]["roots"]["qld_downloads"], "D:/elsewhere")
             self.assertIs(bt.with_local_settings(cfg, out / "missing.json"), cfg)
 
+    def test_file_suffix_rebuild_keeps_the_old_file_in_the_catalogue_until_the_new_one_exists(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            cfg = self.cfg(out)
+            cfg["states"]["qld"]["file_suffix"] = "-border"
+            q = bt.state_config(cfg, "qld", out / "none.json")
+            layer = q["layers"][0]
+            self.assertEqual((layer["file"], layer["file_before"]), ("qld-cadastre-border", "qld-cadastre"))
+            plain = bt.state_config(self.cfg(out), "qld", out / "none.json")["layers"][0]
+            self.assertEqual(bt.layer_hash({**layer, "file_before": "x"}, None), bt.layer_hash(layer, None))
+            (out / "qld").mkdir()
+            (out / "qld" / "qld-cadastre.pmtiles").write_bytes(b"old")
+            bt.write_catalog(q, out / "a.json")
+            self.assertEqual(json.loads((out / "a.json").read_text(encoding="utf-8"))["layers"][0]["source"]["file"], "qld-cadastre.pmtiles")
+            (out / "qld" / "qld-cadastre-border.pmtiles").write_bytes(b"new")
+            bt.write_catalog(q, out / "b.json")
+            self.assertEqual(json.loads((out / "b.json").read_text(encoding="utf-8"))["layers"][0]["source"]["file"], "qld-cadastre-border.pmtiles")
+            self.assertNotIn("file_before", plain)
+
     def test_bad_state_only_entries_stop(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d)

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-12-03T20:08:19",
+  "generated": "2026-12-04T00:28:46",
   "tilesDir": "E:\\WebGIS-data\\tiles\\qld",
   "groups": [
     {
@@ -216,6 +216,44 @@
   ],
   "layers": [
     {
+      "id": "qld-state-border",
+      "oldId": null,
+      "name": "State border",
+      "group": null,
+      "order": 0,
+      "kind": "line",
+      "source": {
+        "type": "pmtiles",
+        "file": "qld-state-border-border.pmtiles",
+        "sourceLayer": "qld-state-border"
+      },
+      "minzoom": 3,
+      "maxzoom": 13,
+      "bounds": [
+        137.99465,
+        -29.17927,
+        153.55217,
+        -16.53831
+      ],
+      "fileBytes": 323136,
+      "defaultVisible": true,
+      "defaultOpacity": 1.0,
+      "style": {
+        "color": "#facc15",
+        "width": 2.5
+      },
+      "identify": [
+        {
+          "field": "border",
+          "label": "Border"
+        }
+      ],
+      "attribution": "ABS ASGS 2021 State and Territory boundaries, CC BY 4.0 (Commonwealth of Australia, ABS)",
+      "notes": "Queensland's land borders with NSW, SA and the NT (no coastline), from the ABS 2021 state boundaries (tools/state_clip.py borders). Every other Queensland layer is cut at this border.",
+      "colorSource": "new",
+      "built": true
+    },
+    {
       "id": "qld-cadastre",
       "oldId": null,
       "name": "Property boundaries (cadastral parcels)",
@@ -382,7 +420,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-airport-areas.pmtiles",
+        "file": "qld-airport-areas-border.pmtiles",
         "sourceLayer": "qld-airport-areas"
       },
       "minzoom": 5,
@@ -390,10 +428,10 @@
       "bounds": [
         138.11944,
         -28.83538,
-        153.51969,
+        153.5192,
         -9.23176
       ],
-      "fileBytes": 344484,
+      "fileBytes": 343400,
       "defaultVisible": false,
       "defaultOpacity": 0.35,
       "style": {
@@ -432,7 +470,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-landing-grounds.pmtiles",
+        "file": "qld-landing-grounds-border.pmtiles",
         "sourceLayer": "qld-landing-grounds"
       },
       "minzoom": 6,
@@ -487,7 +525,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-runways.pmtiles",
+        "file": "qld-runways-border.pmtiles",
         "sourceLayer": "qld-runways"
       },
       "minzoom": 8,
@@ -495,10 +533,10 @@
       "bounds": [
         138.12058,
         -28.83528,
-        153.51459,
+        153.51285,
         -9.08248
       ],
-      "fileBytes": 346718,
+      "fileBytes": 344547,
       "defaultVisible": false,
       "defaultOpacity": 0.8,
       "style": {
@@ -537,7 +575,7 @@
       "kind": "circle",
       "source": {
         "type": "pmtiles",
-        "file": "qld-helipads.pmtiles",
+        "file": "qld-helipads-border.pmtiles",
         "sourceLayer": "qld-helipads"
       },
       "minzoom": 7,
@@ -584,7 +622,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-heritage-register.pmtiles",
+        "file": "qld-heritage-register-border.pmtiles",
         "sourceLayer": "qld-heritage-register"
       },
       "minzoom": 7,
@@ -595,7 +633,7 @@
         153.54652,
         -9.37999
       ],
-      "fileBytes": 1678639,
+      "fileBytes": 1678665,
       "defaultVisible": false,
       "defaultOpacity": 0.7,
       "style": {
@@ -634,18 +672,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-cultural-heritage-parties.pmtiles",
+        "file": "qld-cultural-heritage-parties-border.pmtiles",
         "sourceLayer": "qld-cultural-heritage-parties"
       },
       "minzoom": 4,
       "maxzoom": 12,
       "bounds": [
         137.99465,
-        -28.99949,
+        -28.99918,
         153.55663,
         -9.14194
       ],
-      "fileBytes": 15268076,
+      "fileBytes": 15273500,
       "defaultVisible": false,
       "defaultOpacity": 0.05,
       "style": {
@@ -681,18 +719,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-cultural-heritage-bodies.pmtiles",
+        "file": "qld-cultural-heritage-bodies-border.pmtiles",
         "sourceLayer": "qld-cultural-heritage-bodies"
       },
       "minzoom": 4,
       "maxzoom": 12,
       "bounds": [
         137.99528,
-        -28.99947,
+        -28.99918,
         153.55664,
         -9.08796
       ],
-      "fileBytes": 3896556,
+      "fileBytes": 3900755,
       "defaultVisible": false,
       "defaultOpacity": 0.05,
       "style": {
@@ -727,18 +765,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-native-title-determinations.pmtiles",
+        "file": "qld-native-title-determinations-border.pmtiles",
         "sourceLayer": "qld-native-title-determinations"
       },
       "minzoom": 4,
       "maxzoom": 12,
       "bounds": [
-        136.17602,
-        -29.85982,
+        137.93681,
+        -29.26208,
         153.63739,
         -9.08799
       ],
-      "fileBytes": 18324527,
+      "fileBytes": 17976734,
       "defaultVisible": false,
       "defaultOpacity": 0.12,
       "style": {
@@ -810,18 +848,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-native-title-claims.pmtiles",
+        "file": "qld-native-title-claims-border.pmtiles",
         "sourceLayer": "qld-native-title-claims"
       },
       "minzoom": 4,
       "maxzoom": 12,
       "bounds": [
-        136.2445,
-        -32.12698,
-        153.50019,
+        137.99528,
+        -28.99911,
+        153.46397,
         -10.31508
       ],
-      "fileBytes": 2324681,
+      "fileBytes": 1910186,
       "defaultVisible": false,
       "defaultOpacity": 0.12,
       "style": {
@@ -869,18 +907,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-ilua.pmtiles",
+        "file": "qld-ilua-border.pmtiles",
         "sourceLayer": "qld-ilua"
       },
       "minzoom": 4,
       "maxzoom": 12,
       "bounds": [
-        134.66791,
-        -29.85982,
+        137.99465,
+        -29.216,
         153.63883,
         -9.14195
       ],
-      "fileBytes": 13307723,
+      "fileBytes": 12544220,
       "defaultVisible": false,
       "defaultOpacity": 0.08,
       "style": {
@@ -920,18 +958,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-protected-areas.pmtiles",
+        "file": "qld-protected-areas-border.pmtiles",
         "sourceLayer": "qld-protected-areas"
       },
       "minzoom": 4,
       "maxzoom": 13,
       "bounds": [
-        137.99558,
+        137.99561,
         -28.99913,
         153.51146,
         -10.53957
       ],
-      "fileBytes": 9823756,
+      "fileBytes": 9823845,
       "defaultVisible": false,
       "defaultOpacity": 0.45,
       "style": {
@@ -1014,18 +1052,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-nature-refuges.pmtiles",
+        "file": "qld-nature-refuges-border.pmtiles",
         "sourceLayer": "qld-nature-refuges"
       },
       "minzoom": 5,
       "maxzoom": 13,
       "bounds": [
-        137.99575,
+        137.99582,
         -28.99906,
         153.44809,
         -12.03617
       ],
-      "fileBytes": 2477397,
+      "fileBytes": 2477425,
       "defaultVisible": false,
       "defaultOpacity": 0.45,
       "style": {
@@ -1065,7 +1103,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-world-heritage.pmtiles",
+        "file": "qld-world-heritage-border.pmtiles",
         "sourceLayer": "qld-world-heritage"
       },
       "minzoom": 4,
@@ -1073,10 +1111,10 @@
       "bounds": [
         138.56665,
         -28.36374,
-        154.00101,
+        153.8,
         -10.68188
       ],
-      "fileBytes": 1360811,
+      "fileBytes": 1358732,
       "defaultVisible": false,
       "defaultOpacity": 0.15,
       "style": {
@@ -1107,7 +1145,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-essential-habitat.pmtiles",
+        "file": "qld-essential-habitat-border.pmtiles",
         "sourceLayer": "qld-essential-habitat"
       },
       "minzoom": 8,
@@ -1118,7 +1156,7 @@
         153.55186,
         -9.14114
       ],
-      "fileBytes": 96559338,
+      "fileBytes": 96555490,
       "defaultVisible": false,
       "defaultOpacity": 0.4,
       "style": {
@@ -1308,7 +1346,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-koala-habitat.pmtiles",
+        "file": "qld-koala-habitat-border.pmtiles",
         "sourceLayer": "qld-koala-habitat"
       },
       "minzoom": 8,
@@ -1319,7 +1357,7 @@
         153.54469,
         -26.13711
       ],
-      "fileBytes": 45481135,
+      "fileBytes": 45481095,
       "defaultVisible": false,
       "defaultOpacity": 0.4,
       "style": {
@@ -1987,7 +2025,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-wetland-areas.pmtiles",
+        "file": "qld-wetland-areas-border.pmtiles",
         "sourceLayer": "qld-wetland-areas"
       },
       "minzoom": 10,
@@ -2433,7 +2471,7 @@
       "kind": "circle",
       "source": {
         "type": "pmtiles",
-        "file": "qld-weather-radars.pmtiles",
+        "file": "qld-weather-radars-border.pmtiles",
         "sourceLayer": "qld-weather-radars"
       },
       "minzoom": 4,
@@ -2485,7 +2523,7 @@
       "kind": "circle",
       "source": {
         "type": "pmtiles",
-        "file": "data-centres.pmtiles",
+        "file": "data-centres-border.pmtiles",
         "sourceLayer": "data-centres"
       },
       "minzoom": 5,
@@ -2555,18 +2593,18 @@
       "kind": "circle",
       "source": {
         "type": "pmtiles",
-        "file": "qld-power-stations.pmtiles",
+        "file": "qld-power-stations-border.pmtiles",
         "sourceLayer": "qld-power-stations"
       },
       "minzoom": 4,
       "maxzoom": 14,
       "bounds": [
         139.48035,
-        -29.38922,
-        153.43412,
+        -28.43203,
+        153.32761,
         -16.85019
       ],
-      "fileBytes": 120254,
+      "fileBytes": 115399,
       "defaultVisible": false,
       "defaultOpacity": 1.0,
       "style": {
@@ -2654,18 +2692,18 @@
       "kind": "line",
       "source": {
         "type": "pmtiles",
-        "file": "qld-petroleum-pipelines.pmtiles",
+        "file": "qld-petroleum-pipelines-border.pmtiles",
         "sourceLayer": "qld-petroleum-pipelines"
       },
       "minzoom": 5,
       "maxzoom": 14,
       "bounds": [
         137.99682,
-        -28.99907,
+        -28.99905,
         153.16483,
         -19.20272
       ],
-      "fileBytes": 4527903,
+      "fileBytes": 4526813,
       "defaultVisible": false,
       "defaultOpacity": 1.0,
       "style": {
@@ -2712,18 +2750,18 @@
       "kind": "circle",
       "source": {
         "type": "pmtiles",
-        "file": "qld-substations.pmtiles",
+        "file": "qld-substations-border.pmtiles",
         "sourceLayer": "qld-substations"
       },
       "minzoom": 4,
       "maxzoom": 14,
       "bounds": [
         138.61796,
-        -29.38944,
-        153.59408,
+        -28.64531,
+        153.48914,
         -15.47894
       ],
-      "fileBytes": 440632,
+      "fileBytes": 407854,
       "defaultVisible": true,
       "defaultOpacity": 1.0,
       "style": {
@@ -2769,18 +2807,18 @@
       "kind": "line",
       "source": {
         "type": "pmtiles",
-        "file": "transmission-lines.pmtiles",
+        "file": "transmission-lines-border.pmtiles",
         "sourceLayer": "transmission-lines"
       },
       "minzoom": 4,
       "maxzoom": 13,
       "bounds": [
         138.61796,
-        -30.53422,
-        153.59408,
-        -15.87228
+        -28.99027,
+        153.54779,
+        -15.47894
       ],
-      "fileBytes": 1626880,
+      "fileBytes": 2973747,
       "defaultVisible": true,
       "defaultOpacity": 1.0,
       "style": {
@@ -2888,7 +2926,7 @@
         }
       ],
       "attribution": "Geoscience Australia, Electricity Infrastructure (Power Lines), © Commonwealth of Australia (Geoscience Australia) 2026, CC BY 4.0",
-      "notes": "13 voltage colours as in Victoria. Geoscience Australia's national Electricity Infrastructure service (copy of 3 Dec 2026), clipped to Queensland plus border regions. The copy holds 1,885 of the 3,147 lines the service reported (paging stopped early): some lines may be missing.",
+      "notes": "13 voltage colours as in Victoria. Geoscience Australia's national Electricity Infrastructure service (copy of 3 Dec 2026), cut at Queensland's border. All 3,147 lines of the service were downloaded (the first copy, 1,885 lines, was redone at 18:03).",
       "colorSource": "old-v6.12",
       "built": true
     },
@@ -2901,18 +2939,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-rez-2024.pmtiles",
+        "file": "qld-rez-2024-border.pmtiles",
         "sourceLayer": "qld-rez-2024"
       },
       "minzoom": 4,
       "maxzoom": 12,
       "bounds": [
         142.31087,
-        -31.22967,
+        -28.7611,
         153.1287,
         -14.24745
       ],
-      "fileBytes": 255207,
+      "fileBytes": 221830,
       "defaultVisible": false,
       "defaultOpacity": 0.2,
       "style": {
@@ -2940,7 +2978,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-renewable-energy-investigation-area.pmtiles",
+        "file": "qld-renewable-energy-investigation-area-border.pmtiles",
         "sourceLayer": "qld-renewable-energy-investigation-area"
       },
       "minzoom": 4,
