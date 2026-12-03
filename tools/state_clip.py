@@ -5,8 +5,8 @@ A state's block in tools/tiles.config.json may name a border file:
     "clip_polygon": {"root": "downloads", "path": "national/abs-state-boundaries-2021-2026-12-03/0-ste.gpkg",
                      "layer": "ste", "field": "state_code_2021", "value": "1", "sea": true}
 
-build_tiles.py then passes every layer of that state (both "from" copies and state-only entries) through ogr2ogr's
--clipdst with a mask made here, after the usual box prefilter (-spat). Points outside the mask are dropped; lines and
+build_tiles.py then cuts every layer of that state (both "from" copies and state-only entries) at a mask made here
+(clip_gpkg, on the work GeoPackage), after the usual box prefilter (-spat). Points outside the mask are dropped; lines and
 polygons are cut at the border. A layer can opt out with "clip_polygon": false (the state border line itself).
 
 The mask is the state's box with the OTHER states and territories in the file taken out ("sea": true, the default), so
@@ -80,8 +80,50 @@ def mask_file(border_file, spec, box, work_dir):
 
 
 def clip_args(mask):
-    """ogr2ogr arguments that cut the output to the mask (the work GeoPackages are EPSG:3857, as the mask)."""
+    """ogr2ogr arguments that cut the output to the mask (the work GeoPackages are EPSG:3857, as the mask).
+    Correct but very slow on big layers (GDAL intersects every feature with the whole mask); clip_gpkg is used."""
     return ["-clipdst", str(mask), "-clipdstlayer", MASK_LAYER]
+
+
+def clip_gpkg(gpkg, layer, mask):
+    """Cuts table `layer` of a work GeoPackage (EPSG:3857) at the mask, in place (written beside it, then swapped).
+    Features wholly inside are kept as they are, features wholly outside are dropped (points outside the border go),
+    and only those crossing the border are cut (against the mask clipped to their own box, so it stays fast).
+    Returns counts: {"in": ..., "cut": ..., "dropped": ...}."""
+    import numpy as np
+    import pyogrio
+    import shapely
+    gpkg = Path(gpkg)
+    m = pyogrio.read_dataframe(str(mask), layer=MASK_LAYER).geometry.iloc[0]
+    df = pyogrio.read_dataframe(str(gpkg), layer=layer)
+    g = df.geometry.values
+    ok = ~shapely.is_missing(g) & ~shapely.is_empty(g)
+    shapely.prepare(m)
+    inside = np.zeros(len(g), bool)
+    touch = np.zeros(len(g), bool)
+    inside[ok] = shapely.contains_properly(m, g[ok])
+    rest = ok & ~inside
+    touch[rest] = shapely.intersects(m, g[rest])
+    out = np.array(g, dtype=object)
+    dims = shapely.get_dimensions(g[touch]) if touch.any() else []
+    for k, (i, dim) in enumerate(zip(np.flatnonzero(touch), dims)):
+        x0, y0, x1, y1 = shapely.bounds(g[i])
+        piece = shapely.intersection(g[i], shapely.clip_by_rect(m, x0 - 1, y0 - 1, x1 + 1, y1 + 1))
+        parts = [p for p in shapely.get_parts(piece) if shapely.get_dimensions(p) == dim and not p.is_empty]
+        out[i] = shapely.multipolygons(parts) if dim == 2 else (shapely.multilinestrings(parts) if dim == 1 else
+                                                                 (shapely.multipoints(parts) if parts else None))
+        if not parts:
+            touch[i] = False
+    keep = inside | touch
+    res = df[keep].copy()
+    res.geometry = shapely.from_wkb(shapely.to_wkb(out[keep]))  # one geometry array (no object mix)
+    tmp = gpkg.with_name(gpkg.stem + ".clipped.gpkg")
+    if tmp.exists():
+        tmp.unlink()
+    pyogrio.write_dataframe(res, str(tmp), layer=layer, driver="GPKG", promote_to_multi=True,
+                            layer_options={"SPATIAL_INDEX": "NO"})
+    tmp.replace(gpkg)
+    return {"in": int(inside.sum()), "cut": int(touch.sum()), "dropped": int(ok.sum() - keep.sum()), "empty": int((~ok).sum())}
 
 
 def border_lines(border_file, field, out, name_field=None):

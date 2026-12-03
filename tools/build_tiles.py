@@ -312,10 +312,6 @@ def copy_source(cfg, layer, src, work_gpkg, bbox, env, cmds, append=False):
         # ogr2ogr cannot combine -sql with -spat_srs, so the lon/lat window is
         # converted to the source layer's own coordinates first.
         cmd += ["-spat", *map(str, bbox_in_source_crs(cfg, path, table, window, env))]
-    if layer.get("clip_polygon"):  # then cut at the state border (the box above stays as the fast prefilter)
-        import state_clip
-        spec = layer["clip_polygon"]
-        cmd += state_clip.clip_args(state_clip.mask_file(spec["file"], spec, layer["clip_bbox"], cfg["settings"]["work_dir"]))
     run(cmd, env, cmds)
 
 
@@ -342,6 +338,11 @@ def prep_layer(cfg, layer, work_gpkg, bbox, env, cmds):
     copy_source(cfg, layer, layer["source"], work_gpkg, bbox, env, cmds)
     for extra in layer.get("extra_sources", []):
         copy_source(cfg, layer, extra, work_gpkg, bbox, env, cmds, append=True)
+    if layer.get("clip_polygon"):  # then cut at the state border (the box above stays as the fast prefilter)
+        import state_clip
+        spec = layer["clip_polygon"]
+        mask = state_clip.mask_file(spec["file"], spec, layer["clip_bbox"], cfg["settings"]["work_dir"])
+        cmds.append(f"state_clip.clip_gpkg({work_gpkg}, {mask}): " + json.dumps(state_clip.clip_gpkg(work_gpkg, "full", mask)))
     if layer.get("feature_ids"):
         add_feature_ids(work_gpkg)
 

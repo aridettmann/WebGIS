@@ -86,9 +86,13 @@ class Mask(unittest.TestCase):
         for layer, kept in (("pts", 1), ("lns", 1), ("pol", 1)):
             out = self.d / f"{layer}.gpkg"
             rc = gdal_cli.ogr2ogr(["-f", "GPKG", str(out), str(src), "-nln", "full", "-t_srs", "EPSG:3857",
-                                   "-sql", f"SELECT n, geom FROM {layer}", *state_clip.clip_args(mask)])
+                                   "-sql", f"SELECT n, geom FROM {layer}"])
             self.assertEqual(rc, 0)
+            counts = state_clip.clip_gpkg(out, "full", mask)
+            self.assertEqual(counts["dropped"], 1 if layer == "pts" else 0, layer)
+            self.assertEqual(counts["cut"], 0 if layer == "pts" else 1, layer)
             df = pyogrio.read_dataframe(str(out), layer="full").to_crs(4326)
+            self.assertEqual(list(df["n"]), [1], layer)
             self.assertEqual(len(df), kept, layer)
             self.assertLessEqual(df.total_bounds[2], 151.0 + 1e-6, layer)  # nothing east of the border
 
