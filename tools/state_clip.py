@@ -100,11 +100,18 @@ def border_lines(border_file, field, out, name_field=None):
     names = df[name_field or field].astype(str).tolist()
     bounds = [shapely.boundary(g) for g in df.geometry.values]
     rows, geoms = [], []
+    tol = 1e-6  # neighbouring ABS states share their edge vertices exactly; the box test allows about 0.1 m
     for i in range(len(df)):
         for j in range(i + 1, len(df)):
-            if not df.geometry.iloc[i].buffer(1e-6).intersects(df.geometry.iloc[j]):
+            gi, gj = df.geometry.iloc[i], df.geometry.iloc[j]
+            x0, y0, x1, y1 = gi.bounds
+            u0, v0, u1, v1 = gj.bounds
+            if x0 > u1 + tol or u0 > x1 + tol or y0 > v1 + tol or v0 > y1 + tol:
                 continue
-            shared = bounds[i].intersection(bounds[j].buffer(1e-6))  # about 0.1 m tolerance on the shared edge
+            near = shapely.box(max(x0, u0) - tol, max(y0, v0) - tol, min(x1, u1) + tol, min(y1, v1) + tol)
+            bi = shapely.clip_by_rect(bounds[i], *near.bounds)
+            bj = shapely.clip_by_rect(bounds[j], *near.bounds)
+            shared = shapely.intersection(bi, bj)  # the shared edge
             parts = [g for g in shapely.get_parts(shared) if g.geom_type in ("LineString", "MultiLineString")]
             if not parts:
                 continue

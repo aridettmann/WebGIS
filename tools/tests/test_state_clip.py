@@ -92,6 +92,17 @@ class Mask(unittest.TestCase):
             self.assertEqual(len(df), kept, layer)
             self.assertLessEqual(df.total_bounds[2], 151.0 + 1e-6, layer)  # nothing east of the border
 
+    def test_border_lines_are_the_shared_edge_only(self):
+        import pyogrio
+        import state_clip
+        out = self.d / "borders.gpkg"
+        self.assertEqual(state_clip.border_lines(self.border, "code", out), ["1 / 2"])
+        df = pyogrio.read_dataframe(str(out))
+        self.assertAlmostEqual(df.geometry.iloc[0].length, 1.0, places=6)  # the 151 E edge, no coastline
+        self.assertEqual(tuple(round(v, 6) for v in df.total_bounds), (151.0, -34.0, 151.0, -33.0))
+        with self.assertRaises(SystemExit):
+            state_clip.border_lines(self.border, "code", out)  # never overwrites
+
 
 def state_clip_point(x, y):
     from shapely.geometry import Point
