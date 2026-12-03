@@ -1,6 +1,10 @@
 # Where the rewrite stands (updated 21 Nov 2026)
 
-Branch `home-screen` (not merged to `main`, never pushed). Run instructions: `docs/dev/running.md`.
+**Code lives on GitHub (private): https://github.com/aridettmann/WebGIS, branch `main`.** Pull before work, push
+after. Only the laptop publishes to coworkers, and only after the owner's OK. Never push AOI names, ids, areas, PFIs,
+landowner details, e-mails, phone numbers or tokens: this computer's AOI ids live in untracked `*.local.json` files and
+`webgis.config.json` is untracked (copy `webgis.config.example.json`). The old local history (`home-screen` and other
+branches, `old-main`) is kept on the laptop only and is never pushed. Run instructions: `docs/dev/running.md`.
 The owner's copy runs on http://127.0.0.1:8800. The old app (v6.12, port 8796) is unchanged and still running.
 Section details: `docs/aoi-model.md` ("… (as built)" chapters); layers and the glossary: `docs/architecture.md`.
 
@@ -70,7 +74,6 @@ Section details: `docs/aoi-model.md` ("… (as built)" chapters); layers and the
   `ground-elevation.values` into the tiles folder (the option then says the elevations are not on this computer).
   The export works the terrain rule out on the server from the same file.
 - OCR for scanned title PDFs is not built (not in scope): scans ask for the owner names to be typed.
-- Merging `home-screen` into `main` is not in scope.
 - REZ, nearest line and crown overlap are filled only for properties that were in the old 10 ha+ layer.
 - Available land is recalculated in the browser; the export works it out again on the server with the same engine.
 - Full screen for Present could not be confirmed in the tool's browser pane (it refused full screen); presenting works

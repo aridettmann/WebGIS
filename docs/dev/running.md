@@ -8,6 +8,14 @@ export PATH="/c/Users/ari.dettmann_bec/code/tools/node:$PATH"
 npm install          # once
 ```
 
+## The code: GitHub (private)
+
+The code is on GitHub (private): https://github.com/aridettmann/WebGIS, branch `main`. Run `git pull` before work
+and `git push` after. Only the laptop publishes to coworkers (`Send update to coworkers.cmd`), and only after the
+owner's OK. Not in git (each computer keeps its own): `webgis.config.json` (start from `webgis.config.example.json`),
+`*.local.json` (this computer's AOI ids for the check scripts and starting editor layers) and `docs/data/`.
+Check every diff for AOI names, ids, areas, PFIs, landowner details, e-mails, phone numbers and tokens before pushing.
+
 ## Production (what the owner uses)
 
 ```bash
