@@ -54,3 +54,18 @@ ones are often empty lots.
   not in the home PC's downloads (downloads need the owner's approval). The DEM-H tiles are downloaded
   (`nsw/ga-dem-h-1sec`) but `build_terrain.py` has not been run for NSW.
 - Global Wind Atlas: never (its terms forbid automatic access).
+
+## Cut at the state border, and the State border line (3 Dec 2026, owner's request)
+
+- Every NSW layer is cut at the real NSW border, not just the box: the `nsw` block's `clip_polygon` names the ABS
+  ASGS 2021 States and Territories file (`national/abs-state-boundaries-2021-2026-12-03/0-ste.gpkg`, CC BY 4.0) and
+  NSW's code (1). `tools/state_clip.py` makes the mask once (the NSW box minus Victoria, Queensland, South Australia,
+  the ACT and Jervis Bay; the coast and sea are kept so estuaries and sea claims stay) and `build_tiles.py` passes
+  it to ogr2ogr `-clipdst` after the box prefilter. Points outside are dropped; lines and polygons are cut. No buffer.
+  Along the Murray the ABS border follows the river's south bank, so the river is on the NSW side.
+- The rebuild went to new tile names (`file_suffix` "-clip"); the earlier box-clipped tiles are still in the tiles
+  folder as they were.
+- "State border" (top of the layer list, on at the start): the land borders between all states and territories
+  (`python tools/state_clip.py borders <STE gpkg> <derived>/national/state-borders.gpkg`), a dark 2.5 px line with a
+  white halo (`style.halo`, a new line-layer option in `app/web/src/map/layerSpecs.ts`).
+- No NSW rasters are built yet, so none needed masking (NVR and SVTM remain planned).
