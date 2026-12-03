@@ -678,6 +678,76 @@ def state_glossary(vic, catalog, state_name, built=None):
             "generated": dt.datetime.now().replace(microsecond=0).isoformat(), "layers": records}
 
 
+def download_record(layer, entry, cfg, state_name, group_path, built=None):
+    """A state's own layer (its entry reads files with a source.json beside them: the home PC's downloads,
+    E:/WebGIS-data/downloads/<state>/<dataset>-<date>/): publisher, licence, service URLs, counts and SHA-256 from
+    source.json. None when the layer's files have no source.json (then the Victorian record, if any, is used)."""
+    import build_tiles as bt
+    sources = [entry["source"]] + entry.get("extra_sources", [])
+    files, sj_any = [], None
+    for src in sources:
+        path = bt.source_path(cfg, src)
+        sj = path.parent / "source.json"
+        if not sj.exists():
+            return None
+        meta = json.loads(sj.read_text(encoding="utf-8"))
+        if meta.get("status") != "done":
+            return None
+        sj_any = sj_any or meta
+        f = next((x for x in meta.get("files", []) if x.get("file") == path.name), {})
+        files.append((path, meta, f))
+    meta = sj_any
+    cat = entry.get("catalog", {})
+    lid = layer["id"]
+    urls = [f.get("layer_url") for _, _, f in files if f.get("layer_url")] or [u for u in (meta.get("url") or [])]
+    names = [f.get("layer_name") for _, _, f in files if f.get("layer_name")]
+    removed = sorted({r for _, _, f in files for r in f.get("removed_fields", [])})
+    obtained_day = day(meta.get("date"))
+    national = meta.get("state") == "national"
+    rec = {
+        "id": lid, "name": layer.get("name"), "group": group_path(layer.get("group")) or "Other",
+        "what": cat.get("what") or (layer.get("name", "") + (". " + cat["notes"] if cat.get("notes") else "")),
+        "kind": KIND_WORDS.get(layer.get("kind"), NR),
+        "coverage": f"Australia (clipped to {state_name} and nearby)" if national else f"{state_name} (clipped)",
+        "count": sum(f.get("features") or 0 for _, _, f in files) or None,
+        "cells": None,
+        "bytes": sum(f.get("bytes") or 0 for _, _, f in files) or None,
+        "crs": "EPSG:4326",
+        "publisher": meta.get("publisher") or NR,
+        "dataset": "; ".join(names) or meta.get("dataset") or NR,
+        "obtained": ("downloaded from " + ", ".join(urls) + " (the publisher's ArcGIS REST service, saved as GeoPackage"
+                     + (f"; personal fields removed: {', '.join(removed)}" if removed else "") + ")") if urls else NR,
+        "obtainedDate": obtained_day,
+        "sourceFile": "; ".join(tilde(p) for p, _, _ in files),
+        "sourceFileDate": obtained_day,
+        "dataDate": obtained_day,
+        "dataDateFrom": "our copy of the publisher's live service, taken that day" if obtained_day else None,
+        "newestInData": None,
+        "builtDate": (built or {}).get(lid),
+        "nature": "official",
+        "rely": ("Official published data, copied on the date shown; check the publisher's current version before "
+                 "relying on it. Preliminary prospecting information only."),
+        "landRules": [], "sections": [],
+        "display": "built" if layer.get("built") else "not built in this app yet",
+        "updates": "No",
+        "refresh": (f"Download it again from {urls[0] if urls else 'the publisher'} (a download needs the owner's approval), "
+                    f"then rebuild: python tools/build_tiles.py --state {cfg.get('state', '')} {lid}"),
+        "licence": meta.get("licence") or NR,
+        "credit": cat.get("attribution") or layer.get("attribution"),
+        "sourceUrls": urls,
+        "sha256": [f.get("sha256") for _, _, f in files if f.get("sha256")],
+    }
+    copyright_text = sorted({f.get("service_copyright") for _, _, f in files if f.get("service_copyright")})
+    if copyright_text:
+        rec["serviceCopyright"] = copyright_text
+    rec["rating"] = rating(rec["dataDate"])
+    rec["ratingReason"] = f"data dated {rec['dataDate']} ({rec['dataDateFrom']})" if rec["dataDate"] else "no date stated"
+    rec["notRecorded"] = [label for fld, label in FIELDS_TO_CHECK if (rec.get(fld) in (None, "", NR))]
+    if not rec.get("dataDate"):
+        rec["notRecorded"].append("date of the data")
+    return rec
+
+
 def main_state(state, out=None):
     """--state: write <catalog>/<state glossary> (catalog/states.json) from the Victorian glossary; reads only."""
     states = json.loads((REPO / "catalog" / "states.json").read_text(encoding="utf-8"))["states"]
@@ -693,6 +763,31 @@ def main_state(state, out=None):
         if stamp.exists():
             built[layer["id"]] = json.loads(stamp.read_text(encoding="utf-8")).get("built", "")[:10] or None
     result = state_glossary(vic, cat, meta["name"], built)
+    # The state's own downloads (a source.json beside the file) give their own record, replacing a Victorian one.
+    import build_tiles as bt
+    tcfg = bt.state_config(bt.with_local_settings(bt.load_config(bt.DEFAULT_CONFIG)), state)
+    entries = {l["id"]: l for l in tcfg["layers"]}
+    gby = {g["id"]: g for g in cat.get("groups", [])}
+
+    def gpath(gid):
+        names = []
+        while gid and gid in gby and len(names) < 6:
+            names.insert(0, gby[gid]["name"].strip())
+            gid = gby[gid].get("parent")
+        return " / ".join(names)
+
+    by_id = {r["id"]: i for i, r in enumerate(result["layers"])}
+    for layer in cat["layers"]:
+        entry = entries.get(layer["id"])
+        rec = download_record(layer, entry, tcfg, meta["name"], gpath, built) if entry else None
+        if rec is None:
+            continue
+        if layer["id"] in by_id:
+            result["layers"][by_id[layer["id"]]] = rec
+        else:
+            result["layers"].append(rec)
+    pos = {l["id"]: i for i, l in enumerate(cat["layers"])}
+    result["layers"].sort(key=lambda r: pos.get(r["id"], len(pos)))
     path = Path(out) if out else REPO / "catalog" / meta["glossary"]
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(result, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")

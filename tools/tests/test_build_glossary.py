@@ -69,6 +69,37 @@ class StateGlossary(unittest.TestCase):
         self.assertNotIn("transmission rule", rec["rely"])
         self.assertEqual(vic["layers"][0]["sections"], ["Grid"])  # the Victorian glossary is not changed
 
+    def test_a_states_own_download_gives_its_record_from_source_json(self):
+        import json
+        import tempfile
+        import build_glossary as g
+        with tempfile.TemporaryDirectory() as d:
+            folder = Path(d) / "qld" / "protected-areas-2026-12-03"
+            folder.mkdir(parents=True)
+            meta = {"state": "qld", "publisher": "State of Queensland", "licence": "CC BY 4.0 (State of Queensland)",
+                    "date": "2026-12-03", "status": "done", "url": ["https://example.invalid/MapServer/10"],
+                    "files": [{"file": "10-pa.gpkg", "layer_url": "https://example.invalid/MapServer/10", "layer_name": "Protected areas",
+                               "features": 1010, "bytes": 11788288, "sha256": "ab" * 32, "removed_fields": [],
+                               "service_copyright": "(c) State of Queensland"}]}
+            (folder / "source.json").write_text(json.dumps(meta), encoding="utf-8")
+            cfg = {"state": "qld", "settings": {"roots": {"qld_downloads": d}}}
+            entry = {"id": "qld-protected-areas", "source": {"root": "qld_downloads", "path": "qld/protected-areas-2026-12-03/10-pa.gpkg"},
+                     "catalog": {"attribution": "Protected areas, (c) State of Queensland, CC BY 4.0", "notes": "Parks and forests."}}
+            layer = {"id": "qld-protected-areas", "name": "Protected areas", "group": "env", "kind": "fill", "built": True}
+            rec = g.download_record(layer, entry, cfg, "Queensland", lambda gid: "Constraints / Environmental", {"qld-protected-areas": "2026-12-03"})
+            self.assertEqual(rec["publisher"], "State of Queensland")
+            self.assertEqual(rec["licence"], "CC BY 4.0 (State of Queensland)")
+            self.assertEqual(rec["sourceUrls"], ["https://example.invalid/MapServer/10"])
+            self.assertIn("https://example.invalid/MapServer/10", rec["obtained"])
+            self.assertEqual((rec["count"], rec["dataDate"], rec["builtDate"], rec["rating"]), (1010, "2026-12-03", "2026-12-03", "Current"))
+            self.assertEqual(rec["coverage"], "Queensland (clipped)")
+            self.assertEqual(rec["sha256"], ["ab" * 32])
+            self.assertEqual(rec["notRecorded"], [])
+            self.assertTrue(rec["sourceFile"].endswith("10-pa.gpkg"))
+            meta["status"] = "pending"
+            (folder / "source.json").write_text(json.dumps(meta), encoding="utf-8")
+            self.assertIsNone(g.download_record(layer, entry, cfg, "Queensland", lambda gid: "", {}))
+
 
 if __name__ == "__main__":
     unittest.main()
