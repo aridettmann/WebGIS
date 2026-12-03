@@ -4,12 +4,15 @@
 // Google Earth (a folder per part) and a short HTML report (each section's headline in words and a table per part).
 // Coordinates are the stored lon/lat, GDA2020 (EPSG:7844); CSV points add easting/northing in the AOI's MGA zone.
 // Nothing is written to the store. Owner names only when asked for. Preliminary prospecting information only.
+import { MGA_DEFINITIONS, type MgaEpsg } from '@webgis/geometry/mga';
 import proj4 from 'proj4';
 import { shapefile, type DbfField, type DbfValue, type ShapeFeature, type ShapeKind } from './shapefile.ts';
 import { legendHtml, legendPng, legendRows, qml } from './legend.ts';
 import { zip } from './zip.ts';
 
 export type Geom = ShapeFeature['geometry'];
+/** An MGA zone the app supports (Victoria 54-55; Queensland and NSW 54-56). */
+export type MgaZone = 54 | 55 | 56;
 
 export interface ExportLayer {
   /** File name stem (letters, digits, underscores). */
@@ -39,11 +42,6 @@ export interface ExportPart {
 export type ExportFormat = 'shp' | 'geojson' | 'csv' | 'kmz' | 'html';
 export const EXPORT_FORMATS: readonly ExportFormat[] = ['shp', 'geojson', 'csv', 'kmz', 'html'];
 
-const MGA: Record<54 | 55, string> = {
-  54: '+proj=utm +zone=54 +south +ellps=GRS80 +units=m +no_defs',
-  55: '+proj=utm +zone=55 +south +ellps=GRS80 +units=m +no_defs',
-};
-
 const esc = (s: unknown): string => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const csvCell = (v: DbfValue): string => {
   const s = v === null || v === undefined ? '' : String(v);
@@ -61,9 +59,9 @@ function geojson(layer: ExportLayer): Buffer {
   );
 }
 
-function csv(layer: ExportLayer, zone: 54 | 55): Buffer {
+function csv(layer: ExportLayer, zone: MgaZone): Buffer {
   const point = layer.kind === 'point';
-  const project = proj4('EPSG:4326', MGA[zone]);
+  const project = proj4('EPSG:4326', MGA_DEFINITIONS[(7800 + zone) as MgaEpsg]);
   const head = [...layer.fields.map((f) => f.name), ...(point ? ['lon', 'lat', `easting_mga${zone}`, `northing_mga${zone}`] : [])];
   const lines = [head.join(',')];
   for (const f of layer.features) {
@@ -163,7 +161,7 @@ export interface ExportMeta {
   scopeWords: string;
   date: string;
   user: string;
-  zone: 54 | 55;
+  zone: MgaZone;
   ownerNames: boolean;
 }
 

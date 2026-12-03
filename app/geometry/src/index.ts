@@ -22,7 +22,7 @@
 // passed in is never modified, snapped or simplified.
 import * as ClipperModule from 'clipper-lib';
 import type { IntPoint, Path, Paths, PolyNode } from 'clipper-lib';
-import proj4 from 'proj4';
+import { toMga as mgaForward, fromMga as mgaInverse } from './mga.ts';
 import { splitPieceKey } from './drawing.ts';
 
 export { splitPieceKey };
@@ -105,18 +105,16 @@ const REPORT_REPAIR_M2 = 0.01;
 // ---------------------------------------------------------------------------------------------
 // Projection.
 // ---------------------------------------------------------------------------------------------
-const MGA55 = '+proj=utm +zone=55 +south +ellps=GRS80 +units=m +no_defs';
-const transform = proj4('EPSG:4326', MGA55);
+// The working projection (crs.ts): EPSG:7855 for Victoria, the AOI's own MGA zone elsewhere.
 const toMetres = (p: Position): [number, number] => {
-  const [x, y] = transform.forward([p[0]!, p[1]!]);
-  return [x, y];
+  return mgaForward(p[0]!, p[1]!);
 };
 const toGrid = (p: Position): IntPoint => {
   const [x, y] = toMetres(p);
   return { X: Math.round((x - ORIGIN_X) * SCALE), Y: Math.round((y - ORIGIN_Y) * SCALE) };
 };
 const gridToLonLat = (p: IntPoint): Position => {
-  const [lon, lat] = transform.inverse([p.X / SCALE + ORIGIN_X, p.Y / SCALE + ORIGIN_Y]);
+  const [lon, lat] = mgaInverse(p.X / SCALE + ORIGIN_X, p.Y / SCALE + ORIGIN_Y);
   return [lon, lat];
 };
 
@@ -1095,7 +1093,7 @@ function splitOnGrid(geometry: Polygon | MultiPolygon, linePositions: Position[]
 function sideOf(polygons: Path[][]): SplitSide {
   const largest = [...polygons].sort((a, b) => areaOf(b) - areaOf(a))[0]!;
   const inner = interiorPoint(largest)!;
-  const [lon, lat] = transform.inverse([inner[0] / SCALE + ORIGIN_X, inner[1] / SCALE + ORIGIN_Y]);
+  const [lon, lat] = mgaInverse(inner[0] / SCALE + ORIGIN_X, inner[1] / SCALE + ORIGIN_Y);
   return {
     geometry: toMultiPolygon(polygons)!,
     areaHa: areaOf(polygons.flat()) / (SCALE * SCALE) / 10_000,

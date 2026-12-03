@@ -1,6 +1,7 @@
 // "Export dwellings…" for the company GIS team (ArcGIS): one zip with the dwelling points (Shapefile, GeoJSON, CSV),
 // the setback circles (Shapefile, GeoJSON) when asked, and a README. Coordinates are the stored lon/lat, GDA2020
-// (EPSG:7844); the CSV adds MGA easting/northing in the AOI's zone (54 west of 144°E, else 55). Pure apart from what the caller passes in.
+// (EPSG:7844); the CSV adds MGA easting/northing in the zone of the AOI's centre (Victoria: 54 west of 144°E, else 55;
+// Queensland and NSW also 56 east of 150°E). Pure apart from what the caller passes in.
 // Preliminary prospecting information only. Notes are left out unless asked for (they can hold personal details).
 import {
   circleRing,
@@ -12,17 +13,15 @@ import {
   type MultiPolygon,
   type Polygon,
 } from '@webgis/geometry/dwellings';
+import { epsgForLon, MGA_DEFINITIONS, zoneOf } from '@webgis/geometry/mga';
 import proj4 from 'proj4';
+import type { MgaZone } from './aoiExport.ts';
 import { shapefile, type DbfField, type ShapeFeature } from './shapefile.ts';
 
-/** The MGA zone for an AOI: 54 west of 144°E (EPSG:7854), 55 otherwise (EPSG:7855). */
-export function mgaZone(centreLon: number): 54 | 55 {
-  return centreLon < 144 ? 54 : 55;
+/** The MGA zone of an AOI's centre: 54 west of 144°E (EPSG:7854), 55 to 150°E (EPSG:7855), 56 east of that (EPSG:7856). */
+export function mgaZone(centreLon: number): MgaZone {
+  return zoneOf(epsgForLon(centreLon)) as MgaZone;
 }
-const MGA: Record<54 | 55, string> = {
-  54: '+proj=utm +zone=54 +south +ellps=GRS80 +units=m +no_defs',
-  55: '+proj=utm +zone=55 +south +ellps=GRS80 +units=m +no_defs',
-};
 import { zip } from './zip.ts';
 
 export interface DwellingExportOptions {
@@ -109,7 +108,7 @@ const csvCell = (v: unknown): string => {
 
 export const safeName = (s: string): string => s.trim().replace(/\s+/g, '-').replace(/[^A-Za-z0-9._-]/g, '').slice(0, 80) || 'AOI';
 
-function readme(input: DwellingExportInput, points: number, circles: number, fields: DbfField[], zone: 54 | 55): string {
+function readme(input: DwellingExportInput, points: number, circles: number, fields: DbfField[], zone: MgaZone): string {
   const date = input.now.toISOString().slice(0, 10);
   return [
     'Dwellings export — preliminary prospecting information only',
@@ -133,7 +132,7 @@ function readme(input: DwellingExportInput, points: number, circles: number, fie
     '  GeoJSON: the same GDA2020 longitude/latitude. GeoJSON readers assume WGS84, which differs from GDA2020 by about',
     '  1.5 m in Victoria; use the shapefile when that matters.',
     `  CSV: lon/lat in GDA2020 and easting/northing in GDA2020 / MGA zone ${zone} (EPSG:78${zone}), the zone of the AOI's centre`,
-    '  (zone 54 west of 144°E, zone 55 east of it).',
+    zone === 56 ? '  (zone 54 west of 144°E, 55 from 144°E to 150°E, 56 east of 150°E).' : '  (zone 54 west of 144°E, zone 55 east of it).',
     '',
     'Fields',
     ...fields.map((f) => `  ${f.name.padEnd(10)} ${FIELD_WORDS[f.name] ?? ''}`),
@@ -174,7 +173,7 @@ export function exportDwellings(input: DwellingExportInput): { fileName: string;
   const lons = chosen.map((d) => d.lon);
   const centre = input.boundary ? centreLon(input.boundary) : lons.length ? (Math.min(...lons) + Math.max(...lons)) / 2 : 145;
   const zone = mgaZone(centre);
-  const project = proj4('EPSG:4326', MGA[zone]);
+  const project = proj4('EPSG:4326', MGA_DEFINITIONS[epsgForLon(centre)]);
   const head = [...fields.map((f) => f.name), 'lon', 'lat', `easting_mga${zone}`, `northing_mga${zone}`];
   const lines = [head.join(',')];
   for (const [i, d] of chosen.entries()) {

@@ -10,7 +10,7 @@
 // box are used (exact: a buffer near the box depends only on source within that distance).
 import * as ClipperModule from 'clipper-lib';
 import type { IntPoint, Path, Paths, PolyNode } from 'clipper-lib';
-import proj4 from 'proj4';
+import { fromMga, toMga } from './mga.ts';
 import { RingIndex } from './ringIndex.ts';
 import { INDEXED_RULE_KEYS, LAND_RULE_KEYS, RULE_INFO, ruleDistance, ruleLabel, type IndexedRuleKey, type LandRuleKey, type RuleSettings } from './rules.ts';
 
@@ -153,11 +153,9 @@ const ORIGIN_Y = 5_800_000;
 const ARC_TOLERANCE = 0.25 * SCALE;
 /** Parts and holes of output under this area are dropped (1 m²), grid units². */
 const MIN_AREA = 1 * SCALE * SCALE;
-const MGA55 = '+proj=utm +zone=55 +south +ellps=GRS80 +units=m +no_defs';
-const transform = proj4('EPSG:4326', MGA55);
 
-export const toMga = (lon: number, lat: number): [number, number] => transform.forward([lon, lat]) as [number, number];
-export const fromMga = (x: number, y: number): [number, number] => transform.inverse([x, y]) as [number, number];
+/** lon/lat <-> metres in the working projection (crs.ts: EPSG:7855 for Victoria, the AOI's own MGA zone elsewhere). */
+export { fromMga, toMga };
 
 const toGrid = (lon: number, lat: number): IntPoint => {
   const [x, y] = toMga(lon, lat);

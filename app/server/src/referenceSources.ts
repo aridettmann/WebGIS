@@ -17,6 +17,8 @@ const PROJ: Record<number, string> = {
   7854: '+proj=utm +zone=54 +south +ellps=GRS80 +units=m +no_defs',
   28355: '+proj=utm +zone=55 +south +ellps=GRS80 +units=m +no_defs',
   28354: '+proj=utm +zone=54 +south +ellps=GRS80 +units=m +no_defs',
+  7856: '+proj=utm +zone=56 +south +ellps=GRS80 +units=m +no_defs',
+  28356: '+proj=utm +zone=56 +south +ellps=GRS80 +units=m +no_defs',
   3111: '+proj=lcc +lat_0=-37 +lon_0=145 +lat_1=-36 +lat_2=-38 +x_0=2500000 +y_0=2500000 +ellps=GRS80 +units=m +no_defs',
   7899: '+proj=lcc +lat_0=-37 +lon_0=145 +lat_1=-36 +lat_2=-38 +x_0=2500000 +y_0=2500000 +ellps=GRS80 +units=m +no_defs',
 };

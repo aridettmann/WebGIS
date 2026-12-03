@@ -2,8 +2,10 @@
 // property). No dependencies, so the browser's main thread can use them without loading the geometry
 // engine, and the server uses the same rules when it saves. Inputs are lon/lat (GDA2020 treated as WGS84).
 // Areas here are a close local approximation for messages and running totals (well within 0.1 % for
-// shapes up to tens of kilometres across); saved areas always come from `areaHa` in EPSG:7855.
+// shapes up to tens of kilometres across); saved areas always come from `areaHa` in the AOI's MGA zone (crs.ts:
+// EPSG:7855 for Victoria).
 // Preliminary prospecting information only.
+import { centralMeridian, workingEpsg } from './crs.ts';
 
 export type LonLat = number[];
 
@@ -40,18 +42,18 @@ export function distinctPoints(points: LonLat[], closed: boolean): LonLat[] {
 }
 
 /**
- * Point scale of MGA zone 55 (EPSG:7855, central meridian 147°E, k0 0.9996) at a point: saved areas are
- * measured in that projection, so the approximate area is scaled the same way to match them.
+ * Point scale of the working MGA zone (crs.ts; EPSG:7855 for Victoria: central meridian 147°E, k0 0.9996) at a
+ * point: saved areas are measured in that projection, so the approximate area is scaled the same way to match them.
  */
-function mga55Scale(p: LonLat): number {
+function mgaScale(p: LonLat): number {
   const phi = p[1]! * RAD;
   const c = Math.cos(phi);
-  const dl = (p[0]! - 147) * RAD;
+  const dl = (p[0]! - centralMeridian(workingEpsg())) * RAD;
   const ep2 = E2 / (1 - E2);
   return 0.9996 * (1 + ((c * dl) ** 2 / 2) * (1 + ep2 * c * c));
 }
 
-/** Approximate area of a ring (closed or not), m², as measured in MGA zone 55 like saved areas. */
+/** Approximate area of a ring (closed or not), m², as measured in the working MGA zone like saved areas. */
 export function approxAreaM2(ring: LonLat[]): number {
   const pts = distinctPoints(ring, true);
   if (pts.length < 3) return 0;
@@ -65,7 +67,7 @@ export function approxAreaM2(ring: LonLat[]): number {
     lon += p[0]!;
     lat += p[1]!;
   }
-  return (Math.abs(sum) / 2) * mga55Scale([lon / pts.length, lat / pts.length]) ** 2;
+  return (Math.abs(sum) / 2) * mgaScale([lon / pts.length, lat / pts.length]) ** 2;
 }
 
 /** Approximate length of a line, m. */

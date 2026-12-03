@@ -4,6 +4,8 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./crs": "./src/crs.ts",
+    "./mga": "./src/mga.ts",
     "./drawing": "./src/drawing.ts",
     "./dwellings": "./src/dwellings.ts",
     "./rules": "./src/rules.ts",

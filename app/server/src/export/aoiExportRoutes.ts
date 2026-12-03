@@ -30,7 +30,8 @@ import type { LandIndex } from '../landIndex.ts';
 import type { LandRulesIndex } from '../landRulesIndex.ts';
 import type { LandownerExports } from '../landowners/landownerRoutes.ts';
 import type { ReferenceSources } from '../referenceSources.ts';
-import { EXPORT_FORMATS, exportFiles, exportReadme, safeStem, type ExportFormat, type ExportMeta, type ExportPart, type Geom } from './aoiExport.ts';
+import { aoiEpsg, zoneOf } from '@webgis/geometry/crs';
+import { EXPORT_FORMATS, exportFiles, exportReadme, safeStem, type ExportFormat, type ExportMeta, type ExportPart, type Geom, type MgaZone } from './aoiExport.ts';
 import { FIELD_WORDS, POINT_FIELDS, dwellingValues, mgaZone } from './dwellingsExport.ts';
 import { aroundPart, dwellingTurbines, existingGrid, sitePart, windPart } from './aroundExport.ts';
 import { constraintsPart } from './constraintsExport.ts';
@@ -402,14 +403,14 @@ export function registerAoiExportRoutes(app: FastifyInstance, deps: ExportDeps):
     const formats = (req.query.formats ?? 'shp').split(',').filter((x): x is ExportFormat => (EXPORT_FORMATS as readonly string[]).includes(x));
     if (!what.size) throw badRequest('Tick at least one thing to export.');
     if (!formats.length) throw badRequest('Tick at least one format.');
-    const detail = (await store.get(id)) as { name?: string; activeVariationId?: string; variations?: { id: string; name?: string; binned?: unknown }[] };
+    const detail = (await store.get(id)) as { name?: string; crs?: unknown; activeVariationId?: string; variations?: { id: string; name?: string; binned?: unknown }[] };
     const all = req.query.scope === 'all';
     const vids = all ? (detail.variations ?? []).filter((v) => !v.binned).map((v) => v.id) : [checkId(req.query.vid ?? detail.activeVariationId ?? '', 'variation')];
     const aoiName = String(detail.name ?? id);
     const now = new Date();
     const files: { name: string; data: Buffer }[] = [];
     const listed: { name: string; version: number; parts: ExportPart[]; prefix: string }[] = [];
-    let zone: 54 | 55 = 55;
+    let zone = zoneOf(aoiEpsg(detail)) as MgaZone;
     for (const vid of vids) {
       let version: Version;
       try {

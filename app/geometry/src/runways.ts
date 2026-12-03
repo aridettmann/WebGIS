@@ -13,13 +13,12 @@
 // (rotor diameters from the runway) applies at any height. Pure: no DOM, no Node APIs; metres in EPSG:7855.
 // Preliminary prospecting information only: the real surfaces are set by the aerodrome operator and need an aviation
 // assessment; nothing here says a turbine is permitted or safe.
-import proj4 from 'proj4';
+import { fromMga, toMga } from './mga.ts';
 import type { TerrainGrid } from './terrain.ts';
 
-const MGA55 = '+proj=utm +zone=55 +south +ellps=GRS80 +units=m +no_defs';
-const transform = proj4('EPSG:4326', MGA55);
-const toXY = (lon: number, lat: number): [number, number] => transform.forward([lon, lat]) as [number, number];
-const toLonLat = (x: number, y: number): [number, number] => transform.inverse([x, y]) as [number, number];
+// Metres in the working projection (crs.ts: EPSG:7855 for Victoria, the AOI's own MGA zone elsewhere).
+const toXY = toMga;
+const toLonLat = fromMga;
 
 /** The size choices, smallest first, then "custom" (edited numbers) and "not relevant". */
 export const RUNWAY_OPTIONS = ['farm', 'small', 'regional', 'large', 'custom', 'none'] as const;

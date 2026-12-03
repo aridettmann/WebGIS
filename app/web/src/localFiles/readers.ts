@@ -244,7 +244,7 @@ export function prjDef(prj: string): string | null {
 }
 
 function epsgDef(epsg: number): string {
-  const mga = { 28354: 54, 28355: 55, 7854: 54, 7855: 55, 32754: 54, 32755: 55 } as Record<number, number>;
+  const mga = { 28354: 54, 28355: 55, 28356: 56, 7854: 54, 7855: 55, 7856: 56, 32754: 54, 32755: 55, 32756: 56 } as Record<number, number>;
   if (mga[epsg]) return `+proj=utm +zone=${mga[epsg]} +south +ellps=GRS80 +units=m +no_defs`;
   if (epsg === 3111 || epsg === 7899) return '+proj=lcc +lat_0=-37 +lon_0=145 +lat_1=-36 +lat_2=-38 +x_0=2500000 +y_0=2500000 +ellps=GRS80 +units=m +no_defs';
   if (epsg === 3857) return '+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +no_defs';

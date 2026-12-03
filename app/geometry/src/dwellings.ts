@@ -2,7 +2,7 @@
 // each is internal or external, its setback radius, and its setback circle. Pure, no DOM and no Node APIs, so
 // the browser (AOI view, preview worker) and the server use the same answers. Only proj4 is needed (no Clipper),
 // so the browser's main thread can load it cheaply. Distances and containment are worked out in EPSG:7855.
-import proj4 from 'proj4';
+import { fromMga, toMga } from './mga.ts';
 
 export type Position = number[];
 export interface Polygon {
@@ -100,13 +100,11 @@ export interface EffectiveDwelling extends DwellingPoint {
 }
 
 // ---------------------------------------------------------------------------------------------
-// EPSG:7855 (GDA2020 / MGA zone 55), the same definition the layout geometry uses.
+// The working MGA zone (crs.ts; EPSG:7855 for Victoria), the same projection the layout geometry uses.
 // ---------------------------------------------------------------------------------------------
-const MGA55 = '+proj=utm +zone=55 +south +ellps=GRS80 +units=m +no_defs';
-const transform = proj4('EPSG:4326', MGA55);
 
-export const toMga = (lon: number, lat: number): [number, number] => transform.forward([lon, lat]) as [number, number];
-export const fromMga = (x: number, y: number): [number, number] => transform.inverse([x, y]) as [number, number];
+/** lon/lat <-> metres in the working projection (crs.ts: EPSG:7855 for Victoria, the AOI's own MGA zone elsewhere). */
+export { fromMga, toMga };
 
 /** The key a point is known by on the map and in a selection. */
 export const recordKey = (r: Pick<DwellingRecord, 'id' | 'candidateId'>): string => r.candidateId ?? r.id;

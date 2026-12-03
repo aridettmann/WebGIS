@@ -139,6 +139,8 @@ describe('MGA zone for the CSV', () => {
   it('zone 54 west of 144°E, 55 otherwise', async () => {
     const { mgaZone } = await import('../src/export/dwellingsExport.ts');
     expect([mgaZone(142.1), mgaZone(143.99), mgaZone(144), mgaZone(146.5)]).toEqual([54, 54, 55, 55]);
+    // Queensland and NSW: 56 from 150°E (Victoria ends just west of it).
+    expect([mgaZone(149.99), mgaZone(150), mgaZone(153.5)]).toEqual([55, 56, 56]);
   });
 });
 

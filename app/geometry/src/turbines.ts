@@ -1,7 +1,7 @@
 // Turbines (docs/aoi-model.md, "Turbines and available land contract"): the stored model and its reader, the
 // spacing ellipse, problems, and the layout generator (the packing itself is turbinePacking.ts). Pure TypeScript: no DOM and no Node-only APIs, so it runs in a
 // Web Worker, on the server and in tests. Only proj4 is needed. Preliminary prospecting information only.
-import proj4 from 'proj4';
+import { fromMga, toMga } from './mga.ts';
 import { metres, normaliseRules, type LandRuleKey, type RuleSettings } from './rules.ts';
 import { normaliseRose, type WindRose } from './wind.ts';
 import { packSteps, type PackResult } from './turbinePacking.ts';
@@ -185,10 +185,6 @@ function normalisedDistance(e: Ellipse, dx: number, dy: number): number {
   return Math.hypot(major / e.a, minor / e.b);
 }
 
-const MGA55 = '+proj=utm +zone=55 +south +ellps=GRS80 +units=m +no_defs';
-const transform = proj4('EPSG:4326', MGA55);
-const toMga = (lon: number, lat: number): [number, number] => transform.forward([lon, lat]) as [number, number];
-const fromMga = (x: number, y: number): [number, number] => transform.inverse([x, y]) as [number, number];
 const round7 = (v: number): number => Math.round(v * 1e7) / 1e7;
 
 /** A turbine's spacing ellipse as a lon/lat polygon (for the map). */
