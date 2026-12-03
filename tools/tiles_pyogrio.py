@@ -179,7 +179,10 @@ def build_layer(cfg, layer, bbox=None, suffix="", force=False):
         tmp_out = out_dir / (bt.file_stem(layer) + suffix + ".tmp.pmtiles")
         if tmp_out.exists():
             tmp_out.unlink()
-        pyogrio.set_gdal_config_options({"CPL_TMPDIR": str(work_dir)})
+        # At most 2 GDAL threads by default (settings "gdal_threads"): the PC is shared while tiles build.
+        threads = str(s.get("gdal_threads", 2))
+        pyogrio.set_gdal_config_options({"CPL_TMPDIR": str(work_dir), "GDAL_NUM_THREADS": threads,
+                                         "OGR_GPKG_NUM_THREADS": threads})
         cmds.append(f"pyogrio.write_dataframe(PMTiles, layer={target}, {json.dumps({k: str(v) for k, v in opts.items()})})")
         print(f"  {len(df)} features, writing z{minzoom}-{maxzoom}", flush=True)
         pyogrio.write_dataframe(df, tmp_out, layer=target, driver="PMTiles", dataset_options=opts, encoding="UTF-8")
