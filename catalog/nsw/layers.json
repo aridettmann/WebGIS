@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-12-03T17:02:57",
+  "generated": "2026-12-03T18:11:15",
   "tilesDir": "E:\\WebGIS-data\\tiles\\nsw",
   "groups": [
     {
@@ -468,6 +468,13 @@
       },
       "minzoom": 4,
       "maxzoom": 11,
+      "bounds": [
+        139.36724,
+        -38.85925,
+        153.63739,
+        -25.96434
+      ],
+      "fileBytes": 2276007,
       "style": {
         "color": "#c2410c",
         "outlineWidth": 1.6,
@@ -524,7 +531,7 @@
       "defaultVisible": false,
       "colorSource": "new",
       "defaultOpacity": 0.7,
-      "built": false
+      "built": true
     },
     {
       "id": "native-title-claims",
@@ -540,6 +547,13 @@
       },
       "minzoom": 4,
       "maxzoom": 11,
+      "bounds": [
+        139.73858,
+        -38.85925,
+        153.6431,
+        -26.14563
+      ],
+      "fileBytes": 920576,
       "style": {
         "color": "#f59e0b",
         "outline": "#b45309",
@@ -577,7 +591,7 @@
       "defaultVisible": false,
       "colorSource": "new",
       "defaultOpacity": 0.7,
-      "built": false
+      "built": true
     },
     {
       "id": "native-title-iluas",
@@ -593,6 +607,13 @@
       },
       "minzoom": 4,
       "maxzoom": 11,
+      "bounds": [
+        139.36724,
+        -38.78879,
+        153.63883,
+        -25.96434
+      ],
+      "fileBytes": 1671064,
       "style": {
         "color": "#a16207",
         "outline": "#713f12",
@@ -626,7 +647,7 @@
       "defaultVisible": false,
       "colorSource": "new",
       "defaultOpacity": 0.7,
-      "built": false
+      "built": true
     },
     {
       "id": "ibra-subregions",
@@ -923,6 +944,13 @@
       },
       "minzoom": 8,
       "maxzoom": 13,
+      "bounds": [
+        140.98486,
+        -37.48541,
+        153.62158,
+        -28.16295
+      ],
+      "fileBytes": 130186350,
       "displayMinzoom": 9,
       "style": {
         "color": "#0891b2",
@@ -951,7 +979,7 @@
       "defaultVisible": false,
       "colorSource": "new",
       "defaultOpacity": 1.0,
-      "built": false
+      "built": true
     },
     {
       "id": "key-fish-habitat-areas",
@@ -967,6 +995,13 @@
       },
       "minzoom": 8,
       "maxzoom": 13,
+      "bounds": [
+        140.98484,
+        -37.528,
+        153.69587,
+        -28.14151
+      ],
+      "fileBytes": 48527261,
       "displayMinzoom": 9,
       "style": {
         "color": "#0891b2",
@@ -995,7 +1030,7 @@
       "defaultVisible": false,
       "colorSource": "new",
       "defaultOpacity": 0.7,
-      "built": false
+      "built": true
     },
     {
       "id": "hevae-instream",
@@ -1011,6 +1046,13 @@
       },
       "minzoom": 8,
       "maxzoom": 13,
+      "bounds": [
+        140.99949,
+        -37.44503,
+        153.62167,
+        -28.16896
+      ],
+      "fileBytes": 87068169,
       "displayMinzoom": 9,
       "style": {
         "color": "#94a3b8",
@@ -1084,7 +1126,7 @@
       "defaultVisible": false,
       "colorSource": "new",
       "defaultOpacity": 1.0,
-      "built": false
+      "built": true
     },
     {
       "id": "threatened-fish",
@@ -1514,6 +1556,13 @@
       },
       "minzoom": 11,
       "maxzoom": 14,
+      "bounds": [
+        140.99927,
+        -37.26038,
+        153.63313,
+        -28.16534
+      ],
+      "fileBytes": 11582194,
       "displayMinzoom": 12,
       "style": {
         "color": "#f3a6b2",
@@ -1540,7 +1589,7 @@
       "defaultVisible": false,
       "colorSource": "new",
       "defaultOpacity": 0.7,
-      "built": false
+      "built": true
     },
     {
       "id": "road-corridors",
@@ -1556,6 +1605,13 @@
       },
       "minzoom": 12,
       "maxzoom": 14,
+      "bounds": [
+        140.99986,
+        -37.38925,
+        153.63658,
+        -28.16077
+      ],
+      "fileBytes": 128808957,
       "displayMinzoom": 13,
       "defaultOpacity": 0.6,
       "style": {
@@ -1581,7 +1637,7 @@
       "notes": "862,850 road corridor polygons; from zoom 13 only (Victoria's road reserve colours). Road parcels (1.05 M) not built.",
       "defaultVisible": false,
       "colorSource": "new",
-      "built": false
+      "built": true
     },
     {
       "id": "sepp-zoning",
@@ -1783,6 +1839,13 @@
       },
       "minzoom": 6,
       "maxzoom": 13,
+      "bounds": [
+        140.99928,
+        -37.50505,
+        153.63873,
+        -28.15761
+      ],
+      "fileBytes": 207581464,
       "defaultOpacity": 0.5,
       "style": {
         "color": "#a3a3a3",
@@ -1859,7 +1922,7 @@
       "attribution": "NSW DCCEEW, Land and Soil Capability Mapping v4.6, CC BY 4.0",
       "defaultVisible": false,
       "colorSource": "new",
-      "built": false
+      "built": true
     }
   ]
 }
