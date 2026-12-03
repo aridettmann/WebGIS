@@ -1,7 +1,8 @@
 // @webgis/geometry: the one boundary builder shared by the browser preview and the server's saved result.
 // Contract: docs/aoi-model.md, "Phase 2 contract". Pure TypeScript (no DOM, no Node APIs).
 // Input and output are lon/lat GeoJSON (GDA2020 treated as WGS84); every area, distance and buffer is
-// computed in EPSG:7855 (GDA2020 / MGA zone 55). Preliminary prospecting information only.
+// computed in the working projection (crs.ts): the AOI's own GDA2020 MGA zone, EPSG:7855 (zone 55) for every
+// Victorian AOI. Preliminary prospecting information only.
 //
 // How the boundary is built (spec 02, section 7 and "Rules the geometry must always obey"):
 //   boundary = clean( union( every piece, every pair bridge ) )
@@ -655,7 +656,7 @@ function ringArea(points: [number, number][]): number {
   return Math.abs(sum) / 2;
 }
 
-/** Area in hectares of a lon/lat Polygon or MultiPolygon, measured in EPSG:7855. */
+/** Area in hectares of a lon/lat Polygon or MultiPolygon, measured in the working MGA zone (EPSG:7855 in Victoria). */
 export function areaHa(geometry: Polygon | MultiPolygon): number {
   let m2 = 0;
   for (const rings of polygonRings(geometry)) {

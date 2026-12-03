@@ -1,7 +1,8 @@
 // Dwellings (docs/aoi-model.md, "Dwellings contract"): which candidates and records count for an AOI, whether
 // each is internal or external, its setback radius, and its setback circle. Pure, no DOM and no Node APIs, so
 // the browser (AOI view, preview worker) and the server use the same answers. Only proj4 is needed (no Clipper),
-// so the browser's main thread can load it cheaply. Distances and containment are worked out in EPSG:7855.
+// so the browser's main thread can load it cheaply. Distances and containment are worked out in the working MGA
+// zone (crs.ts; EPSG:7855 in Victoria).
 import { fromMga, toMga } from './mga.ts';
 
 export type Position = number[];
@@ -562,7 +563,7 @@ export function circleRing(lon: number, lat: number, radiusM: number, segments =
 /** 7 decimals of a degree is about 1 cm: smaller map data, no visible change. */
 const round7 = (v: number): number => Math.round(v * 1e7) / 1e7;
 
-/** Distance in metres between two lon/lat points, measured in EPSG:7855. */
+/** Distance in metres between two lon/lat points, measured in the working MGA zone (EPSG:7855 in Victoria). */
 export function distanceM(a: { lon: number; lat: number }, b: { lon: number; lat: number }): number {
   const [ax, ay] = toMga(a.lon, a.lat);
   const [bx, by] = toMga(b.lon, b.lat);

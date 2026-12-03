@@ -174,3 +174,18 @@ are only mosaicked), streams the value grid block row by block row (the whole st
 works the 250 m slope out per block row, and draws the slope tiles z6-12 from a temporary byte GeoTIFF. It never
 replaces an output. Built from the six 25 m site clips into a scratch folder: 2.8 MB values, 44 tiles, 12 s; elevations
 within 0.1 m of the clips on gentle ground and within about 4 m on the steepest (bilinear resampling to 1 second).
+
+## Projections: each AOI's own MGA zone (as built, 3 Dec 2026)
+
+Every area, buffer, spacing and distance is worked out in metres in a GDA2020 MGA zone, never in degrees. Victoria
+uses EPSG:7855 (zone 55) for everything, as it always has. An AOI elsewhere stores the zone of its middle as `crs`
+in `aoi.json` (EPSG:7854 / 7855 / 7856); an AOI with no `crs` is EPSG:7855. In code:
+
+- `app/geometry/src/crs.ts`: choosing the zone, reading a stored `crs`, and the working projection (default 7855).
+- `app/geometry/src/mga.ts`: the proj4 definitions and `toMga` / `fromMga` in the working projection.
+- Server: `app/server/src/aoiCrs.ts` runs each `/api/aois/:id…` request in that AOI's zone; `?crs=` on the terrain
+  grid and runway routes.
+- Browser: `app/web/src/aoi/aoiProjection.ts` follows the open AOI; `app/web/src/projection.ts` passes the zone to
+  the workers and adds `?crs=` to the server's metre routes (only when it is not 7855).
+
+Decision record: `docs/decisions.md`, 2026-12-03 "Each AOI keeps its own MGA zone".

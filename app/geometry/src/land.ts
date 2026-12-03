@@ -1,7 +1,7 @@
 // Available land (docs/aoi-model.md, "Turbines and available land contract"): the AOI boundary minus every land
 // rule that is on. Pure TypeScript (no DOM, no Node APIs) so it runs in the browser's worker and on the server.
-// Input and output are lon/lat GeoJSON; every buffer, union, difference and area is worked out in EPSG:7855 on a
-// 1 cm integer grid with Clipper (the same library as the layout geometry). Preliminary prospecting information.
+// Input and output are lon/lat GeoJSON; every buffer, union, difference and area is worked out in the AOI's MGA
+// zone (crs.ts; EPSG:7855 in Victoria) on a 1 cm integer grid with Clipper (the same library as the layout geometry). Preliminary prospecting information.
 //
 // Each rule's exclusion shape = union(buffer(source shapes, the rule's distance)) ∩ boundary, kept per rule in a
 // LandSession so changing one rule (or the dwellings) recomputes only that rule and the final difference.
@@ -144,7 +144,7 @@ export interface LandResult {
 }
 
 // ---------------------------------------------------------------------------------------------
-// Grid and projection (EPSG:7855, 1 cm).
+// Grid and projection (the working MGA zone, crs.ts; EPSG:7855 in Victoria; 1 cm).
 // ---------------------------------------------------------------------------------------------
 const SCALE = 100;
 const ORIGIN_X = 500_000;

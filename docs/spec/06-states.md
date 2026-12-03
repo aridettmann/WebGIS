@@ -40,3 +40,9 @@ Next steps (owner approval needed for each download) are in the Victoria-only au
 (substations, KBA, Ramsar/DIWA, native title, REZ, DEM, ACMA, airports, G-NAF), Queensland government data (DCDB,
 heritage, regional ecosystems, wetlands, QLUMP, mining and petroleum tenure, roads, watercourses, SPP layers), and
 per-AOI MGA zones before the first Queensland AOI.
+
+## Projections (3 Dec 2026)
+
+Each AOI keeps the GDA2020 MGA zone of its middle (54, 55 or 56) as `crs` in its `aoi.json`, and all its maths uses
+it. Victorian AOIs are always EPSG:7855 (missing `crs` = 7855), so `defaultCrs` in `states.json` is not used for
+AOIs. Details: `docs/architecture.md`, "Projections: each AOI's own MGA zone".
