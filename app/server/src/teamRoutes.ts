@@ -41,6 +41,35 @@ export interface Suggestion {
 
 const str = (v: unknown, max: number): string => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 
+/** Saves one suggestion to the review list (<shared>/review/<id>.json); used by "Suggest a change" and "Request a change". */
+export async function saveSuggestion(shared: string, user: string, b: Record<string, unknown>): Promise<Suggestion> {
+  const text = str(b.text, 4000);
+  if (!text) throw badRequest('Write what should change.');
+  const cam = b.camera as { center?: unknown; zoom?: unknown } | undefined | null;
+  const camera =
+    cam && Array.isArray(cam.center) && cam.center.length === 2 && cam.center.every((v) => typeof v === 'number' && Number.isFinite(v)) && typeof cam.zoom === 'number'
+      ? { center: cam.center as [number, number], zoom: cam.zoom }
+      : null;
+  const id = `sug-${new Date().toISOString().slice(0, 10)}-${randomBytes(4).toString('hex')}`;
+  const s: Suggestion = {
+    id,
+    text,
+    by: user,
+    at: new Date().toISOString(),
+    aoiId: str(b.aoiId, 100) || null,
+    aoiName: str(b.aoiName, 200) || null,
+    variationId: str(b.variationId, 100) || null,
+    section: str(b.section, 40) || null,
+    camera,
+    link: str(b.link, 1000) || null,
+    reviewed: null,
+  };
+  const dir = join(shared, 'review');
+  await mkdir(dir, { recursive: true });
+  await writeJsonAtomic(join(dir, `${id}.json`), s);
+  return s;
+}
+
 async function folderSize(dir: string): Promise<{ files: number; bytes: number }> {
   let files = 0;
   let bytes = 0;
@@ -289,33 +318,7 @@ export function registerTeamRoutes(app: FastifyInstance, opts: { shared: string;
     return { suggestions: out };
   });
 
-  app.post<{ Body: Record<string, unknown> }>('/api/suggestions', async (req) => {
-    const b = req.body ?? {};
-    const text = str(b.text, 4000);
-    if (!text) throw badRequest('Write what should change.');
-    const cam = b.camera as { center?: unknown; zoom?: unknown } | undefined;
-    const camera =
-      cam && Array.isArray(cam.center) && cam.center.length === 2 && cam.center.every((v) => typeof v === 'number' && Number.isFinite(v)) && typeof cam.zoom === 'number'
-        ? { center: cam.center as [number, number], zoom: cam.zoom }
-        : null;
-    const id = `sug-${new Date().toISOString().slice(0, 10)}-${randomBytes(4).toString('hex')}`;
-    const s: Suggestion = {
-      id,
-      text,
-      by: opts.user,
-      at: new Date().toISOString(),
-      aoiId: str(b.aoiId, 100) || null,
-      aoiName: str(b.aoiName, 200) || null,
-      variationId: str(b.variationId, 100) || null,
-      section: str(b.section, 40) || null,
-      camera,
-      link: str(b.link, 1000) || null,
-      reviewed: null,
-    };
-    await mkdir(reviewDir, { recursive: true });
-    await writeJsonAtomic(suggestionFile(id), s);
-    return s;
-  });
+  app.post<{ Body: Record<string, unknown> }>('/api/suggestions', async (req) => saveSuggestion(opts.shared, opts.user, req.body ?? {}));
 
   app.post<{ Params: { sid: string }; Body: { reviewed?: unknown } }>('/api/suggestions/:sid/reviewed', async (req) => {
     const file = suggestionFile(req.params.sid);

@@ -1,4 +1,4 @@
-// "Copy link to this AOI", the "Suggest a change" box, and on the All AOIs tab under More: the review list of
+// "Copy link to this AOI", the "Request a change" box, and on the All AOIs tab under More: the review list of
 // suggestions (the owner ticks them off) and "Back up now". All saved in the shared folder (server: teamRoutes.ts).
 import { useEffect, useState, type ReactElement } from 'react';
 import { create } from 'zustand';
@@ -8,6 +8,8 @@ import { dwellingActions } from '../dwellings/dwellingActions';
 import type { AoiSection } from '../dwellings/dwellingState';
 import { focusOf, useStore } from '../state/store';
 import { currentState, stateHash } from '../state/states';
+import { resolveLayer } from '../state/view';
+import { cameraNow } from '../map/cameraNow';
 import { Icon } from '../ui/icons';
 
 // ---- links ---------------------------------------------------------------------------------------
@@ -79,57 +81,100 @@ export function CopyAoiLink(): ReactElement | null {
   );
 }
 
-// ---- suggest a change ------------------------------------------------------------------------------
+// ---- request a change ------------------------------------------------------------------------------
+// "Request a change" (owner, 3 Dec 2026; was "Suggest a change"): one file per request beside the shared store for the
+// owner's laptop to pick up (docs/dev/change-requests.md), and a line on the review list as before.
+
+/** Plain words for where the person is: the open AOI and its section, or the map. */
+export function whereNow(): string {
+  const s = useStore.getState();
+  const o = s.openAoi;
+  if (!o) return '';
+  const name = s.aois?.find((a) => a.id === o.id)?.name ?? o.id;
+  const section = focusOf(o);
+  return section ? `${name}, ${section}` : name;
+}
+
+/** What the person is looking at: map centre and zoom, the layers shown, the open AOI and section, the state. */
+export function lookingAt(): Record<string, unknown> {
+  const s = useStore.getState();
+  const o = s.openAoi;
+  const layers = s.catalog ? s.catalog.layers.filter((l) => resolveLayer(l, s.view).shown).map((l) => l.name) : [];
+  const camera = cameraNow() ?? s.view.camera ?? null;
+  return {
+    center: camera?.center ?? null,
+    zoom: camera?.zoom ?? null,
+    layers: layers.slice(0, 80),
+    aoiId: o?.id ?? null,
+    aoiName: s.aois?.find((a) => a.id === o?.id)?.name ?? null,
+    variationId: o?.variationId ?? null,
+    section: focusOf(o) ?? null,
+    state: currentState().id,
+    link: o ? aoiLink(o.id, o.variationId, focusOf(o)) : window.location.href,
+  };
+}
+
+export const MAX_REQUEST = 4000;
+
 export function SuggestBox(): ReactElement {
   const [open, setOpen] = useState(false);
   const [text, setText] = useState('');
-  const [state, setState] = useState<string | null>(null);
+  const [where, setWhere] = useState('');
+  const [attach, setAttach] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [state, setState] = useState<{ ok: boolean; text: string } | null>(null);
+  const show = (): void => {
+    setWhere(whereNow());
+    setState(null);
+    setOpen(true);
+  };
   const send = async (): Promise<void> => {
-    const s = useStore.getState();
-    const o = s.openAoi;
+    setBusy(true);
     try {
-      await api('/api/suggestions', {
-        method: 'POST',
-        body: {
-          text,
-          aoiId: o?.id ?? null,
-          aoiName: s.aois?.find((a) => a.id === o?.id)?.name ?? null,
-          variationId: o?.variationId ?? null,
-          section: focusOf(o) ?? null,
-          camera: s.view.camera ?? null,
-          link: o ? aoiLink(o.id, o.variationId, focusOf(o)) : window.location.origin,
-        },
-      });
+      await api('/api/change-requests', { method: 'POST', body: { text, where, attach, ...(attach ? { context: lookingAt() } : {}) } });
       setText('');
-      setState('Thank you: saved to the review list.');
+      setState({ ok: true, text: 'Sent — the owner will review it.' });
       setTimeout(() => {
         setState(null);
         setOpen(false);
-      }, 2500);
+      }, 3000);
     } catch (error) {
-      setState(errorText(error));
+      setState({ ok: false, text: errorText(error) });
+    } finally {
+      setBusy(false);
     }
   };
   if (!open) {
     return (
-      <button className="suggest__open" onClick={() => setOpen(true)} title="Tell the team what should change in the app; it goes to a review list">
+      <button className="suggest__open" onClick={show} title="Ask for a change to the app; the owner gets it and reviews it">
         <Icon name="pencil" size={16} />
-        Suggest a change
+        Request a change
       </button>
     );
   }
+  const stop = (e: { stopPropagation: () => void }): void => e.stopPropagation();
   return (
-    <div className="suggest card" role="dialog" aria-label="Suggest a change">
-      <textarea className="input" rows={4} autoFocus value={text} maxLength={4000} placeholder="What should change? (the AOI, section and map position are saved with it)" onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.stopPropagation()} />
+    <div className="suggest card" role="dialog" aria-label="Request a change">
+      <label className="field">
+        <span className="field__label">What would you like changed?</span>
+        <textarea className="input" rows={4} autoFocus value={text} maxLength={MAX_REQUEST} required onChange={(e) => setText(e.target.value)} onKeyDown={stop} />
+      </label>
+      <label className="field">
+        <span className="field__label">Where (optional): which AOI, section or layer</span>
+        <input className="input" value={where} maxLength={500} onChange={(e) => setWhere(e.target.value)} onKeyDown={stop} />
+      </label>
+      <label className="editor__check">
+        <input type="checkbox" className="checkbox" checked={attach} onChange={(e) => setAttach(e.target.checked)} /> Attach what I'm looking at (map position, layers shown, open AOI)
+      </label>
       <div className="suggest__actions">
-        <button className="button button--primary" disabled={!text.trim()} onClick={() => void send()}>
-          Send
+        <button className="button button--primary" disabled={!text.trim() || busy} onClick={() => void send()}>
+          {busy ? 'Sending…' : 'Send'}
         </button>
         <button className="button" onClick={() => setOpen(false)}>
-          Cancel
+          {state?.ok ? 'Close' : 'Cancel'}
         </button>
       </div>
-      {state && <p className="field__hint">{state}</p>}
+      {state && <p className={state.ok ? 'field__hint' : 'notice notice--warning'} role="status">{state.text}</p>}
     </div>
   );
 }

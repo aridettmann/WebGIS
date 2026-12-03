@@ -28,6 +28,11 @@ export interface Config {
   referenceDir?: string;
   /** 150 m wind roses built by tools/download_barra_wind.ts --build (default <data>/index/wind-roses.json). */
   windRosesPath?: string;
+  /**
+   * "Request a change" files (docs/dev/change-requests.md). Default: "Change requests" beside the shared store, or
+   * <localDataDir>/change-requests when no shared folder is in use.
+   */
+  changeRequestsDir?: string;
   /** Where raw answers of outside services are kept (default: <sharedDataDir>/../cache). */
   cacheDir?: string;
   /**
@@ -109,6 +114,7 @@ export function loadConfig(path = resolve(repoRoot, 'webgis.config.json')): Conf
     faunaIndexPath: optional(raw.faunaIndexPath),
     ...(raw.referenceDir ? { referenceDir: fromRoot(raw.referenceDir) } : {}),
     ...(raw.cacheDir ? { cacheDir: fromRoot(raw.cacheDir) } : {}),
+    ...(raw.changeRequestsDir ? { changeRequestsDir: fromRoot(raw.changeRequestsDir) } : {}),
     ...(raw.windRosesPath ? { windRosesPath: fromRoot(raw.windRosesPath) } : {}),
     outside: { globalWindAtlas: raw.outside?.globalWindAtlas === true },
     ...(raw.installedPath ? { installedPath: fromRoot(raw.installedPath) } : {}),

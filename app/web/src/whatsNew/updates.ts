@@ -12,6 +12,7 @@ import type { Update } from './entries';
 
 export const UPDATES: readonly Update[] = [
   // ---- 3 December 2026 ----
+  { date: '2026-12-03', title: '"Request a change" (bottom right of the map) sends your request straight to the owner', details: "Say what you would like changed and, if you like, where. Tick \"Attach what I'm looking at\" to include the map position, the layers shown and the open AOI. The owner reviews every request before anything changes." },
   { date: '2026-12-03', title: "Setting up Web GIS is simpler: one setup window, no black windows, a new icon, and it's in the Start menu — type 'webgis'" },
   { date: '2026-12-03', section: 'Dwellings', title: 'Dwelling checks from everyone now merge instead of overwriting each other', details: "Other people's checks on the AOI you have open appear within about 20 seconds." },
   { date: '2026-12-03', title: 'Queensland: choose a state when the app opens', details: 'The first page asks which state to look at. Queensland starts with a home map of transmission lines and data centres; AOIs for Queensland are coming. Switch at any time with "State" at the top of the map; Victoria works as before.' },

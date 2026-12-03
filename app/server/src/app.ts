@@ -15,6 +15,7 @@ import { FaunaIndex, registerFaunaRoutes } from './faunaIndex.ts';
 import { registerRunwayRoutes } from './runwayRoutes.ts';
 import { registerSavedViewRoutes } from './savedViews.ts';
 import { registerTeamRoutes } from './teamRoutes.ts';
+import { registerChangeRequestRoutes } from './changeRequests.ts';
 import { DwellingIndex } from './dwellingIndex.ts';
 import { LandRulesIndex } from './landRulesIndex.ts';
 import type { ReferenceSources } from './referenceSources.ts';
@@ -135,6 +136,7 @@ export async function buildApp(config: Config, user?: string, options: { referen
   registerFaunaRoutes(app, faunaIndex);
   registerSavedViewRoutes(app, { shared: config.sharedDataDir, user: who });
   registerTeamRoutes(app, { shared: config.sharedDataDir, user: who });
+  registerChangeRequestRoutes(app, config, who);
   const landowners = registerLandownerRoutes(app, {
     addresses: addressIndex,
     shared: config.sharedDataDir,

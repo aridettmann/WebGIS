@@ -143,6 +143,7 @@ import { categoryFilter, type Highlight } from './layerSpecs';
 import { KEY_EXPR } from '../legend/communities';
 import { registerMapCapture } from '../slides/slides';
 import { captureMapPicture } from '../slides/capture';
+import { registerCameraReader } from './cameraNow';
 
 /** Upper bound on per-feature colours kept for one layer (each becomes a match branch). */
 const PALETTE_LIMIT = 4000;
@@ -350,6 +351,7 @@ export class MapController {
 
   destroy(): void {
     this.unsubscribe();
+    registerCameraReader(null);
     cancelAnimationFrame(this.syncFrame);
     cancelAnimationFrame(this.sketchFrame);
     cancelAnimationFrame(this.dwellingFrame);
@@ -454,6 +456,10 @@ export class MapController {
     });
     // Slides: "Add this view" takes the map's picture (slides/capture.ts: up to 3200 px wide with title, legend, scale
     // bar, north arrow and the preliminary line; null when the map could not be read).
+    registerCameraReader(() => {
+      const c = map.getCenter();
+      return { center: [+c.lng.toFixed(6), +c.lat.toFixed(6)], zoom: +map.getZoom().toFixed(2) };
+    });
     registerMapCapture((info) => captureMapPicture(map, info, this.underPanel(), { add: () => this.captureImagery(true), remove: () => this.captureImagery(false) }));
     // ?perf=1 / ?perf=layers: the map is reachable from the console for checks (queryRenderedFeatures).
     if (PERF) (window as unknown as { __webgisMap?: MapLibreMap }).__webgisMap = map;
