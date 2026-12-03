@@ -5204,7 +5204,7 @@
           "sql": "SELECT feature_name AS name, CAST(capacity_kv AS INTEGER) AS capacitykv, feature_subtype AS class, status, state, feature_type AS featuretyp, feature_source_date AS source_date, geom FROM {table}",
           "catalog": {
             "attribution": "Geoscience Australia, Electricity Infrastructure (Power Lines), © Commonwealth of Australia (Geoscience Australia) 2026, CC BY 4.0",
-            "notes": "13 voltage colours as in Victoria. Geoscience Australia's national Electricity Infrastructure service (copy of 3 Dec 2026), clipped to Queensland plus border regions. The copy holds 1,885 of the 3,147 lines the service reported (paging stopped early): some lines may be missing.",
+            "notes": "13 voltage colours as in Victoria. Geoscience Australia's national Electricity Infrastructure service (copy of 3 Dec 2026), cut at Queensland's border. All 3,147 lines of the service were downloaded (the first copy, 1,885 lines, was redone at 18:03).",
             "identify": [
               {
                 "field": "name",

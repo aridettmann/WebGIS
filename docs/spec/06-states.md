@@ -62,13 +62,14 @@ AOIs. Details: `docs/architecture.md`, "Projections: each AOI's own MGA zone".
 
 Built on the home PC from `E:\WebGIS-data\downloads\{qld,national,buildings}` (each folder's `source.json` names the
 publisher, licence, service URL and SHA-256; only folders with `"status": "done"` are used). Layers keep Victoria's group
-tree (plus Pipelines and Flooding); everything is clipped to Queensland's box (so border strips of NSW and the NT show
-too). Personal fields are never in the tiles: no owners or holders, native title claim and applicant names left out
+tree (plus Pipelines and Flooding). Everything is cut at Queensland's real land border (ABS ASGS 2021 STE, state code 3;
+`clip_polygon` in the block, `tools/state_clip.py`; the box stays as a fast prefilter; points outside are dropped,
+lines and polygons cut; coast and sea kept), and a yellow State border line is drawn on top. The border rebuild writes
+new tile files (`file_suffix` "-border"); the earlier box-clipped files stay in the tiles folder until removed. Personal fields are never in the tiles: no owners or holders, native title claim and applicant names left out
 (Tribunal numbers kept), WildNet localities (some are street addresses) left out. Preliminary prospecting information
 only.
 
-- Grid: Geoscience Australia power lines (replaces the laptop's older national file; the copy holds 1,885 of the 3,147
-  lines the service reported, so some lines are missing), substations, major power stations; petroleum pipeline
+- Grid: Geoscience Australia power lines (replaces the laptop's older national file; all 3,147 lines), substations, major power stations; petroleum pipeline
   licences; AEMO 2024 ISP REZs and the North Queensland renewable energy investigation areas.
 - Airports (areas, landing grounds, runways and taxiways, helipads) and BoM weather radar sites.
 - Heritage register, Aboriginal cultural heritage parties and bodies, native title determinations, claims and ILUAs.

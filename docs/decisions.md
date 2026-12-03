@@ -975,7 +975,6 @@ reference reads that block the server briefly, 3D turbines' shapes (1.1 s for 12
   layers start at higher zooms (cadastre and footprints 13, regional ecosystems and regulated vegetation 9).
 - **Glossary:** records for the state's own layers come from `source.json` (publisher, licence, service URL, counts,
   SHA-256, removed fields, copy date).
-- **Known gaps:** GA power lines copy is partial (1,885 of 3,147 lines reported by the service); MSES and Qld
-  wetlands downloads were still running; no Key Biodiversity Areas, ACMA sites or AEMO 2026 REZs (need the owner in a
+- **Known gaps:** no Key Biodiversity Areas, ACMA sites or AEMO 2026 REZs (need the owner in a
   browser); data centres (RenewMap) only on the work laptop; no statewide 1% AEP flood extent exists.
   Preliminary prospecting information only.
