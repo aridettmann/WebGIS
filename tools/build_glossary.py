@@ -704,6 +704,7 @@ def download_record(layer, entry, cfg, state_name, group_path, built=None):
     removed = sorted({r for _, _, f in files for r in f.get("removed_fields", [])})
     obtained_day = day(meta.get("date"))
     national = meta.get("state") == "national"
+    derived = "(derived)" in (meta.get("dataset") or "") and bool(meta.get("notes"))
     rec = {
         "id": lid, "name": layer.get("name"), "group": group_path(layer.get("group")) or "Other",
         "what": cat.get("what") or (layer.get("name", "") + (". " + cat["notes"] if cat.get("notes") else "")),
@@ -715,8 +716,9 @@ def download_record(layer, entry, cfg, state_name, group_path, built=None):
         "crs": "EPSG:4326",
         "publisher": meta.get("publisher") or NR,
         "dataset": "; ".join(names) or meta.get("dataset") or NR,
-        "obtained": ("downloaded from " + ", ".join(urls) + " (the publisher's ArcGIS REST service, saved as GeoPackage"
-                     + (f"; personal fields removed: {', '.join(removed)}" if removed else "") + ")") if urls else NR,
+        "obtained": (("made from a download: " + meta["notes"]) if derived else
+                     ("downloaded from " + ", ".join(urls)
+                      + (f" (personal fields removed: {', '.join(removed)})" if removed else "")) if urls else NR),
         "obtainedDate": obtained_day,
         "sourceFile": "; ".join(tilde(p) for p, _, _ in files),
         "sourceFileDate": obtained_day,
@@ -724,9 +726,11 @@ def download_record(layer, entry, cfg, state_name, group_path, built=None):
         "dataDateFrom": "our copy of the publisher's live service, taken that day" if obtained_day else None,
         "newestInData": None,
         "builtDate": (built or {}).get(lid),
-        "nature": "official",
-        "rely": ("Official published data, copied on the date shown; check the publisher's current version before "
-                 "relying on it. Preliminary prospecting information only."),
+        "nature": "derived" if derived else "official",
+        "rely": (("Made by this project from the publisher's data (see how it was obtained); check against the source "
+                  "and the ground. Preliminary prospecting information only.") if derived else
+                 ("Official published data, copied on the date shown; check the publisher's current version before "
+                  "relying on it. Preliminary prospecting information only.")),
         "landRules": [], "sections": [],
         "display": "built" if layer.get("built") else "not built in this app yet",
         "updates": "No",
