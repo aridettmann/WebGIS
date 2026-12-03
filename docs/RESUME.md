@@ -16,6 +16,13 @@ Section details: `docs/aoi-model.md` ("… (as built)" chapters); layers and the
   `web-gis-data\coworker-install-folder.txt`; only changed files; "Already up to date" otherwise. Guide:
   `docs/dev/coworker-setup.md`. Tested end to end on port 8802 from a scratch synced path (no Node on PATH).
 
+## Queensland home map (3 Dec 2026, home PC, branch `states-qld`)
+- About 58 Queensland layers in `states.qld` of `tools/tiles.config.json`, built on the home PC from
+  `E:\WebGIS-data\downloads` with the pyogrio engine (`tools/tiles_pyogrio.py`; settings in the untracked
+  `tools/tiles.config.local.json`). Catalogue and glossary in `catalog/qld/`. List and gaps: `docs/spec/06-states.md`,
+  "Queensland v2"; decision record: `docs/decisions.md`, 3 Dec "Queensland home map grown". Home map only: no
+  Queensland AOIs until the per-AOI MGA zone work (branch `states-mga`) is merged.
+
 ## State of every part
 
 "Live" means running on the owner's copy (8800). Group C and the group-box correction went live at 15:53 on 21 Nov
