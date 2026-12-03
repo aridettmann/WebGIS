@@ -7675,6 +7675,120 @@
           }
         },
         {
+          "id": "qld-birds-bats-concern",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/wildnet-species-records-2026-12-03/400-wildnet-wildlife-records.gpkg",
+            "layer": "wildnet_wildlife_records"
+          },
+          "sql": "SELECT CASE WHEN order_ = 'Chiroptera' THEN 'Bat' ELSE 'Bird' END AS kind, sci_name, com_name, nca, epbc, CAST(strftime('%Y', start_date / 1000, 'unixepoch') AS INTEGER) AS year, locn_prec AS precision_m, geom FROM {table} WHERE (class = 'Aves' OR order_ = 'Chiroptera') AND (nca IN ('E', 'V', 'CR', 'NT', 'EX', 'PE') OR epbc IS NOT NULL)",
+          "geometry_type": "POINT",
+          "minzoom": 6,
+          "maxzoom": 14,
+          "catalog": {
+            "name": "Bird and bat records of conservation concern (WildNet)",
+            "group": "constraints-environmental-bird-and-bat-sightings-non-brolga",
+            "kind": "circle",
+            "defaultVisible": false,
+            "defaultOpacity": 1.0,
+            "style": {
+              "color": "#f59e0b",
+              "outline": "#78350f",
+              "outlineWidth": 0.8,
+              "radius": 4,
+              "categories": {
+                "field": "kind",
+                "values": [
+                  {
+                    "value": "Bird",
+                    "label": "Bird",
+                    "color": "#f59e0b"
+                  },
+                  {
+                    "value": "Bat",
+                    "label": "Bat",
+                    "color": "#7c3aed"
+                  }
+                ]
+              }
+            },
+            "identify": [
+              {
+                "field": "com_name",
+                "label": "Species"
+              },
+              {
+                "field": "sci_name",
+                "label": "Scientific name"
+              },
+              {
+                "field": "nca",
+                "label": "Qld status (NCA)"
+              },
+              {
+                "field": "epbc",
+                "label": "EPBC status"
+              },
+              {
+                "field": "year",
+                "label": "Year"
+              },
+              {
+                "field": "precision_m",
+                "label": "Precision (m)"
+              }
+            ],
+            "attribution": "WildNet wildlife records, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+            "notes": "Birds and bats listed under the Nature Conservation Act (extinct in the wild, critically endangered, endangered, vulnerable, near threatened) or the EPBC Act. WildNet wildlife records (Queensland Government). The locality text (some are street addresses) is left out, and data-source and project names were removed at download. Positions are only as good as the stated precision.",
+            "order": 1,
+            "colorSource": "new"
+          }
+        },
+        {
+          "id": "qld-brolga-records",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/wildnet-species-records-2026-12-03/400-wildnet-wildlife-records.gpkg",
+            "layer": "wildnet_wildlife_records"
+          },
+          "sql": "SELECT sci_name, com_name, nca, epbc, CAST(strftime('%Y', start_date / 1000, 'unixepoch') AS INTEGER) AS year, locn_prec AS precision_m, geom FROM {table} WHERE sci_name LIKE 'Antigone rubicunda%' OR sci_name LIKE 'Grus rubicunda%'",
+          "geometry_type": "POINT",
+          "minzoom": 5,
+          "maxzoom": 14,
+          "catalog": {
+            "name": "Brolga records (WildNet)",
+            "group": "constraints-environmental-bird-and-bat-sightings-brolga-sighting",
+            "kind": "circle",
+            "defaultVisible": false,
+            "defaultOpacity": 1.0,
+            "style": {
+              "color": "#ef4444",
+              "outline": "#ffffff",
+              "outlineWidth": 1,
+              "radius": 4,
+              "halo": true
+            },
+            "identify": [
+              {
+                "field": "com_name",
+                "label": "Species"
+              },
+              {
+                "field": "year",
+                "label": "Year"
+              },
+              {
+                "field": "precision_m",
+                "label": "Precision (m)"
+              }
+            ],
+            "attribution": "WildNet wildlife records, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+            "notes": "Brolga sightings (Antigone rubicunda). Brolga is not threatened in Queensland; Victoria's brolga guidelines do not apply here. WildNet wildlife records (Queensland Government). The locality text (some are street addresses) is left out, and data-source and project names were removed at download. Positions are only as good as the stated precision.",
+            "order": 1,
+            "colorSource": "new"
+          }
+        },
+        {
           "id": "qld-building-points",
           "source": {
             "root": "derived",

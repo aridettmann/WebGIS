@@ -959,3 +959,23 @@ reference reads that block the server briefly, 3D turbines' shapes (1.1 s for 12
 - **How it works:** `@webgis/geometry/crs` chooses the zone and holds the "working projection"; `@webgis/geometry/mga` has the proj4 definitions for 7854, 7855 and 7856. The layout builder, available land, dwellings, turbines, runways and everything built on them use the working projection instead of a fixed zone 55 (its default is 7855). The server runs every `/api/aois/:id…` request in that AOI's zone (`app/server/src/aoiCrs.ts`, so two AOIs in different zones can be answered at the same time); the terrain grid and runway routes take `?crs=` from the browser. The browser follows the open AOI (`app/web/src/aoi/aoiProjection.ts`) and tells its workers with every message (`app/web/src/projection.ts`). AOI files carry `state` and `crs`. Export CSV eastings/northings use the zone of the AOI's middle as before, now including 56.
 - **Not changed:** Victoria's numbers (all tests the same; requests from a Victorian AOI are byte-for-byte as before). The Python tools (land index `area_ha`, AOI migration, Vicmap downloads) stay in EPSG:7855: they are Victorian only. AOIs still cannot be made outside Victoria, and the layout, dwelling, turbine, grid and wetland checks still only take points inside a box around Victoria; those open with the first Queensland/NSW AOIs.
 - Tests: `app/geometry/test/crs.test.ts` (zone at 138, 144, 150 and 156°E; distances and areas in zones 54 and 56 against the ellipsoid; Victoria unchanged), `app/server/test/aoiCrs.test.ts` (crs stored, returned and used for the saved area; an AOI without crs is 7855; two zones at once; AOI files), `app/server/test/terrain.test.ts` (`?crs=`), `app/web/src/test/aoiProjection.test.ts`. Preliminary prospecting information only.
+## 2026-12-03 — Queensland home map grown to the Victorian categories (home PC)
+
+- Owner, through the home-PC handoff (`HANDOFF-NSW-QLD.md`, transfer a18df509): grow Queensland's home map to Victoria's
+  categories from the data already downloaded on the home PC (`E:\WebGIS-data\downloads`, each folder with a
+  `source.json`). Branch `states-qld` from `home-screen`; NSW and the per-AOI MGA zones are separate branches.
+- **Layers:** state-only entries in `states.qld` of `tools/tiles.config.json` (list in `docs/spec/06-states.md`,
+  "Queensland v2"). Same group tree as Victoria, plus Infrastructure / Pipelines and Constraints / Flooding.
+- **No personal data in tiles:** owner and holder fields were removed at download; native title claim and applicant
+  names are left out (Tribunal numbers kept); WildNet localities (some are street addresses) are left out; the
+  cadastre has lot on plan, tenure and area only.
+- **Tile engine on the home PC:** its QGIS 3.32 has GDAL 3.7, which cannot write PMTiles. Rather than install other
+  software, `tools/tiles_pyogrio.py` writes the same PMTiles with the GDAL 3.12 inside the pyogrio package
+  (`"engine": "pyogrio"` in the untracked `tools/tiles.config.local.json`). It does not build low-zoom bands, so big
+  layers start at higher zooms (cadastre and footprints 13, regional ecosystems and regulated vegetation 9).
+- **Glossary:** records for the state's own layers come from `source.json` (publisher, licence, service URL, counts,
+  SHA-256, removed fields, copy date).
+- **Known gaps:** GA power lines copy is partial (1,885 of 3,147 lines reported by the service); MSES and Qld
+  wetlands downloads were still running; no Key Biodiversity Areas, ACMA sites or AEMO 2026 REZs (need the owner in a
+  browser); data centres (RenewMap) only on the work laptop; no statewide 1% AEP flood extent exists.
+  Preliminary prospecting information only.

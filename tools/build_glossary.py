@@ -670,7 +670,7 @@ def state_glossary(vic, catalog, state_name, built=None):
         rec["landRules"] = []
         rec["sections"] = []
         rec["builtDate"] = (built or {}).get(layer["id"], rec.get("builtDate"))
-        rec["display"] = "built" if layer.get("built") else rec.get("display")
+        rec["display"] = "built" if layer.get("built") else "not built on this computer yet"
         if rec.get("rely"):
             rec["rely"] = rec["rely"].replace(" Used for the transmission rule and Grid.", "")
         records.append(rec)
