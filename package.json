@@ -1,0 +1,22 @@
+{
+  "name": "web-gis",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "app/geometry",
+    "app/web",
+    "app/server"
+  ],
+  "scripts": {
+    "dev": "node app/dev.ts",
+    "build": "npm run build --workspace app/web",
+    "start": "npm start --workspace app/server",
+    "test": "vitest run",
+    "typecheck": "npm run typecheck --workspaces"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  }
+}

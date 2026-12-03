@@ -1,0 +1,17 @@
+{
+  "port": 8800,
+  "host": "127.0.0.1",
+  "tilesDir": "../web-gis-data/tiles",
+  "catalogPath": "catalog/layers.json",
+  "webDistDir": "app/web/dist",
+  "sharedDataDir": "../web-gis-data/shared-store",
+  "localDataDir": "../web-gis-data/local",
+  "landIndexPath": "../web-gis-data/index/land.sqlite",
+  "dwellingIndexPath": "../web-gis-data/index/dwellings.sqlite",
+  "landRulesIndexPath": "../web-gis-data/index/land-rules.sqlite",
+  "addressIndexPath": "../web-gis-data/index/addresses.sqlite",
+  "outside": {
+    "globalWindAtlas": false
+  },
+  "faunaIndexPath": "../web-gis-data/index/fauna.sqlite"
+}

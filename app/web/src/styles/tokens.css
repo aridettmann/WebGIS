@@ -1,0 +1,44 @@
+/* Design tokens: the single source for spacing, colour, type and depth. 8 px grid. */
+:root {
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-md: 13px;
+  --text-lg: 15px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --radius-sm: 6px;
+  --radius: 10px;
+
+  --surface: #ffffff;
+  --surface-muted: #eef3f2;
+  /* The side panel's tint; the section in front sits on a white card on it. */
+  --panel-bg: #eef3f2;
+  --hover: #eff2f6;
+  --pressed: #e4e9f0;
+  --border: #e2e6eb;
+  --text: #1d2733;
+  --text-muted: #4d5a68;
+  --text-faint: #8b95a3;
+
+  /* Deep teal: sits well beside satellite greens; white on it 6.3:1, it on white 6.3:1 (WCAG AA). */
+  --accent: #0b6e69;
+  --accent-hover: #095753;
+  --accent-soft: #e0efed;
+  --accent-deep: #0a4a47;
+  --warning: #b45309;
+  --problem: #c0262d;
+  --on-accent: #ffffff;
+
+  --shadow: 0 1px 2px rgb(16 24 40 / 6%), 0 4px 14px rgb(16 24 40 / 10%);
+  --shadow-raised: 0 10px 32px rgb(16 24 40 / 20%);
+
+  --panel-width: 320px;
+  --edge: var(--space-3);
+}

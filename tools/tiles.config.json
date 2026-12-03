@@ -1,0 +1,5186 @@
+{
+  "settings": {
+    "gdal_bin": "C:\\Program Files\\QGIS 3.44.10\\bin",
+    "gdal_data": "C:\\Program Files\\QGIS 3.44.10\\apps\\gdal\\share\\gdal",
+    "proj_data": "C:\\Program Files\\QGIS 3.44.10\\share\\proj",
+    "out_dir": "C:\\Users\\ari.dettmann_bec\\code\\web-gis-data\\tiles",
+    "work_dir": "C:\\Users\\ari.dettmann_bec\\code\\web-gis-data\\work",
+    "keep_work": false,
+    "default_max_tile_bytes": 500000,
+    "roots": {
+      "local": "C:\\Users\\ari.dettmann_bec\\OneDrive - ACCIONA S.A\\Documents\\Wind Farm Prospecting\\01 Projects\\16 Local Web Prospecting Workbench\\04 Data and outputs\\Local_GIS_Workspace_2026-10-21_v6\\Local data",
+      "layers": "C:\\Users\\ari.dettmann_bec\\OneDrive - ACCIONA S.A\\Documents\\1 Prospecting\\Layers",
+      "package": "C:\\Users\\ari.dettmann_bec\\OneDrive - ACCIONA S.A\\Documents\\Wind Farm Prospecting\\01 Projects\\16 Local Web Prospecting Workbench\\04 Data and outputs\\Web_Data_Package_2026-10-20_v1\\data",
+      "downloads": "C:\\Users\\ari.dettmann_bec\\code\\web-gis-data\\downloads",
+      "derived": "C:\\Users\\ari.dettmann_bec\\code\\web-gis-data\\derived",
+      "projects": "C:\\Users\\ari.dettmann_bec\\OneDrive - ACCIONA S.A\\Documents\\Wind Farm Prospecting\\01 Projects"
+    }
+  },
+  "groups": [
+    {
+      "id": "aois",
+      "name": "AOI's",
+      "parent": null,
+      "order": 1
+    },
+    {
+      "id": "buildings",
+      "name": "Buildings",
+      "parent": null,
+      "order": 2
+    },
+    {
+      "id": "constraints",
+      "name": "Constraints",
+      "parent": null,
+      "order": 3
+    },
+    {
+      "id": "infrastructure",
+      "name": "Infrastructure",
+      "parent": null,
+      "order": 4
+    },
+    {
+      "id": "wind-maps",
+      "name": "Wind Maps",
+      "parent": null,
+      "order": 5
+    },
+    {
+      "id": "planning",
+      "name": "Planning",
+      "parent": null,
+      "order": 6
+    },
+    {
+      "id": "other",
+      "name": "Other",
+      "parent": null,
+      "order": 7
+    },
+    {
+      "id": "local-files",
+      "name": "Local files",
+      "parent": null,
+      "order": 8
+    },
+    {
+      "id": "buildings-other",
+      "name": "Other",
+      "parent": "buildings",
+      "order": 1
+    },
+    {
+      "id": "constraints-airports",
+      "name": "Airports",
+      "parent": "constraints",
+      "order": 1
+    },
+    {
+      "id": "constraints-telecommunications",
+      "name": "Telecommunications",
+      "parent": "constraints",
+      "order": 2
+    },
+    {
+      "id": "constraints-cultural-heritage",
+      "name": "Cultural heritage",
+      "parent": "constraints",
+      "order": 3
+    },
+    {
+      "id": "constraints-environmental",
+      "name": "Environmental",
+      "parent": "constraints",
+      "order": 4
+    },
+    {
+      "id": "constraints-other",
+      "name": "Other",
+      "parent": "constraints",
+      "order": 5
+    },
+    {
+      "id": "constraints-environmental-bird-and-bat-sightings",
+      "name": "Bird and Bat Sightings",
+      "parent": "constraints-environmental",
+      "order": 1
+    },
+    {
+      "id": "constraints-environmental-wetlands",
+      "name": "Wetlands",
+      "parent": "constraints-environmental",
+      "order": 2
+    },
+    {
+      "id": "constraints-environmental-other-brolga-constraints",
+      "name": "Other Brolga Constraints",
+      "parent": "constraints-environmental-bird-and-bat-sightings-brolga",
+      "order": 3
+    },
+    {
+      "id": "constraints-environmental-bird-and-bat-sightings-non-brolga",
+      "name": "Non Brolga",
+      "parent": "constraints-environmental-bird-and-bat-sightings",
+      "order": 1
+    },
+    {
+      "id": "constraints-environmental-bird-and-bat-sightings-brolga",
+      "name": "Brolga",
+      "parent": "constraints-environmental-bird-and-bat-sightings",
+      "order": 2
+    },
+    {
+      "id": "constraints-environmental-bird-and-bat-sightings-brolga-breeding",
+      "name": "Brolga Breeding",
+      "parent": "constraints-environmental-bird-and-bat-sightings-brolga",
+      "order": 1
+    },
+    {
+      "id": "constraints-environmental-bird-and-bat-sightings-brolga-sighting",
+      "name": "Brolga sighting",
+      "parent": "constraints-environmental-bird-and-bat-sightings-brolga",
+      "order": 2
+    },
+    {
+      "id": "constraints-other-mining",
+      "name": "Mining",
+      "parent": "constraints-other",
+      "order": 1
+    },
+    {
+      "id": "constraints-other-other",
+      "name": "Other",
+      "parent": "constraints-other",
+      "order": 2
+    },
+    {
+      "id": "constraints-other-mining-licences",
+      "name": "Licences",
+      "parent": "constraints-other-mining",
+      "order": 1
+    },
+    {
+      "id": "infrastructure-substaions",
+      "name": "Substaions",
+      "parent": "infrastructure",
+      "order": 1
+    },
+    {
+      "id": "infrastructure-transmission-lines",
+      "name": "Transmission lines",
+      "parent": "infrastructure",
+      "order": 2
+    },
+    {
+      "id": "infrastructure-energy-generation",
+      "name": "Energy Generation",
+      "parent": "infrastructure",
+      "order": 3
+    },
+    {
+      "id": "infrastructure-data-centres",
+      "name": "Data Centres",
+      "parent": "infrastructure",
+      "order": 4
+    },
+    {
+      "id": "other-rez-s",
+      "name": "Rez's",
+      "parent": "other",
+      "order": 1
+    },
+    {
+      "id": "other-other",
+      "name": "Other",
+      "parent": "other",
+      "order": 2
+    },
+    {
+      "id": "other-other-wind-pioneers-sties",
+      "name": "Wind Pioneers Sties",
+      "parent": "other-other",
+      "order": 1
+    },
+    {
+      "id": "planning-usefull-planning",
+      "name": "Usefull Planning",
+      "parent": "planning",
+      "order": 1
+    },
+    {
+      "id": "planning-crown-land",
+      "name": "Crown land",
+      "parent": "planning",
+      "order": 2
+    },
+    {
+      "id": "planning-roads",
+      "name": "Roads",
+      "parent": "planning",
+      "order": 3
+    }
+  ],
+  "layers": [
+    {
+      "id": "properties",
+      "old_id": 548,
+      "source": {
+        "root": "downloads",
+        "path": "vicmap-property/vicmap-property.gpkg",
+        "layer": "properties"
+      },
+      "sql": "SELECT p.prop_pfi AS prop_pfi, p.prop_propnum AS prop_propnum, p.prop_lga_code AS prop_lga_code, p.prop_property_type AS prop_property_type, p.prop_multi_assessment AS prop_multi_assessment, p.prop_status AS prop_status, a.add_ezi_address AS add_ezi_address, a.add_locality_name AS add_locality_name, a.rez_names AS rez_names, a.nearest_existing_line_name AS nearest_existing_line_name, a.nearest_existing_line_capacity_kv AS nearest_existing_line_capacity_kv, ROUND(a.nearest_existing_line_distance_km, 2) AS nearest_line_km, ROUND(a.crown_overlap_percent, 1) AS crown_overlap_pct, ROUND(ST_Area(p.geom) / 10000.0, 2) AS area_ha, CASE WHEN (ST_Area(p.geom) / 10000.0) < 1 THEN -3 WHEN (ST_Area(p.geom) / 10000.0) < 4 THEN -2 WHEN (ST_Area(p.geom) / 10000.0) < 10 THEN -1 WHEN (ST_Area(p.geom) / 10000.0) < 15.848932 THEN 0 WHEN (ST_Area(p.geom) / 10000.0) < 25.118864 THEN 1 WHEN (ST_Area(p.geom) / 10000.0) < 39.810717 THEN 2 WHEN (ST_Area(p.geom) / 10000.0) < 63.095734 THEN 3 WHEN (ST_Area(p.geom) / 10000.0) < 100.000000 THEN 4 WHEN (ST_Area(p.geom) / 10000.0) < 158.489319 THEN 5 WHEN (ST_Area(p.geom) / 10000.0) < 251.188643 THEN 6 WHEN (ST_Area(p.geom) / 10000.0) < 398.107171 THEN 7 WHEN (ST_Area(p.geom) / 10000.0) < 630.957344 THEN 8 WHEN (ST_Area(p.geom) / 10000.0) < 1000.000000 THEN 9 WHEN (ST_Area(p.geom) / 10000.0) < 1584.893192 THEN 10 WHEN (ST_Area(p.geom) / 10000.0) < 2511.886432 THEN 11 WHEN (ST_Area(p.geom) / 10000.0) < 3981.071706 THEN 12 WHEN (ST_Area(p.geom) / 10000.0) < 6309.573445 THEN 13 WHEN (ST_Area(p.geom) / 10000.0) < 10000.000000 THEN 14 WHEN (ST_Area(p.geom) / 10000.0) < 15848.931925 THEN 15 WHEN (ST_Area(p.geom) / 10000.0) < 25118.864315 THEN 16 WHEN (ST_Area(p.geom) / 10000.0) < 39810.717055 THEN 17 WHEN (ST_Area(p.geom) / 10000.0) < 63095.734448 THEN 18 ELSE 19 END AS area_band, p.geom AS geom FROM {table} p LEFT JOIN interim_attrs a ON a.prop_pfi = p.prop_pfi",
+      "minzoom": 5,
+      "maxzoom": 14,
+      "bands": [
+        {
+          "name": "z5",
+          "minzoom": 5,
+          "maxzoom": 7,
+          "where": "area_ha >= 200",
+          "fields": [
+            "prop_pfi",
+            "area_ha",
+            "area_band"
+          ],
+          "simplify_m": 150
+        },
+        {
+          "name": "z8",
+          "minzoom": 8,
+          "maxzoom": 9,
+          "where": "area_ha >= 40",
+          "fields": [
+            "prop_pfi",
+            "area_ha",
+            "area_band"
+          ],
+          "simplify_m": 30
+        },
+        {
+          "name": "z10",
+          "minzoom": 10,
+          "maxzoom": 11,
+          "where": "area_ha >= 4",
+          "fields": [
+            "prop_pfi",
+            "prop_propnum",
+            "area_ha",
+            "area_band"
+          ],
+          "simplify_m": 5
+        }
+      ],
+      "notes": "Full all-sizes Vicmap Property build from tools/download_vicmap_property.py output (4,198,870 properties, downloaded 20 Nov 2026). Address, REZ, nearest line and crown overlap are joined by prop_pfi from the earlier 10 ha+ layer (table interim_attrs in the download GeoPackage), so they are filled only for properties that were in that layer. Built to zoom 14 with a 1 MB tile cap and feature ids (21 Nov 2026): inner Melbourne test window 97.1% of properties present at zoom 14 (was 44.7% at zoom 13 with the 500 KB cap); at zooms 12-13 the densest city tiles still drop features (74% at z13).",
+      "catalog": {
+        "name": "Property boundaries",
+        "group": null,
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#fc8868",
+          "outline": "#a70f15",
+          "outlineWidth": 0.6,
+          "categories": {
+            "field": "area_band",
+            "values": [
+              {
+                "value": -3,
+                "label": "< 1 ha",
+                "color": "#fffaf7",
+                "outline": "#fca98d"
+              },
+              {
+                "value": -2,
+                "label": "1–4 ha",
+                "color": "#fff8f4",
+                "outline": "#fca98d"
+              },
+              {
+                "value": -1,
+                "label": "4–10 ha",
+                "color": "#fff7f2",
+                "outline": "#fca98d"
+              },
+              {
+                "value": 0,
+                "label": "10–16 ha",
+                "color": "#fff5f0",
+                "outline": "#fca98d"
+              },
+              {
+                "value": 1,
+                "label": "16–25 ha",
+                "color": "#ffece4",
+                "outline": "#fc997a"
+              },
+              {
+                "value": 2,
+                "label": "25–40 ha",
+                "color": "#fee4d8",
+                "outline": "#fc8868"
+              },
+              {
+                "value": 3,
+                "label": "40–63 ha",
+                "color": "#fed8c7",
+                "outline": "#fb7858"
+              },
+              {
+                "value": 4,
+                "label": "63–100 ha",
+                "color": "#fdc9b4",
+                "outline": "#fa6849"
+              },
+              {
+                "value": 5,
+                "label": "100–158 ha",
+                "color": "#fcbaa0",
+                "outline": "#f6553c"
+              },
+              {
+                "value": 6,
+                "label": "158–251 ha",
+                "color": "#fca98d",
+                "outline": "#f14230"
+              },
+              {
+                "value": 7,
+                "label": "251–398 ha",
+                "color": "#fc997a",
+                "outline": "#e63228"
+              },
+              {
+                "value": 8,
+                "label": "398–631 ha",
+                "color": "#fc8868",
+                "outline": "#d72422"
+              },
+              {
+                "value": 9,
+                "label": "631–1,000 ha",
+                "color": "#fb7858",
+                "outline": "#c8171c"
+              },
+              {
+                "value": 10,
+                "label": "1,000–1,585 ha",
+                "color": "#fa6849",
+                "outline": "#b71319"
+              },
+              {
+                "value": 11,
+                "label": "1,585–2,512 ha",
+                "color": "#f6553c",
+                "outline": "#a70f15"
+              },
+              {
+                "value": 12,
+                "label": "2,512–3,981 ha",
+                "color": "#f14230",
+                "outline": "#880811"
+              },
+              {
+                "value": 13,
+                "label": "3,981–6,310 ha",
+                "color": "#e63228",
+                "outline": "#67000d"
+              },
+              {
+                "value": 14,
+                "label": "6,310–10,000 ha",
+                "color": "#d72422",
+                "outline": "#67000d"
+              },
+              {
+                "value": 15,
+                "label": "10,000–15,849 ha",
+                "color": "#c8171c",
+                "outline": "#67000d"
+              },
+              {
+                "value": 16,
+                "label": "15,849–25,119 ha",
+                "color": "#b71319",
+                "outline": "#67000d"
+              },
+              {
+                "value": 17,
+                "label": "25,119–39,811 ha",
+                "color": "#a70f15",
+                "outline": "#67000d"
+              },
+              {
+                "value": 18,
+                "label": "39,811–63,096 ha",
+                "color": "#880811",
+                "outline": "#67000d"
+              },
+              {
+                "value": 19,
+                "label": "63,096–100,000 ha",
+                "color": "#67000d",
+                "outline": "#67000d"
+              }
+            ]
+          }
+        },
+        "identify": [
+          {
+            "field": "add_ezi_address",
+            "label": "Address"
+          },
+          {
+            "field": "area_ha",
+            "label": "Area (ha)"
+          },
+          {
+            "field": "area_band",
+            "label": "Size band"
+          },
+          {
+            "field": "prop_pfi",
+            "label": "Property PFI"
+          },
+          {
+            "field": "prop_propnum",
+            "label": "Council property number"
+          },
+          {
+            "field": "add_locality_name",
+            "label": "Locality"
+          },
+          {
+            "field": "prop_property_type",
+            "label": "Property type"
+          },
+          {
+            "field": "rez_names",
+            "label": "REZ"
+          },
+          {
+            "field": "nearest_existing_line_name",
+            "label": "Nearest transmission line"
+          },
+          {
+            "field": "nearest_existing_line_capacity_kv",
+            "label": "Nearest line (kV)"
+          },
+          {
+            "field": "nearest_line_km",
+            "label": "Distance to line (km)"
+          },
+          {
+            "field": "crown_overlap_pct",
+            "label": "Crown land overlap (%)"
+          }
+        ],
+        "attribution": "Vicmap Property © State of Victoria (DTP), CC BY 4.0",
+        "notes": "Old QGIS 'Property Size With WF's' graduated renderer: 20 log classes from 10 ha (10^0.2 steps), Reds ramp (area_band 0-19). Bands -3..-1 (< 10 ha) are new, only for the full layer. v6.12 drew this layer with no outline; the thin outline (fill x 0.55) follows the owner's 19 Nov decision.",
+        "order": 9,
+        "colorSource": "old-v6.12"
+      },
+      "max_tile_bytes": 1000000,
+      "feature_ids": true
+    },
+    {
+      "id": "properties-interim",
+      "tile_layer": "properties",
+      "enabled": false,
+      "source": {
+        "root": "layers",
+        "path": "properties_rez_tx_future_50km_private_10ha_plus__6559b26d.gpkg",
+        "layer": "private_properties_10ha_plus"
+      },
+      "sql": "SELECT prop_pfi, prop_propnum, prop_lga_code, prop_property_type, add_ezi_address, add_locality_name, ROUND(property_area_ha, 2) AS area_ha, CASE WHEN property_area_ha < 1 THEN -3 WHEN property_area_ha < 4 THEN -2 WHEN property_area_ha < 10 THEN -1 WHEN property_area_ha < 15.848932 THEN 0 WHEN property_area_ha < 25.118864 THEN 1 WHEN property_area_ha < 39.810717 THEN 2 WHEN property_area_ha < 63.095734 THEN 3 WHEN property_area_ha < 100.000000 THEN 4 WHEN property_area_ha < 158.489319 THEN 5 WHEN property_area_ha < 251.188643 THEN 6 WHEN property_area_ha < 398.107171 THEN 7 WHEN property_area_ha < 630.957344 THEN 8 WHEN property_area_ha < 1000.000000 THEN 9 WHEN property_area_ha < 1584.893192 THEN 10 WHEN property_area_ha < 2511.886432 THEN 11 WHEN property_area_ha < 3981.071706 THEN 12 WHEN property_area_ha < 6309.573445 THEN 13 WHEN property_area_ha < 10000.000000 THEN 14 WHEN property_area_ha < 15848.931925 THEN 15 WHEN property_area_ha < 25118.864315 THEN 16 WHEN property_area_ha < 39810.717055 THEN 17 WHEN property_area_ha < 63095.734448 THEN 18 ELSE 19 END AS area_band, rez_names, nearest_existing_line_name, nearest_existing_line_capacity_kv, ROUND(nearest_existing_line_distance_km, 2) AS nearest_line_km, ROUND(crown_overlap_percent, 1) AS crown_overlap_pct, geom FROM {table}",
+      "minzoom": 5,
+      "maxzoom": 13,
+      "bands": [
+        {
+          "name": "z5",
+          "minzoom": 5,
+          "maxzoom": 7,
+          "where": "area_ha >= 200",
+          "fields": [
+            "prop_pfi",
+            "area_ha",
+            "area_band"
+          ],
+          "simplify_m": 150
+        },
+        {
+          "name": "z8",
+          "minzoom": 8,
+          "maxzoom": 9,
+          "where": "area_ha >= 40",
+          "fields": [
+            "prop_pfi",
+            "area_ha",
+            "area_band"
+          ],
+          "simplify_m": 30
+        }
+      ],
+      "notes": "The earlier 10 ha and larger property layer (tiles kept as properties-interim.pmtiles). Not in the catalogue and not built by default; replaced on 20 Nov 2026 by the full all-sizes build in the 'properties' entry."
+    },
+    {
+      "id": "parcels",
+      "old_id": 465,
+      "source": {
+        "root": "local",
+        "path": "layer-0465.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT parcel_pfi, parcel_spi, parcel_lot_number, parcel_plan_number, parcel_allotment, parcel_sec, parcel_parish_code, parcel_crown_status, parcel_lga_code, parcel_status, ROUND(ST_Area(geom) / 10000.0, 3) AS area_ha, geom FROM {table}",
+      "minzoom": 11,
+      "maxzoom": 14,
+      "bands": [
+        {
+          "name": "z11",
+          "minzoom": 11,
+          "maxzoom": 12,
+          "where": "area_ha >= 2",
+          "fields": [
+            "parcel_pfi",
+            "parcel_spi",
+            "area_ha"
+          ],
+          "simplify_m": 4
+        }
+      ],
+      "catalog": {
+        "name": "Land parcels",
+        "group": "planning-usefull-planning",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.15,
+        "style": {
+          "color": "#e15989",
+          "outline": "#7c314b",
+          "outlineWidth": 1
+        },
+        "identify": [
+          {
+            "field": "parcel_spi",
+            "label": "SPI (lot/plan)"
+          },
+          {
+            "field": "parcel_pfi",
+            "label": "Parcel PFI"
+          },
+          {
+            "field": "area_ha",
+            "label": "Area (ha)"
+          },
+          {
+            "field": "parcel_lot_number",
+            "label": "Lot"
+          },
+          {
+            "field": "parcel_plan_number",
+            "label": "Plan"
+          },
+          {
+            "field": "parcel_allotment",
+            "label": "Allotment"
+          },
+          {
+            "field": "parcel_sec",
+            "label": "Section"
+          },
+          {
+            "field": "parcel_parish_code",
+            "label": "Parish code"
+          },
+          {
+            "field": "parcel_crown_status",
+            "label": "Crown status"
+          },
+          {
+            "field": "parcel_lga_code",
+            "label": "LGA code"
+          }
+        ],
+        "attribution": "Vicmap Property (parcels) © State of Victoria (DTP), CC BY 4.0",
+        "notes": "QGIS fill #e15989 (old). Outline = fill x 0.55 (v6.12 solid-boundary rule).",
+        "order": 4,
+        "colorSource": "old-v6.12"
+      },
+      "reader": {
+        "sql": "SELECT parcel_pfi, parcel_spi, parcel_lot_number, parcel_plan_number, parcel_allotment, parcel_sec, parcel_parish_code, parcel_crown_status, parcel_road, parcel_status, parcel_further_description, geom FROM {table}"
+      }
+    },
+    {
+      "id": "rez-2026",
+      "old_id": 492,
+      "source": {
+        "root": "local",
+        "path": "layer-0492.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT rezname, ROUND(area_ha, 0) AS area_ha, geom FROM {table}",
+      "minzoom": 4,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "REZ - 2026",
+        "group": "other-rez-s",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#ce01fe",
+          "outline": "#a522d5",
+          "outlineWidth": 3.5,
+          "fillOpacity": 0.18
+        },
+        "identify": [
+          {
+            "field": "rezname",
+            "label": "REZ"
+          },
+          {
+            "field": "area_ha",
+            "label": "Area (ha)"
+          }
+        ],
+        "attribution": "VicGrid / DataVic rez_2026 © State of Victoria",
+        "notes": "Solid purple outline; light fill so properties stay visible. Off by default (REQ297); on with the Regional context section (30 Nov 2026), zone names drawn as labels (reference/rezLabels.ts).",
+        "order": 1,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "transmission-lines",
+      "old_id": 448,
+      "source": {
+        "root": "layers",
+        "path": "Electricity_Transmission_Lines__f54dbf7a.shp",
+        "layer": "Electricity_Transmission_Lines__f54dbf7a"
+      },
+      "sql": "SELECT name, capacitykv, class, operationa AS status, state, featuretyp, ROUND(length_m, 0) AS length_m, GEOMETRY FROM {table}",
+      "clip_bbox": [
+        139.5,
+        -39.6,
+        150.6,
+        -33.4
+      ],
+      "geometry_type": "MULTILINESTRING",
+      "minzoom": 4,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "Electricity transmission lines",
+        "group": "infrastructure-transmission-lines",
+        "kind": "line",
+        "defaultVisible": true,
+        "defaultOpacity": 1.0,
+        "style": {
+          "color": "#8b9298",
+          "width": 2,
+          "categories": {
+            "field": "capacitykv",
+            "values": [
+              {
+                "value": 11,
+                "label": "11 kV",
+                "color": "#f7fbff"
+              },
+              {
+                "value": 22,
+                "label": "22 kV",
+                "color": "#e8f2fa"
+              },
+              {
+                "value": 33,
+                "label": "33 kV",
+                "color": "#dae8f6"
+              },
+              {
+                "value": 44,
+                "label": "44 kV",
+                "color": "#cbdff1"
+              },
+              {
+                "value": 66,
+                "label": "66 kV",
+                "color": "#b7d5ea"
+              },
+              {
+                "value": 88,
+                "label": "88 kV",
+                "color": "#a0cbe2"
+              },
+              {
+                "value": 110,
+                "label": "110 kV",
+                "color": "#82bbdb"
+              },
+              {
+                "value": 132,
+                "label": "132 kV",
+                "color": "#65aad4"
+              },
+              {
+                "value": 220,
+                "label": "220 kV",
+                "color": "#4d99ca"
+              },
+              {
+                "value": 275,
+                "label": "275 kV",
+                "color": "#3787c0"
+              },
+              {
+                "value": 330,
+                "label": "330 kV",
+                "color": "#2474b6"
+              },
+              {
+                "value": 400,
+                "label": "400 kV",
+                "color": "#135fa7"
+              },
+              {
+                "value": 500,
+                "label": "500 kV",
+                "color": "#084991"
+              }
+            ],
+            "other": {
+              "label": "Unknown voltage",
+              "color": "#8b9298"
+            }
+          }
+        },
+        "identify": [
+          {
+            "field": "name",
+            "label": "Line"
+          },
+          {
+            "field": "capacitykv",
+            "label": "Voltage (kV)"
+          },
+          {
+            "field": "status",
+            "label": "Status"
+          },
+          {
+            "field": "class",
+            "label": "Class"
+          },
+          {
+            "field": "state",
+            "label": "State"
+          },
+          {
+            "field": "length_m",
+            "label": "Length (m)"
+          }
+        ],
+        "attribution": "Geoscience Australia, Electricity Transmission Lines, CC BY 4.0",
+        "notes": "13 voltage colours from the old app (grid-network.js / original QGIS renderer). Lines clipped to Victoria plus border regions.",
+        "order": 1,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "terminal-stations",
+      "old_id": 447,
+      "source": {
+        "root": "local",
+        "path": "layer-0447.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT Station_Code AS station_code, Terminal_Station_Name AS name, Site_Operator_and_Owner AS operator, Status AS status, VoltageKV AS voltage_kv, geom FROM {table}",
+      "geometry_type": "POINT",
+      "minzoom": 4,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "Electricity terminal stations",
+        "group": "infrastructure-substaions",
+        "kind": "circle",
+        "defaultVisible": true,
+        "defaultOpacity": 1.0,
+        "style": {
+          "color": "#0f766e",
+          "outline": "#ffffff",
+          "outlineWidth": 1.8,
+          "radius": 8,
+          "symbol": "grid-station"
+        },
+        "identify": [
+          {
+            "field": "name",
+            "label": "Terminal station"
+          },
+          {
+            "field": "station_code",
+            "label": "Code"
+          },
+          {
+            "field": "voltage_kv",
+            "label": "Voltage (kV)"
+          },
+          {
+            "field": "operator",
+            "label": "Operator / owner"
+          },
+          {
+            "field": "status",
+            "label": "Status"
+          }
+        ],
+        "attribution": "VicGrid Renewable Energy Zone Infrastructure © State of Victoria",
+        "order": 1,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "substation-outlines",
+      "old_id": 446,
+      "source": {
+        "root": "layers",
+        "path": "doc__a58332d9.kml",
+        "layer": "Lines"
+      },
+      "sql": "SELECT Name AS name, geometry FROM Lines",
+      "geometry_type": "MULTILINESTRING",
+      "minzoom": 6,
+      "maxzoom": 15,
+      "catalog": {
+        "name": "Substation outlines",
+        "group": "infrastructure-substaions",
+        "kind": "line",
+        "defaultVisible": true,
+        "defaultOpacity": 1.0,
+        "style": {
+          "color": "#fff700",
+          "width": 2.4
+        },
+        "identify": [
+          {
+            "field": "name",
+            "label": "Substation"
+          }
+        ],
+        "attribution": "Wind Pioneers (licensed dataset)",
+        "notes": "Footprint outlines (KML lines) drawn as solid yellow lines, no fill, as in the old app.",
+        "order": 2,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "transmission-projects",
+      "old_id": 449,
+      "source": {
+        "root": "local",
+        "path": "layer-0449.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT Name AS name, geom FROM {table} WHERE Name <> 'Offshore wind - corridor'",
+      "minzoom": 4,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "Transmission projects in development",
+        "group": "infrastructure-transmission-lines",
+        "kind": "fill",
+        "defaultVisible": true,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#d96164",
+          "outlineWidth": 2.2,
+          "categories": {
+            "field": "name",
+            "values": [
+              {
+                "value": "Offshore wind - draft preferred route",
+                "label": "Offshore wind - draft preferred route",
+                "color": "#ffff00",
+                "outline": "#ffff00"
+              },
+              {
+                "value": "Offshore wind - proposed Giffard Terminal Station area",
+                "label": "Offshore wind - proposed Giffard Terminal Station area",
+                "color": "#15487a",
+                "outline": "#6e6e6e"
+              },
+              {
+                "value": "VNI West",
+                "label": "VNI West",
+                "color": "#d96164",
+                "outline": "#d96164",
+                "fillOpacity": 0
+              },
+              {
+                "value": "WRL",
+                "label": "WRL",
+                "color": "#d96164",
+                "outline": "#d96164",
+                "fillOpacity": 0
+              }
+            ]
+          }
+        },
+        "identify": [
+          {
+            "field": "name",
+            "label": "Project"
+          }
+        ],
+        "attribution": "VicGrid Renewable Energy Zone Infrastructure © State of Victoria",
+        "notes": "Corridor polygons; solid boundary. The broad offshore wind study corridor is its own layer (offshore-wind-corridor) since 22 Nov 2026.",
+        "order": 2,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "offshore-wind-corridor",
+      "source": {
+        "root": "local",
+        "path": "layer-0449.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT Name AS name, geom FROM {table} WHERE Name = 'Offshore wind - corridor'",
+      "minzoom": 4,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "Offshore wind transmission - broad study corridor",
+        "group": "infrastructure-transmission-lines",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.35,
+        "style": {
+          "color": "#b4d9a5",
+          "outline": "#3f5a36",
+          "outlineWidth": 2,
+          "dash": [
+            3,
+            2
+          ]
+        },
+        "identify": [
+          {
+            "field": "name",
+            "label": "Project"
+          }
+        ],
+        "attribution": "VicGrid Renewable Energy Zone Infrastructure © State of Victoria",
+        "notes": "One shape (\"Offshore wind - corridor\", about 124 km2) taken out of the transmission projects source so it can be switched separately (owner, 22 Nov 2026). A broad study area, not a route.",
+        "order": 2.5
+      }
+    },
+    {
+      "id": "energy-projects",
+      "old_id": 453,
+      "source": {
+        "root": "local",
+        "path": "layer-0453-complete.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT name, type, approval_status, construction_status, size_mw, CAST(turbines AS INTEGER) AS turbines, proponent, lga, ancillary_battery, ancillary_battery_size, pa_no, responsible_authority, geom FROM {table}",
+      "minzoom": 4,
+      "maxzoom": 14,
+      "catalog": {
+        "name": "Wind, solar and battery project layouts",
+        "group": "infrastructure-energy-generation",
+        "kind": "fill",
+        "defaultVisible": true,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#60d468",
+          "outlineWidth": 3,
+          "fillOpacity": 0.28,
+          "categories": {
+            "field": "type",
+            "values": [
+              {
+                "value": "Battery",
+                "label": "Battery",
+                "color": "#ff001c",
+                "outline": "#bf0015"
+              },
+              {
+                "value": "Solar",
+                "label": "Solar",
+                "color": "#e9ff00",
+                "outline": "#afbf00"
+              },
+              {
+                "value": "Waste-to-Energy",
+                "label": "Waste-to-Energy",
+                "color": "#e37ea0",
+                "outline": "#aa5e78"
+              },
+              {
+                "value": "Wind",
+                "label": "Wind",
+                "color": "#00fdff",
+                "outline": "#00bebf"
+              }
+            ],
+            "other": {
+              "label": "Other",
+              "color": "#60d468"
+            }
+          }
+        },
+        "identify": [
+          {
+            "field": "name",
+            "label": "Project"
+          },
+          {
+            "field": "type",
+            "label": "Type"
+          },
+          {
+            "field": "approval_status",
+            "label": "Approval"
+          },
+          {
+            "field": "construction_status",
+            "label": "Construction"
+          },
+          {
+            "field": "size_mw",
+            "label": "Size (MW)"
+          },
+          {
+            "field": "turbines",
+            "label": "Turbines"
+          },
+          {
+            "field": "proponent",
+            "label": "Proponent"
+          },
+          {
+            "field": "lga",
+            "label": "Council"
+          },
+          {
+            "field": "ancillary_battery_size",
+            "label": "Battery (MW)"
+          },
+          {
+            "field": "pa_no",
+            "label": "Permit no."
+          }
+        ],
+        "attribution": "DataVic renewables (wind, solar, battery) © State of Victoria",
+        "notes": "Old app opacity was 0.25 in Fast Victoria; home map uses the 30% transparency rule. Wind/Solar/Battery filter via 'type'.",
+        "order": 3,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "wind-turbines",
+      "old_id": 452,
+      "source": {
+        "root": "layers",
+        "path": "renewmap_wind_turbine_layouts_vic_sa__64ba5c30.gpkg",
+        "layer": "renewmap_wind_turbines_vic_sa"
+      },
+      "sql": "SELECT turbine_uid, project_name, state, project_status, da_status, mw, oem, model, hub_height, rotor_diam, tip_height, geom FROM {table}",
+      "geometry_type": "POINT",
+      "minzoom": 6,
+      "maxzoom": 14,
+      "catalog": {
+        "name": "Wind turbines — Victoria and SA (RenewMap)",
+        "group": "infrastructure-energy-generation",
+        "kind": "circle",
+        "defaultVisible": true,
+        "defaultOpacity": 1.0,
+        "style": {
+          "color": "#f3ff00",
+          "symbol": "triangle",
+          "radius": 5,
+          "outline": null,
+          "categories": {
+            "field": "project_status",
+            "values": [
+              {
+                "value": "Abandoned",
+                "label": "Abandoned",
+                "color": "#ff00e8"
+              },
+              {
+                "value": "Commissioning",
+                "label": "Commissioning",
+                "color": "#06ff00"
+              },
+              {
+                "value": "Construction",
+                "label": "Construction",
+                "color": "#00ff12"
+              },
+              {
+                "value": "Development",
+                "label": "Development",
+                "color": "#fa3137"
+              },
+              {
+                "value": "Operating",
+                "label": "Operating",
+                "color": "#f3ff00"
+              }
+            ]
+          }
+        },
+        "identify": [
+          {
+            "field": "project_name",
+            "label": "Project"
+          },
+          {
+            "field": "project_status",
+            "label": "Status"
+          },
+          {
+            "field": "mw",
+            "label": "Turbine MW"
+          },
+          {
+            "field": "oem",
+            "label": "Make"
+          },
+          {
+            "field": "model",
+            "label": "Model"
+          },
+          {
+            "field": "hub_height",
+            "label": "Hub height (m)"
+          },
+          {
+            "field": "rotor_diam",
+            "label": "Rotor (m)"
+          },
+          {
+            "field": "tip_height",
+            "label": "Tip height (m)"
+          },
+          {
+            "field": "da_status",
+            "label": "Approval"
+          }
+        ],
+        "attribution": "RenewMap (licensed)",
+        "notes": "Solid triangles coloured by status, 100% opaque, no halo (27 Oct).",
+        "order": 2,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "wind-farm-cables",
+      "old_id": 450,
+      "source": {
+        "root": "local",
+        "path": "layer-0450.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT CAST(id AS INTEGER) AS id, geom FROM {table}",
+      "geometry_type": "MULTILINESTRING",
+      "minzoom": 8,
+      "maxzoom": 14,
+      "catalog": {
+        "name": "Wind farm cable routes",
+        "group": "infrastructure-energy-generation",
+        "kind": "line",
+        "defaultVisible": false,
+        "defaultOpacity": 1.0,
+        "style": {
+          "color": "#987db7",
+          "width": 1
+        },
+        "identify": [
+          {
+            "field": "id",
+            "label": "Cable id"
+          }
+        ],
+        "attribution": "DataVic wind_farm_cable © State of Victoria",
+        "order": 1,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "data-centres",
+      "old_id": 454,
+      "source": {
+        "root": "package",
+        "path": "layer-0454.geojson",
+        "layer": "layer-0454"
+      },
+      "sql": "SELECT project_name, technology, project_type, size_mw, developer, project_status, state, geometry FROM \"layer-0454\"",
+      "geometry_type": "POINT",
+      "clip_bbox": [
+        139.5,
+        -39.6,
+        150.6,
+        -33.4
+      ],
+      "minzoom": 5,
+      "maxzoom": 14,
+      "catalog": {
+        "name": "Data centres (RenewMap)",
+        "group": "infrastructure-data-centres",
+        "kind": "circle",
+        "defaultVisible": false,
+        "defaultOpacity": 1.0,
+        "style": {
+          "color": "#ffff00",
+          "outline": "#373737",
+          "outlineWidth": 0.8,
+          "radius": 5,
+          "categories": {
+            "field": "project_status",
+            "values": [
+              {
+                "value": "Abandoned",
+                "label": "Abandoned",
+                "color": "#ff00ff"
+              },
+              {
+                "value": "Construction",
+                "label": "Construction",
+                "color": "#39ff14"
+              },
+              {
+                "value": "Development",
+                "label": "Development",
+                "color": "#ff3030"
+              },
+              {
+                "value": "Operating",
+                "label": "Operating",
+                "color": "#ffff00"
+              }
+            ]
+          }
+        },
+        "identify": [
+          {
+            "field": "project_name",
+            "label": "Data centre"
+          },
+          {
+            "field": "developer",
+            "label": "Developer"
+          },
+          {
+            "field": "size_mw",
+            "label": "Size (MW)"
+          },
+          {
+            "field": "project_status",
+            "label": "Status"
+          }
+        ],
+        "attribution": "RenewMap (licensed)",
+        "order": 1,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "planning-overlays",
+      "old_id": 464,
+      "source": {
+        "root": "local",
+        "path": "layer-0464.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT zone_code AS overlay_code, CASE WHEN zone_code LIKE 'LSIO%' THEN 'LSIO' WHEN zone_code LIKE 'DCPO%' THEN 'DCPO' WHEN zone_code LIKE 'CLPO%' THEN 'CLPO' WHEN zone_code LIKE 'MAEO%' THEN 'MAEO' WHEN zone_code LIKE 'SBO%' THEN 'SBO' WHEN zone_code LIKE 'UFZ%' THEN 'UFZ' WHEN zone_code LIKE 'ESO%' THEN 'ESO' WHEN zone_code LIKE 'VPO%' THEN 'VPO' WHEN zone_code LIKE 'SLO%' THEN 'SLO' WHEN zone_code LIKE 'BMO%' THEN 'BMO' WHEN zone_code LIKE 'EMO%' THEN 'EMO' WHEN zone_code LIKE 'SCO%' THEN 'SCO' WHEN zone_code LIKE 'LSO%' THEN 'LSO' WHEN zone_code LIKE 'EAO%' THEN 'EAO' WHEN zone_code LIKE 'SMO%' THEN 'SMO' WHEN zone_code LIKE 'DDO%' THEN 'DDO' WHEN zone_code LIKE 'DPO%' THEN 'DPO' WHEN zone_code LIKE 'IPO%' THEN 'IPO' WHEN zone_code LIKE 'BFO%' THEN 'BFO' WHEN zone_code LIKE 'PAO%' THEN 'PAO' WHEN zone_code LIKE 'AEO%' THEN 'AEO' WHEN zone_code LIKE 'BAO%' THEN 'BAO' WHEN zone_code LIKE 'FO%' THEN 'FO' WHEN zone_code LIKE 'HO%' THEN 'HO' WHEN zone_code LIKE 'IO%' THEN 'IO' ELSE 'OTHER' END AS overlay_prefix,  zone_description AS overlay_description, scheme_code, lga, CASE WHEN zone_code LIKE 'LSIO%' OR zone_code LIKE 'FO%' OR zone_code LIKE 'SBO%' OR zone_code LIKE 'RFO%' THEN 'Flooding' WHEN zone_code LIKE 'ESO%' OR zone_code LIKE 'VPO%' OR zone_code LIKE 'SLO%' THEN 'Environment & landscape' WHEN zone_code LIKE 'BMO%' OR zone_code LIKE 'WMO%' THEN 'Bushfire' WHEN zone_code LIKE 'HO%' THEN 'Heritage' WHEN zone_code LIKE 'EMO%' OR zone_code LIKE 'EAO%' OR zone_code LIKE 'SMO%' OR zone_code LIKE 'LSO%' OR zone_code LIKE 'SRO%' THEN 'Land & ground conditions' WHEN zone_code LIKE 'DDO%' OR zone_code LIKE 'DPO%' OR zone_code LIKE 'IPO%' OR zone_code LIKE 'BFO%' OR zone_code LIKE 'NCO%' THEN 'Design & development' WHEN zone_code LIKE 'DCPO%' OR zone_code LIKE 'PAO%' OR zone_code LIKE 'IO%' OR zone_code LIKE 'CLPO%' OR zone_code LIKE 'ICO%' OR zone_code LIKE 'PO%' OR zone_code LIKE 'RXO%' THEN 'Contributions & infrastructure' WHEN zone_code LIKE 'AEO%' OR zone_code LIKE 'MAEO%' OR zone_code LIKE 'BAO%' THEN 'Airport environs' ELSE 'Other overlays' END AS family, geom FROM {table}",
+      "minzoom": 7,
+      "maxzoom": 14,
+      "bands": [
+        {
+          "name": "z7",
+          "minzoom": 7,
+          "maxzoom": 9,
+          "fields": [
+            "overlay_code",
+            "overlay_prefix",
+            "family"
+          ],
+          "simplify_m": 60
+        }
+      ],
+      "catalog": {
+        "name": "Planning overlays",
+        "group": "planning-usefull-planning",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#81868b",
+          "fillOpacity": 0.4,
+          "outlineWidth": 2,
+          "categories": {
+            "field": "overlay_prefix",
+            "values": [
+              {
+                "value": "FO",
+                "label": "FO",
+                "color": "#1f6bff",
+                "outline": "#1f6bff"
+              },
+              {
+                "value": "LSIO",
+                "label": "LSIO",
+                "color": "#3a9bff",
+                "outline": "#3a9bff"
+              },
+              {
+                "value": "SBO",
+                "label": "SBO",
+                "color": "#5fd0ff",
+                "outline": "#5fd0ff"
+              },
+              {
+                "value": "UFZ",
+                "label": "UFZ",
+                "color": "#1747d6",
+                "outline": "#1747d6"
+              },
+              {
+                "value": "ESO",
+                "label": "ESO",
+                "color": "#10a84f",
+                "outline": "#10a84f"
+              },
+              {
+                "value": "VPO",
+                "label": "VPO",
+                "color": "#3fd468",
+                "outline": "#3fd468"
+              },
+              {
+                "value": "SLO",
+                "label": "SLO",
+                "color": "#a2d92b",
+                "outline": "#a2d92b"
+              },
+              {
+                "value": "BMO",
+                "label": "BMO",
+                "color": "#ff6a00",
+                "outline": "#ff6a00"
+              },
+              {
+                "value": "HO",
+                "label": "HO",
+                "color": "#ff2e6e",
+                "outline": "#ff2e6e"
+              },
+              {
+                "value": "EMO",
+                "label": "EMO",
+                "color": "#d18a2a",
+                "outline": "#d18a2a"
+              },
+              {
+                "value": "SCO",
+                "label": "SCO",
+                "color": "#c26a1f",
+                "outline": "#c26a1f"
+              },
+              {
+                "value": "LSO",
+                "label": "LSO",
+                "color": "#dba15a",
+                "outline": "#dba15a"
+              },
+              {
+                "value": "EAO",
+                "label": "EAO",
+                "color": "#d0532a",
+                "outline": "#d0532a"
+              },
+              {
+                "value": "SMO",
+                "label": "SMO",
+                "color": "#d6a514",
+                "outline": "#d6a514"
+              },
+              {
+                "value": "DDO",
+                "label": "DDO",
+                "color": "#5a48ff",
+                "outline": "#5a48ff"
+              },
+              {
+                "value": "DPO",
+                "label": "DPO",
+                "color": "#8a7dff",
+                "outline": "#8a7dff"
+              },
+              {
+                "value": "IPO",
+                "label": "IPO",
+                "color": "#4632d9",
+                "outline": "#4632d9"
+              },
+              {
+                "value": "BFO",
+                "label": "BFO",
+                "color": "#7267f5",
+                "outline": "#7267f5"
+              },
+              {
+                "value": "DCPO",
+                "label": "DCPO",
+                "color": "#16b3b0",
+                "outline": "#16b3b0"
+              },
+              {
+                "value": "PAO",
+                "label": "PAO",
+                "color": "#93a4ad",
+                "outline": "#93a4ad"
+              },
+              {
+                "value": "IO",
+                "label": "IO",
+                "color": "#4f8fe0",
+                "outline": "#4f8fe0"
+              },
+              {
+                "value": "CLPO",
+                "label": "CLPO",
+                "color": "#12a39a",
+                "outline": "#12a39a"
+              },
+              {
+                "value": "AEO",
+                "label": "AEO",
+                "color": "#ffb000",
+                "outline": "#ffb000"
+              },
+              {
+                "value": "MAEO",
+                "label": "MAEO",
+                "color": "#f0d020",
+                "outline": "#f0d020"
+              },
+              {
+                "value": "BAO",
+                "label": "BAO",
+                "color": "#ff9a1a",
+                "outline": "#ff9a1a"
+              }
+            ],
+            "other": {
+              "label": "Other / unclassified overlay",
+              "color": "#81868b"
+            }
+          },
+          "shadeBy": "overlay_code",
+          "shadeNote": "v6.12 ordinary-reference-style.js: base colour per overlay prefix, lightness shifted per schedule code; outline = same colour."
+        },
+        "identify": [
+          {
+            "field": "overlay_code",
+            "label": "Overlay"
+          },
+          {
+            "field": "overlay_description",
+            "label": "Description"
+          },
+          {
+            "field": "family",
+            "label": "Family"
+          },
+          {
+            "field": "scheme_code",
+            "label": "Planning scheme"
+          },
+          {
+            "field": "lga",
+            "label": "Council"
+          }
+        ],
+        "attribution": "Vicmap Planning (plan_overlay) © State of Victoria (DTP)",
+        "notes": "Default planning layer. Colour families per owner (flooding blues, environment greens, heritage rose/red, DDO indigo, bushfire distinct from quarry). Zooms 7-9 show simplified shapes with code + family only.",
+        "defaultPlanningLayer": true,
+        "order": 3,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "planning-zones",
+      "old_id": 462,
+      "source": {
+        "root": "local",
+        "path": "layer-0462.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT ZONE_CODE AS zone_code, ZONE_DESCRIPTION AS zone_description, CODE_PARENT AS code_parent, ZONE_CODE_GROUP_LABEL AS zone_group, SCHEME_CODE AS scheme_code, LGA AS lga, CASE WHEN CODE_PARENT IN ('FZ','RAZ','RLZ','GWZ','GWAZ','RUZ') THEN 'Rural & agriculture' WHEN CODE_PARENT IN ('PCRZ','PPRZ','RCZ') THEN 'Conservation & recreation' WHEN CODE_PARENT IN ('GRZ','NRZ','RGZ','LDRZ','R1Z','R2Z','R3Z','TZ') THEN 'Residential' WHEN CODE_PARENT IN ('C1Z','C2Z','C3Z','B1Z','B2Z','B3Z','B4Z','B5Z','ACZ') THEN 'Commercial & activity centres' WHEN CODE_PARENT IN ('IN1Z','IN2Z','IN3Z') THEN 'Industrial' WHEN CODE_PARENT IN ('PUZ','TRZ','TRZ1','TRZ2','TRZ3','RDZ1','RDZ2') THEN 'Public use & transport' WHEN CODE_PARENT IN ('UGZ','CDZ','SUZ','PDZ','DZ','MUZ','PZ') THEN 'Development & special use' WHEN CODE_PARENT IN ('UFZ') THEN 'Flooding' ELSE 'Other / unclassified zone' END AS family, geom FROM {table}",
+      "minzoom": 7,
+      "maxzoom": 14,
+      "bands": [
+        {
+          "name": "z7",
+          "minzoom": 7,
+          "maxzoom": 9,
+          "fields": [
+            "zone_code",
+            "code_parent",
+            "family"
+          ],
+          "simplify_m": 60
+        }
+      ],
+      "catalog": {
+        "name": "Planning zones",
+        "group": "planning-usefull-planning",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#81868b",
+          "fillOpacity": 0.4,
+          "outlineWidth": 2,
+          "categories": {
+            "field": "family",
+            "values": [
+              {
+                "value": "Rural & agriculture",
+                "label": "Rural & agriculture",
+                "color": "#8fd12c",
+                "outline": "#8fd12c",
+                "fillOpacity": 0.2,
+                "outlineWidth": 2.5
+              },
+              {
+                "value": "Conservation & recreation",
+                "label": "Conservation & recreation",
+                "color": "#e83e9c",
+                "outline": "#e83e9c"
+              },
+              {
+                "value": "Residential",
+                "label": "Residential",
+                "color": "#ff8a1f",
+                "outline": "#ff8a1f"
+              },
+              {
+                "value": "Commercial & activity centres",
+                "label": "Commercial & activity centres",
+                "color": "#e8323c",
+                "outline": "#e8323c"
+              },
+              {
+                "value": "Industrial",
+                "label": "Industrial",
+                "color": "#8a4dff",
+                "outline": "#8a4dff"
+              },
+              {
+                "value": "Public use & transport",
+                "label": "Public use & transport",
+                "color": "#19b5c9",
+                "outline": "#19b5c9"
+              },
+              {
+                "value": "Development & special use",
+                "label": "Development & special use",
+                "color": "#ffd000",
+                "outline": "#ffd000"
+              },
+              {
+                "value": "Flooding",
+                "label": "Flooding",
+                "color": "#2a6fff",
+                "outline": "#2a6fff"
+              }
+            ],
+            "other": {
+              "label": "Other / unclassified zone",
+              "color": "#81868b"
+            }
+          },
+          "shadeBy": "zone_code",
+          "shadeNote": "v6.12 shifts lightness per zone code within the family (thematic_styles._shade)."
+        },
+        "identify": [
+          {
+            "field": "zone_code",
+            "label": "Zone"
+          },
+          {
+            "field": "zone_description",
+            "label": "Description"
+          },
+          {
+            "field": "family",
+            "label": "Family"
+          },
+          {
+            "field": "scheme_code",
+            "label": "Planning scheme"
+          },
+          {
+            "field": "lga",
+            "label": "Council"
+          }
+        ],
+        "attribution": "Vicmap Planning (planning scheme zones) © State of Victoria (DTP)",
+        "notes": "Rural/agricultural zones: a light fill (0.2) with a strong outline (owner, 26 Nov 2026: \"you cant really tell your in a zone at all\"; replaces REQ221 outline-only).",
+        "order": 1,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "planning-scheme-boundaries",
+      "old_id": 466,
+      "source": {
+        "root": "local",
+        "path": "layer-0466.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT scheme, scheme_full, lga_code, geom FROM {table}",
+      "minzoom": 4,
+      "maxzoom": 13,
+      "bands": [
+        {
+          "name": "z4",
+          "minzoom": 4,
+          "maxzoom": 8,
+          "simplify_m": 100
+        }
+      ],
+      "catalog": {
+        "name": "Planning scheme boundaries",
+        "group": "planning-usefull-planning",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#7d8b8f",
+          "fillOpacity": 0.09,
+          "outlineWidth": 1.8,
+          "colorByHash": "scheme",
+          "hashNote": "v6.12 thematic_styles.py: hue from sha256(scheme), lightness .40-.52, saturation .55-.73, fill .09, line 1.8."
+        },
+        "identify": [
+          {
+            "field": "scheme_full",
+            "label": "Planning scheme"
+          },
+          {
+            "field": "scheme",
+            "label": "Code"
+          }
+        ],
+        "attribution": "Vicmap Planning © State of Victoria (DTP)",
+        "notes": "Each scheme a different colour (hash of 'scheme', as in the old app) with a light matching tint (REQ159).",
+        "order": 5,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "land-use",
+      "old_id": 463,
+      "source": {
+        "root": "local",
+        "path": "layer-0463.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT lu_category, principal_lu_code, principal_lu_desc, tenure_desc, ROUND(hectares, 2) AS hectares, parcel_pfi, parcel_spi, geom FROM {table}",
+      "minzoom": 8,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "Land use classifications",
+        "group": "planning-usefull-planning",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#81868b",
+          "outline": "#81868b",
+          "categories": {
+            "field": "lu_category",
+            "values": [
+              {
+                "value": "Cropping",
+                "label": "Cropping",
+                "color": "#9dbb4e"
+              },
+              {
+                "value": "Livestock Grazing",
+                "label": "Livestock Grazing",
+                "color": "#58a455"
+              },
+              {
+                "value": "Livestock Grazing Dairy",
+                "label": "Livestock Grazing Dairy",
+                "color": "#4f995f"
+              },
+              {
+                "value": "Specialised Livestock Production",
+                "label": "Specialised Livestock Production",
+                "color": "#66a36b"
+              },
+              {
+                "value": "Horticulture Annual Crops",
+                "label": "Horticulture Annual Crops",
+                "color": "#c0a03d"
+              },
+              {
+                "value": "Horticulture Perennial Crops",
+                "label": "Horticulture Perennial Crops",
+                "color": "#c08b3e"
+              },
+              {
+                "value": "Horticulture Specialised Crops",
+                "label": "Horticulture Specialised Crops",
+                "color": "#a68f3b"
+              },
+              {
+                "value": "Horticulture Fruit and Vegetable Crops",
+                "label": "Horticulture Fruit and Vegetable Crops",
+                "color": "#d0b14a"
+              },
+              {
+                "value": "Aquaculture",
+                "label": "Aquaculture",
+                "color": "#3f8fc0"
+              },
+              {
+                "value": "Vineyard",
+                "label": "Vineyard",
+                "color": "#9b6e9e"
+              },
+              {
+                "value": "Timber production",
+                "label": "Timber Production",
+                "color": "#276f61"
+              },
+              {
+                "value": "Native vegetation",
+                "label": "Native Vegetation",
+                "color": "#9253aa"
+              },
+              {
+                "value": "National parks and reserves",
+                "label": "National Parks And Reserves",
+                "color": "#d33682"
+              },
+              {
+                "value": "Residential",
+                "label": "Residential",
+                "color": "#d38c42"
+              },
+              {
+                "value": "Residential Rural/Rural Lifestyle",
+                "label": "Residential Rural/Rural Lifestyle",
+                "color": "#d6ae58"
+              },
+              {
+                "value": "Commercial",
+                "label": "Commercial",
+                "color": "#bf526d"
+              },
+              {
+                "value": "Industrial",
+                "label": "Industrial",
+                "color": "#8660b9"
+              },
+              {
+                "value": "Extractive Industries",
+                "label": "Extractive Industries",
+                "color": "#61758d"
+              },
+              {
+                "value": "Infrastructure/Utilities",
+                "label": "Infrastructure/Utilities",
+                "color": "#5d8097"
+              },
+              {
+                "value": "Community Services",
+                "label": "Community Services",
+                "color": "#4a99a6"
+              },
+              {
+                "value": "Sport, Heritage and Culture",
+                "label": "Sport, Heritage And Culture",
+                "color": "#b96f8c"
+              },
+              {
+                "value": "Built Up Area",
+                "label": "Built Up Area",
+                "color": "#b78067"
+              },
+              {
+                "value": "Road",
+                "label": "Road",
+                "color": "#7c8792"
+              }
+            ],
+            "other": {
+              "label": "Other / unclassified",
+              "color": "#81868b"
+            }
+          },
+          "fillOpacity": 0.22,
+          "shadeBy": "lu_category"
+        },
+        "identify": [
+          {
+            "field": "lu_category",
+            "label": "Land use"
+          },
+          {
+            "field": "principal_lu_desc",
+            "label": "Principal use"
+          },
+          {
+            "field": "principal_lu_code",
+            "label": "Code"
+          },
+          {
+            "field": "tenure_desc",
+            "label": "Tenure"
+          },
+          {
+            "field": "hectares",
+            "label": "Area (ha)"
+          },
+          {
+            "field": "parcel_spi",
+            "label": "Parcel SPI"
+          }
+        ],
+        "attribution": "Victorian Land Use Information System 2021-22 © State of Victoria",
+        "notes": "Colours from the old app (thematic_styles.py LAND_USE). Zooms 8-10 show only areas >= 10 ha, simplified.",
+        "order": 2,
+        "colorSource": "old-v6.12"
+      },
+      "bands": [
+        {
+          "name": "z8",
+          "minzoom": 8,
+          "maxzoom": 10,
+          "where": "hectares >= 10",
+          "fields": [
+            "lu_category",
+            "principal_lu_code"
+          ],
+          "simplify_m": 40
+        }
+      ]
+    },
+    {
+      "id": "crown-land-areas",
+      "old_id": 469,
+      "source": {
+        "root": "local",
+        "path": "layer-0469.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT clten_tenure_type AS tenure_type, clten_tenure_code AS tenure_code, clten_tenure_id AS tenure_id, clten_lga_code AS lga_code, geom FROM {table}",
+      "minzoom": 8,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "Crown land",
+        "group": "planning-crown-land",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.35,
+        "style": {
+          "color": "#e8718d",
+          "outline": "#f0507e",
+          "outlineWidth": 1.6
+        },
+        "identify": [
+          {
+            "field": "tenure_type",
+            "label": "Tenure"
+          },
+          {
+            "field": "tenure_code",
+            "label": "Code"
+          },
+          {
+            "field": "tenure_id",
+            "label": "Tenure id"
+          },
+          {
+            "field": "lga_code",
+            "label": "LGA code"
+          }
+        ],
+        "attribution": "Vicmap © State of Victoria (DEECA/DTP), CC BY 4.0",
+        "order": 3,
+        "colorSource": "old-v6.12"
+      },
+      "bands": [
+        {
+          "name": "z8",
+          "minzoom": 8,
+          "maxzoom": 9,
+          "fields": [
+            "tenure_type"
+          ],
+          "simplify_m": 40
+        }
+      ]
+    },
+    {
+      "id": "crown-land-lines",
+      "old_id": 468,
+      "source": {
+        "root": "local",
+        "path": "layer-0468.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT * FROM {table}",
+      "geometry_type": "MULTILINESTRING",
+      "minzoom": 10,
+      "maxzoom": 14,
+      "catalog": {
+        "name": "Crown land tenure — lines",
+        "group": "planning-crown-land",
+        "kind": "line",
+        "defaultVisible": false,
+        "defaultOpacity": 1.0,
+        "style": {
+          "color": "#b7484b",
+          "width": 1
+        },
+        "identify": [],
+        "attribution": "Vicmap © State of Victoria (DEECA/DTP), CC BY 4.0",
+        "order": 2,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "easements",
+      "old_id": 467,
+      "source": {
+        "root": "local",
+        "path": "layer-0467.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT status, geom FROM {table}",
+      "geometry_type": "MULTILINESTRING",
+      "minzoom": 12,
+      "maxzoom": 14,
+      "catalog": {
+        "name": "Mapped easements",
+        "group": "planning-crown-land",
+        "kind": "line",
+        "defaultVisible": false,
+        "defaultOpacity": 1.0,
+        "style": {
+          "color": "#f3a6b2",
+          "width": 1
+        },
+        "identify": [
+          {
+            "field": "status",
+            "label": "Status"
+          }
+        ],
+        "attribution": "Vicmap © State of Victoria (DEECA/DTP), CC BY 4.0",
+        "notes": "1.31 M easement lines; from zoom 12 only.",
+        "order": 1,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "road-corridors",
+      "old_id": 470,
+      "source": {
+        "root": "local",
+        "path": "layer-0470.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT locality_name, lga_code, geom FROM {table}",
+      "minzoom": 12,
+      "maxzoom": 14,
+      "catalog": {
+        "name": "Road reserves",
+        "group": "planning-roads",
+        "kind": "fill",
+        "displayMinzoom": 13,
+        "defaultVisible": false,
+        "defaultOpacity": 0.6,
+        "style": {
+          "color": "#becf50",
+          "outline": "#d9ec5a",
+          "outlineWidth": 1.2
+        },
+        "identify": [
+          {
+            "field": "locality_name",
+            "label": "Locality"
+          },
+          {
+            "field": "lga_code",
+            "label": "LGA code"
+          }
+        ],
+        "attribution": "Vicmap © State of Victoria (DEECA/DTP), CC BY 4.0",
+        "order": 1,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "government-roads",
+      "old_id": 471,
+      "source": {
+        "root": "local",
+        "path": "layer-0471.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT parish, parish_code, dual_status, geom FROM {table}",
+      "minzoom": 9,
+      "maxzoom": 14,
+      "catalog": {
+        "name": "Government road areas",
+        "group": "planning-roads",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#e5b636",
+          "outline": "#7e641e",
+          "outlineWidth": 2.2
+        },
+        "identify": [
+          {
+            "field": "parish",
+            "label": "Parish"
+          },
+          {
+            "field": "dual_status",
+            "label": "Dual status"
+          }
+        ],
+        "attribution": "Vicmap © State of Victoria (DEECA/DTP), CC BY 4.0",
+        "order": 2,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "native-vegetation",
+      "old_id": 415,
+      "file": "native-vegetation-all",
+      "source": {
+        "root": "local",
+        "path": "layer-0415.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT CASE WHEN lower(evc_bcs_desc) = 'not applicable' OR evc_bcs_desc = '' OR evc_bcs_desc IS NULL THEN 'Not applicable' ELSE evc_bcs_desc END AS status, x_evcname AS evc_name, evc, bioregion, x_groupname AS evc_group, ROUND(hectares, 2) AS hectares, CASE WHEN ST_Area(geom) < 200 THEN ST_Buffer(geom, 1.5, 2) ELSE geom END AS geom FROM {table}",
+      "reader": {
+        "sql": "SELECT CASE WHEN lower(evc_bcs_desc) = 'not applicable' OR evc_bcs_desc = '' OR evc_bcs_desc IS NULL THEN 'Not applicable' ELSE evc_bcs_desc END AS status, x_evcname AS evc_name, evc, bioregion, x_groupname AS evc_group, ROUND(hectares, 2) AS hectares, geom FROM {table}"
+      },
+      "minzoom": 10,
+      "maxzoom": 13,
+      "max_tile_bytes": 1000000,
+      "catalog": {
+        "name": "Native vegetation communities — 2005",
+        "group": "constraints-environmental",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#999999",
+          "categories": {
+            "field": "status",
+            "values": [
+              {
+                "value": "Endangered",
+                "label": "Endangered",
+                "color": "#e61e21",
+                "outline": "#7f1012"
+              },
+              {
+                "value": "Vulnerable",
+                "label": "Vulnerable",
+                "color": "#f09025",
+                "outline": "#844f14"
+              },
+              {
+                "value": "Rare",
+                "label": "Rare (restricted distribution)",
+                "color": "#9335d6",
+                "outline": "#511d76"
+              },
+              {
+                "value": "Depleted",
+                "label": "Depleted",
+                "color": "#e8c424",
+                "outline": "#806c14"
+              },
+              {
+                "value": "Least Concern",
+                "label": "Least concern",
+                "color": "#30b140",
+                "outline": "#1a6123"
+              },
+              {
+                "value": "Not applicable",
+                "label": "Unknown / not assessed",
+                "color": "#838383",
+                "outline": "#484848"
+              }
+            ]
+          },
+          "communityShade": {
+            "fields": [
+              "evc",
+              "evc_name",
+              "bioregion"
+            ],
+            "families": {
+              "Endangered": {
+                "h": [
+                  350,
+                  368
+                ],
+                "s": [
+                  72,
+                  88
+                ],
+                "l": [
+                  38,
+                  64
+                ]
+              },
+              "Vulnerable": {
+                "h": [
+                  25,
+                  38
+                ],
+                "s": [
+                  80,
+                  95
+                ],
+                "l": [
+                  47,
+                  62
+                ]
+              },
+              "Rare": {
+                "h": [
+                  265,
+                  285
+                ],
+                "s": [
+                  55,
+                  78
+                ],
+                "l": [
+                  42,
+                  63
+                ]
+              },
+              "Depleted": {
+                "h": [
+                  44,
+                  54
+                ],
+                "s": [
+                  70,
+                  92
+                ],
+                "l": [
+                  44,
+                  61
+                ]
+              },
+              "Least Concern": {
+                "h": [
+                  110,
+                  145
+                ],
+                "s": [
+                  45,
+                  70
+                ],
+                "l": [
+                  32,
+                  56
+                ]
+              },
+              "Not applicable": {
+                "h": [
+                  0,
+                  0
+                ],
+                "s": [
+                  0,
+                  0
+                ],
+                "l": [
+                  45,
+                  58
+                ]
+              }
+            },
+            "note": "v6.12 native-vegetation-legend.js: status picks the HSL family, an FNV-1a hash of evc|evc name|bioregion picks h/s/l inside it. Outline = fill x 0.55."
+          }
+        },
+        "identify": [
+          {
+            "field": "evc_name",
+            "label": "Vegetation community (EVC)"
+          },
+          {
+            "field": "evc",
+            "label": "EVC no."
+          },
+          {
+            "field": "evc_group",
+            "label": "EVC group"
+          },
+          {
+            "field": "bioregion",
+            "label": "Bioregion"
+          },
+          {
+            "field": "status",
+            "label": "Conservation status"
+          },
+          {
+            "field": "hectares",
+            "label": "Area (ha)"
+          }
+        ],
+        "attribution": "NV2005 EVC/BCS © State of Victoria (DEECA)",
+        "notes": "2.39 M polygons, every patch at every zoom from 10 (owner, 30 Nov 2026: patches appeared only when zoomed in). Not drawn below zoom 10. Tiny patches are thickened so they keep a shape in the tile grid: under 200 m2 by 1.5 m (all zooms), and under about 0.12 ha by 8 m at zooms 10-11. Areas on an AOI come from the unchanged shapes (reader sql).",
+        "order": 5,
+        "colorSource": "old-v6.12"
+      },
+      "bands": [
+        {
+          "name": "z10",
+          "minzoom": 10,
+          "maxzoom": 11,
+          "sql": "SELECT status, evc, evc_name, bioregion, evc_group, hectares, CASE WHEN ST_Area(geom) < 2000 THEN ST_Buffer(geom, 8, 2) ELSE geom END AS geom FROM {table}",
+          "simplify_m": 10
+        }
+      ]
+    },
+    {
+      "id": "brolga-breeding-records",
+      "old_id": 403,
+      "source": {
+        "root": "local",
+        "path": "layer-0403.gpkg",
+        "layer": "features",
+        "tag": "403"
+      },
+      "sql": "SELECT comm_name, sci_name, CAST('{tag}' AS INTEGER) AS old_layer, extra_info, recordtype, reliability, CAST(totalcount AS INTEGER) AS totalcount, substr(startdate, 1, 10) AS record_date, start_year, ffg_desc, epbc_desc, geom FROM {table}",
+      "geometry_type": "POINT",
+      "minzoom": 6,
+      "maxzoom": 14,
+      "catalog": {
+        "name": "Brolga breeding records",
+        "group": "constraints-environmental-bird-and-bat-sightings-brolga-breeding",
+        "kind": "circle",
+        "defaultVisible": false,
+        "defaultOpacity": 1.0,
+        "style": {
+          "color": "#ff1493",
+          "outline": "#172c25",
+          "outlineWidth": 1.6,
+          "halo": "#ffffff",
+          "haloWidth": 2.2,
+          "radius": 6.5
+        },
+        "identify": [
+          {
+            "field": "comm_name",
+            "label": "Species"
+          },
+          {
+            "field": "sci_name",
+            "label": "Scientific name"
+          },
+          {
+            "field": "record_date",
+            "label": "Date"
+          },
+          {
+            "field": "totalcount",
+            "label": "Count"
+          },
+          {
+            "field": "extra_info",
+            "label": "Notes"
+          },
+          {
+            "field": "reliability",
+            "label": "Reliability"
+          },
+          {
+            "field": "ffg_desc",
+            "label": "FFG status"
+          },
+          {
+            "field": "epbc_desc",
+            "label": "EPBC status"
+          },
+          {
+            "field": "old_layer",
+            "label": "Old layer id"
+          }
+        ],
+        "attribution": "Victorian Biodiversity Atlas © State of Victoria (DEECA)",
+        "notes": "VBA 100 m (old 403) and 25 m (old 404) merged; field source_grid tells which.",
+        "order": 1,
+        "colorSource": "old-v6.12"
+      },
+      "extra_sources": [
+        {
+          "root": "local",
+          "path": "layer-0404.gpkg",
+          "layer": "features",
+          "tag": "404"
+        }
+      ]
+    },
+    {
+      "id": "brolga-sighting-records",
+      "old_id": 405,
+      "source": {
+        "root": "local",
+        "path": "layer-0405.gpkg",
+        "layer": "features",
+        "tag": "405"
+      },
+      "sql": "SELECT comm_name, sci_name, CAST('{tag}' AS INTEGER) AS old_layer, extra_info, recordtype, reliability, CAST(totalcount AS INTEGER) AS totalcount, substr(startdate, 1, 10) AS record_date, start_year, ffg_desc, epbc_desc, geom FROM {table}",
+      "geometry_type": "POINT",
+      "minzoom": 6,
+      "maxzoom": 14,
+      "catalog": {
+        "name": "Brolga sighting records",
+        "group": "constraints-environmental-bird-and-bat-sightings-brolga-sighting",
+        "kind": "circle",
+        "defaultVisible": false,
+        "defaultOpacity": 1.0,
+        "style": {
+          "color": "#ffdf00",
+          "outline": "#172c25",
+          "outlineWidth": 1.6,
+          "halo": "#ffffff",
+          "haloWidth": 2.2,
+          "radius": 6.5
+        },
+        "identify": [
+          {
+            "field": "comm_name",
+            "label": "Species"
+          },
+          {
+            "field": "sci_name",
+            "label": "Scientific name"
+          },
+          {
+            "field": "record_date",
+            "label": "Date"
+          },
+          {
+            "field": "totalcount",
+            "label": "Count"
+          },
+          {
+            "field": "extra_info",
+            "label": "Notes"
+          },
+          {
+            "field": "reliability",
+            "label": "Reliability"
+          },
+          {
+            "field": "ffg_desc",
+            "label": "FFG status"
+          },
+          {
+            "field": "epbc_desc",
+            "label": "EPBC status"
+          },
+          {
+            "field": "old_layer",
+            "label": "Old layer id"
+          }
+        ],
+        "attribution": "Victorian Biodiversity Atlas © State of Victoria (DEECA)",
+        "notes": "VBA 100 m (old 405) and 25 m (old 406) merged.",
+        "order": 1,
+        "colorSource": "old-v6.12"
+      },
+      "extra_sources": [
+        {
+          "root": "local",
+          "path": "layer-0406.gpkg",
+          "layer": "features",
+          "tag": "406"
+        }
+      ]
+    },
+    {
+      "id": "birds-bats-concern",
+      "source": {
+        "root": "downloads",
+        "path": "vba-fauna/fauna-concern.gpkg",
+        "layer": "records"
+      },
+      "sql": "SELECT record_id, source, species, rank, concern, comm_name, sci_name, record_date, start_year, max_acc_km, totalcount, reliability, recordtype, ffg_desc, epbc_desc, taxon_type, geom FROM {table}",
+      "geometry_type": "POINT",
+      "minzoom": 5,
+      "maxzoom": 14,
+      "catalog": {
+        "name": "Bird and bat records of concern",
+        "group": "constraints-environmental-bird-and-bat-sightings-non-brolga",
+        "kind": "circle",
+        "defaultVisible": false,
+        "defaultOpacity": 1.0,
+        "style": {
+          "color": "#b2182b",
+          "halo": "#ffffff",
+          "haloWidth": 1.5,
+          "radius": 6,
+          "categories": {
+            "field": "concern",
+            "values": [
+              {
+                "value": "Probable concern",
+                "label": "Probable concern - 45 species",
+                "color": "#b2182b"
+              },
+              {
+                "value": "Precautionary concern",
+                "label": "Precautionary concern - 12 species",
+                "color": "#f4a300"
+              }
+            ]
+          },
+          "ring": {
+            "field": "taxon_type",
+            "value": "Bats",
+            "color": "#1b1f24",
+            "width": 2.5,
+            "label": "Bats: dark ring"
+          }
+        },
+        "identify": [
+          {
+            "field": "comm_name",
+            "label": "Species"
+          },
+          {
+            "field": "sci_name",
+            "label": "Scientific name"
+          },
+          {
+            "field": "concern",
+            "label": "Concern group (Gipps 2024)"
+          },
+          {
+            "field": "record_date",
+            "label": "Date"
+          },
+          {
+            "field": "totalcount",
+            "label": "Count"
+          },
+          {
+            "field": "max_acc_km",
+            "label": "Position accurate to (km)"
+          },
+          {
+            "field": "reliability",
+            "label": "Reliability"
+          },
+          {
+            "field": "recordtype",
+            "label": "Record type"
+          },
+          {
+            "field": "ffg_desc",
+            "label": "FFG status"
+          },
+          {
+            "field": "epbc_desc",
+            "label": "EPBC status"
+          },
+          {
+            "field": "source",
+            "label": "VBA layer"
+          },
+          {
+            "field": "record_id",
+            "label": "VBA record id"
+          }
+        ],
+        "attribution": "Victorian Biodiversity Atlas © State of Victoria (DEECA), CC BY 4.0",
+        "notes": "Records of the 46 Probable and 12 Precautionary Gipps 2024 concern species (Brolga removed), 1980 onwards. A screening order, not a risk score; no record does not mean absence."
+      }
+    },
+    {
+      "id": "birds-bats",
+      "old_id": 393,
+      "source": {
+        "root": "local",
+        "path": "layer-0393.gpkg",
+        "layer": "features",
+        "tag": "393"
+      },
+      "sql": "SELECT comm_name, sci_name, CAST('{tag}' AS INTEGER) AS old_layer, extra_info, recordtype, reliability, CAST(totalcount AS INTEGER) AS totalcount, substr(startdate, 1, 10) AS record_date, start_year, ffg_desc, epbc_desc, geom FROM {table}",
+      "geometry_type": "POINT",
+      "minzoom": 6,
+      "maxzoom": 14,
+      "extra_sources": [
+        {
+          "root": "local",
+          "path": "layer-0394.gpkg",
+          "layer": "features",
+          "tag": "394"
+        },
+        {
+          "root": "local",
+          "path": "layer-0395.gpkg",
+          "layer": "features",
+          "tag": "395"
+        },
+        {
+          "root": "local",
+          "path": "layer-0396.gpkg",
+          "layer": "features",
+          "tag": "396"
+        },
+        {
+          "root": "local",
+          "path": "layer-0397.gpkg",
+          "layer": "features",
+          "tag": "397"
+        },
+        {
+          "root": "local",
+          "path": "layer-0398.gpkg",
+          "layer": "features",
+          "tag": "398"
+        },
+        {
+          "root": "local",
+          "path": "layer-0399.gpkg",
+          "layer": "features",
+          "tag": "399"
+        },
+        {
+          "root": "local",
+          "path": "layer-0400.gpkg",
+          "layer": "features",
+          "tag": "400"
+        },
+        {
+          "root": "local",
+          "path": "layer-0401.gpkg",
+          "layer": "features",
+          "tag": "401"
+        },
+        {
+          "root": "local",
+          "path": "layer-0402.gpkg",
+          "layer": "features",
+          "tag": "402"
+        }
+      ],
+      "enabled": false,
+      "retired_catalog": {
+        "name": "Birds & bats (fauna records, excl. Brolga)",
+        "group": "constraints-environmental-bird-and-bat-sightings-non-brolga",
+        "kind": "circle",
+        "defaultVisible": false,
+        "defaultOpacity": 1.0,
+        "style": {
+          "color": "#a47158",
+          "outline": "#232323",
+          "outlineWidth": 0,
+          "radius": 3,
+          "categories": {
+            "field": "old_layer",
+            "values": [
+              {
+                "value": 393,
+                "label": "Southern bent-wing bat · VBA 100",
+                "color": "#a47158"
+              },
+              {
+                "value": 394,
+                "label": "Southern bent-wing bat · VBA 25",
+                "color": "#7d8b8f"
+              },
+              {
+                "value": 395,
+                "label": "Flying fox · VBA 100",
+                "color": "#beb297"
+              },
+              {
+                "value": 396,
+                "label": "Flying fox · VBA 25",
+                "color": "#e5b636"
+              },
+              {
+                "value": 397,
+                "label": "Orange-bellied parrot · VBA 100",
+                "color": "#e77148"
+              },
+              {
+                "value": 398,
+                "label": "Orange-bellied parrot · VBA 25",
+                "color": "#ff9e17"
+              },
+              {
+                "value": 399,
+                "label": "Swift parrot · VBA 100",
+                "color": "#8d5a99"
+              },
+              {
+                "value": 400,
+                "label": "Swift parrot · VBA 25",
+                "color": "#729b6f"
+              },
+              {
+                "value": 401,
+                "label": "Wedge-tailed eagle · VBA 100",
+                "color": "#a47158"
+              },
+              {
+                "value": 402,
+                "label": "Wedge-tailed eagle · VBA 25",
+                "color": "#7d8b8f"
+              }
+            ]
+          }
+        },
+        "identify": [
+          {
+            "field": "comm_name",
+            "label": "Species"
+          },
+          {
+            "field": "sci_name",
+            "label": "Scientific name"
+          },
+          {
+            "field": "record_date",
+            "label": "Date"
+          },
+          {
+            "field": "totalcount",
+            "label": "Count"
+          },
+          {
+            "field": "extra_info",
+            "label": "Notes"
+          },
+          {
+            "field": "reliability",
+            "label": "Reliability"
+          },
+          {
+            "field": "ffg_desc",
+            "label": "FFG status"
+          },
+          {
+            "field": "epbc_desc",
+            "label": "EPBC status"
+          },
+          {
+            "field": "old_layer",
+            "label": "Old layer id"
+          }
+        ],
+        "attribution": "Victorian Biodiversity Atlas © State of Victoria (DEECA)",
+        "notes": "Colours per old layer 393-402 (QGIS single symbols, 2 mm points). The v6.12 raw-fauna Probable/Precautionary ranking is not in these tiles.",
+        "order": 1,
+        "colorSource": "old-v6.12"
+      },
+      "notes": "Retired 22 Nov 2026 (owner): replaced by birds-bats-concern. Not in the catalogue; tiles kept on disk."
+    },
+    {
+      "id": "brolga-breeding-wetlands",
+      "old_id": 408,
+      "source": {
+        "root": "layers",
+        "path": "Brolga_Modelled_Suitable_Breeding_Wetlands__da1d6731.shp",
+        "layer": "Brolga_Modelled_Suitable_Breeding_Wetlands__da1d6731"
+      },
+      "sql": "SELECT Breeding AS breeding, ROUND(Shape_Area / 10000.0, 2) AS hectares, GEOMETRY FROM {table}",
+      "minzoom": 6,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "Wetlands — Brolga breeding wetlands (modelled suitability)",
+        "group": "constraints-environmental-wetlands",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#ff00e6",
+          "outline": "#8c007f",
+          "outlineWidth": 2.2
+        },
+        "identify": [
+          {
+            "field": "breeding",
+            "label": "Breeding suitability"
+          },
+          {
+            "field": "hectares",
+            "label": "Area (ha)"
+          }
+        ],
+        "attribution": "DEECA modelled Brolga breeding wetlands",
+        "order": 1,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "wetlands-international",
+      "old_id": 409,
+      "source": {
+        "root": "local",
+        "path": "layer-0409.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT site_name, ramsar, ROUND(hectares, 1) AS hectares, geom FROM {table}",
+      "minzoom": 5,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "Wetlands — international significance",
+        "group": "constraints-environmental-wetlands",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#ff9e17",
+          "outline": "#8c570d",
+          "outlineWidth": 2.2
+        },
+        "identify": [
+          {
+            "field": "site_name",
+            "label": "Ramsar site"
+          },
+          {
+            "field": "ramsar",
+            "label": "Ramsar no."
+          },
+          {
+            "field": "hectares",
+            "label": "Area (ha)"
+          }
+        ],
+        "attribution": "Vicmap © State of Victoria (DEECA/DTP), CC BY 4.0",
+        "order": 2,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "wetlands-national",
+      "old_id": 410,
+      "source": {
+        "root": "local",
+        "path": "layer-0410.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT wetname, refcode, ROUND(hectares, 1) AS hectares, geom FROM {table}",
+      "minzoom": 5,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "Wetlands — national significance",
+        "group": "constraints-environmental-wetlands",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#7d8b8f",
+          "outline": "#454c4f",
+          "outlineWidth": 2.2
+        },
+        "identify": [
+          {
+            "field": "wetname",
+            "label": "Wetland"
+          },
+          {
+            "field": "refcode",
+            "label": "Directory ref."
+          },
+          {
+            "field": "hectares",
+            "label": "Area (ha)"
+          }
+        ],
+        "attribution": "Vicmap © State of Victoria (DEECA/DTP), CC BY 4.0",
+        "order": 3,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "wetlands-state",
+      "old_id": 411,
+      "source": {
+        "root": "local",
+        "path": "layer-0411.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT wetland_no, name_main, wetland_type, aq_sys, sal_regime, wtrreg, dom_veg, origin, ROUND(hectares, 2) AS hectares, geom FROM {table}",
+      "minzoom": 7,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "Wetlands — state significance",
+        "group": "constraints-environmental-wetlands",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#ff0000",
+          "outline": "#8c0000",
+          "outlineWidth": 2.2
+        },
+        "identify": [
+          {
+            "field": "name_main",
+            "label": "Wetland"
+          },
+          {
+            "field": "wetland_no",
+            "label": "Wetland no."
+          },
+          {
+            "field": "wetland_type",
+            "label": "Type"
+          },
+          {
+            "field": "wtrreg",
+            "label": "Water regime"
+          },
+          {
+            "field": "sal_regime",
+            "label": "Salinity"
+          },
+          {
+            "field": "dom_veg",
+            "label": "Dominant vegetation"
+          },
+          {
+            "field": "hectares",
+            "label": "Area (ha)"
+          }
+        ],
+        "attribution": "Vicmap © State of Victoria (DEECA/DTP), CC BY 4.0",
+        "notes": "Victorian Wetland Inventory (current). Zooms 7-9 only wetlands >= 5 ha.",
+        "order": 4,
+        "colorSource": "old-v6.12"
+      },
+      "bands": [
+        {
+          "name": "z7",
+          "minzoom": 7,
+          "maxzoom": 9,
+          "where": "hectares >= 5",
+          "fields": [
+            "name_main",
+            "hectares"
+          ],
+          "simplify_m": 30
+        }
+      ]
+    },
+    {
+      "id": "brolga-flocking-areas",
+      "old_id": 420,
+      "source": {
+        "root": "package",
+        "path": "layer-0420.geojson",
+        "layer": "layer-0420"
+      },
+      "sql": "SELECT Id AS id, hectares, geometry FROM \"layer-0420\"",
+      "minzoom": 5,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "Brolga flocking areas",
+        "group": "constraints-environmental-other-brolga-constraints",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#f3a6b2",
+          "outline": "#6f2f5f",
+          "outlineWidth": 2.2
+        },
+        "identify": [
+          {
+            "field": "hectares",
+            "label": "Area (ha)"
+          }
+        ],
+        "attribution": "DEECA / project data",
+        "order": 2,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "brolga-screening",
+      "old_id": 419,
+      "source": {
+        "root": "package",
+        "path": "layer-0419.geojson",
+        "layer": "layer-0419"
+      },
+      "sql": "SELECT status, includes, geometry FROM \"layer-0419\"",
+      "minzoom": 5,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "Brolga screening — combined preliminary",
+        "group": "constraints-environmental-other-brolga-constraints",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#0006fd",
+          "outline": "#00038b",
+          "outlineWidth": 2.2
+        },
+        "identify": [
+          {
+            "field": "status",
+            "label": "Status"
+          },
+          {
+            "field": "includes",
+            "label": "Includes"
+          }
+        ],
+        "attribution": "Prospecting workflow output (preliminary)",
+        "order": 1,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "restricted-biodiversity",
+      "old_id": 414,
+      "source": {
+        "root": "local",
+        "path": "layer-0414.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT comm_name, sci_name, substr(startdate, 1, 10) AS record_date, ffg_desc, epbc_desc, restriction, geom FROM {table}",
+      "minzoom": 8,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "Restricted biodiversity records",
+        "group": "constraints-environmental",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#becf50",
+          "outline": "#69722c",
+          "outlineWidth": 2.2
+        },
+        "identify": [
+          {
+            "field": "comm_name",
+            "label": "Species"
+          },
+          {
+            "field": "sci_name",
+            "label": "Scientific name"
+          },
+          {
+            "field": "record_date",
+            "label": "Date"
+          },
+          {
+            "field": "ffg_desc",
+            "label": "FFG"
+          },
+          {
+            "field": "epbc_desc",
+            "label": "EPBC"
+          }
+        ],
+        "attribution": "Victorian Biodiversity Atlas © State of Victoria (DEECA)",
+        "notes": "1 km generalised squares for sensitive species.",
+        "order": 4,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "key-biodiversity-areas",
+      "old_id": 437,
+      "source": {
+        "root": "local",
+        "path": "layer-0437-complete.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT name, nationalid, hectares, triggers, geom FROM {table}",
+      "minzoom": 5,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "Key Biodiversity Areas",
+        "group": "constraints-other-other",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#8d5a99",
+          "outline": "#4e3254",
+          "outlineWidth": 2.2
+        },
+        "identify": [
+          {
+            "field": "name",
+            "label": "KBA"
+          },
+          {
+            "field": "triggers",
+            "label": "Trigger species"
+          },
+          {
+            "field": "hectares",
+            "label": "Area (ha)"
+          }
+        ],
+        "attribution": "Key Biodiversity Areas Partnership",
+        "order": 1,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "heritage-register",
+      "old_id": 390,
+      "source": {
+        "root": "local",
+        "path": "layer-0390.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT site_name, vhr_num, hermes_num, heritage_object, geom FROM {table}",
+      "minzoom": 8,
+      "maxzoom": 14,
+      "catalog": {
+        "name": "Victorian Heritage Register sites",
+        "group": "constraints-cultural-heritage",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#729b6f",
+          "outline": "#232323",
+          "outlineWidth": 1.4
+        },
+        "identify": [
+          {
+            "field": "site_name",
+            "label": "Site"
+          },
+          {
+            "field": "vhr_num",
+            "label": "VHR no."
+          },
+          {
+            "field": "hermes_num",
+            "label": "Hermes no."
+          },
+          {
+            "field": "heritage_object",
+            "label": "Object"
+          }
+        ],
+        "attribution": "Heritage Victoria © State of Victoria",
+        "order": 1,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "heritage-inventory",
+      "old_id": 391,
+      "source": {
+        "root": "local",
+        "path": "layer-0391.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT site_name, vhi_num, hermes_num, heritage_object, geom FROM {table}",
+      "minzoom": 8,
+      "maxzoom": 14,
+      "catalog": {
+        "name": "Victorian Heritage Inventory sites",
+        "group": "constraints-cultural-heritage",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#a47158",
+          "outline": "#232323",
+          "outlineWidth": 1.4
+        },
+        "identify": [
+          {
+            "field": "site_name",
+            "label": "Site"
+          },
+          {
+            "field": "vhi_num",
+            "label": "VHI no."
+          },
+          {
+            "field": "hermes_num",
+            "label": "Hermes no."
+          }
+        ],
+        "attribution": "Heritage Victoria © State of Victoria",
+        "order": 2,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "cultural-heritage-sensitivity",
+      "old_id": 392,
+      "source": {
+        "root": "local",
+        "path": "layer-0392.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT sensitivity, geom FROM {table}",
+      "minzoom": 8,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "Cultural heritage sensitivity areas",
+        "group": "constraints-cultural-heritage",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.26,
+        "style": {
+          "color": "#000dff",
+          "outline": "#232323",
+          "outlineWidth": 1.4
+        },
+        "identify": [
+          {
+            "field": "sensitivity",
+            "label": "Sensitive"
+          }
+        ],
+        "attribution": "First Peoples-State Relations © State of Victoria",
+        "order": 3,
+        "notes": "QGIS layer opacity .412 x symbol alpha .628 = .26.",
+        "colorSource": "old-v6.12"
+      },
+      "bands": [
+        {
+          "name": "z8",
+          "minzoom": 8,
+          "maxzoom": 10,
+          "simplify_m": 30
+        }
+      ]
+    },
+    {
+      "id": "rap-boundaries",
+      "source": {
+        "root": "downloads",
+        "path": "rap-boundaries-2026-12-03/rap-boundaries.gpkg",
+        "layer": "rap_boundaries"
+      },
+      "sql": "SELECT name, short_name, reg_date, geom FROM {table}",
+      "minzoom": 4,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "Registered Aboriginal Parties (Traditional Owner areas)",
+        "group": "constraints-cultural-heritage",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.06,
+        "style": {
+          "color": "#b35a1f",
+          "outline": "#8a3d0f",
+          "outlineWidth": 2.5,
+          "dash": [
+            4,
+            2
+          ]
+        },
+        "identify": [
+          {
+            "field": "name",
+            "label": "Registered Aboriginal Party"
+          },
+          {
+            "field": "short_name",
+            "label": "Short name"
+          },
+          {
+            "field": "reg_date",
+            "label": "Registered"
+          }
+        ],
+        "attribution": "First Peoples-State Relations / DataVic rap © State of Victoria",
+        "order": 4,
+        "notes": "Registered Aboriginal Party areas under the Aboriginal Heritage Act 2006 (DataVic WFS layer open-data-platform:rap, downloaded 3 Dec 2026; contact fields left out). Dashed brown outline, nearly clear fill; on with the Cultural heritage section while it is in front, RAP names drawn as labels (reference/rezLabels.ts). Where no RAP is appointed, First Peoples-State Relations / the Aboriginal Heritage Council acts."
+      }
+    },
+    {
+      "id": "telecom-buffer",
+      "old_id": 389,
+      "source": {
+        "root": "derived",
+        "path": "telecom-buffer-200m.gpkg",
+        "layer": "features"
+      },
+      "reader": {
+        "layer": "pieces"
+      },
+      "sql": "SELECT 'Telecommunications buffer' AS name, below_m, geom FROM {table}",
+      "minzoom": 6,
+      "maxzoom": 11,
+      "catalog": {
+        "name": "Telecommunications buffer",
+        "group": "constraints-telecommunications",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#e81414",
+          "outline": "#e81414",
+          "outlineWidth": 2,
+          "fillOpacity": 0.5
+        },
+        "identify": [
+          {
+            "field": "name",
+            "label": "Layer"
+          },
+          {
+            "field": "below_m",
+            "label": "Closer than (m) to a telecom line"
+          }
+        ],
+        "notes": "Cells of the ACMA distance-to-telecom-line raster (389) closer than 200 m (the old QGIS style showed 200-70,000 m as transparent), as polygons: tools/build_telecom_buffer.py. Cell edges about 90 x 110 m.",
+        "order": 1,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "airports",
+      "old_id": 387,
+      "source": {
+        "root": "local",
+        "path": "layer-0387-complete.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT name, feature_type_code, hierarchy, geom FROM {table}",
+      "geometry_type": "POINT",
+      "minzoom": 5,
+      "maxzoom": 14,
+      "catalog": {
+        "name": "Airport locations",
+        "group": "constraints-airports",
+        "kind": "circle",
+        "defaultVisible": false,
+        "defaultOpacity": 1.0,
+        "style": {
+          "color": "#39ff14",
+          "outline": "#0c5e25",
+          "outlineWidth": 1.2,
+          "radius": 6
+        },
+        "identify": [
+          {
+            "field": "name",
+            "label": "Airport"
+          },
+          {
+            "field": "feature_type_code",
+            "label": "Type"
+          },
+          {
+            "field": "hierarchy",
+            "label": "Hierarchy"
+          }
+        ],
+        "attribution": "Vicmap © State of Victoria (DEECA/DTP), CC BY 4.0",
+        "order": 2,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "airport-buffers-5km",
+      "old_id": 384,
+      "source": {
+        "root": "local",
+        "path": "layer-0384-complete.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT name, runway_number, ST_Buffer(ST_PointN(geom, CAST((ST_NumPoints(geom) + 1) / 2 AS INTEGER)), 5000, 64) AS geom FROM {table} WHERE ST_NumPoints(geom) > 0",
+      "minzoom": 6,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "Airport runways (5 km circles)",
+        "group": "constraints-airports",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#22d3ee",
+          "outline": "#00d9ff",
+          "outlineWidth": 3,
+          "fillOpacity": 0.12
+        },
+        "identify": [
+          {
+            "field": "name",
+            "label": "Airport"
+          },
+          {
+            "field": "runway_number",
+            "label": "Runway"
+          }
+        ],
+        "attribution": "Vicmap © State of Victoria (DEECA/DTP), CC BY 4.0",
+        "notes": "v6.12 airport-layers.js: ring #00d9ff weight 3, interior #22d3ee at 12%; runway lines were #ff0006.",
+        "order": 1,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "airport-runways",
+      "old_id": 384,
+      "source": {
+        "root": "local",
+        "path": "layer-0384-complete.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT name, runway_number, geom FROM {table} WHERE ST_NumPoints(geom) > 1",
+      "reader": {
+        "sql": "SELECT name, runway_number, geom FROM {table}"
+      },
+      "geometry_type": "MULTILINESTRING",
+      "minzoom": 6,
+      "maxzoom": 14,
+      "catalog": {
+        "name": "Airport runways",
+        "group": "constraints-airports",
+        "kind": "line",
+        "defaultVisible": false,
+        "defaultOpacity": 1.0,
+        "style": {
+          "color": "#ff0006",
+          "width": 4
+        },
+        "identify": [
+          {
+            "field": "name",
+            "label": "Airport"
+          },
+          {
+            "field": "runway_number",
+            "label": "Runway"
+          }
+        ],
+        "attribution": "Vicmap © State of Victoria (DEECA/DTP), CC BY 4.0",
+        "notes": "The runway lines themselves, from the same source as the 5 km circles (owner, 22 Nov 2026: the runways could not be seen). Red as in v6.12.",
+        "order": 2,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "mining-licences",
+      "old_id": 427,
+      "source": {
+        "root": "local",
+        "path": "layer-0427.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT tno, layer, typedesc, statusldsc AS status, own_name AS holder, site_name, min_desc, ROUND(hectares, 1) AS hectares, geom FROM {table} WHERE tag <> ' '",
+      "minzoom": 6,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "Mining and quarrying — current tenements",
+        "group": "constraints-other-mining-licences",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#85b66f",
+          "fillOpacity": 0.14,
+          "outlineWidth": 1.5,
+          "categories": {
+            "field": "layer",
+            "values": [
+              {
+                "value": "min",
+                "label": "Mining licences - current",
+                "color": "#d23737",
+                "outline": "#d23737"
+              },
+              {
+                "value": "rl",
+                "label": "Retention licences - current",
+                "color": "#914bb4",
+                "outline": "#914bb4"
+              },
+              {
+                "value": "pl",
+                "label": "Prospecting licences - current",
+                "color": "#2878cd",
+                "outline": "#2878cd"
+              },
+              {
+                "value": "el",
+                "label": "Exploration licences - current",
+                "color": "#d79b14",
+                "outline": "#d79b14"
+              },
+              {
+                "value": "ewa",
+                "label": "Quarry work authorities - current",
+                "color": "#61758d",
+                "outline": "#35404e",
+                "outlineWidth": 2.2
+              }
+            ]
+          }
+        },
+        "identify": [
+          {
+            "field": "tno",
+            "label": "Tenement"
+          },
+          {
+            "field": "typedesc",
+            "label": "Type"
+          },
+          {
+            "field": "status",
+            "label": "Status"
+          },
+          {
+            "field": "holder",
+            "label": "Holder"
+          },
+          {
+            "field": "site_name",
+            "label": "Site"
+          },
+          {
+            "field": "min_desc",
+            "label": "Minerals"
+          },
+          {
+            "field": "hectares",
+            "label": "Area (ha)"
+          }
+        ],
+        "attribution": "Earth Resources (minten) © State of Victoria",
+        "notes": "Old 421-425 (QGIS: fill 14%, same-colour outline); quarry #61758d/#35404e from v6.12 web-vectors.js.",
+        "order": 1,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "mineral-sands",
+      "old_id": 426,
+      "source": {
+        "root": "local",
+        "path": "layer-0426-complete.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT name, feature, type, hectares, geom FROM {table}",
+      "minzoom": 6,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "Mineral sands",
+        "group": "constraints-other-mining",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#85b66f",
+          "outline": "#49643d",
+          "outlineWidth": 2.2
+        },
+        "identify": [
+          {
+            "field": "name",
+            "label": "Name"
+          },
+          {
+            "field": "type",
+            "label": "Type"
+          },
+          {
+            "field": "hectares",
+            "label": "Area (ha)"
+          }
+        ],
+        "attribution": "Vicmap © State of Victoria (DEECA/DTP), CC BY 4.0",
+        "order": 2,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "road-buffers-250m",
+      "old_id": 430,
+      "source": {
+        "root": "local",
+        "path": "layer-0430.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT road_name, road_type, class_code, geom FROM {table}",
+      "geometry_type": "MULTILINESTRING",
+      "minzoom": 9,
+      "maxzoom": 14,
+      "catalog": {
+        "name": "Road buffers — 250 m",
+        "group": "constraints-other",
+        "kind": "line",
+        "defaultVisible": false,
+        "defaultOpacity": 0.28,
+        "style": {
+          "color": "#ff9e17",
+          "width": 500,
+          "widthUnits": "metres",
+          "lineOpacity": 0.28
+        },
+        "identify": [
+          {
+            "field": "road_name",
+            "label": "Road"
+          },
+          {
+            "field": "road_type",
+            "label": "Type"
+          },
+          {
+            "field": "class_code",
+            "label": "Class"
+          }
+        ],
+        "attribution": "Vicmap © State of Victoria (DEECA/DTP), CC BY 4.0",
+        "notes": "Tiles hold the named road centre-lines (old filter: road, not UNNAMED). The app draws the 250 m buffer as a metre-scaled line width (500 m wide).",
+        "order": 3,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "watercourses",
+      "old_id": 431,
+      "source": {
+        "root": "local",
+        "path": "layer-0431-complete.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT name, hierarchy, usage, geom FROM {table}",
+      "geometry_type": "MULTILINESTRING",
+      "minzoom": 8,
+      "maxzoom": 14,
+      "catalog": {
+        "name": "Mapped watercourses",
+        "group": "constraints-other",
+        "kind": "line",
+        "defaultVisible": false,
+        "defaultOpacity": 0.52,
+        "style": {
+          "color": "#beb297",
+          "width": 200,
+          "widthUnits": "metres"
+        },
+        "identify": [
+          {
+            "field": "name",
+            "label": "Watercourse"
+          },
+          {
+            "field": "hierarchy",
+            "label": "Hierarchy"
+          }
+        ],
+        "attribution": "Vicmap © State of Victoria (DEECA/DTP), CC BY 4.0",
+        "notes": "Major and high hierarchy watercourses only (old filter).",
+        "order": 4,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "wind-farm-exclusion-areas",
+      "old_id": 495,
+      "source": {
+        "root": "local",
+        "path": "layer-0495.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT id, comment_ AS comment, geom FROM {table}",
+      "minzoom": 4,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "Wind farm exclusion areas — source reference",
+        "group": "other",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#e77148",
+          "outline": "#7f3e28",
+          "outlineWidth": 2.2,
+          "fillOpacity": 0.35
+        },
+        "identify": [
+          {
+            "field": "comment",
+            "label": "Comment"
+          }
+        ],
+        "attribution": "Vicmap © State of Victoria (DEECA/DTP), CC BY 4.0",
+        "order": 4,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "elevation-contours",
+      "old_id": 494,
+      "source": {
+        "root": "local",
+        "path": "layer-0494.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT altitude, geom FROM {table}",
+      "geometry_type": "MULTILINESTRING",
+      "minzoom": 12,
+      "maxzoom": 14,
+      "catalog": {
+        "name": "Elevation contours",
+        "group": "other",
+        "kind": "line",
+        "defaultVisible": false,
+        "defaultOpacity": 1.0,
+        "style": {
+          "color": "#e5b636",
+          "width": 1
+        },
+        "identify": [
+          {
+            "field": "altitude",
+            "label": "Altitude (m)"
+          }
+        ],
+        "attribution": "Vicmap © State of Victoria (DEECA/DTP), CC BY 4.0",
+        "order": 3,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "reference-areas-refined",
+      "old_id": 544,
+      "source": {
+        "root": "package",
+        "path": "layer-0544.geojson",
+        "layer": "layer-0544"
+      },
+      "sql": "SELECT * FROM \"layer-0544\"",
+      "minzoom": 5,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "Reference prospecting areas — refined",
+        "group": "other-other-wind-pioneers-sties",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#ff0012",
+          "outline": "#ff0012",
+          "outlineWidth": 1.5,
+          "fillOpacity": 0
+        },
+        "identify": [],
+        "attribution": "Wind Pioneers",
+        "order": 1,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "reference-areas-all",
+      "old_id": 545,
+      "source": {
+        "root": "package",
+        "path": "layer-0545.geojson",
+        "layer": "layer-0545"
+      },
+      "sql": "SELECT Name AS name, geometry FROM \"layer-0545\"",
+      "minzoom": 5,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "Reference prospecting areas — full list",
+        "group": "other-other-wind-pioneers-sties",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#a47158",
+          "outline": "#5a3e30",
+          "outlineWidth": 2.2
+        },
+        "identify": [
+          {
+            "field": "name",
+            "label": "Area"
+          }
+        ],
+        "attribution": "Wind Pioneers",
+        "order": 2,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "reference-areas-broad",
+      "old_id": 546,
+      "source": {
+        "root": "package",
+        "path": "layer-0546.geojson",
+        "layer": "layer-0546"
+      },
+      "sql": "SELECT Name AS name, geometry FROM \"layer-0546\"",
+      "minzoom": 5,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "Reference prospecting areas — broad",
+        "group": "other-other-wind-pioneers-sties",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#ffffff",
+          "outline": "#ffffff",
+          "outlineWidth": 1.5,
+          "fillOpacity": 0
+        },
+        "identify": [
+          {
+            "field": "name",
+            "label": "Area"
+          }
+        ],
+        "attribution": "Wind Pioneers",
+        "order": 3,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "building-points",
+      "old_id": 383,
+      "source": {
+        "root": "local",
+        "path": "layer-0383.gpkg",
+        "layer": "features"
+      },
+      "sql": "SELECT pfi, feature_type, feature_subtype, geom FROM {table}",
+      "geometry_type": "POINT",
+      "minzoom": 10,
+      "maxzoom": 14,
+      "catalog": {
+        "name": "Dwellings",
+        "group": "buildings-other",
+        "kind": "circle",
+        "defaultVisible": false,
+        "defaultOpacity": 1.0,
+        "style": {
+          "color": "#3f7ca6",
+          "outline": "#3f7ca6",
+          "radius": 3
+        },
+        "identify": [
+          {
+            "field": "feature_type",
+            "label": "Type"
+          },
+          {
+            "field": "feature_subtype",
+            "label": "Subtype"
+          },
+          {
+            "field": "pfi",
+            "label": "Vicmap PFI"
+          }
+        ],
+        "attribution": "Vicmap © State of Victoria (DEECA/DTP), CC BY 4.0",
+        "notes": "Building points — unverified candidates (Vicmap building_point, 735k). Labelled 'Dwellings' per spec.",
+        "order": 2,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "building-cluster-centres",
+      "old_id": 382,
+      "source": {
+        "root": "layers",
+        "path": "building_cluster_results__c14b9ff2.gpkg",
+        "layer": "cluster_centres"
+      },
+      "sql": "SELECT cluster_id, count_150m, dwelling, class, geom FROM {table}",
+      "geometry_type": "POINT",
+      "minzoom": 9,
+      "maxzoom": 14,
+      "catalog": {
+        "name": "Building cluster centres",
+        "group": "buildings-other",
+        "kind": "circle",
+        "defaultVisible": false,
+        "defaultOpacity": 1.0,
+        "style": {
+          "color": "#3f7ca6",
+          "outline": "#3f7ca6",
+          "radius": 4
+        },
+        "identify": [
+          {
+            "field": "cluster_id",
+            "label": "Cluster"
+          },
+          {
+            "field": "count_150m",
+            "label": "Buildings within 150 m"
+          },
+          {
+            "field": "dwelling",
+            "label": "Dwelling (1/0)"
+          },
+          {
+            "field": "class",
+            "label": "Class"
+          }
+        ],
+        "attribution": "Vicmap © State of Victoria (DEECA/DTP), CC BY 4.0",
+        "order": 1,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "building-buffers-1km",
+      "old_id": 381,
+      "source": {
+        "root": "layers",
+        "path": "building_cluster_results__c14b9ff2.gpkg",
+        "layer": "cluster_buffers_1km"
+      },
+      "sql": "SELECT cluster_id, count_150m, dwelling, class, buffer_m, geom FROM {table}",
+      "minzoom": 8,
+      "maxzoom": 13,
+      "catalog": {
+        "name": "Buffers around building groups — 1 km",
+        "group": "buildings",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#3c78dc",
+          "outline": "#3c78dc",
+          "outlineWidth": 1,
+          "fillOpacity": 0.28,
+          "ramp": {
+            "field": "count_150m",
+            "type": "step",
+            "stops": [
+              [
+                2,
+                "#f7fbff"
+              ],
+              [
+                3,
+                "#e2edf8"
+              ],
+              [
+                4,
+                "#cde0f1"
+              ],
+              [
+                5,
+                "#afd1e7"
+              ],
+              [
+                6,
+                "#89bedc"
+              ],
+              [
+                7,
+                "#60a6d2"
+              ],
+              [
+                8,
+                "#3e8ec4"
+              ],
+              [
+                9,
+                "#2272b5"
+              ],
+              [
+                10,
+                "#0a549e"
+              ],
+              [
+                11,
+                "#08306b"
+              ],
+              [
+                12,
+                "#3c78dc"
+              ]
+            ]
+          }
+        },
+        "identify": [
+          {
+            "field": "cluster_id",
+            "label": "Cluster"
+          },
+          {
+            "field": "count_150m",
+            "label": "Buildings within 150 m"
+          },
+          {
+            "field": "dwelling",
+            "label": "Dwelling (1/0)"
+          },
+          {
+            "field": "buffer_m",
+            "label": "Buffer (m)"
+          }
+        ],
+        "attribution": "Vicmap © State of Victoria (DEECA/DTP), CC BY 4.0",
+        "notes": "QGIS categories on count_150m (Blues 2-11, then #3c78dc), symbol alpha .28, outline #3c78dc at 71%; class 2 was switched off in QGIS.",
+        "order": 2,
+        "colorSource": "old-v6.12"
+      },
+      "bands": [
+        {
+          "name": "z8",
+          "minzoom": 8,
+          "maxzoom": 9,
+          "fields": [
+            "cluster_id",
+            "dwelling"
+          ],
+          "simplify_m": 20
+        }
+      ]
+    },
+    {
+      "id": "hvp-forestry",
+      "old_id": 10000,
+      "source": {
+        "root": "projects",
+        "path": "11 Property Titles and Landowners\\04 Data and outputs\\HVP_Victoria_Shareable_2026-10-29_v1\\HVP Victoria estate - SHARE v1.gpkg",
+        "layer": "hvp_victoria_estate"
+      },
+      "sql": "SELECT estate_id, organisation, region, source_date, ROUND(area_ha, 1) AS area_ha, accuracy, geom FROM {table}",
+      "minzoom": 6,
+      "maxzoom": 14,
+      "catalog": {
+        "name": "HVP forestry estate — Victoria",
+        "group": "local-files",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#b04fd6",
+          "outline": "#b04fd6",
+          "outlineWidth": 2,
+          "fillOpacity": 0.3
+        },
+        "identify": [
+          {
+            "field": "organisation",
+            "label": "Plantation company"
+          },
+          {
+            "field": "region",
+            "label": "Region"
+          },
+          {
+            "field": "area_ha",
+            "label": "Area (ha)"
+          },
+          {
+            "field": "source_date",
+            "label": "Map date"
+          },
+          {
+            "field": "accuracy",
+            "label": "Accuracy"
+          }
+        ],
+        "notes": "Extracted in this project from HVP published GeoPDF maps (retrieved 2026-10-28); positional accuracy unverified, not cadastral. Title and proprietor fields of the source are not copied into the tiles.",
+        "attribution": "HVP Plantations published maps (extracted in this project)",
+        "order": 5,
+        "colorSource": "new"
+      }
+    },
+    {
+      "id": "golden-plains-brolga-buffers",
+      "old_id": 10001,
+      "source": {
+        "root": "projects",
+        "path": "03 Brolga Wetlands Editor\\04 Data and outputs\\Golden_Plains_2023_Brolga_Polygons_2026-10-27_v3\\Golden Plains 2023 Brolga buffers.gpkg",
+        "layer": "brolga_buffers_2023_p38"
+      },
+      "sql": "SELECT buffer_id, map_date, endorsed, approx_m, method, limitations, geom FROM {table}",
+      "minzoom": 6,
+      "maxzoom": 14,
+      "catalog": {
+        "name": "Golden Plains brolga buffers — preliminary (2023)",
+        "group": "local-files",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#d81b60",
+          "outline": "#ad1457",
+          "outlineWidth": 2,
+          "fillOpacity": 0.18
+        },
+        "identify": [
+          {
+            "field": "buffer_id",
+            "label": "Buffer"
+          },
+          {
+            "field": "map_date",
+            "label": "Map date"
+          },
+          {
+            "field": "endorsed",
+            "label": "Plan endorsed"
+          },
+          {
+            "field": "approx_m",
+            "label": "About (m)"
+          },
+          {
+            "field": "limitations",
+            "label": "Limits"
+          }
+        ],
+        "notes": "Traced in this project from the Golden Plains wind farm endorsed Brolga plan (map page 38), about 150 m accuracy; also a land rule (off by default).",
+        "attribution": "Golden Plains Wind Farm Brolga plan (traced in this project)",
+        "order": 2,
+        "colorSource": "new"
+      }
+    },
+    {
+      "id": "willatook-brolga-setbacks",
+      "old_id": 10009,
+      "source": {
+        "root": "projects",
+        "path": "16 Local Web Prospecting Workbench\\04 Data and outputs\\Willatook_Brolga_Published_Setbacks_2026-11-10_v1\\data\\Willatook.gpkg",
+        "layer": "published_brolga_2026"
+      },
+      "sql": "SELECT CASE category WHEN 'breeding_wetland_buffer' THEN 'Breeding wetland buffer' WHEN 'foraging_movement_corridor' THEN 'Foraging movement corridor' WHEN 'potential_breeding_buffer_300m' THEN 'Potential breeding buffer (300 m)' ELSE category END AS category, map_id, published_setback_m, source_date, figure, status, uncertainty_m_screening, geom FROM {table}",
+      "minzoom": 6,
+      "maxzoom": 14,
+      "catalog": {
+        "name": "Willatook published Brolga setbacks (2026)",
+        "group": "local-files",
+        "kind": "fill",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "style": {
+          "color": "#845ef7",
+          "outline": "#5f3dc4",
+          "outlineWidth": 2,
+          "fillOpacity": 0.25,
+          "categories": {
+            "field": "category",
+            "values": [
+              {
+                "value": "Breeding wetland buffer",
+                "label": "Breeding wetland buffer",
+                "color": "#e64980"
+              },
+              {
+                "value": "Foraging movement corridor",
+                "label": "Foraging movement corridor",
+                "color": "#f08c00"
+              },
+              {
+                "value": "Potential breeding buffer (300 m)",
+                "label": "Potential breeding buffer (300 m)",
+                "color": "#7048e8"
+              }
+            ]
+          }
+        },
+        "identify": [
+          {
+            "field": "category",
+            "label": "Kind"
+          },
+          {
+            "field": "map_id",
+            "label": "Area"
+          },
+          {
+            "field": "published_setback_m",
+            "label": "Published setback (m)"
+          },
+          {
+            "field": "source_date",
+            "label": "Map date"
+          },
+          {
+            "field": "figure",
+            "label": "Figure"
+          },
+          {
+            "field": "status",
+            "label": "Status"
+          },
+          {
+            "field": "uncertainty_m_screening",
+            "label": "Accurate to about (m)"
+          }
+        ],
+        "notes": "Traced in this project from Figure 9 of the Willatook Brolga Impact Assessment (Nature Advisory, July 2026), about 100 m accuracy. An advertised consultant proposal, not verified as endorsed; also a land rule (off by default).",
+        "attribution": "Willatook Brolga Impact Assessment, Nature Advisory, July 2026 (traced in this project)",
+        "order": 4,
+        "colorSource": "new"
+      }
+    }
+  ],
+  "rasters": [
+    {
+      "id": "wind-speed-blended-150m",
+      "old_id": 459,
+      "source": {
+        "root": "layers",
+        "path": "Rasters/wind 150 2__5a03f96d.tif"
+      },
+      "scale": "speed",
+      "minzoom": 5,
+      "values": {
+        "measure": "Mean wind speed at 150 m (blended)",
+        "units": null
+      },
+      "catalog": {
+        "name": "Mean wind speed at 150 m",
+        "group": "wind-maps",
+        "order": 3,
+        "kind": "raster",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "legend": {
+          "scale": "speed",
+          "stops": [
+            [
+              3.0,
+              "#3b2c4d"
+            ],
+            [
+              3.25,
+              "#4b3460"
+            ],
+            [
+              3.5,
+              "#614484"
+            ],
+            [
+              3.75,
+              "#736dbd"
+            ],
+            [
+              4.0,
+              "#9589dd"
+            ],
+            [
+              4.25,
+              "#a3b1ea"
+            ],
+            [
+              4.5,
+              "#a1d6df"
+            ],
+            [
+              4.75,
+              "#83bce6"
+            ],
+            [
+              5.0,
+              "#679fce"
+            ],
+            [
+              5.25,
+              "#4586a9"
+            ],
+            [
+              5.5,
+              "#23967f"
+            ],
+            [
+              5.75,
+              "#3eb78c"
+            ],
+            [
+              6.0,
+              "#81c784"
+            ],
+            [
+              6.25,
+              "#9cb546"
+            ],
+            [
+              6.5,
+              "#cdcc42"
+            ],
+            [
+              6.75,
+              "#f8e474"
+            ],
+            [
+              7.0,
+              "#f4b93e"
+            ],
+            [
+              7.25,
+              "#ee9a35"
+            ],
+            [
+              7.5,
+              "#ee7d31"
+            ],
+            [
+              7.75,
+              "#e8552e"
+            ],
+            [
+              8.0,
+              "#d03a2d"
+            ],
+            [
+              8.25,
+              "#9d3d3d"
+            ],
+            [
+              8.5,
+              "#d56665"
+            ],
+            [
+              8.75,
+              "#fd9c7d"
+            ],
+            [
+              9.0,
+              "#fdcac6"
+            ],
+            [
+              9.5,
+              "#f8e7e8"
+            ],
+            [
+              10.0,
+              "#fbf3df"
+            ]
+          ],
+          "ticks": [
+            3.5,
+            4.0,
+            4.5,
+            5.0,
+            5.5,
+            6.0,
+            6.5,
+            7.0,
+            7.5,
+            8.0,
+            8.5,
+            9.0,
+            10.0
+          ],
+          "note": "Fixed 3 to 10+ scale shared by the three 150 m speed maps; original cell values and resolution unchanged; units not stated in the source.",
+          "stepped": true
+        },
+        "values": {
+          "file": "wind-speed-blended-150m.values",
+          "measure": "Mean wind speed at 150 m (blended)",
+          "units": "units not stated in the source"
+        },
+        "notes": "Built by tools/build_wind_rasters.py (display tiles + value grid).",
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "wind-speed-day-150m",
+      "old_id": 460,
+      "source": {
+        "root": "layers",
+        "path": "Rasters/WP-VIC-Day-WS150__75195bd0.tif"
+      },
+      "scale": "speed",
+      "minzoom": 5,
+      "values": {
+        "measure": "Daytime mean wind speed at 150 m",
+        "units": null
+      },
+      "catalog": {
+        "name": "Daytime wind speed at 150 m",
+        "group": "wind-maps",
+        "order": 4,
+        "kind": "raster",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "legend": {
+          "scale": "speed",
+          "stops": [
+            [
+              3.0,
+              "#3b2c4d"
+            ],
+            [
+              3.25,
+              "#4b3460"
+            ],
+            [
+              3.5,
+              "#614484"
+            ],
+            [
+              3.75,
+              "#736dbd"
+            ],
+            [
+              4.0,
+              "#9589dd"
+            ],
+            [
+              4.25,
+              "#a3b1ea"
+            ],
+            [
+              4.5,
+              "#a1d6df"
+            ],
+            [
+              4.75,
+              "#83bce6"
+            ],
+            [
+              5.0,
+              "#679fce"
+            ],
+            [
+              5.25,
+              "#4586a9"
+            ],
+            [
+              5.5,
+              "#23967f"
+            ],
+            [
+              5.75,
+              "#3eb78c"
+            ],
+            [
+              6.0,
+              "#81c784"
+            ],
+            [
+              6.25,
+              "#9cb546"
+            ],
+            [
+              6.5,
+              "#cdcc42"
+            ],
+            [
+              6.75,
+              "#f8e474"
+            ],
+            [
+              7.0,
+              "#f4b93e"
+            ],
+            [
+              7.25,
+              "#ee9a35"
+            ],
+            [
+              7.5,
+              "#ee7d31"
+            ],
+            [
+              7.75,
+              "#e8552e"
+            ],
+            [
+              8.0,
+              "#d03a2d"
+            ],
+            [
+              8.25,
+              "#9d3d3d"
+            ],
+            [
+              8.5,
+              "#d56665"
+            ],
+            [
+              8.75,
+              "#fd9c7d"
+            ],
+            [
+              9.0,
+              "#fdcac6"
+            ],
+            [
+              9.5,
+              "#f8e7e8"
+            ],
+            [
+              10.0,
+              "#fbf3df"
+            ]
+          ],
+          "ticks": [
+            3.5,
+            4.0,
+            4.5,
+            5.0,
+            5.5,
+            6.0,
+            6.5,
+            7.0,
+            7.5,
+            8.0,
+            8.5,
+            9.0,
+            10.0
+          ],
+          "note": "Fixed 3 to 10+ scale shared by the three 150 m speed maps; original cell values and resolution unchanged; units not stated in the source.",
+          "stepped": true
+        },
+        "values": {
+          "file": "wind-speed-day-150m.values",
+          "measure": "Daytime mean wind speed at 150 m",
+          "units": "units not stated in the source"
+        },
+        "notes": "Built by tools/build_wind_rasters.py (display tiles + value grid).",
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "wind-speed-night-150m",
+      "old_id": 461,
+      "source": {
+        "root": "layers",
+        "path": "Rasters/WP-VIC-Night-WS150__fbfbf618.tif"
+      },
+      "scale": "speed",
+      "minzoom": 5,
+      "values": {
+        "measure": "Night-time mean wind speed at 150 m",
+        "units": null
+      },
+      "catalog": {
+        "name": "Night-time wind speed at 150 m",
+        "group": "wind-maps",
+        "order": 5,
+        "kind": "raster",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "legend": {
+          "scale": "speed",
+          "stops": [
+            [
+              3.0,
+              "#3b2c4d"
+            ],
+            [
+              3.25,
+              "#4b3460"
+            ],
+            [
+              3.5,
+              "#614484"
+            ],
+            [
+              3.75,
+              "#736dbd"
+            ],
+            [
+              4.0,
+              "#9589dd"
+            ],
+            [
+              4.25,
+              "#a3b1ea"
+            ],
+            [
+              4.5,
+              "#a1d6df"
+            ],
+            [
+              4.75,
+              "#83bce6"
+            ],
+            [
+              5.0,
+              "#679fce"
+            ],
+            [
+              5.25,
+              "#4586a9"
+            ],
+            [
+              5.5,
+              "#23967f"
+            ],
+            [
+              5.75,
+              "#3eb78c"
+            ],
+            [
+              6.0,
+              "#81c784"
+            ],
+            [
+              6.25,
+              "#9cb546"
+            ],
+            [
+              6.5,
+              "#cdcc42"
+            ],
+            [
+              6.75,
+              "#f8e474"
+            ],
+            [
+              7.0,
+              "#f4b93e"
+            ],
+            [
+              7.25,
+              "#ee9a35"
+            ],
+            [
+              7.5,
+              "#ee7d31"
+            ],
+            [
+              7.75,
+              "#e8552e"
+            ],
+            [
+              8.0,
+              "#d03a2d"
+            ],
+            [
+              8.25,
+              "#9d3d3d"
+            ],
+            [
+              8.5,
+              "#d56665"
+            ],
+            [
+              8.75,
+              "#fd9c7d"
+            ],
+            [
+              9.0,
+              "#fdcac6"
+            ],
+            [
+              9.5,
+              "#f8e7e8"
+            ],
+            [
+              10.0,
+              "#fbf3df"
+            ]
+          ],
+          "ticks": [
+            3.5,
+            4.0,
+            4.5,
+            5.0,
+            5.5,
+            6.0,
+            6.5,
+            7.0,
+            7.5,
+            8.0,
+            8.5,
+            9.0,
+            10.0
+          ],
+          "note": "Fixed 3 to 10+ scale shared by the three 150 m speed maps; original cell values and resolution unchanged; units not stated in the source.",
+          "stepped": true
+        },
+        "values": {
+          "file": "wind-speed-night-150m.values",
+          "measure": "Night-time mean wind speed at 150 m",
+          "units": "units not stated in the source"
+        },
+        "notes": "Built by tools/build_wind_rasters.py (display tiles + value grid).",
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "wind-shear-alpha",
+      "old_id": 458,
+      "source": {
+        "root": "layers",
+        "path": "Rasters/VIC-ShearAlpha__a2b4294e.asc"
+      },
+      "scale": "shear",
+      "minzoom": 5,
+      "assume_crs": "EPSG:4326 (the ASCII grid states no CRS; the old app used it as EPSG:4326)",
+      "values": {
+        "measure": "Wind shear exponent (alpha)",
+        "units": null
+      },
+      "catalog": {
+        "name": "Wind shear exponent (alpha)",
+        "group": "wind-maps",
+        "order": 2,
+        "kind": "raster",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "legend": {
+          "scale": "shear",
+          "stops": [
+            [
+              -0.2,
+              "#30213f"
+            ],
+            [
+              -0.15,
+              "#614f86"
+            ],
+            [
+              -0.1,
+              "#6980b5"
+            ],
+            [
+              -0.05,
+              "#59a7c9"
+            ],
+            [
+              0.0,
+              "#4ca5af"
+            ],
+            [
+              0.05,
+              "#65a97a"
+            ],
+            [
+              0.1,
+              "#98bc5d"
+            ],
+            [
+              0.15,
+              "#e7e570"
+            ],
+            [
+              0.2,
+              "#f2c859"
+            ],
+            [
+              0.25,
+              "#efa446"
+            ],
+            [
+              0.3,
+              "#e07a38"
+            ],
+            [
+              0.35,
+              "#ca4d32"
+            ],
+            [
+              0.4,
+              "#d07468"
+            ],
+            [
+              0.45,
+              "#e4b3a9"
+            ],
+            [
+              0.5,
+              "#fff7e5"
+            ]
+          ],
+          "ticks": [
+            -0.2,
+            -0.15,
+            -0.1,
+            -0.05,
+            0.0,
+            0.05,
+            0.1,
+            0.15,
+            0.2,
+            0.25,
+            0.3,
+            0.35,
+            0.4,
+            0.45,
+            0.5
+          ],
+          "note": "Own -0.2 to 0.5 scale; not a wind speed; units not stated in the source."
+        },
+        "values": {
+          "file": "wind-shear-alpha.values",
+          "measure": "Wind shear exponent (alpha)",
+          "units": "units not stated in the source"
+        },
+        "notes": "Built by tools/build_wind_rasters.py (display tiles + value grid).",
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "wind-value-power-price",
+      "old_id": 457,
+      "source": {
+        "root": "layers",
+        "path": "Rasters/WP-VIC5-Overall Value 3-WS150 Merged__63211e82.tif"
+      },
+      "scale": "value",
+      "minzoom": 5,
+      "values": {
+        "measure": "Overall value 3 (power price), WS150",
+        "units": null
+      },
+      "catalog": {
+        "name": "Wind value — power-price weighted (150 m)",
+        "group": "wind-maps",
+        "order": 1,
+        "kind": "raster",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "legend": {
+          "scale": "value",
+          "stops": [
+            [
+              3.1540000438690186,
+              "#30213f"
+            ],
+            [
+              4.903565323352814,
+              "#413158"
+            ],
+            [
+              5.374200367927552,
+              "#524270"
+            ],
+            [
+              5.695680141448975,
+              "#635289"
+            ],
+            [
+              5.9558180809021,
+              "#7462a2"
+            ],
+            [
+              6.166546404361725,
+              "#6e74ad"
+            ],
+            [
+              6.343343424797058,
+              "#6885b8"
+            ],
+            [
+              6.509170055389404,
+              "#6196c3"
+            ],
+            [
+              6.652715969085693,
+              "#5ba8ce"
+            ],
+            [
+              6.797035229206085,
+              "#57a7c5"
+            ],
+            [
+              6.93547511100769,
+              "#52a6bc"
+            ],
+            [
+              7.050129389762879,
+              "#4ea5b3"
+            ],
+            [
+              7.136566972732544,
+              "#4aa4aa"
+            ],
+            [
+              7.194934332370758,
+              "#56a695"
+            ],
+            [
+              7.241921496391297,
+              "#61a880"
+            ],
+            [
+              7.281427323818207,
+              "#6daa6b"
+            ],
+            [
+              7.3164060592651365,
+              "#79ac56"
+            ],
+            [
+              7.348416638374329,
+              "#94ba5c"
+            ],
+            [
+              7.374159812927246,
+              "#b0c863"
+            ],
+            [
+              7.400417935848236,
+              "#cbd76a"
+            ],
+            [
+              7.42485499382019,
+              "#e7e570"
+            ],
+            [
+              7.451210021972656,
+              "#eadd6a"
+            ],
+            [
+              7.480948877334595,
+              "#edd564"
+            ],
+            [
+              7.510459899902344,
+              "#f0cd5e"
+            ],
+            [
+              7.540679931640625,
+              "#f3c557"
+            ],
+            [
+              7.568299770355225,
+              "#f5be51"
+            ],
+            [
+              7.599440097808838,
+              "#f4b44d"
+            ],
+            [
+              7.63191134929657,
+              "#f1ab49"
+            ],
+            [
+              7.662293100357055,
+              "#eea145"
+            ],
+            [
+              7.695990085601807,
+              "#eb9841"
+            ],
+            [
+              7.7386298179626465,
+              "#e88e3e"
+            ],
+            [
+              7.789680004119873,
+              "#e6853a"
+            ],
+            [
+              7.843512153625489,
+              "#e17c38"
+            ],
+            [
+              7.9127490520477295,
+              "#dd7237"
+            ],
+            [
+              8.003546237945557,
+              "#d86936"
+            ],
+            [
+              8.12322747707367,
+              "#d36035"
+            ],
+            [
+              8.235389709472656,
+              "#ce5733"
+            ],
+            [
+              8.344369888305664,
+              "#ca4d32"
+            ],
+            [
+              8.438445568084717,
+              "#c54431"
+            ],
+            [
+              8.544702553749085,
+              "#d07366"
+            ],
+            [
+              10.167900085449219,
+              "#fff7e5"
+            ]
+          ],
+          "ticks": [
+            3.1540000438690186,
+            5.374200367927552,
+            5.9558180809021,
+            6.343343424797058,
+            6.652715969085693,
+            6.93547511100769,
+            7.136566972732544,
+            7.241921496391297,
+            7.3164060592651365,
+            7.374159812927246,
+            7.42485499382019,
+            7.480948877334595,
+            7.540679931640625,
+            7.599440097808838,
+            7.662293100357055,
+            7.7386298179626465,
+            7.843512153625489,
+            8.003546237945557,
+            8.235389709472656,
+            8.438445568084717,
+            10.167900085449219
+          ],
+          "note": "Own percentile scale (41 colour stops); not labelled as a wind speed; units not stated in the source. Note: the source file holds exactly the same cells as the 150 m mean speed map."
+        },
+        "values": {
+          "file": "wind-value-power-price.values",
+          "measure": "Overall value 3 (power price), WS150",
+          "units": "units not stated in the source"
+        },
+        "notes": "Built by tools/build_wind_rasters.py (display tiles + value grid).",
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "ground-slope",
+      "builder": "build_terrain.py",
+      "note": "Built by tools/build_terrain.py from the DEM-H download (not by build_wind_rasters.py).",
+      "scale": "slope",
+      "minzoom": 6,
+      "maxzoom": 12,
+      "catalog": {
+        "name": "Ground slope",
+        "group": "other",
+        "order": 20,
+        "kind": "raster",
+        "defaultVisible": false,
+        "defaultOpacity": 0.6,
+        "legend": {
+          "scale": "slope",
+          "stops": [
+            [
+              5,
+              "#fff3b0"
+            ],
+            [
+              10,
+              "#fdc96b"
+            ],
+            [
+              15,
+              "#f68d45"
+            ],
+            [
+              20,
+              "#d7301f"
+            ],
+            [
+              30,
+              "#7f0000"
+            ]
+          ],
+          "ticks": [
+            5,
+            10,
+            15,
+            20,
+            30
+          ],
+          "note": "Slope in percent over 250 m, as terrain screening measures it (Turbines > More > Avoid steep ground and valleys; limit 20 % by default). Under 5 % is left clear."
+        },
+        "attribution": "Geoscience Australia (DEM-H 1 second, CC BY 4.0)",
+        "notes": "Built by tools/build_terrain.py (display tiles; the elevations are in ground-elevation.values).",
+        "colorSource": "web-gis"
+      }
+    }
+  ],
+  "planned": [
+    {
+      "id": "grid-connections-research",
+      "oldId": null,
+      "name": "Wind-farm grid connections (research)",
+      "group": "local-files",
+      "kind": "line",
+      "source": {
+        "type": "pmtiles",
+        "file": "grid-connections-research.pmtiles",
+        "sourceLayer": "grid-connections-research"
+      },
+      "defaultVisible": false,
+      "defaultOpacity": 0.7,
+      "notes": "Owner's researched routes (REQ211/220/342); source file still to be located.",
+      "order": 3,
+      "colorSource": "new"
+    },
+    {
+      "id": "brolga-habitat-modelled",
+      "oldId": 417,
+      "name": "Brolga habitat — modelled",
+      "group": "constraints-environmental",
+      "kind": "raster",
+      "source": {
+        "type": "pmtiles",
+        "file": "brolga-habitat-modelled.pmtiles",
+        "sourceLayer": "brolga-habitat-modelled"
+      },
+      "defaultVisible": false,
+      "defaultOpacity": 0.7,
+      "notes": "Rendered RGBA raster (75 m).",
+      "order": 7,
+      "colorSource": "new"
+    },
+    {
+      "id": "bat-habitat-modelled",
+      "oldId": 418,
+      "name": "Southern bent-wing bat habitat — modelled",
+      "group": "constraints-environmental",
+      "kind": "raster",
+      "source": {
+        "type": "pmtiles",
+        "file": "bat-habitat-modelled.pmtiles",
+        "sourceLayer": "bat-habitat-modelled"
+      },
+      "defaultVisible": false,
+      "defaultOpacity": 0.7,
+      "notes": "Rendered RGBA raster (75 m).",
+      "order": 8,
+      "colorSource": "new"
+    },
+    {
+      "id": "habitat-value-2024",
+      "oldId": 416,
+      "name": "Habitat value — 2024",
+      "group": "constraints-environmental",
+      "kind": "raster",
+      "source": {
+        "type": "pmtiles",
+        "file": "habitat-value-2024.pmtiles",
+        "sourceLayer": "habitat-value-2024"
+      },
+      "defaultVisible": false,
+      "defaultOpacity": 0.7,
+      "notes": "Byte raster 13636x9234 (75 m).",
+      "order": 6,
+      "colorSource": "new"
+    },
+    {
+      "id": "combined-biodiversity-value",
+      "oldId": 444,
+      "name": "Combined biodiversity value",
+      "group": "constraints-other-other",
+      "kind": "raster",
+      "source": {
+        "type": "pmtiles",
+        "file": "combined-biodiversity-value.pmtiles",
+        "sourceLayer": "combined-biodiversity-value"
+      },
+      "defaultVisible": false,
+      "defaultOpacity": 0.7,
+      "notes": "Rendered raster (250 m).",
+      "order": 2,
+      "colorSource": "new"
+    },
+    {
+      "id": "habitat-importance",
+      "oldId": 445,
+      "name": "Habitat importance",
+      "group": "constraints-other-other",
+      "kind": "raster",
+      "source": {
+        "type": "pmtiles",
+        "file": "habitat-importance.pmtiles",
+        "sourceLayer": "habitat-importance"
+      },
+      "defaultVisible": false,
+      "defaultOpacity": 0.7,
+      "notes": "Rendered raster (~1.1 km) + numeric copy.",
+      "order": 3,
+      "colorSource": "new"
+    },
+    {
+      "id": "military-areas",
+      "oldId": 432,
+      "name": "Military areas (OpenStreetMap)",
+      "group": "constraints-other",
+      "kind": "raster",
+      "source": {
+        "type": "pmtiles",
+        "file": "military-areas.pmtiles",
+        "sourceLayer": "military-areas"
+      },
+      "defaultVisible": false,
+      "defaultOpacity": 0.7,
+      "notes": "Float32 raster from OSM; could be vectorised with gdal_polygonize.",
+      "order": 5,
+      "colorSource": "new"
+    },
+    {
+      "id": "satellite-imagery",
+      "oldId": 549,
+      "name": "Satellite imagery",
+      "group": null,
+      "kind": "raster",
+      "source": {
+        "type": "pmtiles",
+        "file": "satellite-imagery.pmtiles",
+        "sourceLayer": "satellite-imagery"
+      },
+      "defaultVisible": true,
+      "defaultOpacity": 1.0,
+      "notes": "Basemap; source to be confirmed with the owner (old app used Google tiles online).",
+      "order": 10,
+      "colorSource": "new"
+    }
+  ],
+  "states": {
+    "qld": {
+      "_note": "Queensland home map (owner, 3 Dec 2026). Layers are copies of the Victorian entries named in \"from\", clipped to Queensland's box in catalog/states.json (\"clip\"); only sources already on this laptop that cover Queensland. Build: python tools/build_tiles.py --state qld; glossary: python tools/build_glossary.py --state qld.",
+      "drop_groups": [
+        "aois"
+      ],
+      "planned": [
+        "satellite-imagery"
+      ],
+      "layers": [
+        {
+          "from": "transmission-lines",
+          "catalog": {
+            "notes": "13 voltage colours as in Victoria. Geoscience Australia's national file, clipped to Queensland plus border regions."
+          }
+        },
+        {
+          "from": "data-centres",
+          "catalog": {
+            "notes": "RenewMap's Australia-wide data centres file, clipped to Queensland plus border regions."
+          }
+        }
+      ]
+    }
+  }
+}

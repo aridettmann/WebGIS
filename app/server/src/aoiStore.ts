@@ -1,0 +1,258 @@
+// The shared AOI store (docs/aoi-model.md): many small JSON files under <sharedDataDir>/aois.
+// Reads skip and report broken or half-written folders; version files are never rewritten.
+import { join } from 'node:path';
+import { ApiError, badRequest, checkId, notFound } from './errors.ts';
+import { isMissing, isSyncTrouble, listDir, readJson, versionConflictCopies, writeJsonAtomic } from './files.ts';
+import { cleanName } from './layoutInput.ts';
+import { stateOf } from './states.ts';
+
+type Json = Record<string, unknown>;
+type Stamp = { at: string; by: string } | null;
+
+export interface AoiFile extends Json {
+  schema: number;
+  id: string;
+  name: string;
+  number: number | null;
+  color: string;
+  abandoned: Stamp;
+  activeVariationId: string;
+  variationOrder: string[];
+  /** The state the AOI is in ('qld' …); absent = Victoria (every AOI made before 3 Dec 2026). */
+  state?: string;
+}
+
+export interface VariationFile extends Json {
+  id: string;
+  name: string;
+  binned: Stamp;
+}
+
+export interface VersionFile extends Json {
+  version: number;
+  savedAt: string;
+  savedBy: string;
+  label: string;
+  derived?: Json;
+}
+
+/** Something in the store that could not be read; listed, never fatal. */
+export interface Problem {
+  path: string;
+  message: string;
+}
+
+export interface VariationSummary {
+  id: string;
+  name: string;
+  binned: Stamp;
+  latestVersion: number | null;
+}
+
+const VERSION_FILE = /^(\d{4,})\.json$/;
+const COLOR = /^#[0-9a-fA-F]{6}$/;
+const now = (): string => new Date().toISOString();
+
+/** A file that cannot be read yet because it is still arriving from the shared folder: 503 with a plain message. */
+const stillSyncing = (what: string): ApiError =>
+  new ApiError(503, 'syncing', `${what} is still arriving from the shared folder (it is being synced, or was saved on another computer a moment ago). Try again in a moment.`);
+
+const describe = (error: unknown): string =>
+  isMissing(error) ? 'missing' : error instanceof SyntaxError ? 'not valid JSON' : String((error as Error).message ?? error);
+
+export class AoiStore {
+  readonly root: string;
+  readonly user: string;
+
+  constructor(sharedDataDir: string, user: string) {
+    this.root = join(sharedDataDir, 'aois');
+    this.user = user;
+  }
+
+  aoiDir = (id: string): string => join(this.root, checkId(id, 'AOI'));
+  variationDir = (id: string, vid: string): string =>
+    join(this.aoiDir(id), 'variations', checkId(vid, 'variation'));
+
+  async readAoi(id: string): Promise<AoiFile> {
+    try {
+      return await readJson<AoiFile>(join(this.aoiDir(id), 'aoi.json'));
+    } catch (error) {
+      if (isMissing(error)) throw notFound('That AOI no longer exists.');
+      if (isSyncTrouble(error)) throw stillSyncing('This AOI');
+      throw new ApiError(500, 'unreadable', 'That AOI could not be read.');
+    }
+  }
+
+  /** Version numbers present for a variation, ascending. */
+  async versionNumbers(id: string, vid: string): Promise<number[]> {
+    return (await listDir(join(this.variationDir(id, vid), 'versions')))
+      .map((name) => VERSION_FILE.exec(name)?.[1])
+      .filter((n): n is string => n !== undefined)
+      .map(Number)
+      .sort((a, b) => a - b);
+  }
+
+  versionPath = (id: string, vid: string, n: number): string =>
+    join(this.variationDir(id, vid), 'versions', `${String(n).padStart(4, '0')}.json`);
+
+  /** Variations in the AOI's order (then any others found on disk), skipping unreadable ones. */
+  private async variations(aoi: AoiFile, problems: Problem[]): Promise<VariationFile[]> {
+    const onDisk = (await listDir(join(this.aoiDir(aoi.id), 'variations'))).filter((name) => /^[a-z0-9-]+$/.test(name));
+    const ids = [...new Set([...(aoi.variationOrder ?? []).filter((v) => onDisk.includes(v)), ...onDisk])];
+    const found: VariationFile[] = [];
+    for (const vid of ids) {
+      const path = join('aois', aoi.id, 'variations', vid, 'variation.json');
+      try {
+        found.push(await readJson<VariationFile>(join(this.variationDir(aoi.id, vid), 'variation.json')));
+      } catch (error) {
+        problems.push({ path, message: describe(error) });
+      }
+    }
+    return found;
+  }
+
+  private async summarise(id: string, vid: string, variation: VariationFile): Promise<VariationSummary> {
+    const numbers = await this.versionNumbers(id, vid);
+    return { id: variation.id, name: variation.name, binned: variation.binned ?? null, latestVersion: numbers.at(-1) ?? null };
+  }
+
+  /** Every AOI, abandoned ones included, with its active variation's latest derived result; only one state's when
+   *  `state` is given (an AOI without a state is Victorian). */
+  async list(state: string | null = null): Promise<{ aois: Json[]; problems: Problem[] }> {
+    const problems: Problem[] = [];
+    const aois: Json[] = [];
+    for (const id of await listDir(this.root)) {
+      if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) continue;
+      let aoi: AoiFile;
+      try {
+        aoi = await readJson<AoiFile>(join(this.root, id, 'aoi.json'));
+      } catch (error) {
+        problems.push({ path: join('aois', id, 'aoi.json'), message: describe(error) });
+        continue;
+      }
+      if (aoi.id !== id) {
+        problems.push({ path: join('aois', id, 'aoi.json'), message: `id "${String(aoi.id)}" does not match its folder` });
+        continue;
+      }
+      if (state && stateOf(aoi) !== state) continue;
+      const variations = await Promise.all(
+        (await this.variations(aoi, problems)).map((v) => this.summarise(id, v.id, v)),
+      );
+      const active = variations.find((v) => v.id === aoi.activeVariationId);
+      let derived: Json | null = null;
+      if (active?.latestVersion) {
+        try {
+          derived = (await readJson<VersionFile>(this.versionPath(id, active.id, active.latestVersion))).derived ?? null;
+        } catch (error) {
+          problems.push({ path: join('aois', id, 'variations', active.id, 'versions'), message: describe(error) });
+        }
+      }
+      aois.push({
+        ...aoi,
+        variations,
+        active: active ? { variationId: active.id, version: active.latestVersion, derived } : null,
+      });
+    }
+    return { aois, problems };
+  }
+
+  /** One AOI with every readable variation and its version list. */
+  async get(id: string): Promise<Json> {
+    const aoi = await this.readAoi(id);
+    const problems: Problem[] = [];
+    const variations = [];
+    for (const v of await this.variations(aoi, problems)) {
+      const versions = [];
+      let mergedSetAside: unknown = [];
+      for (const n of await this.versionNumbers(id, v.id)) {
+        try {
+          const file = await readJson<VersionFile>(this.versionPath(id, v.id, n));
+          versions.push({ version: n, savedAt: file.savedAt, savedBy: file.savedBy, label: file.label });
+          mergedSetAside = (file as Record<string, unknown>).mergedSetAside ?? [];
+        } catch (error) {
+          problems.push({ path: join('aois', id, 'variations', v.id, 'versions', `${n}`), message: describe(error) });
+        }
+      }
+      // Two computers saving the same variation before their shared folder synced: the sync program keeps one file
+      // under the version's name and sets the other aside under another name. Nothing is lost; say so.
+      for (const name of versionConflictCopies(await listDir(join(this.variationDir(id, v.id), 'versions')))) {
+        const dwellingsMerged = Array.isArray(mergedSetAside) && mergedSetAside.includes(name);
+        problems.push({
+          path: join('aois', id, 'variations', v.id, 'versions', name),
+          message: dwellingsMerged
+            ? `a save made on another computer at the same time was set aside by the sync program as "${name}"; its dwelling checks have been merged in, anything else in it is not shown, nothing was deleted`
+            : `a save made on another computer at the same time was set aside by the sync program as "${name}"; it is not shown, nothing was deleted`,
+        });
+      }
+      variations.push({ ...v, versions });
+    }
+    return { ...aoi, variations, problems };
+  }
+
+  async version(id: string, vid: string, n: string): Promise<VersionFile> {
+    await this.readAoi(id);
+    const numbers = await this.versionNumbers(id, vid);
+    const wanted = n === 'latest' ? numbers.at(-1) : /^\d+$/.test(n) ? Number(n) : undefined;
+    if (wanted === undefined || !numbers.includes(wanted)) throw notFound('That version does not exist.');
+    try {
+      return await readJson<VersionFile>(this.versionPath(id, vid, wanted));
+    } catch (error) {
+      if (isSyncTrouble(error)) throw stillSyncing('This version');
+      throw new ApiError(500, 'unreadable', 'That version could not be read.');
+    }
+  }
+
+  /** Rename, choose the active variation or recolour. Unknown fields in aoi.json are kept. */
+  async patchAoi(id: string, patch: Json): Promise<AoiFile> {
+    const aoi = await this.readAoi(id);
+    const next: AoiFile = { ...aoi };
+    for (const [key, value] of Object.entries(patch)) {
+      if (key === 'name') next.name = cleanName(value);
+      else if (key === 'color') {
+        if (typeof value !== 'string' || !COLOR.test(value)) throw badRequest('Colour must look like #a1b2c3.');
+        next.color = value.toLowerCase();
+      } else if (key === 'activeVariationId') {
+        const variation = await this.readVariation(id, String(value));
+        if (variation.binned) throw badRequest('That variation is in the bin. Restore it first.');
+        next.activeVariationId = variation.id;
+      } else throw badRequest(`“${key}” cannot be changed here.`);
+    }
+    await writeJsonAtomic(join(this.aoiDir(id), 'aoi.json'), next);
+    return next;
+  }
+
+  async setAbandoned(id: string, abandoned: boolean): Promise<AoiFile> {
+    const aoi = await this.readAoi(id);
+    const next: AoiFile = { ...aoi, abandoned: abandoned ? { at: now(), by: this.user } : null };
+    await writeJsonAtomic(join(this.aoiDir(id), 'aoi.json'), next);
+    return next;
+  }
+
+  async readVariation(id: string, vid: string): Promise<VariationFile> {
+    try {
+      return await readJson<VariationFile>(join(this.variationDir(id, vid), 'variation.json'));
+    } catch (error) {
+      if (isMissing(error)) throw notFound('That variation does not exist.');
+      if (isSyncTrouble(error)) throw stillSyncing('This variation');
+      throw new ApiError(500, 'unreadable', 'That variation could not be read.');
+    }
+  }
+
+  /** Rename, bin or restore one variation. The active variation cannot be binned. */
+  async patchVariation(id: string, vid: string, patch: Json): Promise<VariationFile> {
+    const aoi = await this.readAoi(id);
+    const variation = await this.readVariation(id, vid);
+    const next: VariationFile = { ...variation };
+    for (const [key, value] of Object.entries(patch)) {
+      if (key === 'name') next.name = cleanName(value);
+      else if (key === 'binned') {
+        if (value && aoi.activeVariationId === vid) {
+          throw new ApiError(409, 'active-variation', 'This is the variation in use. Switch to another one before binning it.');
+        }
+        next.binned = value ? { at: now(), by: this.user } : null;
+      } else throw badRequest(`“${key}” cannot be changed here.`);
+    }
+    await writeJsonAtomic(join(this.variationDir(id, vid), 'variation.json'), next);
+    return next;
+  }
+}

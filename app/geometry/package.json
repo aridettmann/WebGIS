@@ -1,0 +1,42 @@
+{
+  "name": "@webgis/geometry",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./drawing": "./src/drawing.ts",
+    "./dwellings": "./src/dwellings.ts",
+    "./rules": "./src/rules.ts",
+    "./land": "./src/land.ts",
+    "./turbines": "./src/turbines.ts",
+    "./turbinePacking": "./src/turbinePacking.ts",
+    "./turbineLayouts": "./src/turbineLayouts.ts",
+    "./existingTurbines": "./src/existingTurbines.ts",
+    "./wetlands": "./src/wetlands.ts",
+    "./wetlandSteps": "./src/wetlandSteps.ts",
+    "./wind": "./src/wind.ts",
+    "./terrain": "./src/terrain.ts",
+    "./grid": "./src/grid.ts",
+    "./substationLayout": "./src/substationLayout.ts",
+    "./reference": "./src/reference.ts",
+    "./titles": "./src/titles.ts",
+    "./nextsteps": "./src/nextsteps.ts",
+    "./topography": "./src/topography.ts",
+    "./viewshed": "./src/viewshed.ts",
+    "./turbine3d": "./src/turbine3d.ts",
+    "./runways": "./src/runways.ts",
+    "./photoOverlay": "./src/photoOverlay.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@types/clipper-lib": "^6.4.0",
+    "clipper-lib": "^6.4.2",
+    "proj4": "^2.23.0"
+  },
+  "devDependencies": {
+    "jsts": "^2.12.1",
+    "typescript": "^7.0.2"
+  }
+}

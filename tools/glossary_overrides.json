@@ -1,0 +1,636 @@
+{
+  "_about": "Hand-written parts of the Layer glossary (tools/build_glossary.py fills dates, counts, sizes and origins from the files and manifests). Keep every sentence short and only state what is recorded somewhere; anything not known stays out so the glossary says 'not recorded'. nature: official | model | derived | hand-drawn | commercial | research. dataDate: the date of the data itself when it is stated (a name, a file name, an edition), with dataDateNote saying where it is stated.",
+  "layers": {
+    "properties": {
+      "what": "Every property boundary in Victoria (Vicmap Property), coloured by size.",
+      "nature": "official",
+      "rely": "Good for finding and sizing properties. The densest city tiles drop some features (inner Melbourne about 42%); the land index behind AOIs is complete. Address, REZ and nearest-line facts are filled only for properties over 10 ha.",
+      "coverage": "Victoria"
+    },
+    "satellite-imagery": {
+      "what": "Background imagery of the map (chosen with the imagery buttons).",
+      "nature": "commercial",
+      "rely": "For looking only. Imagery dates differ from place to place and are not shown by the provider.",
+      "coverage": "World",
+      "live": true,
+      "publisher": "Google (the old project used Google map tiles)",
+      "licence": "Imagery © Google (terms of the provider)"
+    },
+    "building-buffers-1km": {
+      "what": "1 km buffers around groups of buildings, coloured by how many buildings are within 150 m.",
+      "nature": "derived",
+      "rely": "A screening aid made from Vicmap building points by an earlier analysis in this project; buildings are not checked as houses.",
+      "coverage": "Victoria",
+      "how": "made by an earlier analysis in this project (building cluster results)"
+    },
+    "building-cluster-centres": {
+      "what": "The centre of each group of buildings; the Dwellings section's candidate houses come from these.",
+      "nature": "derived",
+      "rely": "Candidates only: each must be checked on imagery (house, shed, nothing there).",
+      "coverage": "Victoria",
+      "how": "made by an earlier analysis in this project (building cluster results)"
+    },
+    "building-points": {
+      "what": "Vicmap building points (unverified; labelled 'Dwellings' on the map).",
+      "nature": "official",
+      "rely": "Any building, not only houses; not checked.",
+      "coverage": "Victoria"
+    },
+    "airport-buffers-5km": {
+      "what": "Airport and runway features with a 5 km circle around each.",
+      "nature": "official",
+      "rely": "The circles are centred on runway middles, not on the runway outline. Includes small private strips.",
+      "coverage": "Victoria"
+    },
+    "airports": {
+      "what": "Airport locations (points).",
+      "nature": "official",
+      "rely": "Points only; includes small airstrips. Used for the nearest-airport answer and the airports rule.",
+      "coverage": "Victoria"
+    },
+    "heritage-register": {
+      "what": "Places on the Victorian Heritage Register.",
+      "nature": "official",
+      "rely": "Reference for heritage places; check the register entry before relying on an outline.",
+      "coverage": "Victoria"
+    },
+    "heritage-inventory": {
+      "what": "Historical archaeological sites on the Victorian Heritage Inventory.",
+      "nature": "official",
+      "rely": "Reference only; sites may be mapped approximately.",
+      "coverage": "Victoria"
+    },
+    "cultural-heritage-sensitivity": {
+      "what": "Areas of Aboriginal cultural heritage sensitivity (public version).",
+      "nature": "official",
+      "rely": "Shows where a cultural heritage management plan may be needed; not a list of places.",
+      "coverage": "Victoria"
+    },
+    "restricted-biodiversity": {
+      "what": "Sensitive species records generalised to 1 km squares.",
+      "nature": "official",
+      "rely": "Deliberately blurred to 1 km; says only that a sensitive record is somewhere in the square.",
+      "coverage": "Victoria"
+    },
+    "native-vegetation": {
+      "what": "Native vegetation communities (EVCs) with their conservation status, as mapped in 2005. It shows vegetation communities (Ecological Vegetation Classes, 2005 mapping), not individual plant species.",
+      "nature": "model",
+      "rely": "Modelled 2005 mapping, not a survey; vegetation may have changed since. Good for spotting threatened communities to check on site.",
+      "coverage": "Victoria",
+      "dataDate": "2005",
+      "dataDateNote": "the dataset name (NV2005)"
+    },
+    "habitat-value-2024": {
+      "what": "Habitat value raster (75 m).",
+      "nature": "model",
+      "rely": "Modelled; not built in this app yet.",
+      "coverage": "Victoria",
+      "dataDate": "2024-10-24",
+      "dataDateNote": "the source file name (habitat_value_75m_20241024)"
+    },
+    "brolga-habitat-modelled": {
+      "what": "Modelled Brolga habitat (75 m).",
+      "nature": "model",
+      "rely": "Modelled; the old map read it live from a government map service; not built in this app.",
+      "coverage": "Victoria"
+    },
+    "bat-habitat-modelled": {
+      "what": "Modelled Southern Bent-wing Bat habitat (75 m).",
+      "nature": "model",
+      "rely": "Modelled; not built in this app.",
+      "coverage": "Victoria"
+    },
+    "brolga-breeding-records": {
+      "what": "Brolga breeding records from the Victorian Biodiversity Atlas (records since September 2006).",
+      "nature": "official",
+      "rely": "Point records with stated accuracy (25 m and 100 m grids); absence of records is not absence of birds. The newest record date is shown below.",
+      "coverage": "Victoria"
+    },
+    "brolga-sighting-records": {
+      "what": "Brolga sighting records from the Victorian Biodiversity Atlas (records since September 2006).",
+      "nature": "official",
+      "rely": "Point records; absence of records is not absence of birds. The newest record date is shown below.",
+      "coverage": "Victoria"
+    },
+    "birds-bats": {
+      "what": "Records of a few other bird and bat species (the old five-species prototype).",
+      "nature": "official",
+      "rely": "The owner rejected this selection (spec 03); kept on the home map only. The Birds & bats section stays off until it has its data: the Victorian Biodiversity Atlas Fauna 25 and Fauna 100 records (open data service) for Victoria or the AOIs' surroundings, downloaded once with the owner's approval and turned into a local layer; then Brolga is removed and only the 46 Probable and 12 Precautionary concern species are kept.",
+      "coverage": "Victoria"
+    },
+    "brolga-screening": {
+      "what": "A combined preliminary Brolga constraint made by an earlier screening in this project.",
+      "nature": "derived",
+      "rely": "Preliminary project output; superseded by the Brolga & wetlands section.",
+      "coverage": "Parts of western Victoria",
+      "how": "made by an earlier analysis in this project (brolga wetland screening)"
+    },
+    "brolga-flocking-areas": {
+      "what": "Brolga flocking areas; turbines are kept out of them (handbook).",
+      "nature": "official",
+      "rely": "Used as an always-on land rule.",
+      "coverage": "Western Victoria"
+    },
+    "brolga-breeding-wetlands": {
+      "what": "Wetlands modelled as suitable for Brolga breeding.",
+      "nature": "model",
+      "rely": "Modelled suitability, not confirmed breeding; used as wetlands for the wetland rule.",
+      "coverage": "Victoria"
+    },
+    "wetlands-international": {
+      "what": "Wetlands of international importance (Ramsar).",
+      "nature": "official",
+      "rely": "Reference and part of the wetlands rule.",
+      "coverage": "Victoria"
+    },
+    "wetlands-national": {
+      "what": "Wetlands of national importance.",
+      "nature": "official",
+      "rely": "Reference and part of the wetlands rule.",
+      "coverage": "Victoria"
+    },
+    "wetlands-state": {
+      "what": "The Victorian Wetland Inventory (state significance).",
+      "nature": "official",
+      "rely": "Mapped wetland extents; small or seasonal wetlands may be missing. Part of the wetlands rule.",
+      "coverage": "Victoria"
+    },
+    "road-buffers-250m": {
+      "what": "Named road centre-lines (the map draws the 250 m buffer).",
+      "nature": "official",
+      "rely": "Unnamed roads are left out (old filter). Used for the roads rule.",
+      "coverage": "Victoria"
+    },
+    "watercourses": {
+      "what": "Major and high-hierarchy watercourses.",
+      "nature": "official",
+      "rely": "Smaller streams are left out (old filter). Used for the watercourses rule.",
+      "coverage": "Victoria"
+    },
+    "military-areas": {
+      "what": "Military areas from OpenStreetMap (raster).",
+      "nature": "research",
+      "rely": "Community-mapped; not built in this app.",
+      "coverage": "Victoria"
+    },
+    "mineral-sands": {
+      "what": "Mineral sands deposits.",
+      "nature": "official",
+      "rely": "Reference only.",
+      "coverage": "Victoria"
+    },
+    "mining-licences": {
+      "what": "Current mining and quarrying tenements.",
+      "nature": "official",
+      "rely": "Tenements change often; check the register for current status.",
+      "coverage": "Victoria"
+    },
+    "key-biodiversity-areas": {
+      "what": "Key Biodiversity Areas.",
+      "nature": "official",
+      "rely": "Reference only.",
+      "coverage": "Victoria"
+    },
+    "combined-biodiversity-value": {
+      "what": "Combined biodiversity values and representativeness (raster, 250 m).",
+      "nature": "model",
+      "rely": "Modelled; the old map read it live from a Commonwealth map service; not built in this app.",
+      "coverage": "Australia"
+    },
+    "habitat-importance": {
+      "what": "Relative habitat importance (raster, about 1.1 km).",
+      "nature": "model",
+      "rely": "Modelled; the old map read it live from a Commonwealth map service; not built in this app.",
+      "coverage": "Australia"
+    },
+    "telecom-buffer": {
+      "what": "Land within about 200 m of a telecommunications line (ACMA).",
+      "nature": "derived",
+      "rely": "Made in this project from a distance raster (cells about 90 x 110 m), so edges are stepped and about 100 m coarse. The 200 m cut-off is the old map's style, not a rule.",
+      "coverage": "Victoria",
+      "how": "made in this project from the ACMA distance raster (tools/build_telecom_buffer.py)",
+      "dataset": "Telecom_ACMA_line Distance From Nearest_VIC (raster, old layer 389)",
+      "noDate": "made on 2026-11-20 from the ACMA distance raster, whose own date is not recorded"
+    },
+    "data-centres": {
+      "what": "Data centres (RenewMap).",
+      "nature": "commercial",
+      "rely": "Licensed commercial dataset; check the licence before sharing.",
+      "coverage": "Australia (copy for Victoria and SA)"
+    },
+    "wind-farm-cables": {
+      "what": "Wind farm cable routes.",
+      "nature": "official",
+      "rely": "Reference only.",
+      "coverage": "Victoria"
+    },
+    "wind-turbines": {
+      "what": "Wind turbine positions of existing and planned wind farms (RenewMap).",
+      "nature": "commercial",
+      "rely": "Licensed commercial dataset; planned layouts change.",
+      "coverage": "Victoria and South Australia"
+    },
+    "energy-projects": {
+      "what": "Wind, solar and battery project layouts with status.",
+      "nature": "official",
+      "rely": "Project outlines and status as published; the Regional context list uses it.",
+      "coverage": "Victoria"
+    },
+    "substation-outlines": {
+      "what": "Substation footprint outlines.",
+      "nature": "commercial",
+      "rely": "Licensed dataset (attribution: Wind Pioneers).",
+      "coverage": "Victoria"
+    },
+    "terminal-stations": {
+      "what": "Electricity terminal stations (VicGrid).",
+      "nature": "official",
+      "rely": "Used for the nearest terminal station in Grid.",
+      "coverage": "Victoria"
+    },
+    "transmission-lines": {
+      "what": "Electricity transmission lines with voltage.",
+      "nature": "official",
+      "rely": "National dataset; positions are approximate at property scale. Used for the transmission rule and Grid.",
+      "coverage": "Australia (clipped to Victoria and nearby)"
+    },
+    "transmission-projects": {
+      "what": "Transmission projects under development (corridors, VicGrid).",
+      "nature": "official",
+      "rely": "Corridors are indicative and change as projects progress.",
+      "coverage": "Victoria"
+    },
+    "hvp-forestry": {
+      "what": "HVP Plantations estate in Victoria.",
+      "nature": "derived",
+      "rely": "Extracted from HVP's published GeoPDF maps; positional accuracy unverified, not cadastral. The source's title and proprietor fields are not copied into the map tiles.",
+      "coverage": "Victoria",
+      "dataDate": "2026-06-30",
+      "dataDateNote": "source_date recorded in the data",
+      "how": "extracted in this project from HVP's published GeoPDF maps (retrieved 2026-10-28)",
+      "publisher": "HVP Plantations (as recorded in the data)",
+      "dataset": "HVP Victoria estate - SHARE v1"
+    },
+    "golden-plains-brolga-buffers": {
+      "what": "Brolga buffers from the Golden Plains wind farm's endorsed Brolga plan (map page 38).",
+      "nature": "derived",
+      "rely": "Traced from a published report map (colour segmentation), about 150 m accuracy; not the approved GIS. Shown on the map and used as a land rule (off by default).",
+      "coverage": "Golden Plains area",
+      "dataDate": "2023-08-30",
+      "dataDateNote": "the plan's endorsement date recorded in the data (map dated 2023-04)",
+      "how": "traced in this project from a map in the published Golden Plains Brolga plan",
+      "publisher": "Golden Plains Wind Farm (plan published on goldenplainswindfarm.com.au)",
+      "dataset": "Endorsed Brolga Monitoring and Compensation Plan v04-02, map page 38"
+    },
+    "grid-connections-research": {
+      "what": "Wind farm grid connections researched by the owner.",
+      "nature": "research",
+      "rely": "Source file not found yet.",
+      "coverage": "Victoria"
+    },
+    "willatook-brolga-setbacks": {
+      "what": "Willatook wind farm's published Brolga setbacks: breeding buffers, foraging corridors and 300 m potential-breeding buffers.",
+      "nature": "derived",
+      "rely": "Georeferenced from Figure 9 of the published Brolga impact assessment; positions approximate. A land rule (off by default).",
+      "coverage": "Willatook area",
+      "dataDate": "2026-07-31",
+      "dataDateNote": "the map date in the source report (recorded in the data README)",
+      "how": "georeferenced in this project from a figure in the published Willatook Brolga impact assessment",
+      "publisher": "Nature Advisory (Willatook Brolga Impact Assessment)",
+      "dataset": "Willatook Brolga Impact Assessment, July 2026, Figure 9"
+    },
+    "elevation-contours": {
+      "what": "Elevation contours.",
+      "nature": "official",
+      "rely": "Reference only.",
+      "coverage": "Victoria"
+    },
+    "wind-farm-exclusion-areas": {
+      "what": "Wind farm exclusion zones as published by the State.",
+      "nature": "official",
+      "rely": "Reference; check the planning scheme for the current rule.",
+      "coverage": "Victoria"
+    },
+    "reference-areas-refined": {
+      "what": "Refined prospecting areas (Wind Pioneers).",
+      "nature": "commercial",
+      "rely": "Supplied prospecting areas; how they were made is not recorded.",
+      "coverage": "Victoria"
+    },
+    "reference-areas-all": {
+      "what": "The full list of prospecting areas (Wind Pioneers 'Preferred Sites').",
+      "nature": "commercial",
+      "rely": "Supplied prospecting areas; how they were made is not recorded.",
+      "coverage": "Victoria"
+    },
+    "reference-areas-broad": {
+      "what": "Broad prospecting areas (Wind Pioneers).",
+      "nature": "commercial",
+      "rely": "Supplied prospecting areas; how they were made is not recorded.",
+      "coverage": "Victoria"
+    },
+    "rap-boundaries": {
+      "what": "Registered Aboriginal Party (RAP) areas under the Aboriginal Heritage Act 2006 - the Traditional Owner corporations responsible for Aboriginal cultural heritage in each area (First Peoples-State Relations, DataVic layer rap): 12 RAPs, drawn with their short names.",
+      "nature": "official",
+      "rely": "RAP areas as published on the download date. Cultural heritage says which RAP the AOI is in (or how it is split) and the nearest other RAP within 50 km. Where no RAP is appointed, First Peoples-State Relations / the Aboriginal Heritage Council acts. Not Recognition and Settlement Agreement areas or native title determinations; confirm with First Peoples-State Relations before relying on it.",
+      "coverage": "Victoria",
+      "licence": "not stated by the service (DataVic open data is generally CC BY 4.0; to be confirmed)"
+    },
+    "rez-2026": {
+      "what": "VicGrid's Renewable Energy Zones (DataVic layer rez_2026): six zones - Central Highlands, Gippsland, Gippsland Shoreline, North West, South West and Western - drawn with their names.",
+      "nature": "official",
+      "rely": "Zone outlines as published. Regional context says whether the AOI is in a zone, or how far the nearest one is (up to 100 km). A zone is a planning area for new generation and transmission, not an approval.",
+      "coverage": "Victoria",
+      "dataDate": "2026",
+      "dataDateNote": "the dataset name (rez_2026)"
+    },
+    "easements": {
+      "what": "Mapped easements.",
+      "nature": "official",
+      "rely": "Not every easement is mapped; titles are the authority.",
+      "coverage": "Victoria"
+    },
+    "crown-land-lines": {
+      "what": "Crown land tenure boundaries (lines).",
+      "nature": "official",
+      "rely": "Reference only.",
+      "coverage": "Victoria"
+    },
+    "crown-land-areas": {
+      "what": "Crown land tenure (areas).",
+      "nature": "official",
+      "rely": "Reference only.",
+      "coverage": "Victoria"
+    },
+    "road-corridors": {
+      "what": "Road reserves: Vicmap road casement areas (the land set aside for roads).",
+      "nature": "official",
+      "rely": "Reference only.",
+      "coverage": "Victoria"
+    },
+    "government-roads": {
+      "what": "Government road areas.",
+      "nature": "official",
+      "rely": "Reference only.",
+      "coverage": "Victoria"
+    },
+    "planning-zones": {
+      "what": "Planning scheme zones.",
+      "nature": "official",
+      "rely": "Zones change by planning scheme amendment; check the scheme for current controls.",
+      "coverage": "Victoria"
+    },
+    "land-use": {
+      "what": "Land use classes (Victorian Land Use Information System 2021-22).",
+      "nature": "official",
+      "rely": "Classified land use for 2021-22; small areas are dropped at low zooms.",
+      "coverage": "Victoria",
+      "dataDate": "2022",
+      "dataDateNote": "the dataset name (VLUIS 2021-22)"
+    },
+    "planning-overlays": {
+      "what": "Planning scheme overlays (flooding, environment, heritage, bushfire and others).",
+      "nature": "official",
+      "rely": "Overlays change by amendment; check the scheme. A land rule (off by default).",
+      "coverage": "Victoria"
+    },
+    "parcels": {
+      "what": "Land parcels (lots and plans).",
+      "nature": "official",
+      "rely": "Reference for parcel numbers.",
+      "coverage": "Victoria"
+    },
+    "planning-scheme-boundaries": {
+      "what": "Planning scheme (council) boundaries.",
+      "nature": "official",
+      "rely": "Reference only.",
+      "coverage": "Victoria"
+    },
+    "wind-value-power-price": {
+      "what": "Wind value weighted by power price at 150 m.",
+      "nature": "model",
+      "rely": "Modelled; no units stated; holds the same cells as the mean wind speed map.",
+      "coverage": "Victoria"
+    },
+    "wind-shear-alpha": {
+      "what": "Wind shear exponent (alpha).",
+      "nature": "model",
+      "rely": "Modelled; no units or CRS stated in the file.",
+      "coverage": "Victoria"
+    },
+    "wind-speed-blended-150m": {
+      "what": "Mean wind speed at 150 m.",
+      "nature": "model",
+      "rely": "Modelled; units not stated (values look like m/s). About 100 m cells.",
+      "coverage": "Victoria"
+    },
+    "wind-speed-day-150m": {
+      "what": "Daytime wind speed at 150 m.",
+      "nature": "model",
+      "rely": "Modelled; units not stated.",
+      "coverage": "Victoria"
+    },
+    "wind-speed-night-150m": {
+      "what": "Night-time wind speed at 150 m.",
+      "nature": "model",
+      "rely": "Modelled; units not stated.",
+      "coverage": "Victoria"
+    },
+    "birds-bats-concern": {
+      "what": "Victorian Biodiversity Atlas records (Fauna 25 and Fauna 100) of the 46 Probable and 12 Precautionary Gipps 2024 concern species, Brolga removed, 1980 onwards; one colour per species.",
+      "nature": "observations",
+      "rely": "Sightings only: no record does not mean the species is absent. Positions are generalised (see each record's accuracy). The concern groups are a screening order, not a risk score.",
+      "coverage": "Victoria"
+    },
+    "ground-slope": {
+      "what": "Ground slope in percent over 250 m, worked out from the ground elevations the way terrain screening measures it; under 5 % is left clear.",
+      "nature": "derived",
+      "rely": "Screening only: a 250 m slope smooths out short steep banks and cuttings. About 30 m elevation cells (1 second).",
+      "coverage": "Victoria plus 5 km",
+      "publisher": "Geoscience Australia (elevations); slope made in this project",
+      "dataset": "DEM-H: 1 second SRTM Digital Elevation Model, hydrologically enforced",
+      "how": "made in this project by tools/build_terrain.py from the DEM-H tiles downloaded from Geoscience Australia's public WCS (services.ga.gov.au) by tools/download_dem.ts",
+      "dataDate": "2000",
+      "dataDateNote": "SRTM radar capture, February 2000 (DEM-H itself released 2011)",
+      "stable": "the shape of the ground changes very little, so old elevations stay usable for screening",
+      "licence": "CC BY 4.0 (Geoscience Australia)"
+    },
+    "offshore-wind-corridor": {
+      "nature": "official",
+      "coverage": "Victoria",
+      "what": "The broad study corridor for offshore wind transmission in Gippsland (one shape, about 124 km2): one shape taken out of the transmission projects source so it can be switched on and off separately.",
+      "rely": "A broad study area, not a route; the four route and station shapes stay in Transmission projects in development."
+    }
+  },
+  "extra": {
+    "index-land": {
+      "name": "Land index (properties behind AOIs)",
+      "group": "Indexes (not on the map)",
+      "what": "Every Vicmap property with its area, used to build and check AOI layouts.",
+      "nature": "official",
+      "rely": "Complete copy of Vicmap Property (4.2 million properties).",
+      "coverage": "Victoria",
+      "uses": [
+        "AOI layouts (Layout section)",
+        "properties crossed by a connection route (Grid)"
+      ]
+    },
+    "index-dwellings": {
+      "name": "Dwelling candidates index",
+      "group": "Indexes (not on the map)",
+      "what": "Building cluster centres used as candidate houses in the Dwellings section.",
+      "nature": "derived",
+      "rely": "Candidates only; each is checked by hand.",
+      "coverage": "Victoria",
+      "uses": [
+        "Dwellings section",
+        "houses rule",
+        "houses near a connection route (Grid)"
+      ]
+    },
+    "index-land-rules": {
+      "name": "Land rules index",
+      "group": "Indexes (not on the map)",
+      "what": "The shapes the turbine land rules cut from the AOI (wetlands, watercourses, transmission lines, roads, airports, Brolga areas and records, substation outlines), cut into small cells.",
+      "nature": "derived",
+      "rely": "A copy of the layers listed; as current as they are.",
+      "coverage": "Victoria",
+      "uses": [
+        "Turbines land rules",
+        "Brolga & wetlands",
+        "Grid"
+      ]
+    },
+    "basemap-google-hybrid": {
+      "name": "Satellite (Google)",
+      "group": "Background imagery",
+      "what": "Satellite imagery with labels, loaded live.",
+      "nature": "commercial",
+      "rely": "For looking only; imagery dates are not shown.",
+      "coverage": "World",
+      "live": true,
+      "publisher": "Google",
+      "licence": "Imagery © Google (terms of the provider)"
+    },
+    "basemap-vicmap-aerial": {
+      "name": "Aerial (Vicmap)",
+      "group": "Background imagery",
+      "what": "Vicmap aerial imagery, loaded live.",
+      "nature": "official",
+      "rely": "For looking only.",
+      "coverage": "Victoria",
+      "live": true,
+      "publisher": "State of Victoria (Vicmap Basemap)",
+      "licence": "Vicmap Basemap © State of Victoria"
+    },
+    "basemap-esri-imagery": {
+      "name": "Aerial (Esri)",
+      "group": "Background imagery",
+      "what": "Esri World Imagery, loaded live.",
+      "nature": "commercial",
+      "rely": "For looking only.",
+      "coverage": "World",
+      "live": true,
+      "publisher": "Esri, Maxar, Earthstar Geographics",
+      "licence": "Esri, Maxar, Earthstar Geographics (terms of the provider)"
+    },
+    "private-titles": {
+      "name": "Title library (purchased titles)",
+      "group": "Private team data (not on the map)",
+      "what": "Title PDFs bought by the team in Terrain, each stored once, with the owners, parcels and title numbers read from it.",
+      "nature": "private",
+      "rely": "Private; entered by the team; not a public dataset. Owners come from registered titles (a title covers its parcels only); names corrected by the team are marked as typed.",
+      "coverage": "The AOIs' properties",
+      "uses": [
+        "Landowners section",
+        "titles-and-SPIs export"
+      ]
+    },
+    "private-owners": {
+      "name": "Owner research and contacts",
+      "group": "Private team data (not on the map)",
+      "what": "Notes, links, files and contact rows per owner, and owners confirmed by the team by other means.",
+      "nature": "private",
+      "rely": "Private; entered by the team; not a public dataset. Confirmed owners are not registry-verified; contacts carry their own status and date checked.",
+      "coverage": "The AOIs' properties",
+      "uses": [
+        "Landowners section"
+      ]
+    },
+    "index-addresses": {
+      "name": "Address index (Vicmap Address)",
+      "group": "Indexes (not on the map)",
+      "what": "Every Victorian street address point with its property, for the map's address search and the addresses shown on properties, the Landowners page and the titles export.",
+      "nature": "official",
+      "rely": "Vicmap Address is the state's official address list; a property can have several addresses and rural addresses can sit away from the house.",
+      "coverage": "Victoria",
+      "publisher": "Vicmap Address © State of Victoria (Department of Transport and Planning)",
+      "dataset": "open-data-platform:address_main",
+      "obtained": "built in this project by tools/build_address_index.py",
+      "display": "not drawn (search box and property cards)",
+      "refresh": "python tools/download_vicmap_address.py (owner-approved, resumable), then python tools/build_address_index.py --force.",
+      "licence": "CC BY 4.0",
+      "uses": [
+        "address search on the home map",
+        "property click details and the Layout property card",
+        "Landowners property pages and the titles export"
+      ]
+    },
+    "index-fauna": {
+      "name": "Bird and bat records of concern (VBA Fauna 25 / 100)",
+      "group": "Indexes (not on the map)",
+      "what": "Victorian Biodiversity Atlas fauna records of the 46 Probable and 12 Precautionary concern species (Gipps 2024 list, matched by scientific name), Brolga removed; the records behind the Birds & bats section and map layer.",
+      "nature": "observations",
+      "rely": "Sightings only: no record does not mean the species is absent. Fauna 25 / Fauna 100 positions are generalised to 25 m / 100 m or coarser (see each record's accuracy). The concern groups are a screening order, not a risk score.",
+      "coverage": "Victoria",
+      "publisher": "Victorian Biodiversity Atlas © State of Victoria (Department of Energy, Environment and Climate Action)",
+      "dataset": "open-data-platform:vba_fauna25 and open-data-platform:vba_fauna100",
+      "obtained": "downloaded from the Victorian open-data WFS by tools/download_vba_fauna.py (concern species only) and built by tools/build_fauna.py",
+      "display": "points by concern group (Birds & bats section)",
+      "refresh": "python tools/download_vba_fauna.py (owner-approved, resumable), then python tools/build_fauna.py --force.",
+      "licence": "CC BY 4.0",
+      "uses": [
+        "Birds & bats section (headline, species legend, record cards)"
+      ]
+    },
+    "index-elevation": {
+      "name": "Ground elevations (DEM-H, 1 second)",
+      "group": "Indexes (not on the map)",
+      "what": "Ground height in metres every 1 second (about 30 m), for terrain screening: Turbines > More > Avoid steep ground and valleys, and the Ground slope map.",
+      "nature": "official",
+      "rely": "SRTM-derived with hydrological enforcement; heights can be several metres out under tall trees and on steep slopes. Screening only.",
+      "coverage": "Victoria plus 5 km",
+      "publisher": "Geoscience Australia",
+      "dataset": "DEM-H: 1 second SRTM Digital Elevation Model, hydrologically enforced (WCS DEM_SRTM_1Second_Hydro_Enforced)",
+      "obtained": "downloaded from Geoscience Australia's public WCS (services.ga.gov.au) by tools/download_dem.ts and built by tools/build_terrain.py",
+      "dataDate": "2000",
+      "dataDateNote": "SRTM radar capture, February 2000 (DEM-H itself released 2011)",
+      "stable": "the shape of the ground changes very little, so old elevations stay usable for screening",
+      "refresh": "Rarely needed. node tools/download_dem.ts (resumable), then python tools/build_terrain.py into a new folder.",
+      "licence": "CC BY 4.0 (Geoscience Australia)",
+      "uses": [
+        "Turbines: Avoid steep ground and valleys (More)",
+        "Ground slope map"
+      ]
+    },
+    "index-wind-roses": {
+      "name": "Wind roses at 150 m (Bureau of Meteorology BARRA-R2)",
+      "group": "Indexes (not on the map)",
+      "what": "For each grid square of about 12 km over Victoria, the share of hours the wind at 150 m came from each of 12 directions (and the share of wind power, and the mean speed), 2008-2017. The Wind section saves the rose of the square nearest each AOI by itself.",
+      "nature": "model",
+      "rely": "A regional reanalysis (model) at about 12 km: it does not resolve hills, valleys or forest edges at a site. Compared with Global Wind Atlas at one location only (4 points in 100 apart). Screening only.",
+      "coverage": "Victoria plus one square all round",
+      "publisher": "Bureau of Meteorology",
+      "dataset": "BARRA-R2 (AUS-11, hourly ua150m and va150m), via the NCI THREDDS server",
+      "obtained": "downloaded month by month from NCI's public THREDDS server (OPeNDAP, no account) by tools/download_barra_wind.ts, tallied by direction (the hourly values are not kept) and built into one file with --build",
+      "dataDate": "2017",
+      "dataDateNote": "hourly winds 2008-2017 (the Global Wind Atlas period); the last year is given as the date",
+      "refresh": "Rarely needed: node tools/download_barra_wind.ts (resumable), then node tools/download_barra_wind.ts --build.",
+      "licence": "CC BY 4.0 (Bureau of Meteorology)",
+      "uses": [
+        "Wind section: the rose and the turbine rows' direction (automatic)",
+        "Turbines: spacing ellipse direction"
+      ]
+    }
+  }
+}

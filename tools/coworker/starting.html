@@ -1,0 +1,62 @@
+<!doctype html>
+<!-- Web GIS: shown at once when Web GIS is opened and the app is not running yet (launch.mjs, owner-open.vbs). It waits
+     for the app on this computer (the port is after the #, 8800 if none) and then goes to it by itself. Nothing is
+     sent anywhere: it only asks http://127.0.0.1:<port>/ whether it answers yet. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Web GIS - starting</title>
+<style>
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; align-items: center; justify-content: center; font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+         color: #1e293b; background: linear-gradient(160deg, #e6f6f4, #e8edf8); }
+  .card { text-align: center; max-width: 30em; padding: 2em; }
+  h1 { font-size: 1.5em; margin: 0.6em 0 0.2em; }
+  .spin { width: 44px; height: 44px; margin: 0 auto; border: 5px solid #cbd5e1; border-top-color: #0d9488;
+          border-radius: 50%; animation: r 1s linear infinite; }
+  @keyframes r { to { transform: rotate(360deg); } }
+  .small { color: #475569; font-size: 0.9em; }
+  a { color: #1e3a8a; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="spin" id="spin"></div>
+  <h1>Starting Web GIS&hellip;</h1>
+  <p id="say">This usually takes 10 to 30 seconds. The map opens here by itself.</p>
+  <p class="small">If an update is being brought in it can take a few minutes. <a id="go" href="http://127.0.0.1:8800/">Open Web GIS now</a></p>
+</div>
+<script>
+  var port = Number((location.hash || '').slice(1)) || 8800;
+  var url = 'http://127.0.0.1:' + port + '/';
+  document.getElementById('go').href = url;
+  var started = Date.now();
+  var done = false;
+  function go() {
+    if (done) return;
+    done = true;
+    location.replace(url);
+  }
+  function tryOnce() {
+    if (done) return;
+    // Two ways of asking, as a page opened from a file may not be allowed one of them: a picture from the app (its
+    // icon) and a plain request (an answer of any kind means the app is up).
+    var img = new Image();
+    img.onload = go;
+    img.src = url + 'favicon.ico?t=' + Date.now();
+    try {
+      fetch(url + 'api/health', { mode: 'no-cors', cache: 'no-store' }).then(go, function () {});
+    } catch (e) {}
+    var waited = (Date.now() - started) / 1000;
+    if (waited > 90) document.getElementById('say').textContent = 'It is taking longer than usual (an update may be coming in). It opens here as soon as it is ready.';
+    if (waited > 600) {
+      document.getElementById('spin').style.display = 'none';
+      document.getElementById('say').textContent = 'Web GIS has not started. A message window should say why. Try "Web GIS" from the Start menu or the Desktop again, or restart the computer.';
+      return;
+    }
+    setTimeout(tryOnce, 1000);
+  }
+  tryOnce();
+</script>
+</body>
+</html>

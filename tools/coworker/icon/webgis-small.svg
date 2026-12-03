@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+<title>Web GIS</title>
+<defs><linearGradient id="g" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#0d9488"/><stop offset="1" stop-color="#1e3a8a"/></linearGradient><clipPath id="c"><rect width="256" height="256" rx="56"/></clipPath></defs>
+<rect width="256" height="256" rx="56" fill="url(#g)"/>
+<g clip-path="url(#c)">
+<ellipse cx="128" cy="214" rx="54" ry="17" fill="none" stroke="#fbbf24" stroke-width="14"/>
+<polygon points="122,104 134,104 139,214 117,214" fill="#ffffff"/>
+<polygon points="122,93.5 117.8,74.9 143.2,17.3 148.1,17.3 138.2,79.2 137.7,96.9" fill="#ffffff"/>
+<polygon points="140,104.1 158.3,109.8 195.5,160.5 193.1,164.7 144.4,125.2 129.3,116" fill="#ffffff"/>
+<polygon points="121.9,114.4 107.8,127.4 45.3,134.2 42.9,130 101.4,107.6 117,99.2" fill="#ffffff"/>
+<circle cx="128" cy="104" r="17" fill="#ffffff"/>
+<circle cx="128" cy="104" r="7" fill="#1e3a8a"/>
+</g></svg>

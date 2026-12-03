@@ -1,0 +1,43 @@
+node_modules/
+dist/
+.env*
+*.pmtiles
+*.mbtiles
+*.gpkg
+__pycache__/
+# private chat history with landowner details: keep local only
+docs/history/
+logs/
+
+# --- Kept on this computer only (not in git): data, outputs and AOI details ---
+# This computer's own config (paths): copy webgis.config.example.json to webgis.config.json.
+webgis.config.json
+# AOI ids and per-AOI evidence (migration report, geometry check, old layer inventory).
+docs/data/
+*.local.json
+# Data, tiles, rasters and indexes (they live in web-gis-data outside the repo).
+data/
+tiles/
+downloads/
+scratch/
+*.sqlite
+*.sqlite-*
+*.db
+*.tif
+*.tiff
+*.geojson
+*.shp
+*.dbf
+*.shx
+*.prj
+*.kmz
+*.zip
+# Title and plan PDFs (landowner details).
+titles/
+plans/
+*.pdf
+# Logs and run output.
+*.log
+*.out
+# Environment files.
+*.env

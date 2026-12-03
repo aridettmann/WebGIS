@@ -1,0 +1,434 @@
+{
+  "version": 2,
+  "generated": "2026-12-03T11:36:36",
+  "tilesDir": "C:\\Users\\ari.dettmann_bec\\code\\web-gis-data\\tiles\\qld",
+  "groups": [
+    {
+      "id": "buildings",
+      "name": "Buildings",
+      "parent": null,
+      "order": 2
+    },
+    {
+      "id": "constraints",
+      "name": "Constraints",
+      "parent": null,
+      "order": 3
+    },
+    {
+      "id": "infrastructure",
+      "name": "Infrastructure",
+      "parent": null,
+      "order": 4
+    },
+    {
+      "id": "wind-maps",
+      "name": "Wind Maps",
+      "parent": null,
+      "order": 5
+    },
+    {
+      "id": "planning",
+      "name": "Planning",
+      "parent": null,
+      "order": 6
+    },
+    {
+      "id": "other",
+      "name": "Other",
+      "parent": null,
+      "order": 7
+    },
+    {
+      "id": "local-files",
+      "name": "Local files",
+      "parent": null,
+      "order": 8
+    },
+    {
+      "id": "buildings-other",
+      "name": "Other",
+      "parent": "buildings",
+      "order": 1
+    },
+    {
+      "id": "constraints-airports",
+      "name": "Airports",
+      "parent": "constraints",
+      "order": 1
+    },
+    {
+      "id": "constraints-telecommunications",
+      "name": "Telecommunications",
+      "parent": "constraints",
+      "order": 2
+    },
+    {
+      "id": "constraints-cultural-heritage",
+      "name": "Cultural heritage",
+      "parent": "constraints",
+      "order": 3
+    },
+    {
+      "id": "constraints-environmental",
+      "name": "Environmental",
+      "parent": "constraints",
+      "order": 4
+    },
+    {
+      "id": "constraints-other",
+      "name": "Other",
+      "parent": "constraints",
+      "order": 5
+    },
+    {
+      "id": "constraints-environmental-bird-and-bat-sightings",
+      "name": "Bird and Bat Sightings",
+      "parent": "constraints-environmental",
+      "order": 1
+    },
+    {
+      "id": "constraints-environmental-wetlands",
+      "name": "Wetlands",
+      "parent": "constraints-environmental",
+      "order": 2
+    },
+    {
+      "id": "constraints-environmental-other-brolga-constraints",
+      "name": "Other Brolga Constraints",
+      "parent": "constraints-environmental-bird-and-bat-sightings-brolga",
+      "order": 3
+    },
+    {
+      "id": "constraints-environmental-bird-and-bat-sightings-non-brolga",
+      "name": "Non Brolga",
+      "parent": "constraints-environmental-bird-and-bat-sightings",
+      "order": 1
+    },
+    {
+      "id": "constraints-environmental-bird-and-bat-sightings-brolga",
+      "name": "Brolga",
+      "parent": "constraints-environmental-bird-and-bat-sightings",
+      "order": 2
+    },
+    {
+      "id": "constraints-environmental-bird-and-bat-sightings-brolga-breeding",
+      "name": "Brolga Breeding",
+      "parent": "constraints-environmental-bird-and-bat-sightings-brolga",
+      "order": 1
+    },
+    {
+      "id": "constraints-environmental-bird-and-bat-sightings-brolga-sighting",
+      "name": "Brolga sighting",
+      "parent": "constraints-environmental-bird-and-bat-sightings-brolga",
+      "order": 2
+    },
+    {
+      "id": "constraints-other-mining",
+      "name": "Mining",
+      "parent": "constraints-other",
+      "order": 1
+    },
+    {
+      "id": "constraints-other-other",
+      "name": "Other",
+      "parent": "constraints-other",
+      "order": 2
+    },
+    {
+      "id": "constraints-other-mining-licences",
+      "name": "Licences",
+      "parent": "constraints-other-mining",
+      "order": 1
+    },
+    {
+      "id": "infrastructure-substaions",
+      "name": "Substaions",
+      "parent": "infrastructure",
+      "order": 1
+    },
+    {
+      "id": "infrastructure-transmission-lines",
+      "name": "Transmission lines",
+      "parent": "infrastructure",
+      "order": 2
+    },
+    {
+      "id": "infrastructure-energy-generation",
+      "name": "Energy Generation",
+      "parent": "infrastructure",
+      "order": 3
+    },
+    {
+      "id": "infrastructure-data-centres",
+      "name": "Data Centres",
+      "parent": "infrastructure",
+      "order": 4
+    },
+    {
+      "id": "other-rez-s",
+      "name": "Rez's",
+      "parent": "other",
+      "order": 1
+    },
+    {
+      "id": "other-other",
+      "name": "Other",
+      "parent": "other",
+      "order": 2
+    },
+    {
+      "id": "other-other-wind-pioneers-sties",
+      "name": "Wind Pioneers Sties",
+      "parent": "other-other",
+      "order": 1
+    },
+    {
+      "id": "planning-usefull-planning",
+      "name": "Usefull Planning",
+      "parent": "planning",
+      "order": 1
+    },
+    {
+      "id": "planning-crown-land",
+      "name": "Crown land",
+      "parent": "planning",
+      "order": 2
+    },
+    {
+      "id": "planning-roads",
+      "name": "Roads",
+      "parent": "planning",
+      "order": 3
+    }
+  ],
+  "layers": [
+    {
+      "id": "satellite-imagery",
+      "oldId": 549,
+      "name": "Satellite imagery",
+      "group": null,
+      "kind": "raster",
+      "source": {
+        "type": "pmtiles",
+        "file": "satellite-imagery.pmtiles",
+        "sourceLayer": "satellite-imagery"
+      },
+      "defaultVisible": true,
+      "defaultOpacity": 1.0,
+      "notes": "Basemap; source to be confirmed with the owner (old app used Google tiles online).",
+      "order": 10,
+      "colorSource": "new",
+      "built": false
+    },
+    {
+      "id": "data-centres",
+      "oldId": 454,
+      "name": "Data centres (RenewMap)",
+      "group": "infrastructure-data-centres",
+      "order": 1,
+      "kind": "circle",
+      "source": {
+        "type": "pmtiles",
+        "file": "data-centres.pmtiles",
+        "sourceLayer": "data-centres"
+      },
+      "minzoom": 5,
+      "maxzoom": 14,
+      "bounds": [
+        145.77288,
+        -27.9618,
+        153.38558,
+        -16.9239
+      ],
+      "fileBytes": 31356,
+      "defaultVisible": false,
+      "defaultOpacity": 1.0,
+      "style": {
+        "color": "#ffff00",
+        "outline": "#373737",
+        "outlineWidth": 0.8,
+        "radius": 5,
+        "categories": {
+          "field": "project_status",
+          "values": [
+            {
+              "value": "Abandoned",
+              "label": "Abandoned",
+              "color": "#ff00ff"
+            },
+            {
+              "value": "Construction",
+              "label": "Construction",
+              "color": "#39ff14"
+            },
+            {
+              "value": "Development",
+              "label": "Development",
+              "color": "#ff3030"
+            },
+            {
+              "value": "Operating",
+              "label": "Operating",
+              "color": "#ffff00"
+            }
+          ]
+        }
+      },
+      "identify": [
+        {
+          "field": "project_name",
+          "label": "Data centre"
+        },
+        {
+          "field": "developer",
+          "label": "Developer"
+        },
+        {
+          "field": "size_mw",
+          "label": "Size (MW)"
+        },
+        {
+          "field": "project_status",
+          "label": "Status"
+        }
+      ],
+      "attribution": "RenewMap (licensed)",
+      "colorSource": "old-v6.12",
+      "notes": "RenewMap's Australia-wide data centres file, clipped to Queensland plus border regions.",
+      "built": true
+    },
+    {
+      "id": "transmission-lines",
+      "oldId": 448,
+      "name": "Electricity transmission lines",
+      "group": "infrastructure-transmission-lines",
+      "order": 1,
+      "kind": "line",
+      "source": {
+        "type": "pmtiles",
+        "file": "transmission-lines.pmtiles",
+        "sourceLayer": "transmission-lines"
+      },
+      "minzoom": 4,
+      "maxzoom": 13,
+      "bounds": [
+        138.61796,
+        -30.53422,
+        153.59408,
+        -15.47894
+      ],
+      "fileBytes": 3553643,
+      "defaultVisible": true,
+      "defaultOpacity": 1.0,
+      "style": {
+        "color": "#8b9298",
+        "width": 2,
+        "categories": {
+          "field": "capacitykv",
+          "values": [
+            {
+              "value": 11,
+              "label": "11 kV",
+              "color": "#f7fbff"
+            },
+            {
+              "value": 22,
+              "label": "22 kV",
+              "color": "#e8f2fa"
+            },
+            {
+              "value": 33,
+              "label": "33 kV",
+              "color": "#dae8f6"
+            },
+            {
+              "value": 44,
+              "label": "44 kV",
+              "color": "#cbdff1"
+            },
+            {
+              "value": 66,
+              "label": "66 kV",
+              "color": "#b7d5ea"
+            },
+            {
+              "value": 88,
+              "label": "88 kV",
+              "color": "#a0cbe2"
+            },
+            {
+              "value": 110,
+              "label": "110 kV",
+              "color": "#82bbdb"
+            },
+            {
+              "value": 132,
+              "label": "132 kV",
+              "color": "#65aad4"
+            },
+            {
+              "value": 220,
+              "label": "220 kV",
+              "color": "#4d99ca"
+            },
+            {
+              "value": 275,
+              "label": "275 kV",
+              "color": "#3787c0"
+            },
+            {
+              "value": 330,
+              "label": "330 kV",
+              "color": "#2474b6"
+            },
+            {
+              "value": 400,
+              "label": "400 kV",
+              "color": "#135fa7"
+            },
+            {
+              "value": 500,
+              "label": "500 kV",
+              "color": "#084991"
+            }
+          ],
+          "other": {
+            "label": "Unknown voltage",
+            "color": "#8b9298"
+          }
+        }
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "Line"
+        },
+        {
+          "field": "capacitykv",
+          "label": "Voltage (kV)"
+        },
+        {
+          "field": "status",
+          "label": "Status"
+        },
+        {
+          "field": "class",
+          "label": "Class"
+        },
+        {
+          "field": "state",
+          "label": "State"
+        },
+        {
+          "field": "length_m",
+          "label": "Length (m)"
+        }
+      ],
+      "attribution": "Geoscience Australia, Electricity Transmission Lines, CC BY 4.0",
+      "notes": "13 voltage colours as in Victoria. Geoscience Australia's national file, clipped to Queensland plus border regions.",
+      "colorSource": "old-v6.12",
+      "built": true
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+// What's new in Web GIS: the list behind the "What's new" button at the bottom of the map (WhatsNew.tsx).
+//
+// HOW TO ADD AN UPDATE (part of every publish to coworkers; docs/dev/coworker-setup.md):
+//   1. Add one line at the TOP of the list: { date: 'YYYY-MM-DD', title: '…' }, optionally section and details.
+//   2. Write for a business-development user: what they can now do or what changed, in plain words.
+//      No file names, code words, commit hashes, personal details or landowner names.
+//   3. Several small changes on one day: merge them into one line. Keep the list newest first.
+//   4. Build the web app (npm run build), then publish. The dot on the button tells everyone there is something new.
+// The tests (app/web/src/test/whatsNew.test.ts) check the dates and the order.
+
+import type { Update } from './entries';
+
+export const UPDATES: readonly Update[] = [
+  // ---- 3 December 2026 ----
+  { date: '2026-12-03', title: "Setting up Web GIS is simpler: one setup window, no black windows, a new icon, and it's in the Start menu — type 'webgis'" },
+  { date: '2026-12-03', section: 'Dwellings', title: 'Dwelling checks from everyone now merge instead of overwriting each other', details: "Other people's checks on the AOI you have open appear within about 20 seconds." },
+  { date: '2026-12-03', title: 'Queensland: choose a state when the app opens', details: 'The first page asks which state to look at. Queensland starts with a home map of transmission lines and data centres; AOIs for Queensland are coming. Switch at any time with "State" at the top of the map; Victoria works as before.' },
+  { date: '2026-12-03', section: 'Cultural heritage', title: 'See which Registered Aboriginal Party (Traditional Owner group) covers an AOI', details: 'Cultural heritage names the Registered Aboriginal Party for the AOI, or says none is appointed, and the nearest other one within 50 km. The areas are also a map layer under Constraints > Cultural heritage.' },
+  { date: '2026-12-03', title: 'A "What\'s new" button at the bottom of the map lists every update', details: 'A dot on the button means there are updates you have not seen yet.' },
+
+  // ---- 30 November 2026 ----
+  { date: '2026-11-30', section: 'Turbines', title: 'Keep several turbine layouts in one AOI and switch between them', details: '"+ New layout" copies the one shown. Each layout has its own turbines, model and spacing, and shows its turbine count and MW on its button. Exports name the layout.' },
+  { date: '2026-11-30', section: 'Turbines', title: '"Fill the free land again" fits more turbines', details: 'A new way of placing turbines also uses the edges of the free land: on real AOIs it fitted about 14-58 % more. Saved layouts only change when you fill again. Still a preliminary layout, not wake-optimised.' },
+  { date: '2026-11-30', section: 'Turbines', title: "Turbines of existing wind farms get spacing ellipses that can limit the free land", details: 'Operating and under-construction turbines within 10 km are included. Switch the rule on and change the ellipse size in Turbines > More > What limits the land; new turbines too close to them are flagged.' },
+  { date: '2026-11-30', section: 'Grid', title: 'Proposed collector substations get a layout, and there is an "Add a substation" button', details: 'Choose a size option on the substation card; its footprint is drawn on the map.' },
+  { date: '2026-11-30', section: 'Topography', title: '3D view: spacing ellipses, a Street View-style lens and sharper detail where you look', details: '"Down to eye level" now stands exactly at the spot you clicked. "Edit turbines" in Topography takes you to the Turbines section.' },
+  { date: '2026-11-30', section: 'Birds & bats', title: 'Bird and bat records show species drawings on the map', details: 'From zoom 11 each spot shows its most concerning species with a count; click it to spread the birds out. The drawings are also beside each species in the section.' },
+  { date: '2026-11-30', section: 'Regional context', title: 'Renewable Energy Zones shown with their names, and the AOI\'s zone named' },
+  { date: '2026-11-30', section: 'Planning', title: 'Crown land and road reserves added as map layers (off to start with)' },
+  { date: '2026-11-30', section: 'Airports', title: 'The default airport buffer is now 5.6 km, and airport buffers show only while Airports is the section in front' },
+  { date: '2026-11-30', section: 'Native vegetation', title: 'Native vegetation looks 5 km around the AOI and shows every patch from zoom 10', details: 'The Communities list starts open, and every colour on the map has its row in the legend.' },
+  { date: '2026-11-30', section: 'Brolga & wetlands', title: 'Brolga & wetlands looks 10 km around the AOI; the Golden Plains 2023 Brolga areas are on by default', details: 'Saved AOIs keep their own choice for the Golden Plains areas.' },
+  { date: '2026-11-30', section: 'Layout', title: 'Neighbouring properties in a layout never get similar colours' },
+  { date: '2026-11-30', section: 'Landowners', title: 'Properties used only in part now show in Landowners' },
+  { date: '2026-11-30', title: 'Point at an available-land constraint in the legend to light up its land on the map' },
+  { date: '2026-11-30', title: 'New section order, with Next steps last', details: 'Layout, Dwellings, Wind, Brolga & wetlands, Native vegetation, Birds & bats, Airports, Telecom, Cultural heritage, Turbines, Grid, Topography, then Regional context, Planning, Landowners and Next steps.' },
+  { date: '2026-11-30', section: 'Wind', title: "Every AOI's wind direction now comes from the Bureau of Meteorology wind rose" },
+  { date: '2026-11-30', title: 'Web GIS starts by itself when you sign in and comes back if it stops', details: 'An update no longer closes the app until the new version has fully arrived, and a broken update is rolled back.' },
+
+  // ---- 27 November 2026 ----
+  { date: '2026-11-27', section: 'Turbines', title: 'Turbines has a 3D view where you can pick up turbines and move them', details: 'The free land is shown in 3D too.' },
+  { date: '2026-11-27', title: 'Web GIS opens even when it was busy or stuck', details: 'It waits for a busy app or restarts a stuck one. READ ME FIRST in the Install folder has a new part, "If Web GIS does not open".' },
+
+  // ---- 26 November 2026 ----
+  { date: '2026-11-26', section: 'Topography', title: 'New Topography section: ground heights, steepness, contours and a 3D view with turbines at true size', details: 'Click a spot to see which turbines would be seen, show only blade tips or be hidden by the ground (ground only: trees and buildings are not counted). Open the layout in Google Earth as a KMZ.' },
+  { date: '2026-11-26', section: 'Topography', title: '3D at eye level: walk with the wheel, look round by dragging, turn with the middle button' },
+  { date: '2026-11-26', section: 'Topography', title: 'Street photos (Mapillary) with the proposed turbines drawn in' },
+  { date: '2026-11-26', section: 'Airports', title: 'Airports shows where turbines would be too tall for runways, in red on the map and in 3D', details: 'Choose each airport\'s size on its runway card, draw a runway that is missing with two clicks, and follow the links to the guidelines behind the sizes.' },
+  { date: '2026-11-26', section: 'Brolga & wetlands', title: '"How the buffers were worked out" explains every Brolga buffer step by step', details: 'Click a wetland to see why it got its buffer. The Victorian handbook is linked from the section.' },
+  { date: '2026-11-26', section: 'Landowners', title: 'Get titles: tick properties by clicking the map, with step-by-step instructions for ordering in Terrain' },
+  { date: '2026-11-26', section: 'Wind', title: 'Wind speed maps in clearer colour bands, with hill shading and smoother edges' },
+  { date: '2026-11-26', section: 'Planning', title: 'Planning zones are easier to see, and each overlay has an (i) explaining it', details: 'Land use categories now show properly instead of "Other".' },
+  { date: '2026-11-26', section: 'Dwellings', title: 'Dwelling setback distances are typed straight into the section' },
+  { date: '2026-11-26', title: 'A bigger "Suggest a change" button at the bottom right; the clicked property is outlined in bright blue' },
+  { date: '2026-11-26', title: 'Terminal stations have a new, clearer symbol' },
+  { date: '2026-11-26', title: 'Faster: big AOIs no longer freeze the page, and free land is drawn without stray triangles' },
+
+  // ---- 24 November 2026 ----
+  { date: '2026-11-24', title: '"Update now": one click brings in a new version', details: 'When an update is ready a banner says so; Web GIS restarts and the page reloads by itself.' },
+  { date: '2026-11-24', section: 'Export', title: 'Export the available land and everything that limits it, with a legend', details: 'Every part of the export has its own tick, with quick ticks for each team.' },
+  { date: '2026-11-24', title: 'Click a layer to change its colour and transparency' },
+  { date: '2026-11-24', title: 'Drag the side panel wider; Presentation, Export and Copy link sit under the section tiles; sharper slide pictures' },
+  { date: '2026-11-24', section: 'Turbines', title: 'Edge of the site: turbines keep 100 m inside the AOI outline (on for new AOIs)', details: '"Show available land constraints" draws the land each rule takes in its own colour.' },
+  { date: '2026-11-24', section: 'Layout', title: 'Gaps up to 50 m are joined, including roads through one property', details: '"Split property" can also cut part of a property, and extra layers can be shown while editing a layout.' },
+  { date: '2026-11-24', section: 'Birds & bats', title: 'Bird and bat records from 1980 onwards; click a record for its own card', details: 'Pointing at a record lights its species in the legend.' },
+  { date: '2026-11-24', section: 'Dwellings', title: 'Moving a dwelling counts as checking it, and Enter closes the dwelling card' },
+  { date: '2026-11-24', section: 'Brolga & wetlands', title: 'Flocking areas and published Brolga areas drawn whole; Willatook published Brolga setbacks added under Local files' },
+
+  // ---- 23 November 2026 ----
+  { date: '2026-11-23', section: 'Layout', title: 'Layout editor: select by Property or Parcel, properties coloured by size' },
+
+  // ---- 22 November 2026 ----
+  { date: '2026-11-22', milestone: true, title: 'Web GIS shared with the team', details: 'Coworkers install it from the team folder\'s Install folder and work on the same AOIs in the Shared store.' },
+  { date: '2026-11-22', title: 'One Undo and Redo for the whole AOI (Ctrl+Z, Ctrl+Shift+Z) and a calmer look for every section' },
+  { date: '2026-11-22', section: 'Birds & bats', title: 'Bird and bat records of the 57 species of concern, by concern level; pick species to show on top' },
+  { date: '2026-11-22', section: 'Airports', title: 'Airports: one editable buffer distance, and runways drawn in red' },
+  { date: '2026-11-22', section: 'Turbines', title: 'Show the spacing ellipse around every turbine (under More)' },
+  { date: '2026-11-22', title: 'The legend lists species by concern level and AOI categories by area, with tick boxes' },
+  { date: '2026-11-22', title: 'A reload brings you back to the same AOI and section; check dwellings with the A, S, D, F keys' },
+  { date: '2026-11-22', title: 'Saved views and Files from this computer fold away in the Layers panel' },
+
+  // ---- 21 November 2026 ----
+  { date: '2026-11-21', section: 'Slides', title: 'Slides for reports: download PowerPoint, pictures or a web page', details: 'Each picture has a title, legend, scale bar and north arrow. Everyone keeps their own presentation and can copy someone else\'s.' },
+  { date: '2026-11-21', title: '"Copy link to this AOI", "Suggest a change" and "Back up now"' },
+  { date: '2026-11-21', section: 'Wind', title: 'Wind roses at 150 m from the Bureau of Meteorology, filled in for every AOI' },
+  { date: '2026-11-21', section: 'Landowners', title: 'Landowners: titles read from PDFs and linked to parcels, owners, research notes and contacts' },
+  { date: '2026-11-21', section: 'Next steps', title: 'Next steps: notes and a checklist that save themselves, and what is still open in the AOI' },
+  { date: '2026-11-21', section: 'Export', title: 'One Export dialog: Shapefile, GeoJSON, CSV, Google Earth KMZ and an HTML report' },
+  { date: '2026-11-21', section: 'Turbines', title: 'Turbines can avoid steep ground and valleys (off to start with)' },
+  { date: '2026-11-21', title: 'Search for an address; properties show their addresses' },
+  { date: '2026-11-21', title: '"About the layers": what each layer shows and where it comes from, with (i) buttons' },
+  { date: '2026-11-21', title: 'Measure distances and areas, save map views for the team, open files from your computer, use part of a property' },
+  { date: '2026-11-21', title: 'Grid, Airports, Native vegetation, Telecom, Cultural heritage, Planning and Regional context answer in plain words' },
+
+  // ---- 20 November 2026 ----
+  { date: '2026-11-20', section: 'Dwellings', title: 'Check dwellings as House, Shed, Nothing there or Other, with setback circles; export them for ArcGIS' },
+  { date: '2026-11-20', section: 'Turbines', title: 'Turbines: fill the free land, drag and add turbines, draw keep-out areas, and ask "Why can\'t I put one here?"' },
+  { date: '2026-11-20', section: 'Brolga & wetlands', title: 'Brolga & wetlands following the Victorian handbook: wetland checks, breeding records, corridors and flocking areas' },
+  { date: '2026-11-20', section: 'Wind', title: 'Wind: a wind rose with a draggable direction, wind speed maps and wind rose file import' },
+  { date: '2026-11-20', section: 'Layout', title: 'Edit layout: draw an area, split a property along a line, add other land' },
+  { date: '2026-11-20', title: 'Everything a section draws on the map opens its card when clicked; changes save themselves' },
+
+  // ---- 19 November 2026 ----
+  { date: '2026-11-19', title: 'The new Web GIS: the home map with the old layer groups and colours, legend, click for details and Identify' },
+  { date: '2026-11-19', title: 'AOIs: the list, Create AOI and Edit layout by clicking properties; the old AOIs brought across' },
+];
