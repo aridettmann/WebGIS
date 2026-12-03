@@ -5172,7 +5172,7 @@
       },
       "clip_polygon": {
         "root": "qld_downloads",
-        "path": "national/abs-state-boundaries-2026-12-03/0-ste.gpkg",
+        "path": "national/abs-state-boundaries-2021-2026-12-03/0-ste.gpkg",
         "layer": "ste",
         "field": "state_code_2021",
         "value": "3",
