@@ -7391,10 +7391,11 @@
             "path": "qld/dcdb-cadastre-2026-12-03/4-cadastral-parcels.gpkg",
             "layer": "cadastral_parcels"
           },
-          "sql": "SELECT lotplan, lot, plan, tenure, parcel_typ AS parcel_type, ROUND(lot_area / 10000.0, 3) AS area_ha, locality, shire_name AS lga, geom FROM {table}",
+          "sql": "SELECT lotplan, tenure, ROUND(lot_area / 10000.0, 2) AS area_ha, geom FROM {table}",
           "minzoom": 13,
           "maxzoom": 14,
           "max_tile_features": 400000,
+          "max_tile_bytes": 2000000,
           "catalog": {
             "name": "Property boundaries (cadastral parcels)",
             "group": null,
@@ -7419,24 +7420,12 @@
                 "label": "Tenure"
               },
               {
-                "field": "parcel_type",
-                "label": "Parcel type"
-              },
-              {
                 "field": "area_ha",
                 "label": "Area (ha)"
-              },
-              {
-                "field": "locality",
-                "label": "Locality"
-              },
-              {
-                "field": "lga",
-                "label": "Local government"
               }
             ],
             "attribution": "Queensland Digital Cadastral Database (DCDB), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
-            "notes": "Lot on plan, tenure and area only (no owners). Shown from zoom 13."
+            "notes": "Lot on plan, tenure and area only (no owners). Shown from zoom 13. Tiles up to 2 MB so dense suburbs keep every parcel."
           }
         },
         {
