@@ -4,6 +4,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { fromMga, toMga } from '@webgis/geometry/land';
+import { withEpsg } from '@webgis/geometry/crs';
 import { terrainMeasures, cellAt } from '@webgis/geometry/terrain';
 import { buildApp } from '../src/app.ts';
 import type { Config } from '../src/config.ts';
@@ -67,6 +68,17 @@ describe('terrain grid', () => {
     // Nearest-cell sampling of 44 m source cells: within a couple of percent of 30%.
     expect(m.slope[i]).toBeGreaterThan(27);
     expect(m.slope[i]).toBeLessThan(33);
+  });
+
+  it('works in the MGA zone the browser asks for (?crs=), EPSG:7855 without it', async () => {
+    const plain = (await app.inject({ method: 'POST', url: '/api/terrain/grid', payload: { boundary: square(2000) } })).json();
+    const in54 = (await app.inject({ method: 'POST', url: '/api/terrain/grid?crs=EPSG:7854', payload: { boundary: square(2000) } })).json();
+    const [x54, y54] = withEpsg(7854, () => toMga(143.9, -37.9));
+    // The grid starts 500 m (rounded to a cell) left of and below the AOI's corner, in each zone's own metres.
+    expect(Math.abs(plain.x0 - (CX - 500))).toBeLessThan(50);
+    expect(Math.abs(in54.x0 - (x54 - 500))).toBeLessThan(50);
+    expect(Math.abs(in54.y0 - (y54 - 500))).toBeLessThan(200);
+    expect(Math.abs(in54.x0 - plain.x0)).toBeGreaterThan(100_000);
   });
 
   it('uses coarser cells for a very large AOI', () => {

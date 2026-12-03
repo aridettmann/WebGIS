@@ -3,6 +3,7 @@
 // would reach them (red). Clicking a runway opens its card; clicking a spot under a surface opens the nearest chosen
 // runway's card with "how tall could a turbine be here". Panning is never a click (MapLibre sends no click after a
 // drag). Preliminary prospecting information only; needs an aviation assessment.
+import { withCrs } from '../projection';
 import type { Feature, FeatureCollection } from 'geojson';
 import { Marker, Popup, type GeoJSONSource, type Map as MapLibreMap, type MapMouseEvent } from 'maplibre-gl';
 import { fromMga, runwayZoneShape, toMga } from '@webgis/geometry/land';
@@ -157,10 +158,10 @@ function highest(grid: TerrainGrid, maxCells: number): TerrainGrid {
   return { id: `${grid.id}|max${f}`, x0: grid.x0 + half, y0: grid.y0 + half, step: grid.step * f, cols, rows, z };
 }
 
-/** Ground heights over an EPSG:7855 box (the same grid as terrain screening), at most `maxCells` cells (highest ground kept). */
+/** Ground heights over a box in the open AOI's MGA zone (EPSG:7855 in Victoria; the same grid as terrain screening), at most `maxCells` cells (highest ground kept). */
 export async function groundOver(box: [number, number, number, number], maxCells = 400_000): Promise<TerrainGrid> {
   const corners = [fromMga(box[0], box[1]), fromMga(box[2], box[1]), fromMga(box[2], box[3]), fromMga(box[0], box[3]), fromMga(box[0], box[1])];
-  const r = await api<{ id: string; x0: number; y0: number; step: number; cols: number; rows: number; z: string }>('/api/terrain/grid', { method: 'POST', body: { boundary: { type: 'Polygon', coordinates: [corners] } } });
+  const r = await api<{ id: string; x0: number; y0: number; step: number; cols: number; rows: number; z: string }>(withCrs('/api/terrain/grid'), { method: 'POST', body: { boundary: { type: 'Polygon', coordinates: [corners] } } });
   const bin = atob(r.z);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);

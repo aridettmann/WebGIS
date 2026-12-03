@@ -1,6 +1,7 @@
 // Area of each category of shapes on the AOI, worked out off the page (26 Nov 2026: the sums for Native vegetation,
 // Planning and Cultural heritage froze the page for 0.6-8 s each). The same sum as before (areaByCategory); a worker
 // runs it so the map stays live while it works. Where there are no workers (tests), it runs here.
+import { sendsEpsg } from '../projection';
 import type { MultiPolygon, Polygon } from 'geojson';
 import { aroundArea } from '@webgis/geometry/land';
 import { areaByCategory, type RefFeature } from '@webgis/geometry/reference';
@@ -57,7 +58,7 @@ const waiting = new Map<number, { ok: (rows: AreaRow[]) => void; fail: (e: unkno
 function areaWorker(): Worker | null {
   if (worker !== undefined) return worker;
   try {
-    worker = typeof Worker === 'undefined' ? null : new Worker(new URL('./areaWorker.ts', import.meta.url), { type: 'module' });
+    worker = typeof Worker === 'undefined' ? null : sendsEpsg(new Worker(new URL('./areaWorker.ts', import.meta.url), { type: 'module' }));
   } catch {
     worker = null;
   }

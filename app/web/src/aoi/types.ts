@@ -32,6 +32,10 @@ export interface AoiSummary {
   activeVariationId: string;
   variations: VariationSummary[];
   active: { variationId: string; version: number | null; derived: Derived | null } | null;
+  /** The state ('qld' …); absent = Victoria. */
+  state?: string;
+  /** The AOI's metre-based projection, "EPSG:7854" / "EPSG:7855" / "EPSG:7856"; absent = EPSG:7855 (@webgis/geometry/crs). */
+  crs?: string;
 }
 
 export interface VersionEntry {

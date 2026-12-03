@@ -4,6 +4,7 @@ import { StrictMode } from 'react';
 import type { Root } from 'react-dom/client';
 import { App } from './App';
 import { aoiActions } from './aoi/aoiActions';
+import { followAoiProjection } from './aoi/aoiProjection';
 import { followSaves } from './aoi/followSaves';
 import { editorActions } from './editor/editorActions';
 import { watchLoading } from './safety/startup';
@@ -19,6 +20,8 @@ export function startApp(root: Root): void {
   void aoiActions.loadMe();
   // An unfinished Create AOI / Edit layout draft opens straight back into selection mode (only where AOIs are made).
   if (currentState().aois) void editorActions.resume();
+  // Areas, buffers and distances work in the open AOI's own MGA zone (EPSG:7855 for Victoria; aoi/aoiProjection.ts).
+  followAoiProjection();
   // Saves made by other people to the open AOI show by themselves (aoi/followSaves.ts).
   followSaves();
 

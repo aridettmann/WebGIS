@@ -4,6 +4,7 @@
 // layout" / "Fill the free land again" with progress and cancel, and saves every change in the background (about
 // 5 s after the last one; at once after generating). A failed save rolls back with a message; Undo takes back the
 // last change of this session. No React, no map: the screens read `useStore().turbines` and call `turbineActions`.
+import { sendsEpsg } from '../projection';
 import { noteChange, registerUndo } from '../state/undo';
 import { terrainGrid } from '../terrainGrid';
 import { airportBufferShape } from '../reference/airportBuffer';
@@ -146,7 +147,7 @@ let ownEffective: ReturnType<typeof computeEffective> | null = null;
 /** Replaceable in tests (no Worker there). */
 export let makeWorker: () => TurbineWorkerLike | null = () => {
   try {
-    return new Worker(new URL('./turbineWorker.ts', import.meta.url), { type: 'module' }) as unknown as TurbineWorkerLike;
+    return sendsEpsg(new Worker(new URL('./turbineWorker.ts', import.meta.url), { type: 'module' })) as unknown as TurbineWorkerLike;
   } catch {
     return null;
   }

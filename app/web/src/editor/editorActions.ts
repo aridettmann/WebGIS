@@ -2,6 +2,7 @@
 // from the land index; the outline and numbers come from @webgis/geometry in the browser; the draft is
 // saved locally as the person works; Finish sends the chosen pieces to the server, which computes the result.
 // Drawing an area and splitting a property also happen here (the heavy cut runs in the preview worker).
+import { sendsEpsg } from '../projection';
 import type { MultiPolygon, Polygon } from 'geojson';
 import { approxAreaM2, checkDrawnArea, checkSplitLine, drawnPolygon } from '@webgis/geometry/drawing';
 import { dwellingPoints, effectiveDwellings, normaliseDwellings, type DwellingPoint, type DwellingRecord, type Setbacks } from '@webgis/geometry/dwellings';
@@ -94,7 +95,7 @@ const PREVIEW_FAILED =
 
 function newClient(gapJoinM: number): PreviewClient | null {
   try {
-    const worker = new Worker(new URL('./previewWorker.ts', import.meta.url), { type: 'module' });
+    const worker = sendsEpsg(new Worker(new URL('./previewWorker.ts', import.meta.url), { type: 'module' }));
     return new PreviewClient(worker, gapJoinM);
   } catch {
     return null;

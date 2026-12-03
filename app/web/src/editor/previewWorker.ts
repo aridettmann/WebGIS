@@ -4,6 +4,7 @@ import { boundaryIndex, placePoints } from '@webgis/geometry/dwellings';
 import { createEngine, keptSide, splitSides } from './engine';
 import { Preview, type LandPiece, type PreviewDerived } from './preview';
 import type { DwellingPointLite, WorkerReply, WorkerRequest } from './previewProtocol';
+import { takeEpsg } from '../projection';
 
 let preview: Preview | null = null;
 let gap = -1;
@@ -24,6 +25,11 @@ const reply = (message: WorkerReply): void => (self as unknown as Worker).postMe
 
 self.onmessage = (event: MessageEvent<WorkerRequest>) => {
   const req = event.data;
+  // The open AOI's MGA zone (projection.ts). Kept pieces are in the old zone's metres, so start again if it changed.
+  if (takeEpsg(req)) {
+    preview = null;
+    gap = -1;
+  }
   if (req.kind === 'split') {
     const start = performance.now();
     const answer = req.keep ? keptSide(req.property, req.line, req.keep) : splitSides(req.property, req.line);

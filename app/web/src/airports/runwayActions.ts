@@ -3,6 +3,7 @@
 // GET /api/runways; the choices are saved with the AOI (settings.runways) by themselves about a second after a change;
 // Ctrl+Z takes the last change back. The turbines' land rule follows the choices at once (turbineActions listens).
 // Geometry: @webgis/geometry/runways. Preliminary prospecting information only; needs an aviation assessment.
+import { withCrs } from '../projection';
 import { create } from 'zustand';
 import { ruleSourceBox, toMga } from '@webgis/geometry/land';
 import { normaliseRunwayChoices, runwayId, suggestOption, type PresetOption, type RunwayChoice, type RunwayChoices, type RunwayDims, type RunwayOption } from '@webgis/geometry/runways';
@@ -211,7 +212,7 @@ async function loadList(open: OpenAoi): Promise<void> {
   const seq = ++loadSeq;
   useRunways.setState({ listStatus: 'loading', listMessage: null });
   try {
-    const r = await api<{ runways: RunwayInfo[]; elevation: boolean }>(`/api/runways?bbox=${box.map((v) => v.toFixed(5)).join(',')}`);
+    const r = await api<{ runways: RunwayInfo[]; elevation: boolean }>(withCrs(`/api/runways?bbox=${box.map((v) => v.toFixed(5)).join(',')}`));
     if (seq !== loadSeq || keyOf(useStore.getState().openAoi) !== key) return;
     useRunways.setState({ list: r.runways, elevation: r.elevation, listStatus: 'ready' });
   } catch (error) {
