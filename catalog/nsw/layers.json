@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-12-03T18:11:15",
+  "generated": "2026-12-04T00:58:39",
   "tilesDir": "E:\\WebGIS-data\\tiles\\nsw",
   "groups": [
     {
@@ -204,6 +204,46 @@
   ],
   "layers": [
     {
+      "id": "state-border",
+      "oldId": null,
+      "name": "State border",
+      "group": null,
+      "order": 0,
+      "kind": "line",
+      "source": {
+        "type": "pmtiles",
+        "file": "state-border-clip.pmtiles",
+        "sourceLayer": "state-border"
+      },
+      "minzoom": 3,
+      "maxzoom": 13,
+      "bounds": [
+        137.99905,
+        -38.056,
+        153.55217,
+        -25.99639
+      ],
+      "fileBytes": 986652,
+      "defaultVisible": true,
+      "defaultOpacity": 1.0,
+      "colorSource": "new",
+      "style": {
+        "color": "#111827",
+        "width": 2.5,
+        "halo": "#ffffff",
+        "haloWidth": 1.5
+      },
+      "identify": [
+        {
+          "field": "border",
+          "label": "Border between"
+        }
+      ],
+      "attribution": "Australian Bureau of Statistics, ASGS Edition 3 (2021) States and Territories, CC BY 4.0",
+      "notes": "Land borders between the states and territories (no coastline), from the ABS STE polygons (tools/state_clip.py borders). Drawn on top of every layer. Along the Murray the ABS border follows the river's south bank.",
+      "built": true
+    },
+    {
       "id": "properties",
       "oldId": null,
       "name": "Property boundaries (NSW cadastre lots)",
@@ -230,18 +270,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "building-buffers-1km.pmtiles",
+        "file": "building-buffers-1km-clip.pmtiles",
         "sourceLayer": "building-buffers-1km"
       },
       "minzoom": 8,
       "maxzoom": 13,
       "bounds": [
-        140.9905,
-        -37.43771,
+        140.99961,
+        -37.43608,
         153.64471,
-        -28.1487
+        -28.15689
       ],
-      "fileBytes": 106482021,
+      "fileBytes": 107034611,
       "defaultVisible": false,
       "defaultOpacity": 0.7,
       "style": {
@@ -332,7 +372,7 @@
       "kind": "circle",
       "source": {
         "type": "pmtiles",
-        "file": "building-cluster-centres.pmtiles",
+        "file": "building-cluster-centres-clip.pmtiles",
         "sourceLayer": "building-cluster-centres"
       },
       "minzoom": 9,
@@ -343,7 +383,7 @@
         153.63451,
         -28.1577
       ],
-      "fileBytes": 57641888,
+      "fileBytes": 57597947,
       "defaultVisible": false,
       "defaultOpacity": 1.0,
       "style": {
@@ -420,7 +460,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "lalc-boundaries.pmtiles",
+        "file": "lalc-boundaries-clip.pmtiles",
         "sourceLayer": "lalc-boundaries"
       },
       "minzoom": 4,
@@ -431,7 +471,7 @@
         153.63883,
         -28.15702
       ],
-      "fileBytes": 7320434,
+      "fileBytes": 7278694,
       "style": {
         "color": "#b45309",
         "fillOpacity": 0.06,
@@ -463,18 +503,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "native-title-determinations.pmtiles",
+        "file": "native-title-determinations-clip.pmtiles",
         "sourceLayer": "native-title-determinations"
       },
       "minzoom": 4,
       "maxzoom": 11,
       "bounds": [
-        139.36724,
-        -38.85925,
-        153.63739,
-        -25.96434
+        141.21183,
+        -37.13379,
+        153.62646,
+        -28.01898
       ],
-      "fileBytes": 2276007,
+      "fileBytes": 329004,
       "style": {
         "color": "#c2410c",
         "outlineWidth": 1.6,
@@ -542,18 +582,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "native-title-claims.pmtiles",
+        "file": "native-title-claims-clip.pmtiles",
         "sourceLayer": "native-title-claims"
       },
       "minzoom": 4,
       "maxzoom": 11,
       "bounds": [
-        139.73858,
-        -38.85925,
-        153.6431,
-        -26.14563
+        140.99927,
+        -37.16492,
+        153.63089,
+        -28.249
       ],
-      "fileBytes": 920576,
+      "fileBytes": 581933,
       "style": {
         "color": "#f59e0b",
         "outline": "#b45309",
@@ -602,18 +642,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "native-title-iluas.pmtiles",
+        "file": "native-title-iluas-clip.pmtiles",
         "sourceLayer": "native-title-iluas"
       },
       "minzoom": 4,
       "maxzoom": 11,
       "bounds": [
-        139.36724,
-        -38.78879,
+        141.22818,
+        -37.2178,
         153.63883,
-        -25.96434
+        -28.43702
       ],
-      "fileBytes": 1671064,
+      "fileBytes": 347854,
       "style": {
         "color": "#a16207",
         "outline": "#713f12",
@@ -658,18 +698,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "ibra-subregions.pmtiles",
+        "file": "ibra-subregions-clip.pmtiles",
         "sourceLayer": "ibra-subregions"
       },
       "minzoom": 4,
       "maxzoom": 12,
       "bounds": [
-        138.13088,
-        -38.44499,
+        140.99927,
+        -37.6,
         153.63835,
-        -23.01464
+        -28.0
       ],
-      "fileBytes": 11402704,
+      "fileBytes": 4325314,
       "style": {
         "color": "#65a30d",
         "fillOpacity": 0.05,
@@ -741,18 +781,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "wetlands-international.pmtiles",
+        "file": "wetlands-international-clip.pmtiles",
         "sourceLayer": "wetlands-international"
       },
       "minzoom": 5,
       "maxzoom": 13,
       "bounds": [
-        140.69642,
+        141.21033,
         -36.41364,
         152.51939,
-        -28.58928
+        -28.99903
       ],
-      "fileBytes": 745189,
+      "fileBytes": 483024,
       "defaultVisible": false,
       "defaultOpacity": 0.7,
       "style": {
@@ -792,7 +832,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "nsw-wetlands.pmtiles",
+        "file": "nsw-wetlands-clip.pmtiles",
         "sourceLayer": "nsw-wetlands"
       },
       "minzoom": 6,
@@ -801,9 +841,9 @@
         141.00122,
         -37.49552,
         153.62354,
-        -28.15828
+        -28.15856
       ],
-      "fileBytes": 23115392,
+      "fileBytes": 23122170,
       "style": {
         "color": "#38bdf8",
         "outlineWidth": 1.2,
@@ -889,18 +929,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "wsp-prescribed-wetlands.pmtiles",
+        "file": "wsp-prescribed-wetlands-clip.pmtiles",
         "sourceLayer": "wsp-prescribed-wetlands"
       },
       "minzoom": 6,
       "maxzoom": 13,
       "bounds": [
-        140.99385,
+        141.00144,
         -36.78692,
         151.76058,
         -28.55111
       ],
-      "fileBytes": 6631912,
+      "fileBytes": 6631906,
       "style": {
         "color": "#0ea5e9",
         "outline": "#075985",
@@ -939,18 +979,18 @@
       "kind": "line",
       "source": {
         "type": "pmtiles",
-        "file": "key-fish-habitat.pmtiles",
+        "file": "key-fish-habitat-clip.pmtiles",
         "sourceLayer": "key-fish-habitat"
       },
       "minzoom": 8,
       "maxzoom": 13,
       "bounds": [
-        140.98486,
+        140.99994,
         -37.48541,
         153.62158,
         -28.16295
       ],
-      "fileBytes": 130186350,
+      "fileBytes": 130153090,
       "displayMinzoom": 9,
       "style": {
         "color": "#0891b2",
@@ -990,18 +1030,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "key-fish-habitat-areas.pmtiles",
+        "file": "key-fish-habitat-areas-clip.pmtiles",
         "sourceLayer": "key-fish-habitat-areas"
       },
       "minzoom": 8,
       "maxzoom": 13,
       "bounds": [
-        140.98484,
+        141.00003,
         -37.528,
         153.69587,
         -28.14151
       ],
-      "fileBytes": 48527261,
+      "fileBytes": 48546095,
       "displayMinzoom": 9,
       "style": {
         "color": "#0891b2",
@@ -1041,18 +1081,18 @@
       "kind": "line",
       "source": {
         "type": "pmtiles",
-        "file": "hevae-instream.pmtiles",
+        "file": "hevae-instream-clip.pmtiles",
         "sourceLayer": "hevae-instream"
       },
       "minzoom": 8,
       "maxzoom": 13,
       "bounds": [
-        140.99949,
+        141.00148,
         -37.44503,
         153.62167,
         -28.16896
       ],
-      "fileBytes": 87068169,
+      "fileBytes": 87037146,
       "displayMinzoom": 9,
       "style": {
         "color": "#94a3b8",
@@ -1137,18 +1177,18 @@
       "kind": "line",
       "source": {
         "type": "pmtiles",
-        "file": "threatened-fish.pmtiles",
+        "file": "threatened-fish-clip.pmtiles",
         "sourceLayer": "threatened-fish"
       },
       "minzoom": 6,
       "maxzoom": 13,
       "bounds": [
-        140.98485,
-        -37.41174,
+        141.00218,
+        -37.40786,
         153.58725,
         -28.18499
       ],
-      "fileBytes": 30975026,
+      "fileBytes": 30842947,
       "style": {
         "color": "#7c3aed",
         "width": 1.6,
@@ -1184,7 +1224,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "gde-high.pmtiles",
+        "file": "gde-high-clip.pmtiles",
         "sourceLayer": "gde-high"
       },
       "minzoom": 8,
@@ -1233,18 +1273,18 @@
       "kind": "circle",
       "source": {
         "type": "pmtiles",
-        "file": "power-stations.pmtiles",
+        "file": "power-stations-clip.pmtiles",
         "sourceLayer": "power-stations"
       },
       "minzoom": 4,
       "maxzoom": 13,
       "bounds": [
         141.26848,
-        -37.58294,
+        -36.5763,
         153.43412,
         -28.31379
       ],
-      "fileBytes": 147537,
+      "fileBytes": 109264,
       "defaultOpacity": 1.0,
       "style": {
         "color": "#6b7280",
@@ -1326,18 +1366,18 @@
       "kind": "circle",
       "source": {
         "type": "pmtiles",
-        "file": "terminal-stations.pmtiles",
+        "file": "terminal-stations-clip.pmtiles",
         "sourceLayer": "terminal-stations"
       },
       "minzoom": 4,
       "maxzoom": 13,
       "bounds": [
         141.26865,
-        -37.58588,
+        -37.10345,
         153.59408,
-        -28.00743
+        -28.17515
       ],
-      "fileBytes": 526408,
+      "fileBytes": 426134,
       "defaultVisible": true,
       "defaultOpacity": 1.0,
       "style": {
@@ -1383,18 +1423,18 @@
       "kind": "line",
       "source": {
         "type": "pmtiles",
-        "file": "transmission-lines.pmtiles",
+        "file": "transmission-lines-clip.pmtiles",
         "sourceLayer": "transmission-lines"
       },
       "minzoom": 4,
       "maxzoom": 13,
       "bounds": [
-        139.22357,
-        -38.03836,
+        141.00285,
+        -37.12739,
         153.59408,
-        -26.4062
+        -28.17513
       ],
-      "fileBytes": 3688897,
+      "fileBytes": 3771400,
       "defaultVisible": true,
       "defaultOpacity": 1.0,
       "style": {
@@ -1511,18 +1551,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "rez-2024-isp.pmtiles",
+        "file": "rez-2024-isp-clip.pmtiles",
         "sourceLayer": "rez-2024-isp"
       },
       "minzoom": 4,
       "maxzoom": 12,
       "bounds": [
-        139.30738,
-        -38.00435,
+        141.00066,
+        -36.69052,
         152.86448,
-        -26.28598
+        -28.46803
       ],
-      "fileBytes": 400223,
+      "fileBytes": 368960,
       "style": {
         "color": "#a855f7",
         "outline": "#7e22ce",
@@ -1551,7 +1591,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "easements.pmtiles",
+        "file": "easements-clip.pmtiles",
         "sourceLayer": "easements"
       },
       "minzoom": 11,
@@ -1562,7 +1602,7 @@
         153.63313,
         -28.16534
       ],
-      "fileBytes": 11582194,
+      "fileBytes": 11583812,
       "displayMinzoom": 12,
       "style": {
         "color": "#f3a6b2",
@@ -1600,18 +1640,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "road-corridors.pmtiles",
+        "file": "road-corridors-clip.pmtiles",
         "sourceLayer": "road-corridors"
       },
       "minzoom": 12,
       "maxzoom": 14,
       "bounds": [
-        140.99986,
-        -37.38925,
+        141.0,
+        -37.38917,
         153.63658,
         -28.16077
       ],
-      "fileBytes": 128808957,
+      "fileBytes": 128809272,
       "displayMinzoom": 13,
       "defaultOpacity": 0.6,
       "style": {
@@ -1648,7 +1688,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "sepp-zoning.pmtiles",
+        "file": "sepp-zoning-clip.pmtiles",
         "sourceLayer": "sepp-zoning"
       },
       "minzoom": 8,
@@ -1659,7 +1699,7 @@
         153.56644,
         -28.2059
       ],
-      "fileBytes": 1852245,
+      "fileBytes": 1852060,
       "style": {
         "color": "#7c3aed",
         "fillOpacity": 0.3,
@@ -1704,7 +1744,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "transport-corridors.pmtiles",
+        "file": "transport-corridors-clip.pmtiles",
         "sourceLayer": "transport-corridors"
       },
       "minzoom": 8,
@@ -1715,7 +1755,7 @@
         153.61388,
         -28.31396
       ],
-      "fileBytes": 8959840,
+      "fileBytes": 8951909,
       "style": {
         "color": "#dc2626",
         "outline": "#7f1d1d",
@@ -1755,18 +1795,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "strategic-ag-land.pmtiles",
+        "file": "strategic-ag-land-clip.pmtiles",
         "sourceLayer": "strategic-ag-land"
       },
       "minzoom": 6,
       "maxzoom": 13,
       "bounds": [
         142.735,
-        -37.40824,
+        -37.40805,
         153.6082,
         -28.18475
       ],
-      "fileBytes": 14921971,
+      "fileBytes": 14922267,
       "style": {
         "color": "#a3a3a3",
         "outlineWidth": 1.2,
@@ -1834,7 +1874,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "land-soil-capability.pmtiles",
+        "file": "land-soil-capability-clip.pmtiles",
         "sourceLayer": "land-soil-capability"
       },
       "minzoom": 6,
@@ -1845,7 +1885,7 @@
         153.63873,
         -28.15761
       ],
-      "fileBytes": 207581464,
+      "fileBytes": 206109596,
       "defaultOpacity": 0.5,
       "style": {
         "color": "#a3a3a3",
