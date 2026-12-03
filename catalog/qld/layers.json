@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-12-03T17:32:37",
+  "generated": "2026-12-03T19:54:56",
   "tilesDir": "E:\\WebGIS-data\\tiles\\qld",
   "groups": [
     {
@@ -229,6 +229,13 @@
       },
       "minzoom": 13,
       "maxzoom": 14,
+      "bounds": [
+        137.50127,
+        -29.53779,
+        154.00108,
+        -8.47505
+      ],
+      "fileBytes": 311521754,
       "defaultVisible": false,
       "defaultOpacity": 0.1,
       "style": {
@@ -248,25 +255,13 @@
           "label": "Tenure"
         },
         {
-          "field": "parcel_type",
-          "label": "Parcel type"
-        },
-        {
           "field": "area_ha",
           "label": "Area (ha)"
-        },
-        {
-          "field": "locality",
-          "label": "Locality"
-        },
-        {
-          "field": "lga",
-          "label": "Local government"
         }
       ],
       "attribution": "Queensland Digital Cadastral Database (DCDB), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
-      "notes": "Lot on plan, tenure and area only (no owners). Shown from zoom 13.",
-      "built": false
+      "notes": "Lot on plan, tenure and area only (no owners). Shown from zoom 13. Tiles up to 2 MB so dense suburbs keep every parcel.",
+      "built": true
     },
     {
       "id": "satellite-imagery",
@@ -344,6 +339,13 @@
       },
       "minzoom": 13,
       "maxzoom": 14,
+      "bounds": [
+        137.89987,
+        -29.40012,
+        153.63676,
+        -9.22937
+      ],
+      "fileBytes": 147435176,
       "defaultVisible": false,
       "defaultOpacity": 0.5,
       "style": {
@@ -369,7 +371,7 @@
       ],
       "attribution": "(c) Microsoft, Global ML Building Footprints (release 2026-02-03), ODbL 1.0",
       "notes": "Machine-made footprints, not checked. Shown from zoom 13.",
-      "built": false
+      "built": true
     },
     {
       "id": "qld-airport-areas",
@@ -1156,6 +1158,13 @@
       },
       "minzoom": 9,
       "maxzoom": 13,
+      "bounds": [
+        138.00001,
+        -29.17925,
+        153.57791,
+        -9.14114
+      ],
+      "fileBytes": 832209561,
       "defaultVisible": false,
       "defaultOpacity": 0.45,
       "style": {
@@ -1216,7 +1225,7 @@
       ],
       "attribution": "Biodiversity status of pre-clearing and remnant regional ecosystems, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
       "notes": "Queensland's counterpart of Victoria's native vegetation layer. Colour = the highest biodiversity status of any regional ecosystem in the polygon. Shown from zoom 9.",
-      "built": false
+      "built": true
     },
     {
       "id": "qld-regulated-vegetation",
@@ -1232,6 +1241,13 @@
       },
       "minzoom": 9,
       "maxzoom": 13,
+      "bounds": [
+        138.00001,
+        -29.17925,
+        153.55186,
+        -9.14114
+      ],
+      "fileBytes": 233192800,
       "defaultVisible": false,
       "defaultOpacity": 0.4,
       "style": {
@@ -1281,7 +1297,7 @@
       ],
       "attribution": "Regulated vegetation management map, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
       "notes": "Category X (not regulated) and water are left out. Shown from zoom 9.",
-      "built": false
+      "built": true
     },
     {
       "id": "qld-koala-habitat",
@@ -1489,6 +1505,45 @@
       ],
       "attribution": "MSES legally secured offset areas, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
       "notes": "Legally secured offset areas from the Queensland offset register and vegetation offsets.",
+      "built": true
+    },
+    {
+      "id": "qld-mses-wildlife-habitat",
+      "oldId": null,
+      "name": "MSES - wildlife habitat (endangered or vulnerable species)",
+      "group": "constraints-environmental",
+      "order": 12,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "qld-mses-wildlife-habitat.pmtiles",
+        "sourceLayer": "qld-mses-wildlife-habitat"
+      },
+      "minzoom": 8,
+      "maxzoom": 13,
+      "bounds": [
+        138.00001,
+        -29.14892,
+        153.55186,
+        -9.14114
+      ],
+      "fileBytes": 90700636,
+      "defaultVisible": false,
+      "defaultOpacity": 0.35,
+      "style": {
+        "color": "#b91c1c",
+        "outline": "#7f1d1d",
+        "outlineWidth": 1.2
+      },
+      "colorSource": "new",
+      "identify": [
+        {
+          "field": "mses",
+          "label": "Matter of state environmental significance"
+        }
+      ],
+      "attribution": "Matters of state environmental significance (State Planning Policy), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+      "notes": "Modelled habitat for threatened animals and plants (MSES). The per-species columns are left out; see the publisher's service for which species each area is for.",
       "built": true
     },
     {
@@ -1837,6 +1892,174 @@
       ],
       "attribution": "Declared fish habitat areas, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
       "built": true
+    },
+    {
+      "id": "qld-mses-hes-wetlands",
+      "oldId": null,
+      "name": "MSES - high ecological significance wetlands (statewide)",
+      "group": "constraints-environmental-wetlands",
+      "order": 6,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "qld-mses-hes-wetlands.pmtiles",
+        "sourceLayer": "qld-mses-hes-wetlands"
+      },
+      "minzoom": 7,
+      "maxzoom": 13,
+      "bounds": [
+        138.00119,
+        -29.17908,
+        153.56667,
+        -9.18225
+      ],
+      "fileBytes": 57586517,
+      "defaultVisible": false,
+      "defaultOpacity": 0.4,
+      "style": {
+        "color": "#0e7490",
+        "outline": "#164e63",
+        "outlineWidth": 1.2
+      },
+      "colorSource": "new",
+      "identify": [
+        {
+          "field": "significance",
+          "label": "Significance"
+        },
+        {
+          "field": "wetland_class",
+          "label": "Wetland class (code)"
+        }
+      ],
+      "attribution": "Matters of state environmental significance (State Planning Policy), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+      "built": true
+    },
+    {
+      "id": "qld-mses-hev-wetlands",
+      "oldId": null,
+      "name": "MSES - declared high ecological value waters (wetlands)",
+      "group": "constraints-environmental-wetlands",
+      "order": 7,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "qld-mses-hev-wetlands.pmtiles",
+        "sourceLayer": "qld-mses-hev-wetlands"
+      },
+      "minzoom": 6,
+      "maxzoom": 13,
+      "bounds": [
+        142.36823,
+        -28.99845,
+        153.61161,
+        -10.68756
+      ],
+      "fileBytes": 17186332,
+      "defaultVisible": false,
+      "defaultOpacity": 0.4,
+      "style": {
+        "color": "#0284c7",
+        "outline": "#075985",
+        "outlineWidth": 1.2
+      },
+      "colorSource": "new",
+      "identify": [
+        {
+          "field": "project",
+          "label": "Plan"
+        },
+        {
+          "field": "wetland_class",
+          "label": "Wetland class (code)"
+        }
+      ],
+      "attribution": "Matters of state environmental significance (State Planning Policy), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+      "built": true
+    },
+    {
+      "id": "qld-wetland-areas",
+      "oldId": null,
+      "name": "Wetlands - Queensland wetland mapping (all mapped wetlands)",
+      "group": "constraints-environmental-wetlands",
+      "order": 8,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "qld-wetland-areas.pmtiles",
+        "sourceLayer": "qld-wetland-areas"
+      },
+      "minzoom": 10,
+      "maxzoom": 13,
+      "defaultVisible": false,
+      "defaultOpacity": 0.4,
+      "style": {
+        "color": "#60a5fa",
+        "outline": "#1d4ed8",
+        "outlineWidth": 0.6,
+        "categories": {
+          "field": "system",
+          "values": [
+            {
+              "value": "PAL",
+              "label": "Palustrine (swamps, marshes)",
+              "color": "#22c55e"
+            },
+            {
+              "value": "LAC",
+              "label": "Lacustrine (lakes)",
+              "color": "#2563eb"
+            },
+            {
+              "value": "RIV",
+              "label": "Riverine",
+              "color": "#38bdf8"
+            },
+            {
+              "value": "CPA",
+              "label": "CPA (code as published)",
+              "color": "#a78bfa"
+            },
+            {
+              "value": "INT",
+              "label": "INT (code as published)",
+              "color": "#14b8a6"
+            },
+            {
+              "value": "CRI",
+              "label": "CRI (code as published)",
+              "color": "#f472b6"
+            },
+            {
+              "value": "INS",
+              "label": "INS (code as published)",
+              "color": "#fb923c"
+            }
+          ],
+          "other": {
+            "label": "Other",
+            "color": "#93c5fd"
+          }
+        }
+      },
+      "colorSource": "new",
+      "identify": [
+        {
+          "field": "system",
+          "label": "Wetland system (code)"
+        },
+        {
+          "field": "modification",
+          "label": "Hydrological modifier"
+        },
+        {
+          "field": "permanence",
+          "label": "Permanence"
+        }
+      ],
+      "attribution": "Queensland wetland mapping (wetland areas), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+      "notes": "Queensland's counterpart of Victoria's state wetlands layer. Shown from zoom 10. Wetland lines and points are not built.",
+      "built": false
     },
     {
       "id": "qld-floodplain-assessment",
@@ -2767,6 +2990,13 @@
       },
       "minzoom": 8,
       "maxzoom": 13,
+      "bounds": [
+        137.99465,
+        -29.1598,
+        153.55183,
+        -9.14095
+      ],
+      "fileBytes": 54513832,
       "defaultVisible": false,
       "defaultOpacity": 0.35,
       "style": {
@@ -2791,7 +3021,7 @@
       ],
       "attribution": "Queensland Digital Cadastral Database (DCDB), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
       "notes": "Cadastral parcels whose tenure is not freehold (lands leases, reserves, state land, national parks, state forests and so on). Like Victoria's Crown land layer.",
-      "built": false
+      "built": true
     },
     {
       "id": "qld-stock-routes",
@@ -2899,6 +3129,13 @@
       },
       "minzoom": 8,
       "maxzoom": 13,
+      "bounds": [
+        138.00001,
+        -29.17856,
+        153.55181,
+        -9.19453
+      ],
+      "fileBytes": 214086586,
       "defaultVisible": false,
       "defaultOpacity": 0.4,
       "style": {
@@ -2969,7 +3206,7 @@
         }
       ],
       "attribution": "Queensland Land Use Mapping Program (QLUMP), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
-      "built": false
+      "built": true
     },
     {
       "id": "qld-agricultural-land-ab",
