@@ -8882,7 +8882,7 @@
           },
           "sql": "SELECT Name AS name, Tribunal_ID AS tribunal_id, Determination_Type AS type, Determined_Outcome AS outcome, Determination_Date AS determined, geom FROM {table}",
           "minzoom": 4,
-          "maxzoom": 13,
+          "maxzoom": 11,
           "catalog": {
             "name": "Native title determinations",
             "group": "constraints-cultural-heritage",
@@ -8940,10 +8940,11 @@
               }
             ],
             "attribution": "National Native Title Tribunal, CC BY 4.0",
-            "notes": "NNTT public spatial data, features intersecting the NSW box (downloaded 3 Dec 2026).",
+            "notes": "NNTT public spatial data, features intersecting the NSW box (downloaded 3 Dec 2026). Tiles to zoom 11 (very detailed boundaries); the map enlarges them beyond that.",
             "defaultVisible": false,
             "colorSource": "new"
-          }
+          },
+          "simplification": 2
         },
         {
           "id": "native-title-claims",
@@ -8954,7 +8955,7 @@
           },
           "sql": "SELECT Name AS name, Tribunal_ID AS tribunal_id, Status AS status, RT_Status AS registration, Date_Lodged AS lodged, '{tag}' AS list, geom FROM {table}",
           "minzoom": 4,
-          "maxzoom": 13,
+          "maxzoom": 11,
           "extra_sources": [
             {
               "root": "downloads",
@@ -9001,10 +9002,11 @@
               }
             ],
             "attribution": "National Native Title Tribunal, CC BY 4.0",
-            "notes": "Register of Native Title Claims plus the Schedule of Applications (representative bodies' and applicants' names left out).",
+            "notes": "Register of Native Title Claims plus the Schedule of Applications (representative bodies' and applicants' names left out). Tiles to zoom 11 (very detailed boundaries); the map enlarges them beyond that.",
             "defaultVisible": false,
             "colorSource": "new"
-          }
+          },
+          "simplification": 2
         },
         {
           "id": "native-title-iluas",
@@ -9015,7 +9017,7 @@
           },
           "sql": "SELECT Name AS name, Tribunal_ID AS tribunal_id, Agreement_Type AS type, Agreement_Status AS status, Date_Registered AS registered, geom FROM {table}",
           "minzoom": 4,
-          "maxzoom": 13,
+          "maxzoom": 11,
           "catalog": {
             "name": "Indigenous Land Use Agreements",
             "group": "constraints-cultural-heritage",
@@ -9050,10 +9052,11 @@
               }
             ],
             "attribution": "National Native Title Tribunal, CC BY 4.0",
-            "notes": "Applicant names left out.",
+            "notes": "Applicant names left out. Tiles to zoom 11 (very detailed boundaries); the map enlarges them beyond that.",
             "defaultVisible": false,
             "colorSource": "new"
-          }
+          },
+          "simplification": 2
         },
         {
           "id": "sepp-zoning",

@@ -86,3 +86,6 @@ only.
 - Buildings: Microsoft building footprints (ODbL, unverified), cut to the box by `tools/prep_ms_buildings.py` into
   `E:\WebGIS-data\derived\qld\`, as points (50 m2 or more, zoom 9+) and outlines (zoom 13+).
 - Data centres (RenewMap) stays in the block but its file is only on the work laptop, so the home PC skips it.
+## New South Wales v1 (3 Dec 2026)
+
+Home map only, built on the home PC from local downloads: `docs/spec/06-states-nsw.md`.
