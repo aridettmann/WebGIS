@@ -38,6 +38,26 @@
       "addressSearch": false,
       "basemaps": ["google-hybrid", "plain", "esri-imagery"],
       "outline": "M14.2 35.5L14.1 82.3L27.9 82.3L27.9 97.1L64.5 97.1L67.0 95.0L70.6 94.8L75.7 98.0L78.5 96.7L78.3 94.7L80.7 93.5L85.9 92.9L85.6 87.1L83.6 83.9L84.6 75.7L79.4 75.4L75.7 71.3L72.8 62.3L69.1 57.6L65.8 55.6L64.7 52.9L59.9 52.1L52.8 44.9L51.2 37.5L48.5 35.2L49.2 31.6L47.7 30.3L49.3 27.3L47.8 25.8L49.3 25.9L44.8 22.6L43.2 23.1L45.6 24.4L43.0 23.2L41.1 17.9L41.4 20.6L40.5 19.9L39.6 12.4L34.8 5.7L34.5 2.0L32.7 3.1L31.9 6.4L32.9 9.2L30.4 16.1L30.7 28.2L27.0 39.8L23.7 41.2L21.8 40.3L23.1 36.2L20.0 34.0L18.5 37.0Z"
+    },
+    {
+      "id": "nsw",
+      "name": "New South Wales",
+      "short": "NSW",
+      "blurb": "Home map with the first New South Wales layers. AOIs for New South Wales are coming.",
+      "bounds": [[140.95, -37.55], [153.7, -28.1]],
+      "centre": [147.0, -32.6],
+      "clip": [140.9, -37.6, 153.7, -28.0],
+      "defaultCrs": "EPSG:7855",
+      "defaultCrsNote": "MGA zone 55 (central meridian 147 E), the middle of New South Wales's three zones (54, 55, 56). Not used yet: New South Wales has no AOIs, and AOIs will take the zone of their own centre when they come.",
+      "catalog": "nsw/layers.json",
+      "glossary": "nsw/glossary.json",
+      "tiles": "nsw",
+      "sections": [],
+      "aois": false,
+      "addressSearch": false,
+      "basemaps": ["google-hybrid", "plain", "esri-imagery"],
+      "outlineSource": "Simplified from the union of the NSW Local Aboriginal Land Council boundaries (NSW Spatial Services, downloaded 3 Dec 2026); a picture only, never used for maths.",
+      "outline": "M2.0 15.4L62.4 15.4L66.6 11.5L72.6 11.2L78.0 13.0L80.9 17.0L85.7 14.4L85.2 11.0L89.1 8.7L93.9 9.6L96.8 7.8L98.0 12.1L89.6 46.5L83.0 52.0L77.4 63.5L76.7 70.3L71.9 76.1L69.4 88.5L70.2 92.2L56.0 85.9L54.5 78.6L47.1 79.7L36.2 76.9L30.3 79.7L20.2 71.3L19.8 67.7L15.5 65.8L13.6 67.4L10.8 61.9L2.2 61.1Z"
     }
   ]
 }

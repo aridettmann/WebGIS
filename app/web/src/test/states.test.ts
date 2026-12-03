@@ -29,7 +29,7 @@ afterEach(() => {
 
 describe('the states list (catalog/states.json)', () => {
   it('has Victoria and Queensland, Victoria with the bounds the map always fitted', () => {
-    expect(STATES.map((s) => s.id)).toEqual(['vic', 'qld']);
+    expect(STATES.map((s) => s.id).slice(0, 2)).toEqual(['vic', 'qld']);
     const vic = STATES[0]!;
     expect(vic.bounds).toEqual([[140.96, -39.2], [149.98, -33.98]]);
     expect(vic.centre).toEqual([145.2, -36.7]);
@@ -116,7 +116,7 @@ describe('the start page and a state without AOIs', () => {
     expect(html).toContain('Which state do you want to look at?');
     expect(html).toContain('Victoria');
     expect(html).toContain('Queensland');
-    expect(html.match(/<path d="M/g)).toHaveLength(2);
+    expect(html.match(/<path d="M/g)).toHaveLength(STATES.length);
     expect(html).toContain('Last used');
   });
   it('All AOIs in Queensland: a plain note, no Create AOI', () => {
