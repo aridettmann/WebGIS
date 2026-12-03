@@ -6872,8 +6872,9 @@
             "layer": "wetland_areas"
           },
           "sql": "SELECT eco_wsys_h AS system, hyd_mod_h AS modification, hyd_perm_h AS permanence, geom FROM {table}",
-          "minzoom": 9,
+          "minzoom": 10,
           "maxzoom": 13,
+          "max_tile_bytes": 2000000,
           "catalog": {
             "name": "Wetlands - Queensland wetland mapping (all mapped wetlands)",
             "group": "constraints-environmental-wetlands",
@@ -6946,7 +6947,7 @@
               }
             ],
             "attribution": "Queensland wetland mapping (wetland areas), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
-            "notes": "Queensland's counterpart of Victoria's state wetlands layer. Shown from zoom 9. Wetland lines and points are not built."
+            "notes": "Queensland's counterpart of Victoria's state wetlands layer. Shown from zoom 10. Wetland lines and points are not built."
           }
         },
         {
