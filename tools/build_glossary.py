@@ -639,12 +639,13 @@ FIELDS_TO_CHECK = [("what", "what it shows"), ("publisher", "publisher"), ("data
                    ("refresh", "how to refresh"), ("licence", "licence")]
 
 
-def state_glossary(vic, catalog, state_name, built=None):
+def state_glossary(vic, catalog, state_name, built=None, own=None):
     """Another state's glossary from the Victorian one: one record per layer in that state's catalogue whose layer
     Victoria also has (the same source file, clipped to the other state). Coverage says which state, the build date is
     that state's tiles' date, and the Victorian land rules and AOI sections are dropped (the state has none yet).
-    `built` maps layer id -> build date (YYYY-MM-DD) of that state's tiles."""
-    by_id = {r["id"]: r for r in vic.get("layers", [])}
+    `built` maps layer id -> build date (YYYY-MM-DD) of that state's tiles. `own`: the state's own records
+    (tools/<state>/glossary_records.json), used instead of Victoria's for the same id (a layer with its own source)."""
+    by_id = {**{r["id"]: r for r in vic.get("layers", [])}, **{r["id"]: r for r in (own or [])}}
     gby = {g["id"]: g for g in catalog.get("groups", [])}
 
     def gpath(gid):
@@ -766,7 +767,11 @@ def main_state(state, out=None):
         stamp = tiles / (Path(layer["source"]["file"]).stem + ".build.json")
         if stamp.exists():
             built[layer["id"]] = json.loads(stamp.read_text(encoding="utf-8")).get("built", "")[:10] or None
-    result = state_glossary(vic, cat, meta["name"], built)
+    # The state's hand-written records (tools/<state>/glossary_records.json) replace Victoria's for the same id.
+    own_file = REPO / "tools" / state / "glossary_records.json"
+    own = json.loads(own_file.read_text(encoding="utf-8"))["layers"] if own_file.exists() else None
+    own_ids = {r["id"] for r in (own or [])}
+    result = state_glossary(vic, cat, meta["name"], built, own)
     # The state's own downloads (a source.json beside the file) give their own record, replacing a Victorian one.
     import build_tiles as bt
     tcfg = bt.state_config(bt.with_local_settings(bt.load_config(bt.DEFAULT_CONFIG)), state)
@@ -784,7 +789,7 @@ def main_state(state, out=None):
     for layer in cat["layers"]:
         entry = entries.get(layer["id"])
         rec = download_record(layer, entry, tcfg, meta["name"], gpath, built) if entry else None
-        if rec is None:
+        if rec is None or layer["id"] in own_ids:  # a hand-written record wins
             continue
         if layer["id"] in by_id:
             result["layers"][by_id[layer["id"]]] = rec

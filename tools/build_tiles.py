@@ -66,9 +66,18 @@ DEFAULT_CONFIG = HERE / "tiles.config.json"
 # Config and paths
 # ---------------------------------------------------------------------------
 
-def load_config(path):
+SETTINGS_LOCAL = HERE / "tiles.settings.local.json"  # paths only (NSW build); tiles.config.local.json below also works
+
+
+def load_config(path, local_settings=SETTINGS_LOCAL):
+    """The tiles config; this computer's own paths (GDAL, tiles, work and data folders) from
+    tools/tiles.settings.local.json when that file exists (not in git; e.g. the home PC), laid over "settings"."""
     with open(path, encoding="utf-8") as f:
-        return json.load(f)
+        cfg = json.load(f)
+    local = Path(local_settings) if local_settings else None
+    if local and local.exists():
+        cfg["settings"] = _merged(cfg["settings"], json.loads(local.read_text(encoding="utf-8")))
+    return cfg
 
 
 LOCAL_SETTINGS = REPO / "tools" / "tiles.config.local.json"
@@ -116,7 +125,7 @@ def state_config(cfg, state, states_file=None):
             if not entry.get("id") or not entry.get("source"):
                 raise SystemExit(f'{state}: an entry without "from" needs its own "id" and "source"')
             layer = json.loads(json.dumps(entry))
-            layer["clip_bbox"] = clip
+            layer["clip_bbox"] = entry.get("clip_bbox", clip)
             layer.pop("enabled", None)
             layers.append(layer)
             continue
@@ -138,7 +147,9 @@ def state_config(cfg, state, states_file=None):
             layer["file_before"] = file_stem(layer)  # the catalogue keeps this one until the new file is built
             layer["file"] = file_stem(layer) + block["file_suffix"]
     drop = set(block.get("drop_groups", []))
-    planned = [p for p in cfg.get("planned", []) if p["id"] in set(block.get("planned", []))]
+    named = {p for p in block.get("planned", []) if isinstance(p, str)}
+    planned = [p for p in cfg.get("planned", []) if p["id"] in named]
+    planned += [p for p in block.get("planned", []) if isinstance(p, dict)]  # state-only rows (not built yet)
     settings = {**cfg["settings"], "out_dir": str(Path(cfg["settings"]["out_dir"]) / sub),
                 "work_dir": str(Path(cfg["settings"]["work_dir"]) / sub),
                 # The state's own roots (e.g. where its downloads are) are defaults; this computer's settings win.
