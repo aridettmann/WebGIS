@@ -1,0 +1,1865 @@
+{
+  "version": 2,
+  "generated": "2026-12-03T17:02:57",
+  "tilesDir": "E:\\WebGIS-data\\tiles\\nsw",
+  "groups": [
+    {
+      "id": "buildings",
+      "name": "Buildings",
+      "parent": null,
+      "order": 2
+    },
+    {
+      "id": "constraints",
+      "name": "Constraints",
+      "parent": null,
+      "order": 3
+    },
+    {
+      "id": "infrastructure",
+      "name": "Infrastructure",
+      "parent": null,
+      "order": 4
+    },
+    {
+      "id": "wind-maps",
+      "name": "Wind Maps",
+      "parent": null,
+      "order": 5
+    },
+    {
+      "id": "planning",
+      "name": "Planning",
+      "parent": null,
+      "order": 6
+    },
+    {
+      "id": "other",
+      "name": "Other",
+      "parent": null,
+      "order": 7
+    },
+    {
+      "id": "local-files",
+      "name": "Local files",
+      "parent": null,
+      "order": 8
+    },
+    {
+      "id": "buildings-other",
+      "name": "Other",
+      "parent": "buildings",
+      "order": 1
+    },
+    {
+      "id": "constraints-airports",
+      "name": "Airports",
+      "parent": "constraints",
+      "order": 1
+    },
+    {
+      "id": "constraints-telecommunications",
+      "name": "Telecommunications",
+      "parent": "constraints",
+      "order": 2
+    },
+    {
+      "id": "constraints-cultural-heritage",
+      "name": "Cultural heritage",
+      "parent": "constraints",
+      "order": 3
+    },
+    {
+      "id": "constraints-environmental",
+      "name": "Environmental",
+      "parent": "constraints",
+      "order": 4
+    },
+    {
+      "id": "constraints-other",
+      "name": "Other",
+      "parent": "constraints",
+      "order": 5
+    },
+    {
+      "id": "constraints-environmental-bird-and-bat-sightings",
+      "name": "Bird and Bat Sightings",
+      "parent": "constraints-environmental",
+      "order": 1
+    },
+    {
+      "id": "constraints-environmental-wetlands",
+      "name": "Wetlands",
+      "parent": "constraints-environmental",
+      "order": 2
+    },
+    {
+      "id": "constraints-environmental-other-brolga-constraints",
+      "name": "Other Brolga Constraints",
+      "parent": "constraints-environmental-bird-and-bat-sightings-brolga",
+      "order": 3
+    },
+    {
+      "id": "constraints-environmental-bird-and-bat-sightings-non-brolga",
+      "name": "Non Brolga",
+      "parent": "constraints-environmental-bird-and-bat-sightings",
+      "order": 1
+    },
+    {
+      "id": "constraints-environmental-bird-and-bat-sightings-brolga",
+      "name": "Brolga",
+      "parent": "constraints-environmental-bird-and-bat-sightings",
+      "order": 2
+    },
+    {
+      "id": "constraints-environmental-bird-and-bat-sightings-brolga-breeding",
+      "name": "Brolga Breeding",
+      "parent": "constraints-environmental-bird-and-bat-sightings-brolga",
+      "order": 1
+    },
+    {
+      "id": "constraints-environmental-bird-and-bat-sightings-brolga-sighting",
+      "name": "Brolga sighting",
+      "parent": "constraints-environmental-bird-and-bat-sightings-brolga",
+      "order": 2
+    },
+    {
+      "id": "constraints-other-mining",
+      "name": "Mining",
+      "parent": "constraints-other",
+      "order": 1
+    },
+    {
+      "id": "constraints-other-other",
+      "name": "Other",
+      "parent": "constraints-other",
+      "order": 2
+    },
+    {
+      "id": "constraints-other-mining-licences",
+      "name": "Licences",
+      "parent": "constraints-other-mining",
+      "order": 1
+    },
+    {
+      "id": "infrastructure-substaions",
+      "name": "Substaions",
+      "parent": "infrastructure",
+      "order": 1
+    },
+    {
+      "id": "infrastructure-transmission-lines",
+      "name": "Transmission lines",
+      "parent": "infrastructure",
+      "order": 2
+    },
+    {
+      "id": "infrastructure-energy-generation",
+      "name": "Energy Generation",
+      "parent": "infrastructure",
+      "order": 3
+    },
+    {
+      "id": "infrastructure-data-centres",
+      "name": "Data Centres",
+      "parent": "infrastructure",
+      "order": 4
+    },
+    {
+      "id": "other-rez-s",
+      "name": "Rez's",
+      "parent": "other",
+      "order": 1
+    },
+    {
+      "id": "other-other",
+      "name": "Other",
+      "parent": "other",
+      "order": 2
+    },
+    {
+      "id": "other-other-wind-pioneers-sties",
+      "name": "Wind Pioneers Sties",
+      "parent": "other-other",
+      "order": 1
+    },
+    {
+      "id": "planning-usefull-planning",
+      "name": "Usefull Planning",
+      "parent": "planning",
+      "order": 1
+    },
+    {
+      "id": "planning-crown-land",
+      "name": "Crown land",
+      "parent": "planning",
+      "order": 2
+    },
+    {
+      "id": "planning-roads",
+      "name": "Roads",
+      "parent": "planning",
+      "order": 3
+    }
+  ],
+  "layers": [
+    {
+      "id": "properties",
+      "oldId": null,
+      "name": "Property boundaries (NSW cadastre lots)",
+      "group": null,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "properties.pmtiles",
+        "sourceLayer": "properties"
+      },
+      "defaultVisible": false,
+      "defaultOpacity": 0.7,
+      "notes": "Not on the home PC: the NSW cadastre lots (NSW Spatial Services, Land Parcel and Property Theme, Lot layer) were not downloaded. Needs the owner's approval to download.",
+      "order": 9,
+      "colorSource": "new",
+      "built": false
+    },
+    {
+      "id": "building-buffers-1km",
+      "oldId": 381,
+      "name": "Buffers around dwelling candidates — 1 km",
+      "group": "buildings",
+      "order": 2,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "building-buffers-1km.pmtiles",
+        "sourceLayer": "building-buffers-1km"
+      },
+      "minzoom": 8,
+      "maxzoom": 13,
+      "bounds": [
+        140.9905,
+        -37.43771,
+        153.64471,
+        -28.1487
+      ],
+      "fileBytes": 106482021,
+      "defaultVisible": false,
+      "defaultOpacity": 0.7,
+      "style": {
+        "color": "#3c78dc",
+        "outline": "#3c78dc",
+        "outlineWidth": 1,
+        "fillOpacity": 0.28,
+        "ramp": {
+          "field": "count_150m",
+          "type": "step",
+          "stops": [
+            [
+              2,
+              "#f7fbff"
+            ],
+            [
+              3,
+              "#e2edf8"
+            ],
+            [
+              4,
+              "#cde0f1"
+            ],
+            [
+              5,
+              "#afd1e7"
+            ],
+            [
+              6,
+              "#89bedc"
+            ],
+            [
+              7,
+              "#60a6d2"
+            ],
+            [
+              8,
+              "#3e8ec4"
+            ],
+            [
+              9,
+              "#2272b5"
+            ],
+            [
+              10,
+              "#0a549e"
+            ],
+            [
+              11,
+              "#08306b"
+            ],
+            [
+              12,
+              "#3c78dc"
+            ]
+          ]
+        }
+      },
+      "identify": [
+        {
+          "field": "cluster_id",
+          "label": "Candidate"
+        },
+        {
+          "field": "source",
+          "label": "Found from"
+        },
+        {
+          "field": "count_150m",
+          "label": "Buildings or addresses within 150 m"
+        },
+        {
+          "field": "buffer_m",
+          "label": "Buffer (m)"
+        }
+      ],
+      "attribution": "© Microsoft, Global ML Building Footprints, ODbL 1.0; G-NAF © Geoscape Australia, CC BY 4.0 (Open G-NAF EULA)",
+      "notes": "1 km circles (EPSG:8058) around every dwelling candidate; Victoria's colours.",
+      "colorSource": "old-v6.12",
+      "built": true
+    },
+    {
+      "id": "building-cluster-centres",
+      "oldId": 382,
+      "name": "Dwelling candidates (building outlines + G-NAF addresses)",
+      "group": "buildings-other",
+      "order": 1,
+      "kind": "circle",
+      "source": {
+        "type": "pmtiles",
+        "file": "building-cluster-centres.pmtiles",
+        "sourceLayer": "building-cluster-centres"
+      },
+      "minzoom": 9,
+      "maxzoom": 14,
+      "bounds": [
+        141.00085,
+        -37.42872,
+        153.63451,
+        -28.1577
+      ],
+      "fileBytes": 57641888,
+      "defaultVisible": false,
+      "defaultOpacity": 1.0,
+      "style": {
+        "color": "#3f7ca6",
+        "outline": "#ffffff",
+        "radius": 4,
+        "categories": {
+          "field": "source",
+          "values": [
+            {
+              "value": "building outline",
+              "label": "Building outline (>= 50 m2)",
+              "color": "#3f7ca6"
+            },
+            {
+              "value": "address only",
+              "label": "Address only (no outline within 250 m)",
+              "color": "#d97706"
+            }
+          ]
+        }
+      },
+      "identify": [
+        {
+          "field": "cluster_id",
+          "label": "Candidate"
+        },
+        {
+          "field": "source",
+          "label": "Found from"
+        },
+        {
+          "field": "count_150m",
+          "label": "Buildings or addresses within 150 m"
+        },
+        {
+          "field": "class",
+          "label": "Class"
+        },
+        {
+          "field": "max_span_m",
+          "label": "Group span (m)"
+        }
+      ],
+      "attribution": "© Microsoft, Global ML Building Footprints, ODbL 1.0; G-NAF © Geoscape Australia, CC BY 4.0 (Open G-NAF EULA)",
+      "colorSource": "old-v6.12",
+      "notes": "tools/nsw/build_nsw_dwellings.py: Microsoft footprints >= 50 m2 grouped at 150 m (EPSG:8058), plus G-NAF places with no footprint within 250 m. Candidates, not checked dwellings.",
+      "built": true
+    },
+    {
+      "id": "airports",
+      "oldId": null,
+      "name": "Airports and airfields",
+      "group": "constraints-airports",
+      "kind": "circle",
+      "source": {
+        "type": "pmtiles",
+        "file": "airports.pmtiles",
+        "sourceLayer": "airports"
+      },
+      "defaultVisible": false,
+      "defaultOpacity": 0.7,
+      "notes": "Not on the home PC: the earlier NSW build used NSW Spatial Services' FOI Transport Facilities; not downloaded here (owner's approval needed).",
+      "order": 1,
+      "colorSource": "new",
+      "built": false
+    },
+    {
+      "id": "lalc-boundaries",
+      "oldId": null,
+      "name": "Local Aboriginal Land Council areas",
+      "group": "constraints-cultural-heritage",
+      "order": 10,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "lalc-boundaries.pmtiles",
+        "sourceLayer": "lalc-boundaries"
+      },
+      "minzoom": 4,
+      "maxzoom": 12,
+      "bounds": [
+        140.99927,
+        -37.50502,
+        153.63883,
+        -28.15702
+      ],
+      "fileBytes": 7320434,
+      "style": {
+        "color": "#b45309",
+        "fillOpacity": 0.06,
+        "outlineWidth": 1.6,
+        "colorByHash": "name"
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "Local Aboriginal Land Council"
+        },
+        {
+          "field": "region",
+          "label": "Region"
+        }
+      ],
+      "attribution": "NSW Spatial Services, Local Aboriginal Land Council boundaries, CC BY 4.0",
+      "defaultVisible": false,
+      "colorSource": "new",
+      "defaultOpacity": 0.7,
+      "built": true
+    },
+    {
+      "id": "native-title-determinations",
+      "oldId": null,
+      "name": "Native title determinations",
+      "group": "constraints-cultural-heritage",
+      "order": 11,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "native-title-determinations.pmtiles",
+        "sourceLayer": "native-title-determinations"
+      },
+      "minzoom": 4,
+      "maxzoom": 11,
+      "style": {
+        "color": "#c2410c",
+        "outlineWidth": 1.6,
+        "fillOpacity": 0.25,
+        "categories": {
+          "field": "outcome",
+          "values": [
+            {
+              "value": "Native title exists in the entire determination area",
+              "label": "Exists (entire area)",
+              "color": "#9a3412"
+            },
+            {
+              "value": "Native title exists in parts of the determination area",
+              "label": "Exists (parts)",
+              "color": "#ea580c"
+            },
+            {
+              "value": "Native title does not exist",
+              "label": "Does not exist",
+              "color": "#a8a29e"
+            }
+          ],
+          "other": {
+            "label": "Other",
+            "color": "#d6d3d1"
+          }
+        }
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "Determination"
+        },
+        {
+          "field": "tribunal_id",
+          "label": "Tribunal id"
+        },
+        {
+          "field": "type",
+          "label": "Type"
+        },
+        {
+          "field": "outcome",
+          "label": "Outcome"
+        },
+        {
+          "field": "determined",
+          "label": "Date"
+        }
+      ],
+      "attribution": "National Native Title Tribunal, CC BY 4.0",
+      "notes": "NNTT public spatial data, features intersecting the NSW box (downloaded 3 Dec 2026). Tiles to zoom 11 (very detailed boundaries); the map enlarges them beyond that.",
+      "defaultVisible": false,
+      "colorSource": "new",
+      "defaultOpacity": 0.7,
+      "built": false
+    },
+    {
+      "id": "native-title-claims",
+      "oldId": null,
+      "name": "Native title claims (registered and scheduled applications)",
+      "group": "constraints-cultural-heritage",
+      "order": 12,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "native-title-claims.pmtiles",
+        "sourceLayer": "native-title-claims"
+      },
+      "minzoom": 4,
+      "maxzoom": 11,
+      "style": {
+        "color": "#f59e0b",
+        "outline": "#b45309",
+        "outlineWidth": 1.6,
+        "fillOpacity": 0.15
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "Claim"
+        },
+        {
+          "field": "tribunal_id",
+          "label": "Tribunal id"
+        },
+        {
+          "field": "status",
+          "label": "Status"
+        },
+        {
+          "field": "registration",
+          "label": "Registration test"
+        },
+        {
+          "field": "lodged",
+          "label": "Lodged"
+        },
+        {
+          "field": "list",
+          "label": "List"
+        }
+      ],
+      "attribution": "National Native Title Tribunal, CC BY 4.0",
+      "notes": "Register of Native Title Claims plus the Schedule of Applications (representative bodies' and applicants' names left out). Tiles to zoom 11 (very detailed boundaries); the map enlarges them beyond that.",
+      "defaultVisible": false,
+      "colorSource": "new",
+      "defaultOpacity": 0.7,
+      "built": false
+    },
+    {
+      "id": "native-title-iluas",
+      "oldId": null,
+      "name": "Indigenous Land Use Agreements",
+      "group": "constraints-cultural-heritage",
+      "order": 13,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "native-title-iluas.pmtiles",
+        "sourceLayer": "native-title-iluas"
+      },
+      "minzoom": 4,
+      "maxzoom": 11,
+      "style": {
+        "color": "#a16207",
+        "outline": "#713f12",
+        "outlineWidth": 1.4,
+        "fillOpacity": 0.1
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "Agreement"
+        },
+        {
+          "field": "tribunal_id",
+          "label": "Tribunal id"
+        },
+        {
+          "field": "type",
+          "label": "Type"
+        },
+        {
+          "field": "status",
+          "label": "Status"
+        },
+        {
+          "field": "registered",
+          "label": "Registered"
+        }
+      ],
+      "attribution": "National Native Title Tribunal, CC BY 4.0",
+      "notes": "Applicant names left out. Tiles to zoom 11 (very detailed boundaries); the map enlarges them beyond that.",
+      "defaultVisible": false,
+      "colorSource": "new",
+      "defaultOpacity": 0.7,
+      "built": false
+    },
+    {
+      "id": "ibra-subregions",
+      "oldId": null,
+      "name": "IBRA bioregions and subregions",
+      "group": "constraints-environmental",
+      "order": 20,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "ibra-subregions.pmtiles",
+        "sourceLayer": "ibra-subregions"
+      },
+      "minzoom": 4,
+      "maxzoom": 12,
+      "bounds": [
+        138.13088,
+        -38.44499,
+        153.63835,
+        -23.01464
+      ],
+      "fileBytes": 11402704,
+      "style": {
+        "color": "#65a30d",
+        "fillOpacity": 0.05,
+        "outlineWidth": 1.6,
+        "colorByHash": "region"
+      },
+      "identify": [
+        {
+          "field": "subregion",
+          "label": "Subregion"
+        },
+        {
+          "field": "code",
+          "label": "Code"
+        },
+        {
+          "field": "region",
+          "label": "Bioregion"
+        }
+      ],
+      "attribution": "Australian Government DCCEEW, IBRA7 subregions, CC BY 4.0",
+      "defaultVisible": false,
+      "colorSource": "new",
+      "defaultOpacity": 0.7,
+      "built": true
+    },
+    {
+      "id": "native-vegetation-regulatory-map",
+      "oldId": null,
+      "name": "Native Vegetation Regulatory Map",
+      "group": "constraints-environmental",
+      "kind": "raster",
+      "source": {
+        "type": "pmtiles",
+        "file": "native-vegetation-regulatory-map.pmtiles",
+        "sourceLayer": "native-vegetation-regulatory-map"
+      },
+      "defaultVisible": false,
+      "defaultOpacity": 0.7,
+      "notes": "Downloaded (version 13, 6 Oct 2026) but it is a 5 m raster; the raster tile step for it is not built yet.",
+      "order": 21,
+      "colorSource": "new",
+      "built": false
+    },
+    {
+      "id": "svtm-pct",
+      "oldId": null,
+      "name": "State Vegetation Type Map (plant community types)",
+      "group": "constraints-environmental",
+      "kind": "raster",
+      "source": {
+        "type": "pmtiles",
+        "file": "svtm-pct.pmtiles",
+        "sourceLayer": "svtm-pct"
+      },
+      "defaultVisible": false,
+      "defaultOpacity": 0.7,
+      "notes": "Downloaded (extant and pre-clearing, 4-5 GB each) but it is a 5 m raster of about 1,500 PCT classes; not built (too large for this step).",
+      "order": 22,
+      "colorSource": "new",
+      "built": false
+    },
+    {
+      "id": "wetlands-international",
+      "oldId": 409,
+      "name": "Ramsar wetlands (international significance)",
+      "group": "constraints-environmental-wetlands",
+      "order": 2,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "wetlands-international.pmtiles",
+        "sourceLayer": "wetlands-international"
+      },
+      "minzoom": 5,
+      "maxzoom": 13,
+      "bounds": [
+        140.69642,
+        -36.41364,
+        152.51939,
+        -28.58928
+      ],
+      "fileBytes": 745189,
+      "defaultVisible": false,
+      "defaultOpacity": 0.7,
+      "style": {
+        "color": "#ff9e17",
+        "outline": "#8c570d",
+        "outlineWidth": 2.2
+      },
+      "identify": [
+        {
+          "field": "site_name",
+          "label": "Ramsar site"
+        },
+        {
+          "field": "wetland",
+          "label": "Wetland"
+        },
+        {
+          "field": "ramsar",
+          "label": "Ramsar no."
+        },
+        {
+          "field": "hectares",
+          "label": "Area (ha)"
+        }
+      ],
+      "attribution": "Australian Government DCCEEW, Ramsar Wetlands of Australia, CC BY 3.0 AU",
+      "colorSource": "old-v6.12",
+      "notes": "National Ramsar file (121 sites, downloaded 3 Dec 2026), clipped to New South Wales plus border regions. Victoria's colours.",
+      "built": true
+    },
+    {
+      "id": "nsw-wetlands",
+      "oldId": null,
+      "name": "NSW Wetlands (DCCEEW)",
+      "group": "constraints-environmental-wetlands",
+      "order": 5,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "nsw-wetlands.pmtiles",
+        "sourceLayer": "nsw-wetlands"
+      },
+      "minzoom": 6,
+      "maxzoom": 13,
+      "bounds": [
+        141.00122,
+        -37.49552,
+        153.62354,
+        -28.15828
+      ],
+      "fileBytes": 23115392,
+      "style": {
+        "color": "#38bdf8",
+        "outlineWidth": 1.2,
+        "categories": {
+          "field": "group",
+          "values": [
+            {
+              "value": "Floodplain Wetland",
+              "label": "Floodplain wetland",
+              "color": "#38bdf8"
+            },
+            {
+              "value": "Freshwater Lake",
+              "label": "Freshwater lake",
+              "color": "#2563eb"
+            },
+            {
+              "value": "Reservoir",
+              "label": "Reservoir",
+              "color": "#64748b"
+            },
+            {
+              "value": "Estuarine Wetland",
+              "label": "Estuarine wetland",
+              "color": "#14b8a6"
+            },
+            {
+              "value": "Coastal lagoons and lakes",
+              "label": "Coastal lagoon or lake",
+              "color": "#0e7490"
+            },
+            {
+              "value": "Saline Wetland",
+              "label": "Saline wetland",
+              "color": "#a78bfa"
+            }
+          ],
+          "other": {
+            "label": "Other",
+            "color": "#94a3b8"
+          }
+        }
+      },
+      "identify": [
+        {
+          "field": "group",
+          "label": "Wetland group"
+        },
+        {
+          "field": "subgroup",
+          "label": "Subgroup"
+        },
+        {
+          "field": "name",
+          "label": "Name"
+        },
+        {
+          "field": "hectares",
+          "label": "Area (ha)"
+        },
+        {
+          "field": "important",
+          "label": "Directory of Important Wetlands"
+        },
+        {
+          "field": "ramsar",
+          "label": "Ramsar"
+        }
+      ],
+      "attribution": "NSW Wetlands © NSW DCCEEW, CC BY 4.0",
+      "notes": "NSW Wetlands (SEED, downloaded 3 Dec 2026), 'Non-Wetland' polygons left out (tools/nsw/prepare_nsw_sources.py).",
+      "defaultVisible": false,
+      "colorSource": "new",
+      "defaultOpacity": 0.7,
+      "built": true
+    },
+    {
+      "id": "wsp-prescribed-wetlands",
+      "oldId": null,
+      "name": "Water sharing plan prescribed wetlands (inland)",
+      "group": "constraints-environmental-wetlands",
+      "order": 6,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "wsp-prescribed-wetlands.pmtiles",
+        "sourceLayer": "wsp-prescribed-wetlands"
+      },
+      "minzoom": 6,
+      "maxzoom": 13,
+      "bounds": [
+        140.99385,
+        -36.78692,
+        151.76058,
+        -28.55111
+      ],
+      "fileBytes": 6631912,
+      "style": {
+        "color": "#0ea5e9",
+        "outline": "#075985",
+        "outlineWidth": 1.5
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "Wetland"
+        },
+        {
+          "field": "plan",
+          "label": "Water sharing plan"
+        },
+        {
+          "field": "category",
+          "label": "Category"
+        },
+        {
+          "field": "uid",
+          "label": "Wetland id"
+        }
+      ],
+      "attribution": "NSW DCCEEW, Water Sharing Plan Prescribed Wetlands, CC BY 4.0",
+      "defaultVisible": false,
+      "colorSource": "new",
+      "defaultOpacity": 0.7,
+      "built": true
+    },
+    {
+      "id": "key-fish-habitat",
+      "oldId": null,
+      "name": "Key fish habitat (waterways)",
+      "group": "constraints-environmental-wetlands",
+      "order": 7,
+      "kind": "line",
+      "source": {
+        "type": "pmtiles",
+        "file": "key-fish-habitat.pmtiles",
+        "sourceLayer": "key-fish-habitat"
+      },
+      "minzoom": 8,
+      "maxzoom": 13,
+      "displayMinzoom": 9,
+      "style": {
+        "color": "#0891b2",
+        "width": 1.2
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "Waterway"
+        },
+        {
+          "field": "type",
+          "label": "Type"
+        },
+        {
+          "field": "perenniality",
+          "label": "Perenniality"
+        },
+        {
+          "field": "strahler",
+          "label": "Stream order"
+        }
+      ],
+      "attribution": "NSW DPIRD Fisheries, Key Fish Habitat, CC BY 4.0",
+      "notes": "692,898 waterway lines mapped as key fish habitat; drawn from zoom 9.",
+      "defaultVisible": false,
+      "colorSource": "new",
+      "defaultOpacity": 1.0,
+      "built": false
+    },
+    {
+      "id": "key-fish-habitat-areas",
+      "oldId": null,
+      "name": "Key fish habitat (water bodies)",
+      "group": "constraints-environmental-wetlands",
+      "order": 8,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "key-fish-habitat-areas.pmtiles",
+        "sourceLayer": "key-fish-habitat-areas"
+      },
+      "minzoom": 8,
+      "maxzoom": 13,
+      "displayMinzoom": 9,
+      "style": {
+        "color": "#0891b2",
+        "outline": "#155e75",
+        "outlineWidth": 1
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "Name"
+        },
+        {
+          "field": "type",
+          "label": "Type"
+        },
+        {
+          "field": "perenniality",
+          "label": "Perenniality"
+        },
+        {
+          "field": "hectares",
+          "label": "Area (ha)"
+        }
+      ],
+      "attribution": "NSW DPIRD Fisheries, Key Fish Habitat, CC BY 4.0",
+      "defaultVisible": false,
+      "colorSource": "new",
+      "defaultOpacity": 0.7,
+      "built": false
+    },
+    {
+      "id": "hevae-instream",
+      "oldId": null,
+      "name": "High ecological value aquatic ecosystems (HEVAE, rivers)",
+      "group": "constraints-environmental-wetlands",
+      "order": 9,
+      "kind": "line",
+      "source": {
+        "type": "pmtiles",
+        "file": "hevae-instream.pmtiles",
+        "sourceLayer": "hevae-instream"
+      },
+      "minzoom": 8,
+      "maxzoom": 13,
+      "displayMinzoom": 9,
+      "style": {
+        "color": "#94a3b8",
+        "width": 1.4,
+        "categories": {
+          "field": "value_class",
+          "values": [
+            {
+              "value": "Very High",
+              "label": "Very high",
+              "color": "#b91c1c"
+            },
+            {
+              "value": "High",
+              "label": "High",
+              "color": "#f97316"
+            },
+            {
+              "value": "Medium",
+              "label": "Medium",
+              "color": "#eab308"
+            },
+            {
+              "value": "Low",
+              "label": "Low",
+              "color": "#84cc16"
+            },
+            {
+              "value": "Very Low",
+              "label": "Very low",
+              "color": "#a3a3a3"
+            }
+          ],
+          "other": {
+            "label": "Not rated",
+            "color": "#d4d4d4"
+          }
+        }
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "River"
+        },
+        {
+          "field": "value_class",
+          "label": "Instream value"
+        },
+        {
+          "field": "distinctiveness",
+          "label": "Distinctiveness"
+        },
+        {
+          "field": "diversity",
+          "label": "Diversity"
+        },
+        {
+          "field": "naturalness",
+          "label": "Naturalness"
+        },
+        {
+          "field": "vital_habitat",
+          "label": "Vital habitat"
+        },
+        {
+          "field": "wsp_area",
+          "label": "Water sharing plan area"
+        }
+      ],
+      "attribution": "NSW DCCEEW, HEVAE instream value of freshwater rivers, CC BY 4.0",
+      "defaultVisible": false,
+      "colorSource": "new",
+      "defaultOpacity": 1.0,
+      "built": false
+    },
+    {
+      "id": "threatened-fish",
+      "oldId": null,
+      "name": "Threatened freshwater fish and crayfish ranges (indicative)",
+      "group": "constraints-environmental-wetlands",
+      "order": 10,
+      "kind": "line",
+      "source": {
+        "type": "pmtiles",
+        "file": "threatened-fish.pmtiles",
+        "sourceLayer": "threatened-fish"
+      },
+      "minzoom": 6,
+      "maxzoom": 13,
+      "bounds": [
+        140.98485,
+        -37.41174,
+        153.58725,
+        -28.18499
+      ],
+      "fileBytes": 30975026,
+      "style": {
+        "color": "#7c3aed",
+        "width": 1.6,
+        "colorByHash": "common_name"
+      },
+      "identify": [
+        {
+          "field": "common_name",
+          "label": "Species"
+        },
+        {
+          "field": "species",
+          "label": "Scientific name"
+        },
+        {
+          "field": "stream",
+          "label": "Stream"
+        }
+      ],
+      "attribution": "NSW DPIRD Fisheries, threatened species indicative distributions, CC BY 4.0",
+      "notes": "25 species layers merged (tools/nsw/prepare_nsw_sources.py); the two species mapped as areas are drawn as their outlines.",
+      "defaultVisible": false,
+      "colorSource": "new",
+      "defaultOpacity": 1.0,
+      "built": true
+    },
+    {
+      "id": "gde-high",
+      "oldId": null,
+      "name": "Groundwater dependent ecosystems (high probability vegetation)",
+      "group": "constraints-environmental-wetlands",
+      "order": 11,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "gde-high.pmtiles",
+        "sourceLayer": "gde-high"
+      },
+      "minzoom": 8,
+      "maxzoom": 13,
+      "displayMinzoom": 9,
+      "style": {
+        "color": "#16a34a",
+        "outline": "#14532d",
+        "outlineWidth": 0.8
+      },
+      "identify": [
+        {
+          "field": "pct_name",
+          "label": "Plant community type"
+        },
+        {
+          "field": "pct_id",
+          "label": "PCT id"
+        },
+        {
+          "field": "gde_type",
+          "label": "GDE type"
+        },
+        {
+          "field": "structure",
+          "label": "Structure"
+        },
+        {
+          "field": "region",
+          "label": "Regional pack"
+        }
+      ],
+      "attribution": "NSW DCCEEW, Probable Vegetation Groundwater Dependent Ecosystems, CC BY 4.0",
+      "notes": "Only the 'High' probability polygons of the 15 regional packs (tools/nsw/prepare_nsw_sources.py).",
+      "defaultVisible": false,
+      "colorSource": "new",
+      "defaultOpacity": 0.7,
+      "built": false
+    },
+    {
+      "id": "power-stations",
+      "oldId": null,
+      "name": "Major power stations",
+      "group": "infrastructure-energy-generation",
+      "order": 20,
+      "kind": "circle",
+      "source": {
+        "type": "pmtiles",
+        "file": "power-stations.pmtiles",
+        "sourceLayer": "power-stations"
+      },
+      "minzoom": 4,
+      "maxzoom": 13,
+      "bounds": [
+        141.26848,
+        -37.58294,
+        153.43412,
+        -28.31379
+      ],
+      "fileBytes": 147537,
+      "defaultOpacity": 1.0,
+      "style": {
+        "color": "#6b7280",
+        "outline": "#ffffff",
+        "outlineWidth": 1.2,
+        "radius": 6,
+        "categories": {
+          "field": "fuel",
+          "values": [
+            {
+              "value": "Wind",
+              "label": "Wind",
+              "color": "#2563eb"
+            },
+            {
+              "value": "Solar",
+              "label": "Solar",
+              "color": "#f59e0b"
+            },
+            {
+              "value": "Water",
+              "label": "Hydro",
+              "color": "#06b6d4"
+            },
+            {
+              "value": "Fossil",
+              "label": "Fossil",
+              "color": "#4b5563"
+            },
+            {
+              "value": "Biomass Or Waste",
+              "label": "Biomass or waste",
+              "color": "#65a30d"
+            }
+          ],
+          "other": {
+            "label": "Other",
+            "color": "#9ca3af"
+          }
+        }
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "Power station"
+        },
+        {
+          "field": "fuel",
+          "label": "Fuel"
+        },
+        {
+          "field": "technology",
+          "label": "Technology"
+        },
+        {
+          "field": "capacity_mw",
+          "label": "Capacity (MW)"
+        },
+        {
+          "field": "status",
+          "label": "Status"
+        },
+        {
+          "field": "locality",
+          "label": "Locality"
+        }
+      ],
+      "attribution": "Geoscience Australia, Electricity Infrastructure (major power stations), CC BY 4.0",
+      "defaultVisible": false,
+      "colorSource": "new",
+      "built": true
+    },
+    {
+      "id": "terminal-stations",
+      "oldId": 447,
+      "name": "Substations (Geoscience Australia)",
+      "group": "infrastructure-substaions",
+      "order": 1,
+      "kind": "circle",
+      "source": {
+        "type": "pmtiles",
+        "file": "terminal-stations.pmtiles",
+        "sourceLayer": "terminal-stations"
+      },
+      "minzoom": 4,
+      "maxzoom": 13,
+      "bounds": [
+        141.26865,
+        -37.58588,
+        153.59408,
+        -28.00743
+      ],
+      "fileBytes": 526408,
+      "defaultVisible": true,
+      "defaultOpacity": 1.0,
+      "style": {
+        "color": "#0f766e",
+        "outline": "#ffffff",
+        "outlineWidth": 1.8,
+        "radius": 8,
+        "symbol": "grid-station"
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "Substation"
+        },
+        {
+          "field": "kind",
+          "label": "Type"
+        },
+        {
+          "field": "voltage_kv",
+          "label": "Voltage (kV)"
+        },
+        {
+          "field": "status",
+          "label": "Status"
+        },
+        {
+          "field": "locality",
+          "label": "Locality"
+        }
+      ],
+      "attribution": "Geoscience Australia, Electricity Infrastructure (substations), CC BY 4.0",
+      "colorSource": "old-v6.12",
+      "notes": "Geoscience Australia's national substations (downloaded 3 Dec 2026, owner field removed), clipped to New South Wales plus border regions. Victoria's terminal-station symbol.",
+      "built": true
+    },
+    {
+      "id": "transmission-lines",
+      "oldId": 448,
+      "name": "Electricity transmission lines",
+      "group": "infrastructure-transmission-lines",
+      "order": 1,
+      "kind": "line",
+      "source": {
+        "type": "pmtiles",
+        "file": "transmission-lines.pmtiles",
+        "sourceLayer": "transmission-lines"
+      },
+      "minzoom": 4,
+      "maxzoom": 13,
+      "bounds": [
+        139.22357,
+        -38.03836,
+        153.59408,
+        -26.4062
+      ],
+      "fileBytes": 3688897,
+      "defaultVisible": true,
+      "defaultOpacity": 1.0,
+      "style": {
+        "color": "#8b9298",
+        "width": 2,
+        "categories": {
+          "field": "capacitykv",
+          "values": [
+            {
+              "value": 11,
+              "label": "11 kV",
+              "color": "#f7fbff"
+            },
+            {
+              "value": 22,
+              "label": "22 kV",
+              "color": "#e8f2fa"
+            },
+            {
+              "value": 33,
+              "label": "33 kV",
+              "color": "#dae8f6"
+            },
+            {
+              "value": 44,
+              "label": "44 kV",
+              "color": "#cbdff1"
+            },
+            {
+              "value": 66,
+              "label": "66 kV",
+              "color": "#b7d5ea"
+            },
+            {
+              "value": 88,
+              "label": "88 kV",
+              "color": "#a0cbe2"
+            },
+            {
+              "value": 110,
+              "label": "110 kV",
+              "color": "#82bbdb"
+            },
+            {
+              "value": 132,
+              "label": "132 kV",
+              "color": "#65aad4"
+            },
+            {
+              "value": 220,
+              "label": "220 kV",
+              "color": "#4d99ca"
+            },
+            {
+              "value": 275,
+              "label": "275 kV",
+              "color": "#3787c0"
+            },
+            {
+              "value": 330,
+              "label": "330 kV",
+              "color": "#2474b6"
+            },
+            {
+              "value": 400,
+              "label": "400 kV",
+              "color": "#135fa7"
+            },
+            {
+              "value": 500,
+              "label": "500 kV",
+              "color": "#084991"
+            }
+          ],
+          "other": {
+            "label": "Unknown voltage",
+            "color": "#8b9298"
+          }
+        }
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "Line"
+        },
+        {
+          "field": "capacitykv",
+          "label": "Voltage (kV)"
+        },
+        {
+          "field": "status",
+          "label": "Status"
+        },
+        {
+          "field": "class",
+          "label": "Class"
+        },
+        {
+          "field": "state",
+          "label": "State"
+        }
+      ],
+      "attribution": "Geoscience Australia, Electricity Transmission Lines (national), CC BY 4.0",
+      "notes": "13 voltage colours as in Victoria. Geoscience Australia's national file (downloaded 3 Dec 2026, owner field removed), clipped to New South Wales plus border regions.",
+      "colorSource": "old-v6.12",
+      "built": true
+    },
+    {
+      "id": "rez-2024-isp",
+      "oldId": null,
+      "name": "Renewable Energy Zones (AEMO 2024 ISP)",
+      "group": "other-rez-s",
+      "order": 5,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "rez-2024-isp.pmtiles",
+        "sourceLayer": "rez-2024-isp"
+      },
+      "minzoom": 4,
+      "maxzoom": 12,
+      "bounds": [
+        139.30738,
+        -38.00435,
+        152.86448,
+        -26.28598
+      ],
+      "fileBytes": 400223,
+      "style": {
+        "color": "#a855f7",
+        "outline": "#7e22ce",
+        "outlineWidth": 2,
+        "fillOpacity": 0.12
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "REZ"
+        }
+      ],
+      "attribution": "AEMO 2024 Integrated System Plan, indicative REZ boundaries (attribution per AEMO copyright permissions)",
+      "notes": "AEMO's 2024 ISP REZ boundaries (Tasmanian Government mirror). The 2026 ISP boundaries are not downloaded yet (aemo.com.au refuses scripts).",
+      "defaultVisible": false,
+      "colorSource": "new",
+      "defaultOpacity": 0.7,
+      "built": true
+    },
+    {
+      "id": "easements",
+      "oldId": null,
+      "name": "Easements (cadastre)",
+      "group": "planning-crown-land",
+      "order": 1,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "easements.pmtiles",
+        "sourceLayer": "easements"
+      },
+      "minzoom": 11,
+      "maxzoom": 14,
+      "displayMinzoom": 12,
+      "style": {
+        "color": "#f3a6b2",
+        "outline": "#be185d",
+        "outlineWidth": 1.2,
+        "fillOpacity": 0.35
+      },
+      "identify": [
+        {
+          "field": "type_code",
+          "label": "Easement type (code)"
+        },
+        {
+          "field": "width",
+          "label": "Width"
+        },
+        {
+          "field": "cadid",
+          "label": "Cadastre id"
+        }
+      ],
+      "attribution": "NSW Spatial Services, NSW Land Parcel and Property Theme (Easement), CC BY 4.0",
+      "notes": "23,568 easement polygons. Victoria's easement colour.",
+      "defaultVisible": false,
+      "colorSource": "new",
+      "defaultOpacity": 0.7,
+      "built": false
+    },
+    {
+      "id": "road-corridors",
+      "oldId": null,
+      "name": "Road corridors (cadastre)",
+      "group": "planning-roads",
+      "order": 1,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "road-corridors.pmtiles",
+        "sourceLayer": "road-corridors"
+      },
+      "minzoom": 12,
+      "maxzoom": 14,
+      "displayMinzoom": 13,
+      "defaultOpacity": 0.6,
+      "style": {
+        "color": "#becf50",
+        "outline": "#d9ec5a",
+        "outlineWidth": 1.2
+      },
+      "identify": [
+        {
+          "field": "road_name",
+          "label": "Road"
+        },
+        {
+          "field": "road_type",
+          "label": "Road type (code)"
+        },
+        {
+          "field": "corridor_type",
+          "label": "Corridor type (code)"
+        }
+      ],
+      "attribution": "NSW Spatial Services, NSW Land Parcel and Property Theme (Road Corridor), CC BY 4.0",
+      "notes": "862,850 road corridor polygons; from zoom 13 only (Victoria's road reserve colours). Road parcels (1.05 M) not built.",
+      "defaultVisible": false,
+      "colorSource": "new",
+      "built": false
+    },
+    {
+      "id": "sepp-zoning",
+      "oldId": null,
+      "name": "SEPP land zoning (State Environmental Planning Policies)",
+      "group": "planning-usefull-planning",
+      "order": 10,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "sepp-zoning.pmtiles",
+        "sourceLayer": "sepp-zoning"
+      },
+      "minzoom": 8,
+      "maxzoom": 14,
+      "bounds": [
+        147.37767,
+        -36.44177,
+        153.56644,
+        -28.2059
+      ],
+      "fileBytes": 1852245,
+      "style": {
+        "color": "#7c3aed",
+        "fillOpacity": 0.3,
+        "outlineWidth": 1,
+        "colorByHash": "zone"
+      },
+      "identify": [
+        {
+          "field": "zone",
+          "label": "Zone"
+        },
+        {
+          "field": "zone_class",
+          "label": "Zone name"
+        },
+        {
+          "field": "purpose",
+          "label": "Purpose"
+        },
+        {
+          "field": "epi_name",
+          "label": "Instrument"
+        },
+        {
+          "field": "lga",
+          "label": "LGA"
+        }
+      ],
+      "attribution": "NSW Department of Planning, Housing and Infrastructure (Planning Portal SEPP), CC BY 4.0",
+      "notes": "SEPP zoning only (precincts and growth areas); council LEP zoning is not downloaded yet.",
+      "defaultVisible": false,
+      "colorSource": "new",
+      "defaultOpacity": 0.7,
+      "built": true
+    },
+    {
+      "id": "transport-corridors",
+      "oldId": null,
+      "name": "SEPP transport and infrastructure corridors",
+      "group": "planning-usefull-planning",
+      "order": 11,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "transport-corridors.pmtiles",
+        "sourceLayer": "transport-corridors"
+      },
+      "minzoom": 8,
+      "maxzoom": 14,
+      "bounds": [
+        141.44766,
+        -36.91053,
+        153.61388,
+        -28.31396
+      ],
+      "fileBytes": 8959840,
+      "style": {
+        "color": "#dc2626",
+        "outline": "#7f1d1d",
+        "outlineWidth": 1.4,
+        "fillOpacity": 0.2
+      },
+      "identify": [
+        {
+          "field": "kind",
+          "label": "Layer"
+        },
+        {
+          "field": "name",
+          "label": "Name"
+        },
+        {
+          "field": "layer_class",
+          "label": "Class"
+        },
+        {
+          "field": "epi_name",
+          "label": "Instrument / legislation"
+        }
+      ],
+      "attribution": "NSW Department of Planning, Housing and Infrastructure (Planning Portal SEPP), CC BY 4.0",
+      "defaultVisible": false,
+      "colorSource": "new",
+      "defaultOpacity": 0.7,
+      "built": true
+    },
+    {
+      "id": "strategic-ag-land",
+      "oldId": null,
+      "name": "Strategic agricultural land (BSAL and industry clusters)",
+      "group": "planning-usefull-planning",
+      "order": 12,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "strategic-ag-land.pmtiles",
+        "sourceLayer": "strategic-ag-land"
+      },
+      "minzoom": 6,
+      "maxzoom": 13,
+      "bounds": [
+        142.735,
+        -37.40824,
+        153.6082,
+        -28.18475
+      ],
+      "fileBytes": 14921971,
+      "style": {
+        "color": "#a3a3a3",
+        "outlineWidth": 1.2,
+        "categories": {
+          "field": "category",
+          "values": [
+            {
+              "value": "Biophysical Strategic Agricultural Land",
+              "label": "Biophysical strategic agricultural land",
+              "color": "#ca8a04"
+            },
+            {
+              "value": "Critical industry cluster: equine",
+              "label": "Critical industry cluster: equine",
+              "color": "#9333ea"
+            },
+            {
+              "value": "Critical industry cluster: viticulture",
+              "label": "Critical industry cluster: viticulture",
+              "color": "#be185d"
+            },
+            {
+              "value": "Additional rural village land",
+              "label": "Additional rural village land",
+              "color": "#0d9488"
+            },
+            {
+              "value": "Future residential growth area",
+              "label": "Future residential growth area",
+              "color": "#64748b"
+            }
+          ]
+        }
+      },
+      "identify": [
+        {
+          "field": "category",
+          "label": "Category"
+        },
+        {
+          "field": "feature",
+          "label": "Feature"
+        },
+        {
+          "field": "sepp_name",
+          "label": "Instrument"
+        },
+        {
+          "field": "gazetted",
+          "label": "Gazetted"
+        }
+      ],
+      "attribution": "NSW Department of Planning, Housing and Infrastructure (SRLUP), CC BY 4.0",
+      "defaultVisible": false,
+      "colorSource": "new",
+      "defaultOpacity": 0.7,
+      "built": true
+    },
+    {
+      "id": "land-soil-capability",
+      "oldId": null,
+      "name": "Land and soil capability (class 1-8)",
+      "group": "planning-usefull-planning",
+      "order": 13,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "land-soil-capability.pmtiles",
+        "sourceLayer": "land-soil-capability"
+      },
+      "minzoom": 6,
+      "maxzoom": 13,
+      "defaultOpacity": 0.5,
+      "style": {
+        "color": "#a3a3a3",
+        "outlineWidth": 0.6,
+        "categories": {
+          "field": "lsc_class",
+          "values": [
+            {
+              "value": 1,
+              "label": "1 Extremely high capability",
+              "color": "#1a9641"
+            },
+            {
+              "value": 2,
+              "label": "2 Very high capability",
+              "color": "#52b151"
+            },
+            {
+              "value": 3,
+              "label": "3 High capability",
+              "color": "#8acc62"
+            },
+            {
+              "value": 4,
+              "label": "4 Moderate capability",
+              "color": "#c4e687"
+            },
+            {
+              "value": 5,
+              "label": "5 Moderate-low capability",
+              "color": "#fee08b"
+            },
+            {
+              "value": 6,
+              "label": "6 Low capability",
+              "color": "#fdae61"
+            },
+            {
+              "value": 7,
+              "label": "7 Very low capability",
+              "color": "#f46d43"
+            },
+            {
+              "value": 8,
+              "label": "8 Extremely low capability",
+              "color": "#d73027"
+            },
+            {
+              "value": 99,
+              "label": "Water",
+              "color": "#60a5fa"
+            }
+          ],
+          "other": {
+            "label": "Not assessed",
+            "color": "#d4d4d4"
+          }
+        }
+      },
+      "identify": [
+        {
+          "field": "lsc_class",
+          "label": "Class"
+        },
+        {
+          "field": "lsc_name",
+          "label": "Capability"
+        },
+        {
+          "field": "limitation",
+          "label": "Most limiting hazard"
+        }
+      ],
+      "attribution": "NSW DCCEEW, Land and Soil Capability Mapping v4.6, CC BY 4.0",
+      "defaultVisible": false,
+      "colorSource": "new",
+      "built": false
+    }
+  ]
+}

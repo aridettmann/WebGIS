@@ -70,7 +70,15 @@ TEXT = {
                   "Shows where easements are, not who holds them or what they allow; a title search gives the terms.", "official"),
     "road-corridors": ("nsw/road-corridors-road-parcels", "Road corridors from the NSW cadastre.",
                        "Cadastral road reserves, including unformed (paper) roads.", "official"),
+    "building-cluster-centres": ("buildings/ms-global-ml-building-footprints-au-east",
+                                 "Dwelling candidates: groups of Microsoft building footprints (>= 50 m2, within 150 m of each other), plus G-NAF address places with no footprint within 250 m.",
+                                 "Candidates, not checked dwellings: footprints include sheds and some are trees or dams; address-only points are often empty lots. Check each on imagery.", "derived"),
+    "building-buffers-1km": ("buildings/ms-global-ml-building-footprints-au-east", "1 km circles around every dwelling candidate.",
+                             "As the candidates: a screening aid, not a setback assessment.", "derived"),
 }
+
+# Planned rows (not built): a record of their own so Victoria's record of the same id is not shown for NSW.
+PLANNED_NOTE = "Not built for New South Wales: "
 
 
 def source_record(downloads, prefix):
@@ -88,9 +96,21 @@ def records(catalog, downloads, tiles_dir):
     out = []
     for layer in catalog["layers"]:
         if layer["id"] not in TEXT:
+            if not layer.get("built") and layer.get("notes"):
+                out.append({"id": layer["id"], "name": layer["name"], "group": None, "what": PLANNED_NOTE + layer["notes"],
+                            "kind": layer.get("kind"), "coverage": "New South Wales", "publisher": "not recorded",
+                            "dataset": None, "obtained": "not on this computer" , "obtainedDate": None,
+                            "sourceFile": "not built", "rating": "Unknown", "ratingReason": "not built",
+                            "nature": None, "rely": None, "landRules": [], "sections": [], "display": "not built",
+                            "updates": "No", "refresh": None, "licence": None, "credit": None,
+                            "notRecorded": ["publisher", "licence", "source file"]})
             continue
         prefix, what, rely, nature = TEXT[layer["id"]]
         src, folder = source_record(downloads, prefix)
+        if prefix.startswith("buildings/"):
+            src = dict(src or {}, dataset="Microsoft Global ML Building Footprints + G-NAF (tools/nsw/build_nsw_dwellings.py)",
+                       publisher="Microsoft (footprints), Geoscape Australia (G-NAF); grouping by this project",
+                       licence="ODbL 1.0 (footprints and the derived candidates) + CC BY 4.0 / Open G-NAF EULA (G-NAF)")
         if layer["id"] == "gde-high":
             src = dict(src or {}, dataset="Probable Vegetation Groundwater Dependent Ecosystems (15 regional packs)")
         urls = (src or {}).get("url") or []
@@ -100,7 +120,7 @@ def records(catalog, downloads, tiles_dir):
         rec = {
             "id": layer["id"], "name": layer["name"], "group": None, "what": what,
             "kind": {"fill": "Fill", "line": "Line", "circle": "Point", "raster": "Raster"}.get(layer["kind"], layer["kind"]),
-            "coverage": "New South Wales (clipped)" if prefix.startswith("nsw/") else "Australia (clipped to New South Wales and nearby)",
+            "coverage": "New South Wales (clipped)" if prefix.startswith(("nsw/", "buildings/")) else "Australia (clipped to New South Wales and nearby)",
             "count": None, "cells": None, "bytes": layer.get("fileBytes"), "crs": "EPSG:4326 (download); tiles EPSG:3857",
             "publisher": (src or {}).get("publisher") or "not recorded",
             "dataset": (src or {}).get("dataset") or Path(prefix).name,
