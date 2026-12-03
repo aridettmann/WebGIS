@@ -32,6 +32,14 @@ Another state's layers are built from the same entries as Victoria's ("from": th
 that state's box (catalog/states.json "clip") instead of Victoria's. Victorian entries, tiles and catalogue are never
 touched by a --state run.
 
+A state's block may also hold its own entries (an "id" and no "from", for a source only that state has) and
+"extra_groups" (groups added to the Victorian tree for that state only). In a --state run a layer whose source file is
+not on this computer is skipped with a message instead of failing the run.
+
+Machine-specific settings (GDAL folder, out_dir, work_dir, roots) can be laid over the config's "settings" from an
+untracked file: tools/tiles.config.local.json, or the file named by WEBGIS_TILES_LOCAL. "engine": "pyogrio" there
+builds with pyogrio's own GDAL (tools/tiles_pyogrio.py) instead of the ogr2ogr command-line tools.
+
 A layer is skipped when its .pmtiles exists, is newer than every source file,
 and was built from the same config entry (a hash is stored next to it).
 """
@@ -63,6 +71,19 @@ def load_config(path):
         return json.load(f)
 
 
+LOCAL_SETTINGS = REPO / "tools" / "tiles.config.local.json"
+
+
+def with_local_settings(cfg, path=None):
+    """The config with this computer's settings laid over "settings" (nested dicts merged, e.g. one root at a time).
+    The file is untracked; without it the config is returned unchanged."""
+    p = Path(path or os.environ.get("WEBGIS_TILES_LOCAL") or LOCAL_SETTINGS)
+    if not p.exists():
+        return cfg
+    local = json.loads(p.read_text(encoding="utf-8"))
+    return {**cfg, "settings": _merged(cfg["settings"], local.get("settings", local))}
+
+
 def _merged(base, over):
     """`base` with `over` laid on top (nested dicts merged, everything else replaced)."""
     out = dict(base)
@@ -90,6 +111,15 @@ def state_config(cfg, state, states_file=None):
     by_id = {l["id"]: l for l in cfg["layers"]}
     layers = []
     for entry in block.get("layers", []):
+        if "from" not in entry:
+            # A source only this state has: the entry is the whole layer.
+            if not entry.get("id") or not entry.get("source"):
+                raise SystemExit(f'{state}: an entry without "from" needs its own "id" and "source"')
+            layer = json.loads(json.dumps(entry))
+            layer["clip_bbox"] = clip
+            layer.pop("enabled", None)
+            layers.append(layer)
+            continue
         base = by_id.get(entry["from"])
         if base is None:
             raise SystemExit(f'{state}: "{entry["from"]}" is not a layer in the config')
@@ -101,9 +131,15 @@ def state_config(cfg, state, states_file=None):
     drop = set(block.get("drop_groups", []))
     planned = [p for p in cfg.get("planned", []) if p["id"] in set(block.get("planned", []))]
     settings = {**cfg["settings"], "out_dir": str(Path(cfg["settings"]["out_dir"]) / sub),
-                "work_dir": str(Path(cfg["settings"]["work_dir"]) / sub)}
+                "work_dir": str(Path(cfg["settings"]["work_dir"]) / sub),
+                # The state's own roots (e.g. where its downloads are) are defaults; this computer's settings win.
+                "roots": {**block.get("roots", {}), **cfg["settings"].get("roots", {})}}
     catalog = block.get("catalog") or ("catalog/" + (meta.get("catalog") or f"{state}/layers.json"))
-    return {"settings": settings, "groups": [g for g in cfg["groups"] if g["id"] not in drop], "layers": layers,
+    ids = [l["id"] for l in layers]
+    if len(ids) != len(set(ids)):
+        raise SystemExit(f"{state}: a layer id is used twice: " + ", ".join(sorted({i for i in ids if ids.count(i) > 1})))
+    groups = [g for g in cfg["groups"] if g["id"] not in drop] + list(block.get("extra_groups", []))
+    return {"settings": settings, "groups": groups, "layers": layers,
             "rasters": [], "planned": planned, "catalog_path": str(REPO / catalog), "state": state}
 
 
@@ -466,6 +502,9 @@ def append_log(out_dir, record):
 
 def build_layer(cfg, layer, bbox=None, suffix="", force=False):
     s = cfg["settings"]
+    if s.get("engine") == "pyogrio":
+        import tiles_pyogrio  # GDAL inside the pyogrio package (tools/tiles_pyogrio.py)
+        return tiles_pyogrio.build_layer(cfg, layer, bbox=bbox, suffix=suffix, force=force)
     out_dir = Path(s["out_dir"])
     work_root = Path(s["work_dir"])
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -615,7 +654,7 @@ def main():
     ap.add_argument("--feature-ids", action="store_true",
                     help="write a feature id (_id) into every layer built in this run (hover by feature-state)")
     a = ap.parse_args()
-    cfg = load_config(a.config)
+    cfg = with_local_settings(load_config(a.config))
     if a.state and a.state != "vic":
         cfg = state_config(cfg, a.state)
     if a.catalog:
@@ -637,6 +676,11 @@ def main():
             print(f"{l['id']:<28} z{l['minzoom']}-{l['maxzoom']:<3} {state}{'' if l.get('enabled', True) else '  [disabled]'}")
         return
     failed = []
+    if cfg.get("state"):
+        missing = [l for l in chosen if not all(p.exists() for p in sources_of(cfg, l))]
+        for l in missing:
+            print(f"[{l['id']}] skipped: source not on this computer ({', '.join(str(p) for p in sources_of(cfg, l) if not p.exists())})")
+        chosen = [l for l in chosen if l not in missing]
     for layer in chosen:
         r = build_layer(cfg, layer, bbox=bbox, suffix=a.suffix, force=a.force)
         if r and r["status"] != "ok":

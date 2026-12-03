@@ -87,5 +87,107 @@ class OtherStates(unittest.TestCase):
                 bt.state_config(cfg, "qld", out / "none.json")
 
 
+class StateOnlyLayers(unittest.TestCase):
+    """A state's own sources ("id", no "from"), its extra groups and roots, and this computer's settings file."""
+
+    def cfg(self, out):
+        return {"settings": {"out_dir": str(out), "work_dir": str(out / "work"), "roots": {"local": "C:/vic"}},
+                "groups": [{"id": "planning", "name": "Planning", "parent": None, "order": 6}],
+                "layers": [{"id": "parcels", "minzoom": 11, "maxzoom": 14, "catalog": {"name": "Land parcels", "kind": "fill"}}],
+                "states": {"qld": {"clip_bbox": [137.9, -29.4, 153.8, -9.0],
+                                   "roots": {"qld_downloads": "E:/WebGIS-data/downloads"},
+                                   "extra_groups": [{"id": "planning-qld-extra", "name": "Extra", "parent": "planning", "order": 9}],
+                                   "layers": [{"id": "qld-cadastre", "source": {"root": "qld_downloads", "path": "qld/x.gpkg", "layer": "x"},
+                                               "minzoom": 12, "maxzoom": 14,
+                                               "catalog": {"name": "Cadastre", "group": "planning", "kind": "fill"}}]}}}
+
+    def test_state_only_entry_is_taken_whole_and_clipped(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            q = bt.state_config(self.cfg(out), "qld", out / "none.json")
+            self.assertEqual([l["id"] for l in q["layers"]], ["qld-cadastre"])
+            self.assertEqual(q["layers"][0]["clip_bbox"], [137.9, -29.4, 153.8, -9.0])
+            self.assertEqual([g["id"] for g in q["groups"]], ["planning", "planning-qld-extra"])
+            self.assertEqual(q["settings"]["roots"], {"qld_downloads": "E:/WebGIS-data/downloads", "local": "C:/vic"})
+            self.assertEqual(bt.source_path(q, q["layers"][0]["source"]), Path("E:/WebGIS-data/downloads/qld/x.gpkg"))
+
+    def test_this_computers_roots_win_over_the_states_defaults(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            local = out / "local.json"
+            local.write_text(json.dumps({"settings": {"engine": "pyogrio", "roots": {"qld_downloads": "D:/elsewhere"}}}), encoding="utf-8")
+            cfg = bt.with_local_settings(self.cfg(out), local)
+            self.assertEqual(cfg["settings"]["engine"], "pyogrio")
+            self.assertEqual(cfg["settings"]["roots"], {"local": "C:/vic", "qld_downloads": "D:/elsewhere"})
+            q = bt.state_config(cfg, "qld", out / "none.json")
+            self.assertEqual(q["settings"]["roots"]["qld_downloads"], "D:/elsewhere")
+            self.assertIs(bt.with_local_settings(cfg, out / "missing.json"), cfg)
+
+    def test_bad_state_only_entries_stop(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            cfg = self.cfg(out)
+            cfg["states"]["qld"]["layers"].append({"id": "no-source"})
+            with self.assertRaises(SystemExit):
+                bt.state_config(cfg, "qld", out / "none.json")
+            cfg = self.cfg(out)
+            cfg["states"]["qld"]["layers"].append(dict(cfg["states"]["qld"]["layers"][0]))
+            with self.assertRaises(SystemExit):
+                bt.state_config(cfg, "qld", out / "none.json")
+
+
+try:
+    import pyogrio  # noqa: F401
+    HAVE_PYOGRIO = "PMTiles" in pyogrio.list_drivers()
+except Exception:  # pragma: no cover - only where the package is missing
+    HAVE_PYOGRIO = False
+
+
+@unittest.skipUnless(HAVE_PYOGRIO, "pyogrio with the PMTiles writer is not installed")
+class PyogrioEngine(unittest.TestCase):
+    """engine "pyogrio": a real (tiny) build from a GeoPackage, clipped to the box, into a PMTiles file and the catalogue."""
+
+    def test_build_writes_tiles_stamp_and_catalogue(self):
+        import geopandas as gpd
+        from shapely.geometry import Point, box
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            src = out / "src.gpkg"
+            gpd.GeoDataFrame({"name": ["in", "out"], "secret": ["x", "y"], "kv": [275, 132]},
+                             geometry=[box(146, -20, 146.1, -19.9), Point(170, -40).buffer(0.1)],
+                             crs="EPSG:4326").to_file(src, layer="things", driver="GPKG")
+            layer = {"id": "qld-things", "source": {"root": "data", "path": "src.gpkg", "layer": "things"},
+                     "sql": "SELECT name, kv, geom FROM {table}", "clip_bbox": [137.9, -29.4, 153.8, -9.0],
+                     "minzoom": 6, "maxzoom": 10, "catalog": {"name": "Things", "kind": "fill"}}
+            cfg = {"settings": {"engine": "pyogrio", "out_dir": str(out / "tiles"), "work_dir": str(out / "work"),
+                                "roots": {"data": str(out)}}, "groups": [], "layers": [layer]}
+            rec = bt.build_layer(cfg, layer)
+            self.assertEqual(rec["status"], "ok", rec.get("error"))
+            self.assertEqual(rec["features"], 1)  # the one outside the box is left out
+            f = out / "tiles" / "qld-things.pmtiles"
+            stats = bt.pmtiles_stats(f)
+            self.assertEqual((stats["minzoom"], stats["maxzoom"]), (6, 10))
+            self.assertTrue(stats["tiles"] > 0)
+            stamp = json.loads(f.with_suffix(".build.json").read_text(encoding="utf-8"))
+            self.assertEqual(stamp["engine"], "pyogrio")
+            self.assertIsNone(bt.build_layer(cfg, layer))  # up to date: skipped
+            bt.write_catalog(cfg, out / "layers.json")
+            entry = json.loads((out / "layers.json").read_text(encoding="utf-8"))["layers"][0]
+            self.assertTrue(entry["built"])
+            self.assertEqual(entry["source"]["sourceLayer"], "qld-things")
+
+    def test_layers_with_bands_are_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            (out / "src.gpkg").write_bytes(b"")
+            layer = {"id": "banded", "source": {"root": "data", "path": "src.gpkg"}, "minzoom": 6, "maxzoom": 10,
+                     "bands": [{"name": "z6", "minzoom": 6, "maxzoom": 7}]}
+            cfg = {"settings": {"engine": "pyogrio", "out_dir": str(out / "tiles"), "work_dir": str(out / "work"),
+                                "roots": {"data": str(out)}}, "layers": [layer]}
+            rec = bt.build_layer(cfg, layer)
+            self.assertEqual(rec["status"], "failed")
+            self.assertIn("bands", rec["error"])
+
+
 if __name__ == "__main__":
     unittest.main()

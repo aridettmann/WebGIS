@@ -41,3 +41,5 @@ plans/
 *.out
 # Environment files.
 *.env
+# this computer's tile-build settings (paths, engine)
+tools/tiles.config.local.json
