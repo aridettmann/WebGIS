@@ -5170,6 +5170,15 @@
       "roots": {
         "qld_downloads": "E:\\WebGIS-data\\downloads"
       },
+      "clip_polygon": {
+        "root": "qld_downloads",
+        "path": "national/abs-state-boundaries-2026-12-03/0-ste.gpkg",
+        "layer": "ste",
+        "field": "state_code_2021",
+        "value": "3",
+        "sea": true
+      },
+      "file_suffix": "-border",
       "extra_groups": [
         {
           "id": "infrastructure-pipelines",
@@ -8048,6 +8057,40 @@
             ],
             "attribution": "(c) Microsoft, Global ML Building Footprints (release 2026-02-03), ODbL 1.0",
             "notes": "Machine-made footprints, not checked. Shown from zoom 13."
+          }
+        },
+        {
+          "id": "qld-state-border",
+          "clip_polygon": false,
+          "source": {
+            "root": "derived",
+            "path": "qld/borders/state-borders-abs-2021.gpkg",
+            "layer": "features"
+          },
+          "sql": "SELECT border, geom FROM {table} WHERE border LIKE '%Queensland%'",
+          "geometry_type": "MULTILINESTRING",
+          "minzoom": 3,
+          "maxzoom": 13,
+          "catalog": {
+            "name": "State border",
+            "group": null,
+            "kind": "line",
+            "defaultVisible": true,
+            "defaultOpacity": 1.0,
+            "style": {
+              "color": "#facc15",
+              "width": 2.5
+            },
+            "identify": [
+              {
+                "field": "border",
+                "label": "Border"
+              }
+            ],
+            "attribution": "ABS ASGS 2021 State and Territory boundaries, CC BY 4.0 (Commonwealth of Australia, ABS)",
+            "notes": "Queensland's land borders with NSW, SA and the NT (no coastline), from the ABS 2021 state boundaries (tools/state_clip.py borders). Every other Queensland layer is cut at this border.",
+            "order": 0,
+            "colorSource": "new"
           }
         }
       ]

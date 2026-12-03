@@ -82,3 +82,52 @@ def mask_file(border_file, spec, box, work_dir):
 def clip_args(mask):
     """ogr2ogr arguments that cut the output to the mask (the work GeoPackages are EPSG:3857, as the mask)."""
     return ["-clipdst", str(mask), "-clipdstlayer", MASK_LAYER]
+
+
+def border_lines(border_file, field, out, name_field=None):
+    """The land borders between states (no coastline) as lines, EPSG:4326, one row per pair of neighbours:
+    `python tools/state_clip.py borders <border file> <out.gpkg> [--field F] [--name-field N]`. Never overwrites."""
+    import geopandas as gpd
+    import pyogrio
+    import shapely
+    out = Path(out)
+    if out.exists():
+        raise SystemExit(f"{out} exists; remove or rename it first")
+    df = pyogrio.read_dataframe(str(border_file), columns=[c for c in (field, name_field) if c])
+    df = df[~df.geometry.isna()].reset_index(drop=True)
+    if df.crs is not None and df.crs.to_epsg() not in (4326, 7844, 4283):
+        df = df.to_crs(4326)
+    names = df[name_field or field].astype(str).tolist()
+    bounds = [shapely.boundary(g) for g in df.geometry.values]
+    rows, geoms = [], []
+    for i in range(len(df)):
+        for j in range(i + 1, len(df)):
+            if not df.geometry.iloc[i].buffer(1e-6).intersects(df.geometry.iloc[j]):
+                continue
+            shared = bounds[i].intersection(bounds[j].buffer(1e-6))  # about 0.1 m tolerance on the shared edge
+            parts = [g for g in shapely.get_parts(shared) if g.geom_type in ("LineString", "MultiLineString")]
+            if not parts:
+                continue
+            line = shapely.line_merge(shapely.union_all(parts))
+            if line.length < 1e-4:
+                continue
+            rows.append(f"{names[i]} / {names[j]}")
+            geoms.append(line)
+    tmp = out.with_suffix(".tmp.gpkg")
+    if tmp.exists():
+        tmp.unlink()
+    pyogrio.write_dataframe(gpd.GeoDataFrame({"border": rows}, geometry=geoms, crs=4326), str(tmp), layer="features", driver="GPKG")
+    tmp.replace(out)
+    return rows
+
+
+if __name__ == "__main__":
+    import argparse
+    p = argparse.ArgumentParser(description="State border lines for the map (land borders only).")
+    p.add_argument("cmd", choices=["borders"])
+    p.add_argument("border_file")
+    p.add_argument("out")
+    p.add_argument("--field", default="state_code_2021")
+    p.add_argument("--name-field", default="state_name_2021")
+    a = p.parse_args()
+    print(json.dumps(border_lines(a.border_file, a.field, a.out, a.name_field), indent=1))

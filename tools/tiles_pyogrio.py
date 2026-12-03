@@ -74,6 +74,37 @@ def _shape(df, layer):
     return df
 
 
+def _clip(df, layer, cfg):
+    """Cut at the state border (layer "clip_polygon", tools/state_clip.py), as ogr2ogr -clipdst does: points outside
+    are dropped, lines and polygons are cut. The data is in EPSG:3857 like the mask. Features wholly inside are kept
+    untouched (fast for big layers); only those crossing the border are cut."""
+    spec = layer.get("clip_polygon")
+    if not spec:
+        return df
+    import pyogrio
+    import shapely
+    import state_clip
+    mask_path = state_clip.mask_file(spec["file"], spec, layer["clip_bbox"], cfg["settings"]["work_dir"])
+    mask = pyogrio.read_dataframe(mask_path, layer=state_clip.MASK_LAYER).geometry.iloc[0]
+    shapely.prepare(mask)
+    geoms = df.geometry.values
+    inside = shapely.contains_properly(mask, geoms)
+    touching = ~inside & shapely.intersects(mask, geoms)
+    out = df[inside | touching].copy()
+    sel = touching[inside | touching]
+    if sel.any():
+        orig = out.geometry.values[sel]
+        cut = shapely.intersection(orig, mask)
+        dims = shapely.get_dimensions(orig)
+        # A cut can leave a collection (a polygon plus a touching line): keep the parts of the original's kind.
+        for i in [i for i, g in enumerate(cut) if shapely.get_type_id(g) == 7]:
+            parts = [q for q in shapely.get_parts(cut[i]) if shapely.get_dimensions(q) == dims[i]]
+            cut[i] = shapely.union_all(parts) if parts else shapely.Point()
+        out.loc[out.index[sel], out.geometry.name] = cut
+        out = out[~out.geometry.is_empty]
+    return out
+
+
 def _plain_columns(df):
     """Vector tiles hold strings, numbers and booleans: dates become YYYY-MM-DD text."""
     for col in df.columns:
@@ -121,7 +152,7 @@ def build_layer(cfg, layer, bbox=None, suffix="", force=False):
             cmds.append(f"read {bt.source_path(cfg, src)} layer={src.get('layer')} window={window}")
             parts.append(_read_source(cfg, layer, src, window))
         df = parts[0] if len(parts) == 1 else pd.concat([p.to_crs(parts[0].crs) for p in parts], ignore_index=True)
-        df = _plain_columns(_shape(df, layer))
+        df = _plain_columns(_shape(_clip(df.to_crs("EPSG:3857"), layer, cfg), layer))
         if layer.get("feature_ids"):
             df[bt.ID_FIELD] = range(1, len(df) + 1)
         record["features"] = int(len(df))

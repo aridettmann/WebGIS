@@ -72,7 +72,10 @@ class Mask(unittest.TestCase):
         import pyogrio
         import state_clip
         from shapely.geometry import LineString, Point, box
-        import gdal_cli
+        try:
+            import gdal_cli
+        except ImportError:
+            self.skipTest("needs the GDAL shim (tools/gdal_cli.py) of the NSW branch")
         spec = {"layer": "ste", "field": "code", "value": "1", "sea": False}
         mask = state_clip.mask_file(self.border, spec, [149.5, -34.5, 153, -32.5], self.d / "work")
         self.assertEqual(mask, state_clip.mask_file(self.border, spec, [149.5, -34.5, 153, -32.5], self.d / "work"))  # reused

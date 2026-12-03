@@ -178,6 +178,31 @@ class PyogrioEngine(unittest.TestCase):
             import pyogrio as po
             self.assertEqual(po.read_dataframe(f)["name"].tolist()[0], "Pūmicestone in")  # strings stay UTF-8 on Windows
 
+    def test_state_border_cut_drops_points_and_cuts_shapes(self):
+        import geopandas as gpd
+        import pyogrio as po
+        from shapely.geometry import LineString, Point, box
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            gpd.GeoDataFrame({"code": ["1", "2"]}, geometry=[box(150, -34, 151, -33), box(151, -34, 152, -33)],
+                             crs=4326).to_file(out / "ste.gpkg", layer="ste")
+            src = out / "src.gpkg"
+            gpd.GeoDataFrame({"n": [1, 2]}, geometry=[Point(150.5, -33.5), Point(151.5, -33.5)], crs=4326).to_file(src, layer="pts")
+            gpd.GeoDataFrame({"n": [1]}, geometry=[LineString([(150.2, -33.5), (151.8, -33.5)])], crs=4326).to_file(src, layer="lns")
+            gpd.GeoDataFrame({"n": [1, 2]}, geometry=[box(150.5, -33.8, 151.5, -33.2), box(150.1, -33.9, 150.2, -33.8)],
+                             crs=4326).to_file(src, layer="pol")
+            spec = {"root": "data", "path": "ste.gpkg", "layer": "ste", "field": "code", "value": "1"}
+            for name, kind, kept in (("pts", "POINT", 1), ("lns", "MULTILINESTRING", 1), ("pol", "MULTIPOLYGON", 2)):
+                layer = {"id": f"t-{name}", "source": {"root": "data", "path": "src.gpkg", "layer": name},
+                         "geometry_type": kind, "clip_bbox": [149.5, -34.5, 153, -32.5],
+                         "clip_polygon": {**spec, "file": str(out / "ste.gpkg")}, "minzoom": 6, "maxzoom": 9}
+                cfg = {"settings": {"engine": "pyogrio", "out_dir": str(out / "tiles"), "work_dir": str(out / "work"),
+                                    "roots": {"data": str(out)}}, "layers": [layer]}
+                rec = bt.build_layer(cfg, layer)
+                self.assertEqual((rec["status"], rec["features"]), ("ok", kept), name)
+                df = po.read_dataframe(out / "tiles" / f"t-{name}.pmtiles").to_crs(4326)
+                self.assertLessEqual(df.total_bounds[2], 151.0 + 0.01, name)  # nothing east of the border
+
     def test_layers_with_bands_are_refused(self):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d)
