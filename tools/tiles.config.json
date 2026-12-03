@@ -5160,24 +5160,2599 @@
   ],
   "states": {
     "qld": {
-      "_note": "Queensland home map (owner, 3 Dec 2026). Layers are copies of the Victorian entries named in \"from\", clipped to Queensland's box in catalog/states.json (\"clip\"); only sources already on this laptop that cover Queensland. Build: python tools/build_tiles.py --state qld; glossary: python tools/build_glossary.py --state qld.",
+      "_note": "Queensland home map (owner, 3 Dec 2026). Layers with \"from\" copy a Victorian entry; layers with their own \"id\" read Queensland and national downloads (root qld_downloads: the home PC's E:/WebGIS-data/downloads, laid out <state>/<dataset>-<date>/, each with a source.json). All are clipped to Queensland's box in catalog/states.json (\"clip\"). Build: python tools/build_tiles.py --state qld; glossary: python tools/build_glossary.py --state qld. Preliminary prospecting information only.",
       "drop_groups": [
         "aois"
       ],
       "planned": [
         "satellite-imagery"
       ],
+      "roots": {
+        "qld_downloads": "E:\\WebGIS-data\\downloads"
+      },
+      "extra_groups": [
+        {
+          "id": "infrastructure-pipelines",
+          "name": "Pipelines",
+          "parent": "infrastructure",
+          "order": 5
+        },
+        {
+          "id": "constraints-flooding",
+          "name": "Flooding",
+          "parent": "constraints",
+          "order": 6
+        }
+      ],
       "layers": [
         {
           "from": "transmission-lines",
+          "source": {
+            "root": "qld_downloads",
+            "path": "national/ga-electricity-infrastructure-2026-12-03/2-power-lines.gpkg",
+            "layer": "power_lines"
+          },
+          "sql": "SELECT feature_name AS name, CAST(capacity_kv AS INTEGER) AS capacitykv, feature_subtype AS class, status, state, feature_type AS featuretyp, feature_source_date AS source_date, geom FROM {table}",
           "catalog": {
-            "notes": "13 voltage colours as in Victoria. Geoscience Australia's national file, clipped to Queensland plus border regions."
+            "attribution": "Geoscience Australia, Electricity Infrastructure (Power Lines), © Commonwealth of Australia (Geoscience Australia) 2026, CC BY 4.0",
+            "notes": "13 voltage colours as in Victoria. Geoscience Australia's national Electricity Infrastructure service (copy of 3 Dec 2026), clipped to Queensland plus border regions. The copy holds 1,885 of the 3,147 lines the service reported (paging stopped early): some lines may be missing.",
+            "identify": [
+              {
+                "field": "name",
+                "label": "Line"
+              },
+              {
+                "field": "capacitykv",
+                "label": "Voltage (kV)"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "class",
+                "label": "Class"
+              },
+              {
+                "field": "state",
+                "label": "State"
+              },
+              {
+                "field": "source_date",
+                "label": "Source date"
+              }
+            ]
+          }
+        },
+        {
+          "id": "qld-substations",
+          "source": {
+            "root": "qld_downloads",
+            "path": "national/ga-electricity-infrastructure-2026-12-03/0-substations.gpkg",
+            "layer": "substations"
+          },
+          "sql": "SELECT feature_name AS name, voltage_kv, status, feature_subtype AS class, locality, state, geom FROM {table}",
+          "geometry_type": "POINT",
+          "minzoom": 4,
+          "maxzoom": 14,
+          "catalog": {
+            "name": "Substations (Geoscience Australia)",
+            "group": "infrastructure-substaions",
+            "kind": "circle",
+            "defaultVisible": true,
+            "defaultOpacity": 1.0,
+            "style": {
+              "color": "#0f766e",
+              "outline": "#ffffff",
+              "outlineWidth": 1.8,
+              "radius": 7,
+              "symbol": "grid-station"
+            },
+            "identify": [
+              {
+                "field": "name",
+                "label": "Substation"
+              },
+              {
+                "field": "voltage_kv",
+                "label": "Voltage (kV)"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "class",
+                "label": "Type"
+              },
+              {
+                "field": "locality",
+                "label": "Locality"
+              }
+            ],
+            "attribution": "Geoscience Australia, Electricity Infrastructure (Substations), © Commonwealth of Australia (Geoscience Australia) 2026, CC BY 4.0",
+            "notes": "National file, clipped to Queensland plus border regions. Same symbol as Victoria's terminal stations.",
+            "order": 1,
+            "colorSource": "new"
+          }
+        },
+        {
+          "id": "qld-power-stations",
+          "source": {
+            "root": "qld_downloads",
+            "path": "national/ga-electricity-infrastructure-2026-12-03/1-major-power-stations.gpkg",
+            "layer": "major_power_stations"
+          },
+          "sql": "SELECT feature_name AS name, primary_fuel_type AS fuel, technology_type AS technology, generation_capacity_mw AS capacity_mw, status, locality, geom FROM {table}",
+          "geometry_type": "POINT",
+          "minzoom": 4,
+          "maxzoom": 14,
+          "catalog": {
+            "name": "Major power stations (Geoscience Australia)",
+            "group": "infrastructure-energy-generation",
+            "kind": "circle",
+            "defaultVisible": false,
+            "defaultOpacity": 1.0,
+            "style": {
+              "color": "#9ca3af",
+              "outline": "#1f2937",
+              "outlineWidth": 1,
+              "radius": 6,
+              "categories": {
+                "field": "fuel",
+                "values": [
+                  {
+                    "value": "Wind",
+                    "label": "Wind",
+                    "color": "#22c55e"
+                  },
+                  {
+                    "value": "Solar",
+                    "label": "Solar",
+                    "color": "#facc15"
+                  },
+                  {
+                    "value": "Wind/solar",
+                    "label": "Wind and solar",
+                    "color": "#14b8a6"
+                  },
+                  {
+                    "value": "Water",
+                    "label": "Hydro",
+                    "color": "#38bdf8"
+                  },
+                  {
+                    "value": "Fossil",
+                    "label": "Fossil fuel",
+                    "color": "#374151"
+                  },
+                  {
+                    "value": "Biomass Or Waste",
+                    "label": "Biomass or waste",
+                    "color": "#84cc16"
+                  }
+                ],
+                "other": {
+                  "label": "Other fuel",
+                  "color": "#9ca3af"
+                }
+              }
+            },
+            "identify": [
+              {
+                "field": "name",
+                "label": "Power station"
+              },
+              {
+                "field": "fuel",
+                "label": "Fuel"
+              },
+              {
+                "field": "technology",
+                "label": "Technology"
+              },
+              {
+                "field": "capacity_mw",
+                "label": "Capacity (MW)"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "locality",
+                "label": "Locality"
+              }
+            ],
+            "attribution": "Geoscience Australia, Electricity Infrastructure (Major Power Stations), © Commonwealth of Australia (Geoscience Australia) 2026, CC BY 4.0",
+            "notes": "National file, clipped to Queensland plus border regions. Owner field removed at download.",
+            "order": 5,
+            "colorSource": "new"
           }
         },
         {
           "from": "data-centres",
           "catalog": {
             "notes": "RenewMap's Australia-wide data centres file, clipped to Queensland plus border regions."
+          }
+        },
+        {
+          "id": "qld-petroleum-pipelines",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/petroleum-pipelines-2026-12-03/180-petroleum-pipeline-licence.gpkg",
+            "layer": "petroleum_pipeline_licence"
+          },
+          "sql": "SELECT displayname AS tenure, permittype AS type, permitstatus AS status, permitpurpose AS purpose, approvedate AS granted, expirydate AS expires, geom FROM {table}",
+          "geometry_type": "MULTILINESTRING",
+          "minzoom": 5,
+          "maxzoom": 14,
+          "catalog": {
+            "name": "Petroleum pipeline licences",
+            "group": "infrastructure-pipelines",
+            "kind": "line",
+            "defaultVisible": false,
+            "defaultOpacity": 1.0,
+            "style": {
+              "color": "#c2410c",
+              "width": 2
+            },
+            "identify": [
+              {
+                "field": "tenure",
+                "label": "Licence"
+              },
+              {
+                "field": "type",
+                "label": "Type"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "purpose",
+                "label": "Purpose"
+              },
+              {
+                "field": "granted",
+                "label": "Granted"
+              },
+              {
+                "field": "expires",
+                "label": "Expires"
+              }
+            ],
+            "attribution": "Queensland mining and petroleum tenure (pipeline licences), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+            "notes": "Holder names removed at download.",
+            "order": 1,
+            "colorSource": "new"
+          }
+        },
+        {
+          "id": "qld-rez-2024",
+          "source": {
+            "root": "qld_downloads",
+            "path": "national/aemo-rez-2024-isp-2026-12-03/6-indicative-rez-boundaries-2024-gis-data.gpkg",
+            "layer": "indicative_rez_boundaries_2024_gis_data"
+          },
+          "sql": "SELECT Name AS name, geom FROM {table}",
+          "minzoom": 4,
+          "maxzoom": 12,
+          "catalog": {
+            "name": "REZ - AEMO 2024 ISP (indicative)",
+            "group": "other-rez-s",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.2,
+            "style": {
+              "color": "#f59e0b",
+              "outline": "#b45309",
+              "outlineWidth": 1.2
+            },
+            "order": 1,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "name",
+                "label": "REZ"
+              }
+            ],
+            "attribution": "AEMO 2024 Integrated System Plan, indicative REZ boundaries (AEMO copyright; reuse with attribution)",
+            "notes": "AEMO 2024 ISP indicative REZ boundaries (Tasmanian Government mirror), clipped to Queensland. The 2026 ISP boundaries need a browser download (aemo.com.au refuses scripts)."
+          }
+        },
+        {
+          "id": "qld-renewable-energy-investigation-area",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/renewable-energy-investigation-area-2026-12-03/185-renewable-energy-investigation-area-nq-regional-plan-2020.gpkg",
+            "layer": "renewable_energy_investigation_area_nq_regional_plan_2020"
+          },
+          "sql": "SELECT region, status, areaha AS area_ha, geom FROM {table}",
+          "minzoom": 4,
+          "maxzoom": 13,
+          "catalog": {
+            "name": "Renewable energy investigation areas (North Queensland Regional Plan 2020)",
+            "group": "other-rez-s",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.25,
+            "style": {
+              "color": "#16a34a",
+              "outline": "#166534",
+              "outlineWidth": 1.2
+            },
+            "order": 2,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "region",
+                "label": "Region"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "area_ha",
+                "label": "Area (ha)"
+              }
+            ],
+            "attribution": "North Queensland Regional Plan 2020, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)"
+          }
+        },
+        {
+          "id": "qld-airport-areas",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/airports-qld-2026-12-03/175-airport-areas.gpkg",
+            "layer": "airport_areas"
+          },
+          "sql": "SELECT name, feature_type AS type, operational_status AS status, usage, geom FROM {table}",
+          "minzoom": 5,
+          "maxzoom": 14,
+          "catalog": {
+            "name": "Airport areas",
+            "group": "constraints-airports",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.35,
+            "style": {
+              "color": "#39ff14",
+              "outline": "#0c5e25",
+              "outlineWidth": 1.2
+            },
+            "order": 1,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "name",
+                "label": "Airport"
+              },
+              {
+                "field": "type",
+                "label": "Type"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "usage",
+                "label": "Usage"
+              }
+            ],
+            "attribution": "Queensland topographic data (airports), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)"
+          }
+        },
+        {
+          "id": "qld-landing-grounds",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/airports-qld-2026-12-03/173-landing-grounds.gpkg",
+            "layer": "landing_grounds"
+          },
+          "sql": "SELECT name, feature_type AS type, operational_status AS status, surface, usage, geom FROM {table}",
+          "minzoom": 6,
+          "maxzoom": 14,
+          "catalog": {
+            "name": "Landing grounds (airstrips)",
+            "group": "constraints-airports",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.5,
+            "style": {
+              "color": "#a3e635",
+              "outline": "#3f6212",
+              "outlineWidth": 1.2
+            },
+            "order": 2,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "name",
+                "label": "Landing ground"
+              },
+              {
+                "field": "type",
+                "label": "Type"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "surface",
+                "label": "Surface"
+              },
+              {
+                "field": "usage",
+                "label": "Usage"
+              }
+            ],
+            "attribution": "Queensland topographic data (landing grounds), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+            "notes": "Includes private and station airstrips."
+          }
+        },
+        {
+          "id": "qld-runways",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/airports-qld-2026-12-03/174-airport-runway-and-taxiways.gpkg",
+            "layer": "airport_runway_and_taxiways"
+          },
+          "sql": "SELECT name, feature_type AS type, operational_status AS status, surface, geom FROM {table}",
+          "minzoom": 8,
+          "maxzoom": 14,
+          "catalog": {
+            "name": "Airport runways and taxiways",
+            "group": "constraints-airports",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.8,
+            "style": {
+              "color": "#111827",
+              "outline": "#111827",
+              "outlineWidth": 1.2
+            },
+            "order": 3,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "name",
+                "label": "Airport"
+              },
+              {
+                "field": "type",
+                "label": "Type"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "surface",
+                "label": "Surface"
+              }
+            ],
+            "attribution": "Queensland topographic data (runways and taxiways), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)"
+          }
+        },
+        {
+          "id": "qld-helipads",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/airports-qld-2026-12-03/172-helipads.gpkg",
+            "layer": "helipads"
+          },
+          "sql": "SELECT name, feature_type AS type, operational_status AS status, usage, geom FROM {table}",
+          "geometry_type": "POINT",
+          "minzoom": 7,
+          "maxzoom": 14,
+          "catalog": {
+            "name": "Helipads",
+            "group": "constraints-airports",
+            "kind": "circle",
+            "defaultVisible": false,
+            "defaultOpacity": 1.0,
+            "style": {
+              "color": "#f472b6",
+              "outline": "#831843",
+              "outlineWidth": 1,
+              "radius": 5
+            },
+            "identify": [
+              {
+                "field": "name",
+                "label": "Helipad"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "usage",
+                "label": "Usage"
+              }
+            ],
+            "attribution": "Queensland topographic data (helipads), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+            "order": 4,
+            "colorSource": "new"
+          }
+        },
+        {
+          "id": "qld-weather-radars",
+          "source": {
+            "root": "qld_downloads",
+            "path": "national/bom-weather-radar-sites-2026-12-03/IDR00007.zip",
+            "layer": "IDR00007"
+          },
+          "sql": "SELECT Full_Name AS name, Radar_id AS radar_id, Type AS type, Status AS status, State AS state, GEOMETRY FROM {table}",
+          "geometry_type": "POINT",
+          "minzoom": 4,
+          "maxzoom": 14,
+          "catalog": {
+            "name": "Weather radar sites (Bureau of Meteorology)",
+            "group": "constraints-telecommunications",
+            "kind": "circle",
+            "defaultVisible": false,
+            "defaultOpacity": 1.0,
+            "style": {
+              "color": "#0ea5e9",
+              "outline": "#0c4a6e",
+              "outlineWidth": 1.5,
+              "radius": 7
+            },
+            "identify": [
+              {
+                "field": "name",
+                "label": "Radar"
+              },
+              {
+                "field": "radar_id",
+                "label": "Radar no."
+              },
+              {
+                "field": "type",
+                "label": "Type"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              }
+            ],
+            "attribution": "© Commonwealth of Australia, Bureau of Meteorology (reuse with attribution)",
+            "notes": "BoM radar site points (IDR00007). Wind farms near weather radars need the Bureau's advice.",
+            "order": 1,
+            "colorSource": "new"
+          }
+        },
+        {
+          "id": "qld-heritage-register",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/heritage-register-2026-12-03/78-queensland-heritage-register-boundary.gpkg",
+            "layer": "queensland_heritage_register_boundary"
+          },
+          "sql": "SELECT placename AS place, place_id, entrydate AS entered, status, geom FROM {table}",
+          "minzoom": 7,
+          "maxzoom": 14,
+          "catalog": {
+            "name": "Queensland Heritage Register places",
+            "group": "constraints-cultural-heritage",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.7,
+            "style": {
+              "color": "#729b6f",
+              "outline": "#232323",
+              "outlineWidth": 1.2
+            },
+            "order": 1,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "place",
+                "label": "Place"
+              },
+              {
+                "field": "place_id",
+                "label": "Place ID"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "entered",
+                "label": "Entered"
+              }
+            ],
+            "attribution": "Queensland Heritage Register boundaries, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)"
+          }
+        },
+        {
+          "id": "qld-cultural-heritage-parties",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/cultural-heritage-bodies-2026-12-03/1-cultural-heritage-party-boundary.gpkg",
+            "layer": "cultural_heritage_party_boundary"
+          },
+          "sql": "SELECT name, status, qc_ref_num_or_tribunal_id AS reference, geom FROM {table}",
+          "minzoom": 4,
+          "maxzoom": 12,
+          "catalog": {
+            "name": "Aboriginal cultural heritage parties",
+            "group": "constraints-cultural-heritage",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.05,
+            "style": {
+              "color": "#a16207",
+              "outline": "#713f12",
+              "outlineWidth": 1.2
+            },
+            "order": 2,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "name",
+                "label": "Party"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "reference",
+                "label": "Reference"
+              }
+            ],
+            "attribution": "Aboriginal Cultural Heritage Act 2003 party boundaries, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+            "notes": "Parties for the area under the Aboriginal Cultural Heritage Act 2003 (like Victoria's RAPs). Contact fields removed at download."
+          }
+        },
+        {
+          "id": "qld-cultural-heritage-bodies",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/cultural-heritage-bodies-2026-12-03/5-cultural-heritage-body-boundary.gpkg",
+            "layer": "cultural_heritage_body_boundary"
+          },
+          "sql": "SELECT name, chb_number AS number, approved_date AS approved, geom FROM {table}",
+          "minzoom": 4,
+          "maxzoom": 12,
+          "catalog": {
+            "name": "Aboriginal cultural heritage bodies",
+            "group": "constraints-cultural-heritage",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.05,
+            "style": {
+              "color": "#b45309",
+              "outline": "#78350f",
+              "outlineWidth": 1.2
+            },
+            "order": 3,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "name",
+                "label": "Body"
+              },
+              {
+                "field": "number",
+                "label": "Number"
+              },
+              {
+                "field": "approved",
+                "label": "Approved"
+              }
+            ],
+            "attribution": "Aboriginal Cultural Heritage Act 2003 body boundaries, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)"
+          }
+        },
+        {
+          "id": "qld-native-title-determinations",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/native-title-nntt-2026-12-03/6-native-title-determinations.gpkg",
+            "layer": "native_title_determinations"
+          },
+          "sql": "SELECT Tribunal_ID AS tribunal_id, FC_No AS fc_no, Determination_Date AS determined, Determination_Type AS type, Determined_Outcome AS outcome, RNTBC_Name AS rntbc, geom FROM {table}",
+          "minzoom": 4,
+          "maxzoom": 12,
+          "catalog": {
+            "name": "Native title determinations",
+            "group": "constraints-cultural-heritage",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.12,
+            "style": {
+              "color": "#7c3aed",
+              "outline": "#4c1d95",
+              "outlineWidth": 1.2,
+              "categories": {
+                "field": "outcome",
+                "values": [
+                  {
+                    "value": "Native title exists in the entire determination area",
+                    "label": "Exists (entire area)",
+                    "color": "#7c3aed"
+                  },
+                  {
+                    "value": "Native title exists in parts of the determination area",
+                    "label": "Exists (parts)",
+                    "color": "#a78bfa"
+                  },
+                  {
+                    "value": "Native title does not exist",
+                    "label": "Does not exist",
+                    "color": "#d1d5db"
+                  }
+                ],
+                "other": {
+                  "label": "Other outcome",
+                  "color": "#c4b5fd"
+                }
+              }
+            },
+            "order": 4,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "tribunal_id",
+                "label": "Tribunal no."
+              },
+              {
+                "field": "fc_no",
+                "label": "Federal Court no."
+              },
+              {
+                "field": "determined",
+                "label": "Determined"
+              },
+              {
+                "field": "type",
+                "label": "Type"
+              },
+              {
+                "field": "outcome",
+                "label": "Outcome"
+              },
+              {
+                "field": "rntbc",
+                "label": "Prescribed body corporate"
+              }
+            ],
+            "attribution": "National Native Title Tribunal, CC BY 4.0 (acknowledge the NNTT as the data source)",
+            "notes": "National Native Title Tribunal, features touching Queensland. Names of claims and applicants (which can include people's names) are left out; look the Tribunal number up on the NNTT register."
+          }
+        },
+        {
+          "id": "qld-native-title-claims",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/native-title-nntt-2026-12-03/7-register-of-native-title-claims.gpkg",
+            "layer": "register_of_native_title_claims"
+          },
+          "sql": "SELECT Tribunal_ID AS tribunal_id, FC_No AS fc_no, Date_Lodged AS lodged, Status AS status, RT_Status AS registration, Appl_Type AS type, geom FROM {table}",
+          "minzoom": 4,
+          "maxzoom": 12,
+          "catalog": {
+            "name": "Registered native title claims",
+            "group": "constraints-cultural-heritage",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.12,
+            "style": {
+              "color": "#db2777",
+              "outline": "#831843",
+              "outlineWidth": 1.2
+            },
+            "order": 5,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "tribunal_id",
+                "label": "Tribunal no."
+              },
+              {
+                "field": "fc_no",
+                "label": "Federal Court no."
+              },
+              {
+                "field": "lodged",
+                "label": "Lodged"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "registration",
+                "label": "Registration test"
+              },
+              {
+                "field": "type",
+                "label": "Type"
+              }
+            ],
+            "attribution": "National Native Title Tribunal, CC BY 4.0 (acknowledge the NNTT as the data source)",
+            "notes": "National Native Title Tribunal, features touching Queensland. Names of claims and applicants (which can include people's names) are left out; look the Tribunal number up on the NNTT register."
+          }
+        },
+        {
+          "id": "qld-ilua",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/native-title-nntt-2026-12-03/4-indigenous-land-use-agreements.gpkg",
+            "layer": "indigenous_land_use_agreements"
+          },
+          "sql": "SELECT Tribunal_ID AS tribunal_id, Agreement_Type AS type, Agreement_Status AS status, Date_Registered AS registered, geom FROM {table}",
+          "minzoom": 4,
+          "maxzoom": 12,
+          "catalog": {
+            "name": "Indigenous land use agreements (ILUAs)",
+            "group": "constraints-cultural-heritage",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.08,
+            "style": {
+              "color": "#0d9488",
+              "outline": "#134e4a",
+              "outlineWidth": 1.2
+            },
+            "order": 6,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "tribunal_id",
+                "label": "Tribunal no."
+              },
+              {
+                "field": "type",
+                "label": "Type"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "registered",
+                "label": "Registered"
+              }
+            ],
+            "attribution": "National Native Title Tribunal, CC BY 4.0 (acknowledge the NNTT as the data source)",
+            "notes": "National Native Title Tribunal, features touching Queensland. Names of claims and applicants (which can include people's names) are left out; look the Tribunal number up on the NNTT register."
+          }
+        },
+        {
+          "id": "qld-protected-areas",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/protected-areas-2026-12-03/10-protected-areas-and-forests-of-queensland.gpkg",
+            "layer": "protected_areas_and_forests_of_queensland"
+          },
+          "sql": "SELECT estatename AS name, esttype AS type_code, CASE esttype WHEN 'NP' THEN 'National park' WHEN 'NS' THEN 'National park (scientific)' WHEN 'NY' THEN 'National park (Cape York Aboriginal land)' WHEN 'CP' THEN 'Conservation park' WHEN 'RR' THEN 'Resources reserve' WHEN 'SF' THEN 'State forest' WHEN 'TR' THEN 'Timber reserve' ELSE esttype END AS type, iucncode AS iucn, gazareaha AS area_ha, geom FROM {table}",
+          "minzoom": 4,
+          "maxzoom": 13,
+          "catalog": {
+            "name": "Protected areas and state forests",
+            "group": "constraints-environmental",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.45,
+            "style": {
+              "color": "#15803d",
+              "outline": "#14532d",
+              "outlineWidth": 1.2,
+              "categories": {
+                "field": "type",
+                "values": [
+                  {
+                    "value": "National park",
+                    "label": "National park",
+                    "color": "#15803d"
+                  },
+                  {
+                    "value": "National park (scientific)",
+                    "label": "National park (scientific)",
+                    "color": "#166534"
+                  },
+                  {
+                    "value": "National park (Cape York Aboriginal land)",
+                    "label": "National park (Cape York Aboriginal land)",
+                    "color": "#4d7c0f"
+                  },
+                  {
+                    "value": "Conservation park",
+                    "label": "Conservation park",
+                    "color": "#22c55e"
+                  },
+                  {
+                    "value": "Resources reserve",
+                    "label": "Resources reserve",
+                    "color": "#65a30d"
+                  },
+                  {
+                    "value": "State forest",
+                    "label": "State forest",
+                    "color": "#a16207"
+                  },
+                  {
+                    "value": "Timber reserve",
+                    "label": "Timber reserve",
+                    "color": "#d97706"
+                  }
+                ],
+                "other": {
+                  "label": "Other protected area",
+                  "color": "#4ade80"
+                }
+              }
+            },
+            "order": 1,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "name",
+                "label": "Name"
+              },
+              {
+                "field": "type",
+                "label": "Type"
+              },
+              {
+                "field": "iucn",
+                "label": "IUCN"
+              },
+              {
+                "field": "area_ha",
+                "label": "Gazetted area (ha)"
+              }
+            ],
+            "attribution": "Protected areas and forests of Queensland, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)"
+          }
+        },
+        {
+          "id": "qld-nature-refuges",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/nature-refuges-2026-12-03/69-nature-refuge.gpkg",
+            "layer": "nature_refuge"
+          },
+          "sql": "SELECT name, esttype AS type, gazareaha AS area_ha, curgazdate AS gazetted, geom FROM {table}",
+          "minzoom": 5,
+          "maxzoom": 13,
+          "catalog": {
+            "name": "Nature refuges",
+            "group": "constraints-environmental",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.45,
+            "style": {
+              "color": "#4d7c0f",
+              "outline": "#365314",
+              "outlineWidth": 1.2
+            },
+            "order": 2,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "name",
+                "label": "Nature refuge"
+              },
+              {
+                "field": "type",
+                "label": "Type"
+              },
+              {
+                "field": "area_ha",
+                "label": "Area (ha)"
+              },
+              {
+                "field": "gazetted",
+                "label": "Gazetted"
+              }
+            ],
+            "attribution": "Nature refuges, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+            "notes": "Conservation agreements on private land (Nature Conservation Act 1992)."
+          }
+        },
+        {
+          "id": "qld-world-heritage",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/protected-areas-2026-12-03/25-world-heritage-areas-of-queensland.gpkg",
+            "layer": "world_heritage_areas_of_queensland"
+          },
+          "sql": "SELECT name, section, geom FROM {table}",
+          "minzoom": 4,
+          "maxzoom": 12,
+          "catalog": {
+            "name": "World heritage areas",
+            "group": "constraints-environmental",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.15,
+            "style": {
+              "color": "#0369a1",
+              "outline": "#0c4a6e",
+              "outlineWidth": 1.2
+            },
+            "order": 3,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "name",
+                "label": "World heritage area"
+              },
+              {
+                "field": "section",
+                "label": "Section"
+              }
+            ],
+            "attribution": "World heritage areas of Queensland, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)"
+          }
+        },
+        {
+          "id": "qld-essential-habitat",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/essential-habitat-2026-12-03/5-essential-habitat-map.gpkg",
+            "layer": "essential_habitat_map"
+          },
+          "sql": "SELECT ehab AS habitat, rvm_cat, version, geom FROM {table}",
+          "minzoom": 8,
+          "maxzoom": 13,
+          "catalog": {
+            "name": "Essential habitat (Vegetation Management Act)",
+            "group": "constraints-environmental",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.4,
+            "style": {
+              "color": "#be123c",
+              "outline": "#881337",
+              "outlineWidth": 1.2
+            },
+            "order": 4,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "habitat",
+                "label": "Essential habitat"
+              },
+              {
+                "field": "rvm_cat",
+                "label": "RVM category"
+              },
+              {
+                "field": "version",
+                "label": "Version"
+              }
+            ],
+            "attribution": "Essential habitat map, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)"
+          }
+        },
+        {
+          "id": "qld-regional-ecosystems",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/regional-ecosystems-remnant-2026-12-03/2-biodiversity-status-remnant.gpkg",
+            "layer": "biodiversity_status_remnant"
+          },
+          "sql": "SELECT re_label AS re, CASE WHEN bd_status LIKE '%E%' THEN 'Endangered' WHEN bd_status LIKE '%OC%' THEN 'Of concern' WHEN bd_status LIKE '%NC%' THEN 'No concern at present' ELSE 'Not stated' END AS status, bd_status AS status_code, vm_class AS vm_class, landzone, version, geom FROM {table}",
+          "minzoom": 9,
+          "maxzoom": 13,
+          "catalog": {
+            "name": "Remnant regional ecosystems (biodiversity status)",
+            "group": "constraints-environmental",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.45,
+            "style": {
+              "color": "#65a30d",
+              "outline": "#3f6212",
+              "outlineWidth": 0.8,
+              "categories": {
+                "field": "status",
+                "values": [
+                  {
+                    "value": "Endangered",
+                    "label": "Endangered",
+                    "color": "#dc2626"
+                  },
+                  {
+                    "value": "Of concern",
+                    "label": "Of concern",
+                    "color": "#f59e0b"
+                  },
+                  {
+                    "value": "No concern at present",
+                    "label": "No concern at present",
+                    "color": "#65a30d"
+                  }
+                ],
+                "other": {
+                  "label": "Not stated",
+                  "color": "#d9f99d"
+                }
+              }
+            },
+            "order": 5,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "re",
+                "label": "Regional ecosystem"
+              },
+              {
+                "field": "status",
+                "label": "Biodiversity status"
+              },
+              {
+                "field": "status_code",
+                "label": "Status of each RE"
+              },
+              {
+                "field": "vm_class",
+                "label": "VM Act class"
+              },
+              {
+                "field": "landzone",
+                "label": "Land zone"
+              },
+              {
+                "field": "version",
+                "label": "Version"
+              }
+            ],
+            "attribution": "Biodiversity status of pre-clearing and remnant regional ecosystems, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+            "notes": "Queensland's counterpart of Victoria's native vegetation layer. Colour = the highest biodiversity status of any regional ecosystem in the polygon. Shown from zoom 9."
+          }
+        },
+        {
+          "id": "qld-regulated-vegetation",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/regulated-vegetation-rvm-2026-12-03/109-rvm-all.gpkg",
+            "layer": "rvm_all"
+          },
+          "sql": "SELECT rvm_cat, version, geom FROM {table} WHERE rvm_cat IN ('A', 'B', 'C', 'R')",
+          "minzoom": 9,
+          "maxzoom": 13,
+          "catalog": {
+            "name": "Regulated vegetation management map (categories A, B, C, R)",
+            "group": "constraints-environmental",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.4,
+            "style": {
+              "color": "#16a34a",
+              "outline": "#14532d",
+              "outlineWidth": 0.8,
+              "categories": {
+                "field": "rvm_cat",
+                "values": [
+                  {
+                    "value": "A",
+                    "label": "A (offsets, compliance, voluntary)",
+                    "color": "#7c3aed"
+                  },
+                  {
+                    "value": "B",
+                    "label": "B (remnant vegetation)",
+                    "color": "#16a34a"
+                  },
+                  {
+                    "value": "C",
+                    "label": "C (high-value regrowth)",
+                    "color": "#eab308"
+                  },
+                  {
+                    "value": "R",
+                    "label": "R (regrowth near watercourses)",
+                    "color": "#0ea5e9"
+                  }
+                ],
+                "other": {
+                  "label": "Other category",
+                  "color": "#86efac"
+                }
+              }
+            },
+            "order": 6,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "rvm_cat",
+                "label": "Category"
+              },
+              {
+                "field": "version",
+                "label": "Version"
+              }
+            ],
+            "attribution": "Regulated vegetation management map, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+            "notes": "Category X (not regulated) and water are left out. Shown from zoom 9."
+          }
+        },
+        {
+          "id": "qld-koala-habitat",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/koala-plan-2026-12-03/3-core-koala-habitat-area.gpkg",
+            "layer": "core_koala_habitat_area"
+          },
+          "sql": "SELECT hsm_core AS habitat, geom FROM {table}",
+          "minzoom": 8,
+          "maxzoom": 14,
+          "catalog": {
+            "name": "Core koala habitat areas (South East Queensland)",
+            "group": "constraints-environmental",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.4,
+            "style": {
+              "color": "#9333ea",
+              "outline": "#581c87",
+              "outlineWidth": 1.2
+            },
+            "order": 7,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "habitat",
+                "label": "Core koala habitat"
+              }
+            ],
+            "attribution": "SEQ koala conservation strategy mapping, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)"
+          }
+        },
+        {
+          "id": "qld-koala-priority-areas",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/koala-plan-2026-12-03/1-koala-priority-area.gpkg",
+            "layer": "koala_priority_area"
+          },
+          "sql": "SELECT kpa AS name, geom FROM {table}",
+          "minzoom": 6,
+          "maxzoom": 13,
+          "catalog": {
+            "name": "Koala priority areas (South East Queensland)",
+            "group": "constraints-environmental",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.15,
+            "style": {
+              "color": "#c084fc",
+              "outline": "#6b21a8",
+              "outlineWidth": 1.2
+            },
+            "order": 8,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "name",
+                "label": "Koala priority area"
+              }
+            ],
+            "attribution": "SEQ koala conservation strategy mapping, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)"
+          }
+        },
+        {
+          "id": "qld-biodiversity-corridors",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/biodiversity-corridors-2026-12-03/3-corridor-buffers.gpkg",
+            "layer": "corridor_buffers"
+          },
+          "sql": "SELECT signif AS significance, cor_type AS type, geom FROM {table}",
+          "minzoom": 6,
+          "maxzoom": 13,
+          "catalog": {
+            "name": "Biodiversity corridors",
+            "group": "constraints-environmental",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.25,
+            "style": {
+              "color": "#0f766e",
+              "outline": "#134e4a",
+              "outlineWidth": 1.2
+            },
+            "order": 9,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "significance",
+                "label": "Significance"
+              },
+              {
+                "field": "type",
+                "label": "Corridor type"
+              }
+            ],
+            "attribution": "Biodiversity planning assessment corridors, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)"
+          }
+        },
+        {
+          "id": "qld-protected-plants-trigger",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/protected-plants-trigger-2026-12-03/201-protected-plants-trigger-map.gpkg",
+            "layer": "protected_plants_trigger_map"
+          },
+          "sql": "SELECT high_risk, geom FROM {table}",
+          "minzoom": 8,
+          "maxzoom": 14,
+          "catalog": {
+            "name": "Protected plants flora survey trigger map",
+            "group": "constraints-environmental",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.35,
+            "style": {
+              "color": "#e11d48",
+              "outline": "#9f1239",
+              "outlineWidth": 1.2
+            },
+            "order": 10,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "high_risk",
+                "label": "High risk area"
+              }
+            ],
+            "attribution": "Protected plants flora survey trigger map, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+            "notes": "Clearing in these areas needs a flora survey (Nature Conservation Act 1992)."
+          }
+        },
+        {
+          "id": "qld-environmental-offsets",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/environmental-offsets-register-2026-12-03/5-mses-legally-secured-offset-area-offset-register.gpkg",
+            "layer": "mses_legally_secured_offset_area_offset_register",
+            "sql": "SELECT 'Offset register' AS register, offset_class AS class, legal_sec_mech AS mechanism, date_agree AS agreed, geom FROM {table}"
+          },
+          "extra_sources": [
+            {
+              "root": "qld_downloads",
+              "path": "qld/environmental-offsets-register-2026-12-03/6-mses-legally-secured-offset-area-vegetation-offsets.gpkg",
+              "layer": "mses_legally_secured_offset_area_vegetation_offsets",
+              "sql": "SELECT 'Vegetation offsets' AS register, pmav_cat AS class, pmav_type AS mechanism, agree_date AS agreed, geom FROM {table}"
+            }
+          ],
+          "minzoom": 6,
+          "maxzoom": 14,
+          "catalog": {
+            "name": "Legally secured environmental offset areas",
+            "group": "constraints-environmental",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.45,
+            "style": {
+              "color": "#f97316",
+              "outline": "#9a3412",
+              "outlineWidth": 1.2
+            },
+            "order": 11,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "register",
+                "label": "Register"
+              },
+              {
+                "field": "class",
+                "label": "Class"
+              },
+              {
+                "field": "mechanism",
+                "label": "Mechanism"
+              },
+              {
+                "field": "agreed",
+                "label": "Agreed"
+              }
+            ],
+            "attribution": "MSES legally secured offset areas, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+            "notes": "Legally secured offset areas from the Queensland offset register and vegetation offsets."
+          }
+        },
+        {
+          "id": "qld-ramsar-wetlands",
+          "source": {
+            "root": "qld_downloads",
+            "path": "national/ramsar-wetlands-2026-12-03/0-ramsar-wetlands.gpkg",
+            "layer": "ramsar_wetlands"
+          },
+          "sql": "SELECT RAMSAR_NAME AS name, WETLAND_NAME AS wetland, REFCODE AS refcode, DESIGNATION_DATE AS designated, geom FROM {table}",
+          "minzoom": 4,
+          "maxzoom": 13,
+          "catalog": {
+            "name": "Wetlands - international significance (Ramsar)",
+            "group": "constraints-environmental-wetlands",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.45,
+            "style": {
+              "color": "#1d4ed8",
+              "outline": "#1e3a8a",
+              "outlineWidth": 1.2
+            },
+            "order": 1,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "name",
+                "label": "Ramsar site"
+              },
+              {
+                "field": "wetland",
+                "label": "Wetland"
+              },
+              {
+                "field": "refcode",
+                "label": "Ramsar no."
+              },
+              {
+                "field": "designated",
+                "label": "Designated"
+              }
+            ],
+            "attribution": "Australia's Ramsar wetlands, © Commonwealth of Australia (DCCEEW), CC BY 3.0 AU",
+            "notes": "National file, clipped to Queensland plus border regions."
+          }
+        },
+        {
+          "id": "qld-diwa",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/diwa-qld-2026-12-03/44-directory-of-important-wetlands.gpkg",
+            "layer": "directory_of_important_wetlands"
+          },
+          "sql": "SELECT wname AS name, refcode, area_ha, geom FROM {table}",
+          "minzoom": 4,
+          "maxzoom": 13,
+          "catalog": {
+            "name": "Wetlands - national significance (DIWA)",
+            "group": "constraints-environmental-wetlands",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.4,
+            "style": {
+              "color": "#2563eb",
+              "outline": "#1e40af",
+              "outlineWidth": 1.2
+            },
+            "order": 2,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "name",
+                "label": "Wetland"
+              },
+              {
+                "field": "refcode",
+                "label": "DIWA ref."
+              },
+              {
+                "field": "area_ha",
+                "label": "Area (ha)"
+              }
+            ],
+            "attribution": "Directory of Important Wetlands in Australia (Queensland), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)"
+          }
+        },
+        {
+          "id": "qld-wetlands-hes",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/wetland-protection-areas-2026-12-03/1-wetlands-of-high-ecological-significance.gpkg",
+            "layer": "wetlands_of_high_ecological_significance"
+          },
+          "sql": "SELECT a_name AS name, strat AS category, su_area_ha AS area_ha, geom FROM {table}",
+          "minzoom": 6,
+          "maxzoom": 14,
+          "catalog": {
+            "name": "Wetlands of high ecological significance (wetland protection areas)",
+            "group": "constraints-environmental-wetlands",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.4,
+            "style": {
+              "color": "#0891b2",
+              "outline": "#164e63",
+              "outlineWidth": 1.2
+            },
+            "order": 3,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "name",
+                "label": "Name"
+              },
+              {
+                "field": "category",
+                "label": "Category"
+              },
+              {
+                "field": "area_ha",
+                "label": "Area (ha)"
+              }
+            ],
+            "attribution": "Wetland protection areas (HES wetlands), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+            "notes": "Great Barrier Reef catchment wetland protection areas (Environmental Protection Regulation)."
+          }
+        },
+        {
+          "id": "qld-wetland-trigger-areas",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/wetland-protection-areas-2026-12-03/2-trigger-area.gpkg",
+            "layer": "trigger_area"
+          },
+          "sql": "SELECT ruleid, geom FROM {table}",
+          "minzoom": 6,
+          "maxzoom": 14,
+          "catalog": {
+            "name": "Wetland protection area trigger areas",
+            "group": "constraints-environmental-wetlands",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.25,
+            "style": {
+              "color": "#67e8f9",
+              "outline": "#0e7490",
+              "outlineWidth": 1.2
+            },
+            "order": 4,
+            "colorSource": "new",
+            "attribution": "Wetland protection areas (trigger areas), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+            "notes": "The buffer around HES wetlands in which development triggers assessment."
+          }
+        },
+        {
+          "id": "qld-fish-habitat-areas",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/fish-habitat-areas-2026-12-03/91-fish-habitat-area.gpkg",
+            "layer": "fish_habitat_area"
+          },
+          "sql": "SELECT res_name AS name, type, gaz_date AS gazetted, geom FROM {table}",
+          "minzoom": 5,
+          "maxzoom": 13,
+          "catalog": {
+            "name": "Declared fish habitat areas",
+            "group": "constraints-environmental-wetlands",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.35,
+            "style": {
+              "color": "#06b6d4",
+              "outline": "#155e75",
+              "outlineWidth": 1.2
+            },
+            "order": 5,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "name",
+                "label": "Fish habitat area"
+              },
+              {
+                "field": "type",
+                "label": "Type"
+              },
+              {
+                "field": "gazetted",
+                "label": "Gazetted"
+              }
+            ],
+            "attribution": "Declared fish habitat areas, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)"
+          }
+        },
+        {
+          "id": "qld-watercourses",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/watercourse-identification-map-2026-12-03/300-watercourse-defined-by-water-act-2000.gpkg",
+            "layer": "watercourse_defined_by_water_act_2000"
+          },
+          "sql": "SELECT name, 'Watercourse' AS kind, determined, geom FROM {table}",
+          "extra_sources": [
+            {
+              "root": "qld_downloads",
+              "path": "qld/watercourse-identification-map-2026-12-03/400-drainage-feature-defined-by-water-act-2000.gpkg",
+              "layer": "drainage_feature_defined_by_water_act_2000",
+              "sql": "SELECT name, 'Drainage feature' AS kind, determined, geom FROM {table}"
+            }
+          ],
+          "geometry_type": "MULTILINESTRING",
+          "minzoom": 7,
+          "maxzoom": 14,
+          "catalog": {
+            "name": "Watercourses and drainage features (Water Act 2000)",
+            "group": "constraints-other",
+            "kind": "line",
+            "defaultVisible": false,
+            "defaultOpacity": 1.0,
+            "style": {
+              "color": "#3b82f6",
+              "width": 1.4,
+              "categories": {
+                "field": "kind",
+                "values": [
+                  {
+                    "value": "Watercourse",
+                    "label": "Watercourse",
+                    "color": "#2563eb"
+                  },
+                  {
+                    "value": "Drainage feature",
+                    "label": "Drainage feature",
+                    "color": "#93c5fd"
+                  }
+                ]
+              }
+            },
+            "identify": [
+              {
+                "field": "name",
+                "label": "Name"
+              },
+              {
+                "field": "kind",
+                "label": "Kind"
+              },
+              {
+                "field": "determined",
+                "label": "Determined"
+              }
+            ],
+            "attribution": "Watercourse identification map, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+            "order": 1,
+            "colorSource": "new"
+          }
+        },
+        {
+          "id": "qld-floodplain-assessment",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/floodplain-assessment-overlay-2026-12-03/15-floodplain-assessment-overlay.gpkg",
+            "layer": "floodplain_assessment_overlay"
+          },
+          "sql": "SELECT sub_name AS basin, version, geom FROM {table}",
+          "minzoom": 5,
+          "maxzoom": 13,
+          "catalog": {
+            "name": "Floodplain assessment overlay",
+            "group": "constraints-flooding",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.3,
+            "style": {
+              "color": "#60a5fa",
+              "outline": "#1d4ed8",
+              "outlineWidth": 1.2
+            },
+            "order": 1,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "basin",
+                "label": "Sub-basin"
+              },
+              {
+                "field": "version",
+                "label": "Version"
+              }
+            ],
+            "attribution": "Queensland floodplain assessment overlay (QRA), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+            "notes": "A broad-scale overlay of possible flooding, not a flood study."
+          }
+        },
+        {
+          "id": "qld-dam-flood-extents",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/floodcheck-flood-extents-2026-12-03/52-probable-max-flood-without-a-dam-failure-referable-dam.gpkg",
+            "layer": "probable_max_flood_without_a_dam_failure_referable_dam",
+            "sql": "SELECT dam_name AS dam, '{tag}' AS scenario, last_updated AS updated, geom FROM {table}",
+            "tag": "PMF, no dam failure"
+          },
+          "extra_sources": [
+            {
+              "root": "qld_downloads",
+              "path": "qld/floodcheck-flood-extents-2026-12-03/53-probable-max-flood-with-a-dam-failure-referable-dam.gpkg",
+              "layer": "probable_max_flood_with_a_dam_failure_referable_dam",
+              "sql": "SELECT dam_name AS dam, '{tag}' AS scenario, last_updated AS updated, geom FROM {table}",
+              "tag": "PMF with dam failure"
+            },
+            {
+              "root": "qld_downloads",
+              "path": "qld/floodcheck-flood-extents-2026-12-03/51-sunny-day-failure-referable-dam.gpkg",
+              "layer": "sunny_day_failure_referable_dam",
+              "sql": "SELECT dam_name AS dam, '{tag}' AS scenario, last_updated AS updated, geom FROM {table}",
+              "tag": "Sunny-day dam failure"
+            }
+          ],
+          "minzoom": 6,
+          "maxzoom": 13,
+          "catalog": {
+            "name": "Referable dam flood extents (PMF and dam failure)",
+            "group": "constraints-flooding",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.25,
+            "style": {
+              "color": "#1e40af",
+              "outline": "#1e3a8a",
+              "outlineWidth": 1,
+              "categories": {
+                "field": "scenario",
+                "values": [
+                  {
+                    "value": "PMF, no dam failure",
+                    "label": "Probable maximum flood, no dam failure",
+                    "color": "#3b82f6"
+                  },
+                  {
+                    "value": "PMF with dam failure",
+                    "label": "Probable maximum flood with dam failure",
+                    "color": "#1e3a8a"
+                  },
+                  {
+                    "value": "Sunny-day dam failure",
+                    "label": "Sunny-day dam failure",
+                    "color": "#a855f7"
+                  }
+                ]
+              }
+            },
+            "order": 2,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "dam",
+                "label": "Dam"
+              },
+              {
+                "field": "scenario",
+                "label": "Scenario"
+              },
+              {
+                "field": "updated",
+                "label": "Updated"
+              }
+            ],
+            "attribution": "FloodCheck Queensland (referable dams), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+            "notes": "No public statewide 1% AEP flood extent exists; these are dam-failure and PMF extents only."
+          }
+        },
+        {
+          "id": "qld-stock-routes",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/stock-routes-2026-12-03/10-stock-routes.gpkg",
+            "layer": "stock_routes"
+          },
+          "sql": "SELECT sr_id AS route, clas AS class, type, geom FROM {table}",
+          "minzoom": 6,
+          "maxzoom": 14,
+          "catalog": {
+            "name": "Stock routes",
+            "group": "planning-crown-land",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.35,
+            "style": {
+              "color": "#d97706",
+              "outline": "#92400e",
+              "outlineWidth": 1.2
+            },
+            "order": 2,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "route",
+                "label": "Stock route"
+              },
+              {
+                "field": "class",
+                "label": "Class"
+              },
+              {
+                "field": "type",
+                "label": "Type"
+              }
+            ],
+            "attribution": "Stock route network, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+            "notes": "Owner-type field removed at download."
+          }
+        },
+        {
+          "id": "qld-mining-leases",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/mining-petroleum-tenures-2026-12-03/120-mining-lease.gpkg",
+            "layer": "mining_lease",
+            "sql": "SELECT displayname AS tenure, permittype AS type, permitstatus AS status, permitminerals AS minerals, approvedate AS granted, expirydate AS expires, geom FROM {table}"
+          },
+          "extra_sources": [
+            {
+              "root": "qld_downloads",
+              "path": "qld/mining-petroleum-tenures-2026-12-03/80-mineral-development-licence.gpkg",
+              "layer": "mineral_development_licence",
+              "sql": "SELECT displayname AS tenure, permittype AS type, permitstatus AS status, permitminerals AS minerals, approvedate AS granted, expirydate AS expires, geom FROM {table}"
+            },
+            {
+              "root": "qld_downloads",
+              "path": "qld/mining-petroleum-tenures-2026-12-03/100-mining-claim.gpkg",
+              "layer": "mining_claim",
+              "sql": "SELECT displayname AS tenure, permittype AS type, permitstatus AS status, permitminerals AS minerals, approvedate AS granted, expirydate AS expires, geom FROM {table}"
+            }
+          ],
+          "minzoom": 6,
+          "maxzoom": 14,
+          "catalog": {
+            "name": "Mining leases, claims and mineral development licences",
+            "group": "constraints-other-mining-licences",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.45,
+            "style": {
+              "color": "#7c2d12",
+              "outline": "#431407",
+              "outlineWidth": 1.2
+            },
+            "order": 1,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "tenure",
+                "label": "Tenure"
+              },
+              {
+                "field": "type",
+                "label": "Type"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "minerals",
+                "label": "Minerals"
+              },
+              {
+                "field": "granted",
+                "label": "Granted"
+              },
+              {
+                "field": "expires",
+                "label": "Expires"
+              }
+            ],
+            "attribution": "Queensland mining and petroleum tenure, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+            "notes": "Holder names removed at download."
+          }
+        },
+        {
+          "id": "qld-exploration-permits",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/mining-petroleum-tenures-2026-12-03/40-exploration-permit-for-mineral.gpkg",
+            "layer": "exploration_permit_for_mineral",
+            "sql": "SELECT displayname AS tenure, permittype AS type, permitstatus AS status, permitminerals AS minerals, approvedate AS granted, expirydate AS expires, geom FROM {table}"
+          },
+          "extra_sources": [
+            {
+              "root": "qld_downloads",
+              "path": "qld/mining-petroleum-tenures-2026-12-03/10-exploration-permit-for-coal.gpkg",
+              "layer": "exploration_permit_for_coal",
+              "sql": "SELECT displayname AS tenure, permittype AS type, permitstatus AS status, permitminerals AS minerals, approvedate AS granted, expirydate AS expires, geom FROM {table}"
+            }
+          ],
+          "minzoom": 5,
+          "maxzoom": 13,
+          "catalog": {
+            "name": "Exploration permits (minerals and coal)",
+            "group": "constraints-other-mining-licences",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.15,
+            "style": {
+              "color": "#a8a29e",
+              "outline": "#57534e",
+              "outlineWidth": 1,
+              "categories": {
+                "field": "type",
+                "values": [
+                  {
+                    "value": "Exploration Permit Minerals other than Coal",
+                    "label": "Exploration permit - minerals",
+                    "color": "#a8a29e"
+                  },
+                  {
+                    "value": "Exploration Permit Coal",
+                    "label": "Exploration permit - coal",
+                    "color": "#44403c"
+                  }
+                ],
+                "other": {
+                  "label": "Other permit",
+                  "color": "#d6d3d1"
+                }
+              }
+            },
+            "order": 2,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "tenure",
+                "label": "Tenure"
+              },
+              {
+                "field": "type",
+                "label": "Type"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "minerals",
+                "label": "Minerals"
+              },
+              {
+                "field": "granted",
+                "label": "Granted"
+              },
+              {
+                "field": "expires",
+                "label": "Expires"
+              }
+            ],
+            "attribution": "Queensland mining and petroleum tenure, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+            "notes": "Holder names removed at download."
+          }
+        },
+        {
+          "id": "qld-petroleum-tenures",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/mining-petroleum-tenures-2026-12-03/170-petroleum-lease.gpkg",
+            "layer": "petroleum_lease",
+            "sql": "SELECT displayname AS tenure, permittype AS type, permitstatus AS status, permitminerals AS minerals, approvedate AS granted, expirydate AS expires, geom FROM {table}"
+          },
+          "extra_sources": [
+            {
+              "root": "qld_downloads",
+              "path": "qld/mining-petroleum-tenures-2026-12-03/50-exploration-permit-for-petroleum.gpkg",
+              "layer": "exploration_permit_for_petroleum",
+              "sql": "SELECT displayname AS tenure, permittype AS type, permitstatus AS status, permitminerals AS minerals, approvedate AS granted, expirydate AS expires, geom FROM {table}"
+            },
+            {
+              "root": "qld_downloads",
+              "path": "qld/mining-petroleum-tenures-2026-12-03/230-potential-commercial-area-petroleum.gpkg",
+              "layer": "potential_commercial_area_petroleum",
+              "sql": "SELECT displayname AS tenure, permittype AS type, permitstatus AS status, permitminerals AS minerals, approvedate AS granted, expirydate AS expires, geom FROM {table}"
+            },
+            {
+              "root": "qld_downloads",
+              "path": "qld/mining-petroleum-tenures-2026-12-03/160-petroleum-facility-licence.gpkg",
+              "layer": "petroleum_facility_licence",
+              "sql": "SELECT displayname AS tenure, permittype AS type, permitstatus AS status, permitminerals AS minerals, approvedate AS granted, expirydate AS expires, geom FROM {table}"
+            }
+          ],
+          "minzoom": 5,
+          "maxzoom": 13,
+          "catalog": {
+            "name": "Petroleum and gas tenures (leases, ATPs)",
+            "group": "constraints-other-mining-licences",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.15,
+            "style": {
+              "color": "#ea580c",
+              "outline": "#9a3412",
+              "outlineWidth": 1.2
+            },
+            "order": 3,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "tenure",
+                "label": "Tenure"
+              },
+              {
+                "field": "type",
+                "label": "Type"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "granted",
+                "label": "Granted"
+              },
+              {
+                "field": "expires",
+                "label": "Expires"
+              }
+            ],
+            "attribution": "Queensland mining and petroleum tenure, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+            "notes": "Petroleum leases, authorities to prospect, potential commercial areas and facility licences. Holder names removed at download."
+          }
+        },
+        {
+          "id": "qld-cadastre",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/dcdb-cadastre-2026-12-03/4-cadastral-parcels.gpkg",
+            "layer": "cadastral_parcels"
+          },
+          "sql": "SELECT lotplan, lot, plan, tenure, parcel_typ AS parcel_type, ROUND(lot_area / 10000.0, 3) AS area_ha, locality, shire_name AS lga, geom FROM {table}",
+          "minzoom": 13,
+          "maxzoom": 14,
+          "max_tile_features": 400000,
+          "catalog": {
+            "name": "Property boundaries (cadastral parcels)",
+            "group": null,
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.1,
+            "style": {
+              "color": "#e15989",
+              "outline": "#7c314b",
+              "outlineWidth": 1.2
+            },
+            "order": 9,
+            "colorSource": "new",
+            "displayMinzoom": 13,
+            "identify": [
+              {
+                "field": "lotplan",
+                "label": "Lot on plan"
+              },
+              {
+                "field": "tenure",
+                "label": "Tenure"
+              },
+              {
+                "field": "parcel_type",
+                "label": "Parcel type"
+              },
+              {
+                "field": "area_ha",
+                "label": "Area (ha)"
+              },
+              {
+                "field": "locality",
+                "label": "Locality"
+              },
+              {
+                "field": "lga",
+                "label": "Local government"
+              }
+            ],
+            "attribution": "Queensland Digital Cadastral Database (DCDB), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+            "notes": "Lot on plan, tenure and area only (no owners). Shown from zoom 13."
+          }
+        },
+        {
+          "id": "qld-state-land",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/dcdb-cadastre-2026-12-03/4-cadastral-parcels.gpkg",
+            "layer": "cadastral_parcels"
+          },
+          "sql": "SELECT lotplan, tenure, ROUND(lot_area / 10000.0, 1) AS area_ha, geom FROM {table} WHERE tenure IS NOT NULL AND tenure NOT IN ('Freehold', 'Easement', 'Covenant', 'Below the Depth Plans') AND tenure NOT LIKE 'Profit%'",
+          "minzoom": 8,
+          "maxzoom": 13,
+          "catalog": {
+            "name": "State land, leases and reserves (non-freehold tenure)",
+            "group": "planning-crown-land",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.35,
+            "style": {
+              "color": "#d4a373",
+              "outline": "#7f5539",
+              "outlineWidth": 1.2
+            },
+            "order": 1,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "lotplan",
+                "label": "Lot on plan"
+              },
+              {
+                "field": "tenure",
+                "label": "Tenure"
+              },
+              {
+                "field": "area_ha",
+                "label": "Area (ha)"
+              }
+            ],
+            "attribution": "Queensland Digital Cadastral Database (DCDB), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+            "notes": "Cadastral parcels whose tenure is not freehold (lands leases, reserves, state land, national parks, state forests and so on). Like Victoria's Crown land layer."
+          }
+        },
+        {
+          "id": "qld-land-use",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/land-use-qlump-2026-12-03/0-queensland-land-use-current.gpkg",
+            "layer": "queensland_land_use_current"
+          },
+          "sql": "SELECT TRIM(primary_) AS primary_use, secondary, tertiary, alum_code, year, geom FROM {table}",
+          "minzoom": 8,
+          "maxzoom": 13,
+          "catalog": {
+            "name": "Land use (QLUMP)",
+            "group": "planning-usefull-planning",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.4,
+            "style": {
+              "color": "#a3a3a3",
+              "outline": "#525252",
+              "outlineWidth": 0.6,
+              "categories": {
+                "field": "primary_use",
+                "values": [
+                  {
+                    "value": "Conservation and natural environments",
+                    "label": "Conservation and natural environments",
+                    "color": "#15803d"
+                  },
+                  {
+                    "value": "Production from relatively natural environments",
+                    "label": "Grazing native vegetation and forestry",
+                    "color": "#d9f99d"
+                  },
+                  {
+                    "value": "Production from dryland agriculture and plantations",
+                    "label": "Dryland agriculture and plantations",
+                    "color": "#facc15"
+                  },
+                  {
+                    "value": "Production from irrigated agriculture and plantations",
+                    "label": "Irrigated agriculture and plantations",
+                    "color": "#f97316"
+                  },
+                  {
+                    "value": "Intensive uses",
+                    "label": "Intensive uses",
+                    "color": "#dc2626"
+                  },
+                  {
+                    "value": "Water",
+                    "label": "Water",
+                    "color": "#3b82f6"
+                  }
+                ],
+                "other": {
+                  "label": "Other",
+                  "color": "#a3a3a3"
+                }
+              }
+            },
+            "order": 2,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "primary_use",
+                "label": "Primary use"
+              },
+              {
+                "field": "secondary",
+                "label": "Secondary"
+              },
+              {
+                "field": "tertiary",
+                "label": "Tertiary"
+              },
+              {
+                "field": "alum_code",
+                "label": "ALUM code"
+              },
+              {
+                "field": "year",
+                "label": "Year mapped"
+              }
+            ],
+            "attribution": "Queensland Land Use Mapping Program (QLUMP), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)"
+          }
+        },
+        {
+          "id": "qld-agricultural-land-ab",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/agricultural-land-class-ab-2026-12-03/87-agricultural-land-audit-land-class-a-and-b.gpkg",
+            "layer": "agricultural_land_audit_land_class_a_and_b"
+          },
+          "sql": "SELECT SUBSTR(ag_land_class, 1, 1) AS class_main, ag_land_class AS class, ag_land_class_meaning AS meaning, scale, geom FROM {table}",
+          "minzoom": 7,
+          "maxzoom": 13,
+          "catalog": {
+            "name": "Agricultural land classes A and B",
+            "group": "planning-usefull-planning",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.4,
+            "style": {
+              "color": "#84cc16",
+              "outline": "#3f6212",
+              "outlineWidth": 0.8,
+              "categories": {
+                "field": "class_main",
+                "values": [
+                  {
+                    "value": "A",
+                    "label": "Class A (crop land)",
+                    "color": "#65a30d"
+                  },
+                  {
+                    "value": "B",
+                    "label": "Class B (limited crop land)",
+                    "color": "#bef264"
+                  },
+                  {
+                    "value": "C",
+                    "label": "Mapped C first (A or B in part)",
+                    "color": "#d9f99d"
+                  }
+                ],
+                "other": {
+                  "label": "Other",
+                  "color": "#d9f99d"
+                }
+              }
+            },
+            "order": 3,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "class",
+                "label": "Class"
+              },
+              {
+                "field": "meaning",
+                "label": "Meaning"
+              },
+              {
+                "field": "scale",
+                "label": "Scale"
+              }
+            ],
+            "attribution": "Queensland agricultural land audit, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)"
+          }
+        },
+        {
+          "id": "qld-important-agricultural-areas",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/important-agricultural-areas-2026-12-03/86-agricultural-land-audit-important-agricultural-area.gpkg",
+            "layer": "agricultural_land_audit_important_agricultural_area"
+          },
+          "sql": "SELECT area_name AS name, region, area_ha, geom FROM {table}",
+          "minzoom": 4,
+          "maxzoom": 12,
+          "catalog": {
+            "name": "Important agricultural areas",
+            "group": "planning-usefull-planning",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.15,
+            "style": {
+              "color": "#ca8a04",
+              "outline": "#713f12",
+              "outlineWidth": 1.2
+            },
+            "order": 4,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "name",
+                "label": "Area"
+              },
+              {
+                "field": "region",
+                "label": "Region"
+              },
+              {
+                "field": "area_ha",
+                "label": "Area (ha)"
+              }
+            ],
+            "attribution": "Queensland agricultural land audit, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)"
+          }
+        },
+        {
+          "id": "qld-scl-trigger",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/scl-trigger-map-2026-12-03/3-scl-trigger-map.gpkg",
+            "layer": "scl_trigger_map"
+          },
+          "sql": "SELECT scl, version, geom FROM {table}",
+          "minzoom": 7,
+          "maxzoom": 13,
+          "catalog": {
+            "name": "Strategic cropping land trigger map",
+            "group": "planning-usefull-planning",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.35,
+            "style": {
+              "color": "#eab308",
+              "outline": "#854d0e",
+              "outlineWidth": 1.2
+            },
+            "order": 5,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "scl",
+                "label": "Strategic cropping land"
+              },
+              {
+                "field": "version",
+                "label": "Version"
+              }
+            ],
+            "attribution": "Strategic cropping land trigger map, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)"
+          }
+        },
+        {
+          "id": "qld-regional-planning-interests",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/regional-planning-interests-2026-12-03/15-priority-agricultural-area.gpkg",
+            "layer": "priority_agricultural_area",
+            "sql": "SELECT '{tag}' AS kind, region AS name, region, geom FROM {table}",
+            "tag": "Priority agricultural area"
+          },
+          "extra_sources": [
+            {
+              "root": "qld_downloads",
+              "path": "qld/regional-planning-interests-2026-12-03/20-strategic-environmental-area.gpkg",
+              "layer": "strategic_environmental_area",
+              "sql": "SELECT '{tag}' AS kind, rpitype AS name, region, geom FROM {table}",
+              "tag": "Strategic environmental area"
+            },
+            {
+              "root": "qld_downloads",
+              "path": "qld/regional-planning-interests-2026-12-03/10-priority-living-area.gpkg",
+              "layer": "priority_living_area",
+              "sql": "SELECT '{tag}' AS kind, name AS name, region, geom FROM {table}",
+              "tag": "Priority living area"
+            }
+          ],
+          "minzoom": 4,
+          "maxzoom": 13,
+          "catalog": {
+            "name": "Areas of regional interest (Regional Planning Interests Act 2014)",
+            "group": "planning-usefull-planning",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.2,
+            "style": {
+              "color": "#f472b6",
+              "outline": "#9d174d",
+              "outlineWidth": 1,
+              "categories": {
+                "field": "kind",
+                "values": [
+                  {
+                    "value": "Priority agricultural area",
+                    "label": "Priority agricultural area",
+                    "color": "#facc15"
+                  },
+                  {
+                    "value": "Strategic environmental area",
+                    "label": "Strategic environmental area",
+                    "color": "#22c55e"
+                  },
+                  {
+                    "value": "Priority living area",
+                    "label": "Priority living area",
+                    "color": "#f472b6"
+                  }
+                ]
+              }
+            },
+            "order": 6,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "kind",
+                "label": "Area of regional interest"
+              },
+              {
+                "field": "name",
+                "label": "Name"
+              },
+              {
+                "field": "region",
+                "label": "Region"
+              }
+            ],
+            "attribution": "Regional Planning Interests Act 2014 areas, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)"
+          }
+        },
+        {
+          "id": "qld-state-development-areas",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/regional-planning-interests-2026-12-03/40-state-development-area-boundaries.gpkg",
+            "layer": "state_development_area_boundaries"
+          },
+          "sql": "SELECT sda_name AS name, gazdate AS gazetted, sdaareaha AS area_ha, geom FROM {table}",
+          "minzoom": 4,
+          "maxzoom": 13,
+          "catalog": {
+            "name": "State development areas",
+            "group": "planning-usefull-planning",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.2,
+            "style": {
+              "color": "#6366f1",
+              "outline": "#3730a3",
+              "outlineWidth": 1.2
+            },
+            "order": 7,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "name",
+                "label": "State development area"
+              },
+              {
+                "field": "gazetted",
+                "label": "Gazetted"
+              },
+              {
+                "field": "area_ha",
+                "label": "Area (ha)"
+              }
+            ],
+            "attribution": "State development areas, © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)"
+          }
+        },
+        {
+          "id": "qld-state-controlled-roads",
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/state-controlled-roads-2026-12-03/6-state-controlled-road.gpkg",
+            "layer": "state_controlled_road"
+          },
+          "sql": "SELECT road_name AS road, label, carrway AS carriageway, geom FROM {table}",
+          "geometry_type": "MULTILINESTRING",
+          "minzoom": 5,
+          "maxzoom": 14,
+          "catalog": {
+            "name": "State-controlled roads",
+            "group": "planning-roads",
+            "kind": "line",
+            "defaultVisible": false,
+            "defaultOpacity": 1.0,
+            "style": {
+              "color": "#dc2626",
+              "width": 2
+            },
+            "identify": [
+              {
+                "field": "road",
+                "label": "Road"
+              },
+              {
+                "field": "label",
+                "label": "Road number"
+              },
+              {
+                "field": "carriageway",
+                "label": "Carriageway"
+              }
+            ],
+            "attribution": "State-controlled road network (TMR), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+            "order": 1,
+            "colorSource": "new"
+          }
+        },
+        {
+          "id": "qld-building-points",
+          "source": {
+            "root": "derived",
+            "path": "qld/ms-building-points-qld-2026-12-03.gpkg",
+            "layer": "building_points"
+          },
+          "sql": "SELECT ROUND(area_m2, 0) AS area_m2, height, geom FROM {table}",
+          "geometry_type": "POINT",
+          "minzoom": 9,
+          "maxzoom": 13,
+          "catalog": {
+            "name": "Buildings of 50 m2 or more (Microsoft footprints, unverified)",
+            "group": "buildings-other",
+            "kind": "circle",
+            "defaultVisible": false,
+            "defaultOpacity": 1.0,
+            "style": {
+              "color": "#f43f5e",
+              "outline": "#ffffff",
+              "outlineWidth": 0.8,
+              "radius": 3
+            },
+            "identify": [
+              {
+                "field": "area_m2",
+                "label": "Footprint area (m2)"
+              },
+              {
+                "field": "height",
+                "label": "Height (m, -1 = not given)"
+              }
+            ],
+            "attribution": "(c) Microsoft, Global ML Building Footprints (release 2026-02-03), ODbL 1.0",
+            "notes": "Machine-made footprints, not checked: some are sheds, tanks, trees or bare ground, and newer houses may be missing. One point per footprint of 50 m2 or more (areas in each footprint's own MGA zone). Not Victoria's dwelling candidates: no house/shed check yet.",
+            "order": 1,
+            "colorSource": "new"
+          }
+        },
+        {
+          "id": "qld-building-footprints",
+          "source": {
+            "root": "derived",
+            "path": "qld/ms-buildings-qld-2026-12-03.gpkg",
+            "layer": "buildings"
+          },
+          "sql": "SELECT ROUND(area_m2, 0) AS area_m2, height, confidence, geom FROM {table}",
+          "minzoom": 13,
+          "maxzoom": 14,
+          "catalog": {
+            "name": "Building footprints (Microsoft, unverified)",
+            "group": "buildings-other",
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.5,
+            "style": {
+              "color": "#f43f5e",
+              "outline": "#9f1239",
+              "outlineWidth": 1.2
+            },
+            "order": 2,
+            "colorSource": "new",
+            "displayMinzoom": 13,
+            "identify": [
+              {
+                "field": "area_m2",
+                "label": "Footprint area (m2)"
+              },
+              {
+                "field": "height",
+                "label": "Height (m, -1 = not given)"
+              },
+              {
+                "field": "confidence",
+                "label": "Confidence (-1 = not given)"
+              }
+            ],
+            "attribution": "(c) Microsoft, Global ML Building Footprints (release 2026-02-03), ODbL 1.0",
+            "notes": "Machine-made footprints, not checked. Shown from zoom 13."
           }
         }
       ]

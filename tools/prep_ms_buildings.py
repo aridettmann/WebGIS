@@ -2,6 +2,8 @@
 GeoPackage of the footprints whose centre lies in a lon/lat box, for a state's home-map building layers.
 
     python tools/prep_ms_buildings.py <folder of quadkey-*.csv.gz> <out.gpkg> --bbox 137.9,-29.4,153.8,-9.0
+    python tools/prep_ms_buildings.py --points <footprints.gpkg> <points.gpkg> [--min-area 50]
+                                    # one point per footprint (inside it), for the low zooms
 
 Only the quadkey tiles that touch the box are read. Each footprint keeps Microsoft's `height` and `confidence`
 (-1 = not given) and gets its area in square metres (worked out in the GDA2020 MGA zone of its own longitude, so no
@@ -63,14 +65,32 @@ def read_tile(path, bbox):
     return heights, confs, geoms
 
 
+def points(src, out, min_area):
+    """A point inside each footprint of at least `min_area` m2 (a new file; never overwrites)."""
+    import pyogrio
+    out = Path(out)
+    if out.exists():
+        sys.exit(f"{out} already exists: give a new name (outputs are never overwritten)")
+    df = pyogrio.read_dataframe(src, layer="buildings", where=f"area_m2 >= {float(min_area)}")
+    df = df.set_geometry(df.geometry.representative_point())
+    pyogrio.write_dataframe(df, out, layer="building_points", driver="GPKG")
+    print(json.dumps({"out": str(out), "points": len(df), "min_area_m2": min_area}))
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("folder")
     ap.add_argument("out")
-    ap.add_argument("--bbox", required=True, help="lon,lat,lon,lat (EPSG:4326)")
+    ap.add_argument("--bbox", help="lon,lat,lon,lat (EPSG:4326)")
+    ap.add_argument("--points", action="store_true", help="folder = a footprints GeoPackage made by this tool")
+    ap.add_argument("--min-area", type=float, default=50.0)
     a = ap.parse_args(argv)
     import geopandas as gpd
     import pyogrio
+    if a.points:
+        return points(a.folder, a.out, a.min_area)
+    if not a.bbox:
+        sys.exit("--bbox is needed")
 
     bbox = [float(v) for v in a.bbox.split(",")]
     out = Path(a.out)
