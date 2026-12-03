@@ -75,10 +75,11 @@ only.
 - Environment: protected areas and state forests, nature refuges, world heritage, essential habitat, remnant regional
   ecosystems (highest biodiversity status), regulated vegetation (A, B, C, R), SEQ koala habitat and priority areas,
   biodiversity corridors, protected plants trigger map, legally secured offsets; Ramsar, DIWA, HES wetlands and their
-  trigger areas, fish habitat areas.
+  trigger areas, fish habitat areas; MSES wildlife habitat (endangered or vulnerable), MSES HES and HEV wetlands,
+  all mapped wetland areas; WildNet birds and bats of conservation concern and Brolga records.
 - Other: Water Act watercourses and drainage features, floodplain assessment overlay, referable-dam PMF and failure
   extents, stock routes, mining and petroleum tenure (three layers).
-- Planning: cadastre (lot on plan, tenure, area; zoom 13+), non-freehold state land, QLUMP land use, agricultural land
+- Planning: cadastre (lot on plan, tenure, area; zoom 13+, tiles up to 2 MB), non-freehold state land, QLUMP land use, agricultural land
   classes A/B, important agricultural areas, SCL trigger map, Regional Planning Interests Act areas, state development
   areas, state-controlled roads.
 - Buildings: Microsoft building footprints (ODbL, unverified), cut to the box by `tools/prep_ms_buildings.py` into
