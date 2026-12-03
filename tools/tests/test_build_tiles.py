@@ -153,7 +153,7 @@ class PyogrioEngine(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d)
             src = out / "src.gpkg"
-            gpd.GeoDataFrame({"name": ["in", "out"], "secret": ["x", "y"], "kv": [275, 132]},
+            gpd.GeoDataFrame({"name": ["Pūmicestone in", "out"], "secret": ["x", "y"], "kv": [275, 132]},
                              geometry=[box(146, -20, 146.1, -19.9), Point(170, -40).buffer(0.1)],
                              crs="EPSG:4326").to_file(src, layer="things", driver="GPKG")
             layer = {"id": "qld-things", "source": {"root": "data", "path": "src.gpkg", "layer": "things"},
@@ -175,6 +175,8 @@ class PyogrioEngine(unittest.TestCase):
             entry = json.loads((out / "layers.json").read_text(encoding="utf-8"))["layers"][0]
             self.assertTrue(entry["built"])
             self.assertEqual(entry["source"]["sourceLayer"], "qld-things")
+            import pyogrio as po
+            self.assertEqual(po.read_dataframe(f)["name"].tolist()[0], "Pūmicestone in")  # strings stay UTF-8 on Windows
 
     def test_layers_with_bands_are_refused(self):
         with tempfile.TemporaryDirectory() as d:

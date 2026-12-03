@@ -147,7 +147,7 @@ def build_layer(cfg, layer, bbox=None, suffix="", force=False):
         pyogrio.set_gdal_config_options({"CPL_TMPDIR": str(work_dir)})
         cmds.append(f"pyogrio.write_dataframe(PMTiles, layer={target}, {json.dumps({k: str(v) for k, v in opts.items()})})")
         print(f"  {len(df)} features, writing z{minzoom}-{maxzoom}", flush=True)
-        pyogrio.write_dataframe(df, tmp_out, layer=target, driver="PMTiles", dataset_options=opts)
+        pyogrio.write_dataframe(df, tmp_out, layer=target, driver="PMTiles", dataset_options=opts, encoding="UTF-8")
         timings["tiles_s"] = round(time.time() - t, 1)
         tmp_out.replace(out_file)
         stats = bt.pmtiles_stats(out_file)
