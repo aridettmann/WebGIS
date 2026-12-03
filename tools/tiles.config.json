@@ -7946,7 +7946,8 @@
               "outline": "#ffffff",
               "outlineWidth": 1,
               "radius": 4,
-              "halo": true
+              "halo": "#ffffff",
+              "haloWidth": 2.2
             },
             "identify": [
               {

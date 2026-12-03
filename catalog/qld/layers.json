@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-12-03T19:54:56",
+  "generated": "2026-12-03T20:08:19",
   "tilesDir": "E:\\WebGIS-data\\tiles\\qld",
   "groups": [
     {
@@ -1574,7 +1574,8 @@
         "outline": "#ffffff",
         "outlineWidth": 1,
         "radius": 4,
-        "halo": true
+        "halo": "#ffffff",
+        "haloWidth": 2.2
       },
       "identify": [
         {
