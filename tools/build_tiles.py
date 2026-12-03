@@ -128,6 +128,14 @@ def state_config(cfg, state, states_file=None):
         layer["clip_bbox"] = clip
         layer.pop("enabled", None)
         layers.append(layer)
+    border = block.get("clip_polygon")  # cut every layer at the real state border (tools/state_clip.py)
+    for layer in layers:
+        if border and layer.get("clip_polygon") is not False:
+            layer["clip_polygon"] = {**border, "file": str(source_path(cfg, border))}
+        else:
+            layer.pop("clip_polygon", None)
+        if block.get("file_suffix"):  # a rebuild under new names: the old tiles stay until the catalogue moves on
+            layer["file"] = file_stem(layer) + block["file_suffix"]
     drop = set(block.get("drop_groups", []))
     planned = [p for p in cfg.get("planned", []) if p["id"] in set(block.get("planned", []))]
     settings = {**cfg["settings"], "out_dir": str(Path(cfg["settings"]["out_dir"]) / sub),
@@ -292,6 +300,10 @@ def copy_source(cfg, layer, src, work_gpkg, bbox, env, cmds, append=False):
         # ogr2ogr cannot combine -sql with -spat_srs, so the lon/lat window is
         # converted to the source layer's own coordinates first.
         cmd += ["-spat", *map(str, bbox_in_source_crs(cfg, path, table, window, env))]
+    if layer.get("clip_polygon"):  # then cut at the state border (the box above stays as the fast prefilter)
+        import state_clip
+        spec = layer["clip_polygon"]
+        cmd += state_clip.clip_args(state_clip.mask_file(spec["file"], spec, layer["clip_bbox"], cfg["settings"]["work_dir"]))
     run(cmd, env, cmds)
 
 
