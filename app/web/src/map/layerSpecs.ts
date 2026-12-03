@@ -21,6 +21,8 @@ export const SYMBOL_IMAGES: Record<string, string> = { triangle: 'symbol-triangl
 export const STATION_SYMBOL = 'grid-station';
 export const SYMBOL_IMAGE_SIZE = 32;
 const OUTLINE_SUFFIX = '::outline';
+/** A light band drawn under a line layer that has a `halo` (the state border), so it reads on any background. */
+const HALO_SUFFIX = '::halo';
 
 const DEFAULT = { outline: 1.5, line: 2, radius: 5, circleStroke: 1 } as const;
 const HIGHLIGHT_EXTRA = 2.5;
@@ -62,10 +64,10 @@ export const vectorRamp = (style: LayerStyle | undefined): VectorRamp | undefine
 
 /** MapLibre layer ids for a catalogue layer, bottom to top. The first one is queried for features. */
 export const mapLayerIds = (layer: CatalogLayer): string[] =>
-  layer.kind === 'fill' ? [layer.id, layer.id + OUTLINE_SUFFIX] : [layer.id];
+  layer.kind === 'fill' ? [layer.id, layer.id + OUTLINE_SUFFIX] : layer.kind === 'line' && layer.style?.halo ? [layer.id + HALO_SUFFIX, layer.id] : [layer.id];
 
 /** The catalogue layer id a MapLibre layer belongs to. */
-export const catalogIdOf = (mapLayerId: string): string => mapLayerId.replace(OUTLINE_SUFFIX, '');
+export const catalogIdOf = (mapLayerId: string): string => mapLayerId.replace(OUTLINE_SUFFIX, '').replace(HALO_SUFFIX, '');
 
 export function sourceSpec(layer: CatalogLayer, origin: string): SourceSpecification {
   // This state's tiles folder: /tiles/ for Victoria (as always), /tiles/qld/ for Queensland (state/states.ts).
@@ -227,13 +229,26 @@ export function layerSpecs(r: ResolvedLayer, highlight: Highlight | null, palett
     ];
   }
   if (layer.kind === 'line') {
+    const lineWidth = width(r, highlight, lineWidthValue(style));
+    const halo = style.halo
+      ? [
+          {
+            ...vector,
+            id: layer.id + HALO_SUFFIX,
+            type: 'line' as const,
+            layout: { visibility, 'line-join': 'round' as const, 'line-cap': 'round' as const },
+            paint: { 'line-color': style.halo, 'line-opacity': r.opacity, 'line-width': width(r, highlight, (style.width ?? DEFAULT.line) + 2 * (style.haloWidth ?? 1.5)) },
+          },
+        ]
+      : [];
     return [
+      ...halo,
       {
         ...vector,
         id: layer.id,
         type: 'line',
         layout: { visibility, 'line-join': 'round', 'line-cap': 'round' },
-        paint: { 'line-color': color, 'line-opacity': r.opacity, 'line-width': width(r, highlight, lineWidthValue(style)) },
+        paint: { 'line-color': color, 'line-opacity': r.opacity, 'line-width': lineWidth },
       },
     ];
   }
