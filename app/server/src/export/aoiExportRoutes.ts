@@ -30,7 +30,7 @@ import type { LandIndex } from '../landIndex.ts';
 import type { LandRulesIndex } from '../landRulesIndex.ts';
 import type { LandownerExports } from '../landowners/landownerRoutes.ts';
 import type { ReferenceSources } from '../referenceSources.ts';
-import { aoiEpsg, zoneOf } from '@webgis/geometry/crs';
+import { aoiEpsg, crsText, readEpsg, zoneOf } from '@webgis/geometry/crs';
 import { EXPORT_FORMATS, exportFiles, exportReadme, safeStem, type ExportFormat, type ExportMeta, type ExportPart, type Geom, type MgaZone } from './aoiExport.ts';
 import { FIELD_WORDS, POINT_FIELDS, dwellingValues, mgaZone } from './dwellingsExport.ts';
 import { aroundPart, dwellingTurbines, existingGrid, sitePart, windPart } from './aroundExport.ts';
@@ -460,7 +460,7 @@ export function registerAoiExportRoutes(app: FastifyInstance, deps: ExportDeps):
         }
       }
     }
-    const body = { format: 'web-gis-aoi', schema: 1, exportedAt: new Date().toISOString(), exportedBy: user, aoi: { name: aoi.name, color: aoi.color }, variations, ...(owners.length ? { owners } : {}), note: 'Preliminary prospecting information only. No title PDFs, attachments or file paths.' };
+    const body = { format: 'web-gis-aoi', schema: 1, exportedAt: new Date().toISOString(), exportedBy: user, aoi: { name: aoi.name, color: aoi.color, ...(aoi.state ? { state: aoi.state } : {}), ...(aoi.crs ? { crs: aoi.crs } : {}) }, variations, ...(owners.length ? { owners } : {}), note: 'Preliminary prospecting information only. No title PDFs, attachments or file paths.' };
     const name = `${safeStem(String(aoi.name ?? id))}.aoi.json`;
     return reply.type('application/json').header('content-disposition', `attachment; filename="${name}"`).send(JSON.stringify(body, null, 1));
   });
@@ -498,7 +498,13 @@ export function registerAoiExportRoutes(app: FastifyInstance, deps: ExportDeps):
       }
     }
     const color = typeof (b.aoi as Json | undefined)?.color === 'string' ? String((b.aoi as Json).color) : '#e4572e';
-    await writeJsonAtomic(join(dir, 'aoi.json'), { schema: 1, id: aoiId, name: finalName, number: null, color, createdAt: at, createdBy: user, abandoned: null, activeVariationId: vids[0], variationOrder: vids, legacy: null, importedFrom: 'aoi-file' });
+    // The state and projection travel with the file (none = a Victorian AOI in EPSG:7855, as before).
+    const from = (b.aoi ?? {}) as Json;
+    const where = {
+      ...(typeof from.state === 'string' && /^[a-z]{2,4}$/.test(from.state) && from.state !== 'vic' ? { state: from.state } : {}),
+      ...(from.crs !== undefined ? { crs: crsText(readEpsg(from.crs)) } : {}),
+    };
+    await writeJsonAtomic(join(dir, 'aoi.json'), { schema: 1, id: aoiId, name: finalName, number: null, color, ...where, createdAt: at, createdBy: user, abandoned: null, activeVariationId: vids[0], variationOrder: vids, legacy: null, importedFrom: 'aoi-file' });
     void readJson;
     return reply.code(201).send({ ...preview, id: aoiId });
   });

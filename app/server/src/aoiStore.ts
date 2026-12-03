@@ -20,6 +20,9 @@ export interface AoiFile extends Json {
   variationOrder: string[];
   /** The state the AOI is in ('qld' …); absent = Victoria (every AOI made before 3 Dec 2026). */
   state?: string;
+  /** The AOI's metre-based projection, "EPSG:7854" / "EPSG:7855" / "EPSG:7856"; absent = EPSG:7855 (AOIs made before
+   *  per-AOI zones, Dec 2026). Set when the AOI is made and never changed (@webgis/geometry/crs, aoiCrs.ts). */
+  crs?: string;
 }
 
 export interface VariationFile extends Json {

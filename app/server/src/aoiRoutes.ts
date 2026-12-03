@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { registerAtlasRoutes, type Fetcher } from './wind/atlasRoutes.ts';
 import { registerBomRoutes, windRosesAt, windRosesPath } from './wind/bomRoutes.ts';
 import type { FastifyInstance } from 'fastify';
+import { registerAoiCrs } from './aoiCrs.ts';
 import { AoiStore } from './aoiStore.ts';
 import type { Config } from './config.ts';
 import { DwellingIndex, parseBbox } from './dwellingIndex.ts';
@@ -69,6 +70,8 @@ export function registerAoiRoutes(app: FastifyInstance, config: Config, user = c
   const dwellings = new DwellingIndex(config.dwellingIndexPath);
   const landRules = new LandRulesIndex(config.landRulesIndexPath);
   const saver = new LayoutSaver(store, land, dwellings, landRules);
+  // Every /api/aois/:id… request works in that AOI's own MGA zone (aoiCrs.ts); registered before any route.
+  registerAoiCrs(app, store);
   registerBomRoutes(app, { roses: windRosesAt(windRosesPath(config)), store, saver });
   // Birds & bats: the species picked to stand out (settings.fauna.highlight; at most 8 species keys).
   app.post<{ Params: { id: string; vid: string }; Body: { basedOn?: unknown; highlight?: unknown } }>('/api/aois/:id/variations/:vid/fauna', async (req) => {

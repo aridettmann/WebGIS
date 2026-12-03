@@ -5,6 +5,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { GEOMETRY_VERSION, deriveLayout } from '@webgis/geometry';
+import { centreOf, crsText, epsgForNewAoi, withEpsg, type MgaEpsg } from '@webgis/geometry/crs';
 import type { AoiFile, AoiStore, VersionFile } from './aoiStore.ts';
 import { checkDwellings, checkSetbacks, stampDwellings } from './dwellingInput.ts';
 import type { DwellingIndex } from './dwellingIndex.ts';
@@ -138,6 +139,16 @@ export class LayoutSaver {
   }
 
   /** Resolves the pieces and computes `derived`; refuses unknown pfis (422). */
+  /**
+   * The projection a new AOI keeps for good (stored as `crs`): EPSG:7855 in Victoria, as always; elsewhere the MGA
+   * zone (54-56) of the middle of its land.
+   */
+  private newAoiEpsg(state: unknown, pieces: Json[]): MgaEpsg {
+    if (typeof state !== 'string' || !state || state === 'vic') return epsgForNewAoi('vic', null);
+    const centre = centreOf(resolvePieces(pieces, this.land).pieces.map((p) => p.geometry.coordinates));
+    return epsgForNewAoi(state, centre?.[0]);
+  }
+
   private derive(pieces: Json[], settings: CheckedSettings): { derived: Json; propertiesVersion: string | undefined } {
     const resolved = resolvePieces(pieces, this.land);
     if (resolved.missing.length) {
@@ -247,7 +258,8 @@ export class LayoutSaver {
     (settings as Json).rules ??= newAoiRules();
     const pieces = checkPieces(body.pieces);
     if (pieces.length === 0) throw badRequest('Choose at least one piece of land before creating the AOI.');
-    const { derived, propertiesVersion } = this.derive(pieces, settings);
+    const epsg = this.newAoiEpsg(body.state, pieces);
+    const { derived, propertiesVersion } = withEpsg(epsg, () => this.derive(pieces, settings));
     const user = this.store.user;
     const at = now();
     await mkdir(this.store.root, { recursive: true });
@@ -276,6 +288,8 @@ export class LayoutSaver {
           abandoned: null,
           activeVariationId: vid,
           variationOrder: [vid],
+          // The AOI's metre-based projection for every area, buffer and distance (aoiCrs.ts); never changed later.
+          crs: crsText(epsg),
         };
         await writeJsonAtomic(join(staging, 'aoi.json'), aoi);
         try {

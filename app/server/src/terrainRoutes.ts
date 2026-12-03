@@ -1,7 +1,7 @@
 // Ground elevations for terrain screening (spec 03 "Optional terrain screening"; @webgis/geometry terrain.ts):
 //   POST /api/terrain/grid { boundary: Polygon | MultiPolygon (lon/lat) }
 //     -> { id, x0, y0, step, cols, rows, z: base64 Float32 (NaN = no data), wind: base64 Float32 | null, source }
-//     A square grid in EPSG:7855 metres over the AOI's box plus 500 m (so every site has its neighbours 250 m away),
+//     A square grid in the AOI's MGA zone (`?crs=EPSG:785x`; EPSG:7855 without it, as for every Victorian AOI) over the AOI's box plus 500 m (so every site has its neighbours 250 m away),
 //     25 m cells (coarser for a very large AOI), sampled from `<tilesDir>/ground-elevation.values` (built by
 //     tools/build_terrain.py from Geoscience Australia's 1-second DEM-H) and the mean 150 m wind speed value grid.
 //     503 "no-elevation" when the elevation file is not on this computer. Nothing is written.
@@ -10,6 +10,7 @@ import { readFile, stat } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import type { FastifyInstance } from 'fastify';
 import { fromMga, toMga } from '@webgis/geometry/land';
+import { workingEpsg } from '@webgis/geometry/crs';
 import type { Config } from './config.ts';
 import { ApiError, badRequest } from './errors.ts';
 import { openGrid, valuesAt, type OpenGrid } from './valueGrid.ts';
@@ -144,7 +145,7 @@ export function registerTerrainRoutes(app: FastifyInstance, config: Config): voi
     const g = terrainGridFor(boxOf(req.body?.boundary));
     const elevationPath = join(config.tilesDir, ELEVATION_FILE);
     const mtime = existsSync(elevationPath) ? (await stat(elevationPath)).mtimeMs : 0;
-    const key = `${g.x0},${g.y0},${g.step},${g.cols},${g.rows}|${mtime}`;
+    const key = `${workingEpsg()}:${g.x0},${g.y0},${g.step},${g.cols},${g.rows}|${mtime}`;
     let body = kept.get(key);
     if (body) kept.delete(key);
     else {
