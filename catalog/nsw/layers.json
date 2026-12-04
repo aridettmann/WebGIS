@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-12-04T00:58:39",
+  "generated": "2026-12-04T02:33:47",
   "tilesDir": "E:\\WebGIS-data\\tiles\\nsw",
   "groups": [
     {
@@ -1229,6 +1229,13 @@
       },
       "minzoom": 8,
       "maxzoom": 13,
+      "bounds": [
+        141.0,
+        -37.5033,
+        153.63776,
+        -28.15883
+      ],
+      "fileBytes": 624503647,
       "displayMinzoom": 9,
       "style": {
         "color": "#16a34a",
@@ -1262,7 +1269,7 @@
       "defaultVisible": false,
       "colorSource": "new",
       "defaultOpacity": 0.7,
-      "built": false
+      "built": true
     },
     {
       "id": "power-stations",
