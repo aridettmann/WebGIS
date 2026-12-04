@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-12-04T00:28:46",
+  "generated": "2026-12-04T10:17:01",
   "tilesDir": "E:\\WebGIS-data\\tiles\\qld",
   "groups": [
     {
@@ -262,18 +262,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-cadastre.pmtiles",
+        "file": "qld-cadastre-border.pmtiles",
         "sourceLayer": "qld-cadastre"
       },
       "minzoom": 13,
       "maxzoom": 14,
       "bounds": [
-        137.50127,
-        -29.53779,
-        154.00108,
-        -8.47505
+        137.9,
+        -29.4,
+        153.8,
+        -9.0
       ],
-      "fileBytes": 311521754,
+      "fileBytes": 310966694,
       "defaultVisible": false,
       "defaultOpacity": 0.1,
       "style": {
@@ -328,18 +328,18 @@
       "kind": "circle",
       "source": {
         "type": "pmtiles",
-        "file": "qld-building-points.pmtiles",
+        "file": "qld-building-points-border.pmtiles",
         "sourceLayer": "qld-building-points"
       },
       "minzoom": 9,
       "maxzoom": 13,
       "bounds": [
-        137.90025,
-        -29.39999,
-        153.63663,
+        137.99633,
+        -29.17294,
+        153.56191,
         -9.22944
       ],
-      "fileBytes": 135223078,
+      "fileBytes": 124280432,
       "defaultVisible": false,
       "defaultOpacity": 1.0,
       "style": {
@@ -372,18 +372,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-building-footprints.pmtiles",
+        "file": "qld-building-footprints-border.pmtiles",
         "sourceLayer": "qld-building-footprints"
       },
       "minzoom": 13,
       "maxzoom": 14,
       "bounds": [
-        137.89987,
-        -29.40012,
-        153.63676,
+        137.99517,
+        -29.17302,
+        153.57838,
         -9.22937
       ],
-      "fileBytes": 147435176,
+      "fileBytes": 135874851,
       "defaultVisible": false,
       "defaultOpacity": 0.5,
       "style": {
@@ -1191,7 +1191,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-regional-ecosystems.pmtiles",
+        "file": "qld-regional-ecosystems-border.pmtiles",
         "sourceLayer": "qld-regional-ecosystems"
       },
       "minzoom": 9,
@@ -1202,7 +1202,7 @@
         153.57791,
         -9.14114
       ],
-      "fileBytes": 832209561,
+      "fileBytes": 832182217,
       "defaultVisible": false,
       "defaultOpacity": 0.45,
       "style": {
@@ -1274,7 +1274,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-regulated-vegetation.pmtiles",
+        "file": "qld-regulated-vegetation-border.pmtiles",
         "sourceLayer": "qld-regulated-vegetation"
       },
       "minzoom": 9,
@@ -1285,7 +1285,7 @@
         153.55186,
         -9.14114
       ],
-      "fileBytes": 233192800,
+      "fileBytes": 233209221,
       "defaultVisible": false,
       "defaultOpacity": 0.4,
       "style": {
@@ -1384,7 +1384,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-koala-priority-areas.pmtiles",
+        "file": "qld-koala-priority-areas-border.pmtiles",
         "sourceLayer": "qld-koala-priority-areas"
       },
       "minzoom": 6,
@@ -1395,7 +1395,7 @@
         153.46845,
         -26.13711
       ],
-      "fileBytes": 444421,
+      "fileBytes": 444524,
       "defaultVisible": false,
       "defaultOpacity": 0.15,
       "style": {
@@ -1422,18 +1422,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-biodiversity-corridors.pmtiles",
+        "file": "qld-biodiversity-corridors-border.pmtiles",
         "sourceLayer": "qld-biodiversity-corridors"
       },
       "minzoom": 6,
       "maxzoom": 13,
       "bounds": [
-        137.90096,
-        -29.18106,
+        137.97812,
+        -29.17927,
         153.49902,
         -10.64263
       ],
-      "fileBytes": 83418815,
+      "fileBytes": 83355970,
       "defaultVisible": false,
       "defaultOpacity": 0.25,
       "style": {
@@ -1464,7 +1464,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-protected-plants-trigger.pmtiles",
+        "file": "qld-protected-plants-trigger-border.pmtiles",
         "sourceLayer": "qld-protected-plants-trigger"
       },
       "minzoom": 8,
@@ -1475,7 +1475,7 @@
         153.54443,
         -9.35899
       ],
-      "fileBytes": 50162333,
+      "fileBytes": 50157691,
       "defaultVisible": false,
       "defaultOpacity": 0.35,
       "style": {
@@ -1503,7 +1503,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-environmental-offsets.pmtiles",
+        "file": "qld-environmental-offsets-border.pmtiles",
         "sourceLayer": "qld-environmental-offsets"
       },
       "minzoom": 6,
@@ -1554,7 +1554,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-mses-wildlife-habitat.pmtiles",
+        "file": "qld-mses-wildlife-habitat-border.pmtiles",
         "sourceLayer": "qld-mses-wildlife-habitat"
       },
       "minzoom": 8,
@@ -1565,7 +1565,7 @@
         153.55186,
         -9.14114
       ],
-      "fileBytes": 90700636,
+      "fileBytes": 90697507,
       "defaultVisible": false,
       "defaultOpacity": 0.35,
       "style": {
@@ -1593,18 +1593,18 @@
       "kind": "circle",
       "source": {
         "type": "pmtiles",
-        "file": "qld-brolga-records.pmtiles",
+        "file": "qld-brolga-records-border.pmtiles",
         "sourceLayer": "qld-brolga-records"
       },
       "minzoom": 5,
       "maxzoom": 14,
       "bounds": [
-        137.99601,
+        138.1053,
         -28.92696,
         153.49275,
         -9.38192
       ],
-      "fileBytes": 758873,
+      "fileBytes": 757078,
       "defaultVisible": false,
       "defaultOpacity": 1.0,
       "style": {
@@ -1643,18 +1643,18 @@
       "kind": "circle",
       "source": {
         "type": "pmtiles",
-        "file": "qld-birds-bats-concern.pmtiles",
+        "file": "qld-birds-bats-concern-border.pmtiles",
         "sourceLayer": "qld-birds-bats-concern"
       },
       "minzoom": 6,
       "maxzoom": 14,
       "bounds": [
-        138.00002,
+        138.01788,
         -29.12394,
         153.77608,
         -9.1333
       ],
-      "fileBytes": 6364688,
+      "fileBytes": 6340473,
       "defaultVisible": false,
       "defaultOpacity": 1.0,
       "style": {
@@ -1718,18 +1718,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-ramsar-wetlands.pmtiles",
+        "file": "qld-ramsar-wetlands-border.pmtiles",
         "sourceLayer": "qld-ramsar-wetlands"
       },
       "minzoom": 4,
       "maxzoom": 13,
       "bounds": [
-        138.82582,
-        -29.41428,
+        142.69928,
+        -28.99906,
         153.55185,
         -16.38333
       ],
-      "fileBytes": 992970,
+      "fileBytes": 880037,
       "defaultVisible": false,
       "defaultOpacity": 0.45,
       "style": {
@@ -1769,18 +1769,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-diwa.pmtiles",
+        "file": "qld-diwa-border.pmtiles",
         "sourceLayer": "qld-diwa"
       },
       "minzoom": 4,
       "maxzoom": 13,
       "bounds": [
         138.00112,
-        -29.00026,
-        154.00101,
+        -28.99908,
+        153.8,
         -10.68188
       ],
-      "fileBytes": 6235356,
+      "fileBytes": 6230522,
       "defaultVisible": false,
       "defaultOpacity": 0.4,
       "style": {
@@ -1815,7 +1815,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-wetlands-hes.pmtiles",
+        "file": "qld-wetlands-hes-border.pmtiles",
         "sourceLayer": "qld-wetlands-hes"
       },
       "minzoom": 6,
@@ -1862,7 +1862,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-wetland-trigger-areas.pmtiles",
+        "file": "qld-wetland-trigger-areas-border.pmtiles",
         "sourceLayer": "qld-wetland-trigger-areas"
       },
       "minzoom": 6,
@@ -1895,7 +1895,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-fish-habitat-areas.pmtiles",
+        "file": "qld-fish-habitat-areas-border.pmtiles",
         "sourceLayer": "qld-fish-habitat-areas"
       },
       "minzoom": 5,
@@ -1941,7 +1941,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-mses-hes-wetlands.pmtiles",
+        "file": "qld-mses-hes-wetlands-border.pmtiles",
         "sourceLayer": "qld-mses-hes-wetlands"
       },
       "minzoom": 7,
@@ -1952,7 +1952,7 @@
         153.56667,
         -9.18225
       ],
-      "fileBytes": 57586517,
+      "fileBytes": 57583217,
       "defaultVisible": false,
       "defaultOpacity": 0.4,
       "style": {
@@ -1983,7 +1983,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-mses-hev-wetlands.pmtiles",
+        "file": "qld-mses-hev-wetlands-border.pmtiles",
         "sourceLayer": "qld-mses-hev-wetlands"
       },
       "minzoom": 6,
@@ -2030,6 +2030,13 @@
       },
       "minzoom": 10,
       "maxzoom": 13,
+      "bounds": [
+        138.00001,
+        -29.17925,
+        153.61161,
+        -9.088
+      ],
+      "fileBytes": 359333138,
       "defaultVisible": false,
       "defaultOpacity": 0.4,
       "style": {
@@ -2098,7 +2105,7 @@
       ],
       "attribution": "Queensland wetland mapping (wetland areas), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
       "notes": "Queensland's counterpart of Victoria's state wetlands layer. Shown from zoom 10. Wetland lines and points are not built.",
-      "built": false
+      "built": true
     },
     {
       "id": "qld-floodplain-assessment",
@@ -2109,18 +2116,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-floodplain-assessment.pmtiles",
+        "file": "qld-floodplain-assessment-border.pmtiles",
         "sourceLayer": "qld-floodplain-assessment"
       },
       "minzoom": 5,
       "maxzoom": 13,
       "bounds": [
-        137.8706,
+        137.99496,
         -29.17856,
         153.23076,
         -10.06161
       ],
-      "fileBytes": 38778432,
+      "fileBytes": 38776828,
       "defaultVisible": false,
       "defaultOpacity": 0.3,
       "style": {
@@ -2152,18 +2159,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-dam-flood-extents.pmtiles",
+        "file": "qld-dam-flood-extents-border.pmtiles",
         "sourceLayer": "qld-dam-flood-extents"
       },
       "minzoom": 6,
       "maxzoom": 13,
       "bounds": [
         139.47448,
-        -29.23125,
+        -29.17927,
         153.44851,
         -16.77548
       ],
-      "fileBytes": 35405611,
+      "fileBytes": 32670607,
       "defaultVisible": false,
       "defaultOpacity": 0.25,
       "style": {
@@ -2219,7 +2226,7 @@
       "kind": "line",
       "source": {
         "type": "pmtiles",
-        "file": "qld-watercourses.pmtiles",
+        "file": "qld-watercourses-border.pmtiles",
         "sourceLayer": "qld-watercourses"
       },
       "minzoom": 7,
@@ -2230,7 +2237,7 @@
         153.52081,
         -10.86539
       ],
-      "fileBytes": 103994275,
+      "fileBytes": 103990492,
       "defaultVisible": false,
       "defaultOpacity": 1.0,
       "style": {
@@ -2279,7 +2286,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-mining-leases.pmtiles",
+        "file": "qld-mining-leases-border.pmtiles",
         "sourceLayer": "qld-mining-leases"
       },
       "minzoom": 6,
@@ -2338,7 +2345,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-exploration-permits.pmtiles",
+        "file": "qld-exploration-permits-border.pmtiles",
         "sourceLayer": "qld-exploration-permits"
       },
       "minzoom": 5,
@@ -2349,7 +2356,7 @@
         152.76773,
         -10.56514
       ],
-      "fileBytes": 10813657,
+      "fileBytes": 10815606,
       "defaultVisible": false,
       "defaultOpacity": 0.15,
       "style": {
@@ -2416,7 +2423,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-petroleum-tenures.pmtiles",
+        "file": "qld-petroleum-tenures-border.pmtiles",
         "sourceLayer": "qld-petroleum-tenures"
       },
       "minzoom": 5,
@@ -2427,7 +2434,7 @@
         151.41776,
         -18.66518
       ],
-      "fileBytes": 2832404,
+      "fileBytes": 2834124,
       "defaultVisible": false,
       "defaultOpacity": 0.15,
       "style": {
@@ -3024,7 +3031,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-state-land.pmtiles",
+        "file": "qld-state-land-border.pmtiles",
         "sourceLayer": "qld-state-land"
       },
       "minzoom": 8,
@@ -3035,7 +3042,7 @@
         153.55183,
         -9.14095
       ],
-      "fileBytes": 54513832,
+      "fileBytes": 54515166,
       "defaultVisible": false,
       "defaultOpacity": 0.35,
       "style": {
@@ -3071,7 +3078,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-stock-routes.pmtiles",
+        "file": "qld-stock-routes-border.pmtiles",
         "sourceLayer": "qld-stock-routes"
       },
       "minzoom": 6,
@@ -3118,7 +3125,7 @@
       "kind": "line",
       "source": {
         "type": "pmtiles",
-        "file": "qld-state-controlled-roads.pmtiles",
+        "file": "qld-state-controlled-roads-border.pmtiles",
         "sourceLayer": "qld-state-controlled-roads"
       },
       "minzoom": 5,
@@ -3126,10 +3133,10 @@
       "bounds": [
         137.99643,
         -28.99914,
-        153.52547,
+        153.52023,
         -10.57465
       ],
-      "fileBytes": 16139186,
+      "fileBytes": 16129852,
       "defaultVisible": false,
       "defaultOpacity": 1.0,
       "style": {
@@ -3163,7 +3170,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-land-use.pmtiles",
+        "file": "qld-land-use-border.pmtiles",
         "sourceLayer": "qld-land-use"
       },
       "minzoom": 8,
@@ -3174,7 +3181,7 @@
         153.55181,
         -9.19453
       ],
-      "fileBytes": 214086586,
+      "fileBytes": 214110717,
       "defaultVisible": false,
       "defaultOpacity": 0.4,
       "style": {
@@ -3256,7 +3263,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-agricultural-land-ab.pmtiles",
+        "file": "qld-agricultural-land-ab-border.pmtiles",
         "sourceLayer": "qld-agricultural-land-ab"
       },
       "minzoom": 7,
@@ -3267,7 +3274,7 @@
         153.3763,
         -10.70154
       ],
-      "fileBytes": 73163276,
+      "fileBytes": 73199326,
       "defaultVisible": false,
       "defaultOpacity": 0.4,
       "style": {
@@ -3326,18 +3333,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-important-agricultural-areas.pmtiles",
+        "file": "qld-important-agricultural-areas-border.pmtiles",
         "sourceLayer": "qld-important-agricultural-areas"
       },
       "minzoom": 4,
       "maxzoom": 12,
       "bounds": [
         138.35132,
-        -29.00199,
+        -28.99912,
         153.13118,
         -14.95586
       ],
-      "fileBytes": 3116325,
+      "fileBytes": 3159591,
       "defaultVisible": false,
       "defaultOpacity": 0.15,
       "style": {
@@ -3372,7 +3379,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-scl-trigger.pmtiles",
+        "file": "qld-scl-trigger-border.pmtiles",
         "sourceLayer": "qld-scl-trigger"
       },
       "minzoom": 7,
@@ -3383,7 +3390,7 @@
         153.35954,
         -16.32986
       ],
-      "fileBytes": 37536155,
+      "fileBytes": 37523629,
       "defaultVisible": false,
       "defaultOpacity": 0.35,
       "style": {
@@ -3414,18 +3421,18 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-regional-planning-interests.pmtiles",
+        "file": "qld-regional-planning-interests-border.pmtiles",
         "sourceLayer": "qld-regional-planning-interests"
       },
       "minzoom": 4,
       "maxzoom": 13,
       "bounds": [
         137.99465,
-        -28.99946,
+        -28.99906,
         153.55195,
         -10.83289
       ],
-      "fileBytes": 13854652,
+      "fileBytes": 13859643,
       "defaultVisible": false,
       "defaultOpacity": 0.2,
       "style": {
@@ -3480,7 +3487,7 @@
       "kind": "fill",
       "source": {
         "type": "pmtiles",
-        "file": "qld-state-development-areas.pmtiles",
+        "file": "qld-state-development-areas-border.pmtiles",
         "sourceLayer": "qld-state-development-areas"
       },
       "minzoom": 4,
