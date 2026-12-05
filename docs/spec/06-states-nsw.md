@@ -65,7 +65,8 @@ ones are often empty lots.
   Along the Murray the ABS border follows the river's south bank, so the river is on the NSW side.
 - The rebuild went to new tile names (`file_suffix` "-clip"); the earlier box-clipped tiles are still in the tiles
   folder as they were.
-- "State border" (top of the layer list, on at the start): the land borders between all states and territories
-  (`python tools/state_clip.py borders <STE gpkg> <derived>/national/state-borders.gpkg`), a dark 2.5 px line with a
-  white halo (`style.halo`, a new line-layer option in `app/web/src/map/layerSpecs.ts`).
+- "State border" (top of the layer list, on at the start). Changed on 5 Dec 2026 (owner): it is now New South Wales's
+  own outline only, coast and land borders (it used to carry every land border in Australia, so it ran on between
+  Queensland and SA and between Victoria and SA), made the same way and drawn the same way in all three states; see
+  "State border: each state's own outline" in `06-states.md`.
 - No NSW rasters are built yet, so none needed masking (NVR and SVTM remain planned).

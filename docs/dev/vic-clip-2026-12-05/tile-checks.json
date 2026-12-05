@@ -1,0 +1,16 @@
+{
+  "date": "2026-12-05",
+  "method": "Tiles read back with GDAL (pyogrio, PMTiles driver) at their top zoom, compared with the ABS 2021 STE polygons (EPSG:3577, simplified 200 m).",
+  "transmission-lines": {
+    "before": {"file": "E:/WebGIS-data/vic/tiles/_backup-2026-12-05/transmission-lines.pmtiles", "bytes": 4756379, "bounds": [138.64589, -41.11436, 151.0129, -31.98624], "km_more_than_500m_inside_nsw_or_sa": 13902},
+    "after": {"file": "E:/WebGIS-data/vic/tiles/transmission-lines.pmtiles", "bytes": 2347683, "bounds": [140.96316, -39.6, 149.12707, -34.17278], "features_built": 598, "km_more_than_500m_inside_nsw_or_sa": 0},
+    "source": "E:/WebGIS-data/site-finder/data/inputs/laptop-2026-12-05/1 Prospecting Layers/Electricity_Transmission_Lines__f54dbf7a.shp (laptop copy, the file the tiles were first built from)"
+  },
+  "data-centres": {
+    "before": {"bytes": 72849, "points": 92, "outside_victoria": 19, "outside_by_state": {"ACT": 11, "NSW": 7, "SA": 1}},
+    "after": {"bytes": 52912, "features_built": 73, "outside_victoria": 0},
+    "source": "points read back from the old tiles (layer-0454.geojson is only on the work laptop); the next laptop build cuts the original file the same way"
+  },
+  "screenshots": {"before": ["before-statewide.jpg", "before-corner-vic-sa-nsw.jpg"], "after": ["after-statewide.jpg", "after-corner-vic-sa-nsw.jpg"],
+                  "server": "scratch server on port 8813 serving E:/WebGIS-data/vic/tiles with a copy of the repo catalogue; Google hybrid basemap"}
+}

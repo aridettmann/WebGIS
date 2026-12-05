@@ -58,6 +58,27 @@
       "basemaps": ["google-hybrid", "plain", "esri-imagery"],
       "outlineSource": "Simplified from the union of the NSW Local Aboriginal Land Council boundaries (NSW Spatial Services, downloaded 3 Dec 2026); a picture only, never used for maths.",
       "outline": "M2.0 15.4L62.4 15.4L66.6 11.5L72.6 11.2L78.0 13.0L80.9 17.0L85.7 14.4L85.2 11.0L89.1 8.7L93.9 9.6L96.8 7.8L98.0 12.1L89.6 46.5L83.0 52.0L77.4 63.5L76.7 70.3L71.9 76.1L69.4 88.5L70.2 92.2L56.0 85.9L54.5 78.6L47.1 79.7L36.2 76.9L30.3 79.7L20.2 71.3L19.8 67.7L15.5 65.8L13.6 67.4L10.8 61.9L2.2 61.1Z"
+    },
+    {
+      "id": "aus",
+      "name": "Australia",
+      "short": "AUS",
+      "blurb": "Australia-wide layers: national grid, REZs, Ramsar wetlands, heritage, native title and weather radars. No AOIs.",
+      "aoisNote": "Australia holds the national layers only, so it has no AOIs. AOIs and their sections belong to a state: open Victoria for them.",
+      "bounds": [[112.9, -43.7], [153.7, -10.6]],
+      "centre": [134.0, -27.0],
+      "clip": [112.0, -44.5, 159.5, -9.0],
+      "defaultCrs": "EPSG:3577",
+      "defaultCrsNote": "GDA94 / Australian Albers, the usual equal-area projection for the whole country. Not used yet: Australia has no AOIs.",
+      "catalog": "aus/layers.json",
+      "glossary": "aus/glossary.json",
+      "tiles": "aus",
+      "sections": [],
+      "aois": false,
+      "addressSearch": false,
+      "basemaps": ["google-hybrid", "plain", "esri-imagery"],
+      "outlineSource": "Simplified from the ABS ASGS 2021 states and territories (mainland and Tasmania; E:/WebGIS-data/downloads/national/abs-state-boundaries-2021-2026-12-03, the same source as derived/national/state-outlines-abs-2021.gpkg); a picture only, never used for maths.",
+      "outline": "M2.0 47.3L6.1 55.2L6.5 58.9L8.1 62.2L8.0 66.2L7.3 67.2L6.4 67.0L6.4 68.9L8.7 70.5L13.4 71.2L18.3 68.1L26.6 68.1L28.3 65.6L32.4 63.6L35.4 63.6L39.7 62.0L44.8 61.5L47.2 63.0L48.5 62.8L51.9 64.2L51.6 65.3L53.3 66.5L54.6 68.9L54.1 69.8L55.3 70.7L56.2 70.8L57.1 68.4L60.6 65.6L59.6 70.4L58.6 70.6L58.1 71.5L60.3 71.2L60.7 69.4L61.4 69.1L62.1 70.9L61.1 72.5L62.8 72.3L64.3 73.3L65.3 75.3L65.0 76.7L67.0 79.0L69.3 80.0L71.3 79.8L74.0 81.2L76.1 79.7L77.2 79.8L77.2 78.6L77.8 79.1L77.2 79.8L78.1 80.0L80.8 81.9L81.1 80.8L84.1 78.8L89.3 77.6L89.8 73.3L91.4 71.1L91.6 69.0L93.5 65.4L95.4 64.1L98.0 53.9L96.8 50.3L96.9 46.7L96.3 45.0L93.6 41.6L91.3 40.0L91.0 37.2L90.2 37.4L89.5 36.6L88.5 37.0L88.1 35.0L86.4 32.7L86.5 31.5L80.6 28.0L79.8 22.6L78.5 21.4L78.3 17.4L76.4 15.4L74.6 16.0L74.1 11.8L71.7 6.1L70.7 6.8L69.4 11.1L69.9 11.4L69.1 14.6L69.6 17.7L68.7 21.6L67.1 24.5L65.7 24.8L64.0 23.8L63.4 22.7L61.4 22.1L54.9 17.4L56.1 13.2L57.3 12.9L58.5 10.5L57.5 9.3L54.0 10.2L46.6 7.3L46.1 7.8L47.8 8.2L48.1 9.7L46.8 10.4L45.3 10.3L45.0 9.7L43.3 10.7L42.3 12.1L42.4 13.3L40.7 15.0L40.6 17.2L37.9 17.0L34.7 14.2L32.5 14.7L32.5 15.9L31.5 15.5L28.8 18.9L28.5 21.0L26.7 20.7L26.7 23.6L25.4 21.2L23.6 23.2L23.6 26.0L20.9 29.7L17.3 31.0L16.1 30.8L12.9 32.7L10.7 32.3L5.5 35.8L4.8 37.2L4.1 35.8L2.6 42.2L4.5 47.2L4.0 47.4L2.8 45.6L2.8 46.8Z M76.6 86.9L78.1 89.7L78.1 91.2L80.0 93.7L82.0 93.9L84.4 91.8L84.7 90.1L85.5 90.1L85.5 86.9L84.7 86.2L80.8 87.3L76.9 85.9Z"
     }
   ]
 }

@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generated": "2026-12-04T10:17:02",
+ "generated": "2026-12-05T16:35:42",
  "note": "Preliminary prospecting information. None of these layers update by themselves: each is a copy taken on the date shown; the background imagery is the only thing loaded live.",
  "ratings": {
   "Current": "data dated within about a year",
@@ -16,23 +16,23 @@
    "id": "qld-state-border",
    "name": "State border",
    "group": "Other",
-   "what": "State border. Queensland's land borders with NSW, SA and the NT (no coastline), from the ABS 2021 state boundaries (tools/state_clip.py borders). Every other Queensland layer is cut at this border.",
+   "what": "State border. Queensland's own outline: the coast and the land borders with NSW, SA and the NT, from the ABS 2021 state boundaries (tools/state_clip.py outlines; islands of 1 km2 or more kept, e.g. K'gari and the Moreton Bay islands). The same look in every state. Every other Queensland layer is cut at its land border.",
    "kind": "Lines",
    "coverage": "Australia (clipped to Queensland and nearby)",
-   "count": 11,
+   "count": 3789,
    "cells": null,
-   "bytes": 1523712,
+   "bytes": 27803648,
    "crs": "EPSG:4326",
    "publisher": "Australian Bureau of Statistics, ASGS Edition 3 (2021) States and Territories (full resolution)",
-   "dataset": "State and territory land borders (ABS ASGS 2021)",
-   "obtained": "made from a download: Land borders between states and territories (no coastline), made on the home PC on 3 Dec 2026 by tools/state_clip.py borders from E:/WebGIS-data/downloads/national/abs-state-boundaries-2021-2026-12-03/0-ste.gpkg (ABS ASGS 2021 STE).",
+   "dataset": "State and territory outlines, coast and land borders (ABS ASGS 2021)",
+   "obtained": "made from a download: Each state's full outline (coast and land borders) as lines (in pieces of at most 500 vertices, column state = the state name), islands and holes under 1 km2 left out (rocks, islets and slivers), made on the home PC on 5 Dec 2026 by tools/state_clip.py outlines from E:/WebGIS-data/downloads/national/abs-state-boundaries-2021-2026-12-03/0-ste.gpkg (ABS ASGS 2021 STE). Shared by the Victorian, Queensland and NSW 'State border' layers; each keeps only its own rows.",
    "obtainedDate": "2026-12-03",
-   "sourceFile": "E:\\WebGIS-data\\derived\\qld\\borders\\state-borders-abs-2021.gpkg",
+   "sourceFile": "E:\\WebGIS-data\\derived\\national\\state-outlines-abs-2021.gpkg",
    "sourceFileDate": "2026-12-03",
    "dataDate": "2026-12-03",
    "dataDateFrom": "our copy of the publisher's live service, taken that day",
    "newestInData": null,
-   "builtDate": "2026-12-03",
+   "builtDate": "2026-12-05",
    "nature": "derived",
    "rely": "Made by this project from the publisher's data (see how it was obtained); check against the source and the ground. Preliminary prospecting information only.",
    "landRules": [],
@@ -41,12 +41,12 @@
    "updates": "No",
    "refresh": "Download it again from https://geo.abs.gov.au/arcgis/rest/services/ASGS2021/STE/MapServer/0 (a download needs the owner's approval), then rebuild: python tools/build_tiles.py --state qld qld-state-border",
    "licence": "Creative Commons Attribution 4.0 International (Commonwealth of Australia, ABS)",
-   "credit": "ABS ASGS 2021 State and Territory boundaries, CC BY 4.0 (Commonwealth of Australia, ABS)",
+   "credit": "Australian Bureau of Statistics, ASGS Edition 3 (2021) States and Territories, CC BY 4.0",
    "sourceUrls": [
     "https://geo.abs.gov.au/arcgis/rest/services/ASGS2021/STE/MapServer/0"
    ],
    "sha256": [
-    "2a1a61a09636d0e39b0cfdde752b3eb9ae9f07b225a334c307d7be4640811dcb"
+    "07d0f16afee9aeb68f5eb775293b9bd1c5674c701f98eac950e531e14b94e247"
    ],
    "rating": "Current",
    "ratingReason": "data dated 2026-12-03 (our copy of the publisher's live service, taken that day)",

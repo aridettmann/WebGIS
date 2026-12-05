@@ -1,0 +1,56 @@
+{
+ "nsw-old: vertices west of 140.99 (QLD-SA or VIC-SA lines)": 198,
+ "qld-old: vertices south of -29.2 (not Queensland)": 0,
+ "nsw-new: vertices west of 140.99 (QLD-SA or VIC-SA lines)": 0,
+ "qld-new: vertices south of -29.2 (not Queensland)": 0,
+ "vic-new: vertices north of -33.97 (not Victoria)": 0,
+ "vic-new: vertices west of 140.95 (SA side)": 0,
+ "vic-new port-phillip: features / vertices": [
+  86,
+  3264
+ ],
+ "vic-new moreton-bay: features / vertices": [
+  0,
+  0
+ ],
+ "vic-new kgari: features / vertices": [
+  0,
+  0
+ ],
+ "vic-new sydney: features / vertices": [
+  0,
+  0
+ ],
+ "qld-new port-phillip: features / vertices": [
+  0,
+  0
+ ],
+ "qld-new moreton-bay: features / vertices": [
+  92,
+  3363
+ ],
+ "qld-new kgari: features / vertices": [
+  101,
+  2640
+ ],
+ "qld-new sydney: features / vertices": [
+  0,
+  0
+ ],
+ "nsw-new port-phillip: features / vertices": [
+  0,
+  0
+ ],
+ "nsw-new moreton-bay: features / vertices": [
+  17,
+  555
+ ],
+ "nsw-new kgari: features / vertices": [
+  0,
+  0
+ ],
+ "nsw-new sydney: features / vertices": [
+  279,
+  6317
+ ]
+}

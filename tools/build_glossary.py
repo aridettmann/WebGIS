@@ -380,7 +380,7 @@ def describe_origin(rec, src_path, root, old, number, ov, cfg):
         refresh = "Replace the file in the Layers folder with a newer edition and rebuild the tiles (or rerun tools/build_wind_rasters.py for wind maps)."
     elif root == "derived":
         how = ov.get("how") or "made in this project"
-        refresh = "Rerun tools/build_telecom_buffer.py on a newer distance raster, then rebuild the tiles."
+        refresh = ov.get("refresh") or "Rerun tools/build_telecom_buffer.py on a newer distance raster, then rebuild the tiles."
     if ov.get("how"):
         how = ov["how"] + (f" ({how})" if how and root != "derived" and "not recorded" not in how else "")
     return dataset, how, obtained, refresh, ds
@@ -664,7 +664,9 @@ def state_glossary(vic, catalog, state_name, built=None, own=None):
         rec["name"] = layer.get("name", rec.get("name"))
         rec["group"] = gpath(layer.get("group")) or rec.get("group")
         cov = rec.get("coverage") or ""
-        if cov.startswith("Australia"):
+        if state_name == "Australia":  # the Australia-wide map (5 Dec 2026): national layers, not clipped
+            rec["coverage"] = "Australia" if layer["id"] != "satellite-imagery" else rec.get("coverage")
+        elif cov.startswith("Australia"):
             rec["coverage"] = f"Australia (clipped to {state_name} and nearby)"
         elif layer["id"] != "satellite-imagery":
             rec["coverage"] = f"{state_name} (clipped)"
@@ -710,7 +712,8 @@ def download_record(layer, entry, cfg, state_name, group_path, built=None):
         "id": lid, "name": layer.get("name"), "group": group_path(layer.get("group")) or "Other",
         "what": cat.get("what") or (layer.get("name", "") + (". " + cat["notes"] if cat.get("notes") else "")),
         "kind": KIND_WORDS.get(layer.get("kind"), NR),
-        "coverage": f"Australia (clipped to {state_name} and nearby)" if national else f"{state_name} (clipped)",
+        "coverage": ("Australia" if state_name == "Australia" else
+                     f"Australia (clipped to {state_name} and nearby)" if national else f"{state_name} (clipped)"),
         "count": sum(f.get("features") or 0 for _, _, f in files) or None,
         "cells": None,
         "bytes": sum(f.get("bytes") or 0 for _, _, f in files) or None,

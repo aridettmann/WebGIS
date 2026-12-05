@@ -24,6 +24,10 @@ OUT = HERE / "glossary_records.json"
 
 # id -> (dataset folder under downloads, what it shows, how far to rely on it, kind of data)
 TEXT = {
+    "state-border": ("national/abs-state-boundaries-2021", "New South Wales's own outline: the coast and the land borders with Queensland, South Australia, Victoria, the ACT and "
+                     "Jervis Bay Territory (islands under 1 km2 left out), drawn on top of every layer in the same style as Victoria's and "
+                     "Queensland's. Every NSW layer is cut at its land border.",
+                     "Statistical boundaries (ABS ASGS 2021), close to the legal border; along the Murray the line follows the river's south bank. Not a survey.", "official"),
     "transmission-lines": ("national/ga-electricity-infrastructure", "High-voltage electricity transmission lines, coloured by voltage.",
                            "Good for where the main lines run; check the network operator (Transgrid, Essential Energy, Ausgrid, Endeavour) for current lines, easements and capacity.", "official"),
     "terminal-stations": ("national/ga-electricity-infrastructure", "Electricity substations and switchyards.",

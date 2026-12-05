@@ -21,7 +21,8 @@ function ComingAois(): ReactElement {
   const state = currentState();
   return (
     <div className="aoi-list">
-      <p className="notice">AOIs for {state.name} are coming. For now this is the {state.name} home map with the layers we already hold; AOIs and their sections are in Victoria.</p>
+      {/* Australia (5 Dec 2026) holds national layers only and says so in its own words (catalog/states.json "aoisNote"). */}
+      <p className="notice">{state.aoisNote ?? `AOIs for ${state.name} are coming. For now this is the ${state.name} home map with the layers we already hold; AOIs and their sections are in Victoria.`}</p>
     </div>
   );
 }

@@ -24,6 +24,8 @@ export interface StateInfo {
   sections: 'all' | string[];
   /** AOIs can be listed, opened and created. */
   aois: boolean;
+  /** What All AOIs says when `aois` is false (default: "AOIs for <state> are coming…"). */
+  aoisNote?: string;
   /** The address search (Vicmap Address) applies. */
   addressSearch: boolean;
   /** Basemap ids offered (map/basemaps.ts). */

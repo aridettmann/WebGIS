@@ -91,12 +91,25 @@ class NswBlock(unittest.TestCase):
         for l in self.nsw["layers"]:
             with self.subTest(layer=l["id"]):
                 self.assertIn(l["source"]["root"], ("downloads", "derived"))
-                self.assertIn(l["catalog"]["group"], groups)
+                self.assertIn(l["catalog"]["group"], groups | {None})
                 self.assertEqual(l["clip_bbox"], [140.9, -37.6, 153.7, -28.0])
                 self.assertTrue(self.nsw["settings"]["out_dir"].endswith("nsw"))
                 cols = set(re.findall(r"AS (\w+)", l["sql"])) | {c.strip().strip('"') for c in l["sql"].split("FROM")[0].replace("SELECT", "").split(",")}
                 for f in l["catalog"].get("identify", []):
                     self.assertIn(f["field"], cols)
+
+    def test_cut_at_the_state_border_and_the_border_drawn_on_top(self):
+        layers = {l["id"]: l for l in self.nsw["layers"]}
+        border = layers["state-border"]
+        self.assertNotIn("clip_polygon", border)
+        self.assertTrue(border["catalog"]["defaultVisible"])
+        self.assertEqual((border["catalog"]["group"], border["catalog"]["order"]), (None, 0))
+        self.assertTrue(border["catalog"]["style"].get("halo"))  # a casing, so it reads on imagery and on the plain map
+        for lid, l in layers.items():
+            self.assertTrue(bt.file_stem(l).endswith("-clip"), lid)
+            if lid != "state-border":
+                self.assertEqual(l["clip_polygon"]["value"], "1", lid)
+                self.assertTrue(l["clip_polygon"]["file"].endswith("0-ste.gpkg"), lid)
 
     def test_no_wind_atlas_and_no_personal_fields(self):
         text = json.dumps(self.cfg["states"]["nsw"]).lower()
@@ -109,6 +122,36 @@ class NswBlock(unittest.TestCase):
         vic = bt.load_config(TOOLS / "tiles.config.json", None)
         self.assertNotIn("state", vic)
         self.assertTrue(all("nsw" not in l["id"] for l in vic["layers"]))
+
+
+class StateBorders(unittest.TestCase):
+    """Each state's "State border" (owner, 5 Dec 2026): only that state's own land borders (NSW's used to carry every
+    border in Australia, so it ran on between Queensland and SA and between Victoria and SA), and one look for all."""
+
+    @classmethod
+    def setUpClass(cls):
+        cfg = bt.load_config(TOOLS / "tiles.config.json", None)
+        cfg["settings"]["roots"] = {**cfg["states"]["qld"].get("roots", {}), **cfg["settings"]["roots"]}  # as a local settings file does
+        vic = next(l for l in cfg["layers"] if l["id"] == "state-border")
+        qld = next(l for l in bt.state_config(cfg, "qld")["layers"] if l["id"] == "qld-state-border")
+        nsw = next(l for l in bt.state_config(cfg, "nsw")["layers"] if l["id"] == "state-border")
+        cls.layers = {"Victoria": vic, "Queensland": qld, "New South Wales": nsw}
+
+    def test_each_keeps_only_its_own_borders(self):
+        for name, l in self.layers.items():
+            with self.subTest(state=name):
+                self.assertIn(f"WHERE state = '{name}'", l["sql"])
+                self.assertEqual(l["source"], self.layers["Victoria"]["source"])
+                self.assertFalse(l.get("clip_polygon"))  # the line itself is not cut
+
+    def test_one_look_name_and_zooms(self):
+        keys = ("name", "group", "order", "kind", "defaultVisible", "defaultOpacity", "style", "identify", "attribution")
+        vic = self.layers["Victoria"]
+        for name, l in self.layers.items():
+            with self.subTest(state=name):
+                self.assertEqual({k: l["catalog"].get(k) for k in keys}, {k: vic["catalog"].get(k) for k in keys})
+                self.assertEqual((l["minzoom"], l["maxzoom"]), (vic["minzoom"], vic["maxzoom"]))
+                self.assertEqual(l["catalog"]["name"], "State border")
 
 
 HAVE_GDAL = importlib.util.find_spec("osgeo") is not None

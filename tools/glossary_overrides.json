@@ -1,6 +1,17 @@
 {
   "_about": "Hand-written parts of the Layer glossary (tools/build_glossary.py fills dates, counts, sizes and origins from the files and manifests). Keep every sentence short and only state what is recorded somewhere; anything not known stays out so the glossary says 'not recorded'. nature: official | model | derived | hand-drawn | commercial | research. dataDate: the date of the data itself when it is stated (a name, a file name, an edition), with dataDateNote saying where it is stated.",
   "layers": {
+    "state-border": {
+      "what": "Victoria's own outline: the coast and the land borders with New South Wales and South Australia (islands under 1 km2 left out; Phillip Island and French Island kept), drawn on top of every layer in the same style as Queensland's and New South Wales's.",
+      "nature": "derived",
+      "rely": "Statistical boundaries (ABS ASGS 2021), close to the legal border and the mapped coastline; along the Murray the line follows the river's south bank. Not a survey.",
+      "coverage": "Victoria's coast and land borders",
+      "how": "made in this project from the ABS ASGS 2021 States and Territories (downloaded 3 Dec 2026 from geo.abs.gov.au, ASGS2021/STE/MapServer/0) by tools/state_clip.py outlines",
+      "dataset": "State and territory outlines, coast and land borders (ABS ASGS 2021)",
+      "dataDate": "2026-12-03",
+      "dataDateNote": "the day our copy of the ABS boundaries was taken",
+      "refresh": "Download the ABS boundaries again (a download needs the owner's approval), make the lines with python tools/state_clip.py outlines <0-ste.gpkg> <derived>/national/state-outlines-abs-2021.gpkg, then python tools/build_tiles.py --force state-border (and the Queensland and NSW copies with --state)."
+    },
     "properties": {
       "what": "Every property boundary in Victoria (Vicmap Property), coloured by size.",
       "nature": "official",
@@ -216,7 +227,7 @@
       "what": "Data centres (RenewMap).",
       "nature": "commercial",
       "rely": "Licensed commercial dataset; check the licence before sharing.",
-      "coverage": "Australia (copy for Victoria and SA)"
+      "coverage": "Victoria (cut at its border, 5 Dec 2026)"
     },
     "wind-farm-cables": {
       "what": "Wind farm cable routes.",
@@ -252,7 +263,7 @@
       "what": "Electricity transmission lines with voltage.",
       "nature": "official",
       "rely": "National dataset; positions are approximate at property scale. Used for the transmission rule and Grid.",
-      "coverage": "Australia (clipped to Victoria and nearby)"
+      "coverage": "Australia (cut at Victoria's border, 5 Dec 2026)"
     },
     "transmission-projects": {
       "what": "Transmission projects under development (corridors, VicGrid).",

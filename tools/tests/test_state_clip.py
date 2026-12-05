@@ -107,6 +107,27 @@ class Mask(unittest.TestCase):
         with self.assertRaises(SystemExit):
             state_clip.border_lines(self.border, "code", out)  # never overwrites
 
+    def test_outlines_are_each_states_own_ring_with_islands_but_no_specks(self):
+        import geopandas as gpd
+        import pyogrio
+        import shapely
+        import state_clip
+        from shapely.geometry import box
+        # State 1 with an island (about 0.1 x 0.1 degree, roughly 100 km2) and a speck (about 0.0001 km2) off its coast.
+        one = shapely.union_all([box(150, -34, 151, -33), box(150.2, -34.5, 150.3, -34.4), box(150.5, -34.6, 150.5001, -34.5999)])
+        src = self.d / "islands.gpkg"
+        gpd.GeoDataFrame({"code": ["1", "2"]}, geometry=[one, box(151, -34, 152, -33)], crs=4326).to_file(src, layer="ste", driver="GPKG")
+        out = self.d / "outlines.gpkg"
+        rows = state_clip.outline_lines(src, "code", out, piece_vertices=3)
+        self.assertEqual([(r["state"], r["parts_kept"], r["parts_dropped"]) for r in rows], [("1", 2, 1), ("2", 1, 0)])
+        df = pyogrio.read_dataframe(str(out))
+        one_lines = shapely.union_all(df[df.state == "1"].geometry.values)
+        self.assertAlmostEqual(one_lines.length, 4.0 + 0.4, places=6)  # the whole square (coast and land border) + the island
+        self.assertGreater(len(df[df.state == "1"]), 2)  # cut into short pieces
+        self.assertEqual(tuple(round(v, 6) for v in df[df.state == "2"].total_bounds), (151.0, -34.0, 152.0, -33.0))
+        with self.assertRaises(SystemExit):
+            state_clip.outline_lines(src, "code", out)  # never overwrites
+
 
 def state_clip_point(x, y):
     from shapely.geometry import Point

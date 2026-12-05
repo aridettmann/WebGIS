@@ -163,6 +163,26 @@ def state_config(cfg, state, states_file=None):
             "rasters": [], "planned": planned, "catalog_path": str(REPO / catalog), "state": state}
 
 
+def resolve_clip_polygons(cfg):
+    """Victoria's own runs: a layer's "clip_polygon" may name an entry of the config's top-level "clip_polygons"
+    (e.g. "victoria") to cut it at a real border, as the other states' blocks do (tools/state_clip.py). The layer
+    needs a "clip_bbox": the mask is that box minus the other states when "sea" is true. Returns the config."""
+    named = cfg.get("clip_polygons") or {}
+    for layer in cfg["layers"]:
+        spec = layer.get("clip_polygon")
+        if not spec:
+            layer.pop("clip_polygon", None)
+            continue
+        if isinstance(spec, str):
+            if spec not in named:
+                raise SystemExit(f'{layer["id"]}: clip_polygon "{spec}" is not in the config\'s "clip_polygons"')
+            spec = named[spec]
+        if not layer.get("clip_bbox"):
+            raise SystemExit(f'{layer["id"]}: a clip_polygon needs a clip_bbox')
+        layer["clip_polygon"] = {**spec, "file": spec.get("file") or str(source_path(cfg, spec))}
+    return cfg
+
+
 def source_path(cfg, source):
     """Turn {"root": "local", "path": "layer-0465.gpkg"} into a full Path."""
     roots = cfg["settings"]["roots"]
@@ -684,6 +704,8 @@ def main():
     cfg = with_local_settings(load_config(a.config))
     if a.state and a.state != "vic":
         cfg = state_config(cfg, a.state)
+    else:
+        cfg = resolve_clip_polygons(cfg)
     if a.catalog:
         write_catalog(cfg, a.catalog_path)
         return

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-12-04T10:17:01",
+  "generated": "2026-12-05T16:33:59",
   "tilesDir": "E:\\WebGIS-data\\tiles\\qld",
   "groups": [
     {
@@ -233,24 +233,26 @@
         137.99465,
         -29.17927,
         153.55217,
-        -16.53831
+        -9.21994
       ],
-      "fileBytes": 323136,
+      "fileBytes": 1416726,
       "defaultVisible": true,
       "defaultOpacity": 1.0,
+      "colorSource": "new",
       "style": {
-        "color": "#facc15",
-        "width": 2.5
+        "color": "#f5d0fe",
+        "width": 1.75,
+        "halo": "rgba(59,7,100,0.55)",
+        "haloWidth": 1
       },
       "identify": [
         {
-          "field": "border",
-          "label": "Border"
+          "field": "state",
+          "label": "Outline of"
         }
       ],
-      "attribution": "ABS ASGS 2021 State and Territory boundaries, CC BY 4.0 (Commonwealth of Australia, ABS)",
-      "notes": "Queensland's land borders with NSW, SA and the NT (no coastline), from the ABS 2021 state boundaries (tools/state_clip.py borders). Every other Queensland layer is cut at this border.",
-      "colorSource": "new",
+      "attribution": "Australian Bureau of Statistics, ASGS Edition 3 (2021) States and Territories, CC BY 4.0",
+      "notes": "Queensland's own outline: the coast and the land borders with NSW, SA and the NT, from the ABS 2021 state boundaries (tools/state_clip.py outlines; islands of 1 km2 or more kept, e.g. K'gari and the Moreton Bay islands). The same look in every state. Every other Queensland layer is cut at its land border.",
       "built": true
     },
     {

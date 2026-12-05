@@ -58,13 +58,68 @@ per-AOI MGA zones before the first Queensland AOI.
 Each AOI keeps the GDA2020 MGA zone of its middle (54, 55 or 56) as `crs` in its `aoi.json`, and all its maths uses
 it. Victorian AOIs are always EPSG:7855 (missing `crs` = 7855), so `defaultCrs` in `states.json` is not used for
 AOIs. Details: `docs/architecture.md`, "Projections: each AOI's own MGA zone".
+## State border: each state's own outline (5 Dec 2026, owner's request)
+
+- Every state has a "State border" layer (top of the list, on at the start, zooms 3-13): that state's own outline, coast
+  and land borders, and nothing else (NSW's used to carry every land border in Australia, so it ran on between
+  Queensland and SA and between Victoria and SA; Queensland's was its land borders only; Victoria had none).
+- One source for all three: `python tools/state_clip.py outlines <downloads>/national/abs-state-boundaries-2021-2026-12-03/0-ste.gpkg
+  <derived>/national/state-outlines-abs-2021.gpkg` (ABS ASGS 2021 STE, CC BY 4.0; each state's polygon rings, islands
+  and holes under 1 km2 left out, lines cut into pieces of at most 500 vertices so tiling stays fast). Neighbouring
+  outlines share their land-border vertices, so coast and land borders join cleanly. The ABS coastline follows the
+  shore, so bays and estuaries (Port Phillip, Moreton Bay, Sydney Harbour) are outlined; Phillip Island, French Island,
+  K'gari and the Moreton Bay islands are kept. Lord Howe Island is outside the NSW map box and is not drawn.
+- One entry in `tools/tiles.config.json` (Victoria's `state-border`); Queensland and NSW copy it with `"from"` and keep
+  only their own row (`WHERE state = '...'`), so the name, look, zooms and default are the same everywhere.
+- Look: pale lilac `#f5d0fe`, 1.75 px, over a soft plum casing `rgba(59,7,100,0.55)` 1 px each side. Chosen over pale
+  gold (lost among the yellow roads of the Google hybrid imagery) and warm white (looks like the imagery's white roads
+  and labels, and fades out on the plain background and in the legend). Screenshots and tile checks:
+  `docs/dev/state-borders-2026-12-05/`.
+
+## Victoria cut at its own border (5 Dec 2026, owner's request)
+
+- Owner: "In the Victorian section, the transmission lines go beyond the state border. I don't want that."
+- `tools/tiles.config.json` has a top-level `clip_polygons.victoria` (ABS ASGS 2021 STE code 2, sea kept, the other
+  states taken out). A Victorian layer opts in with `"clip_polygon": "victoria"`; `tools/build_tiles.py`
+  (`resolve_clip_polygons`) then cuts it as the NSW and Queensland blocks cut theirs (`tools/state_clip.py`). Another
+  state's copy of the entry (`"from"`) takes that state's border instead.
+- Cut: `transmission-lines` (GA lines into SA and NSW) and `data-centres` (19 sites in the ACT, NSW and SA).
+- Left whole, because their reach across the border matters to a Victorian check: wind turbines (SA farms near the
+  border; spacing), airports, runways and 5 km airport buffers, dwellings (points, clusters, 1 km buffers), road
+  buffers and watercourses (setbacks), bird, bat and brolga records and habitat, restricted biodiversity, terrain and
+  wind rasters, and the few layers that only overshoot by under 0.05 degrees.
+- Land and rule indexes and the engine's reference files are unchanged; only the display tiles and the catalogue.
+- On the home PC the sources came from the laptop copy in `E:/WebGIS-data/site-finder/data/inputs/laptop-2026-12-05/`
+  (transmission lines) and, for data centres (whose file is only on the work laptop), the points read back out of the
+  old tiles. The old tiles are in `E:/WebGIS-data/vic/tiles/_backup-2026-12-05/`. Screenshots:
+  `docs/dev/vic-clip-2026-12-05/`.
+
+## Australia (5 Dec 2026, owner's request)
+
+- Owner: "Put an Australia-wide section on there, and that will have all of the data that is Australia-wide on it.
+  It's not specific to each state." Last card on the start page (`aus`, "Australia"); home map only: no AOIs,
+  sections or address search; All AOIs shows the state's `aoisNote`. `defaultCrs` EPSG:3577 (not used).
+- Tiles in `<tiles>/aus/` (home PC: `E:/WebGIS-data/tiles/aus`, with the junction `E:/WebGIS-data/vic/tiles/aus`),
+  catalogue `catalog/aus/layers.json`, glossary `catalog/aus/glossary.json`.
+- Layers (block `aus` in `tools/tiles.config.json`, never cut at a border; clip box = the whole country): State borders
+  (every state's outline, the same look), GA transmission lines, substations and major power stations, AEMO 2024 ISP
+  REZs, Ramsar wetlands, BoM weather radar sites, World Heritage areas, National and Commonwealth Heritage Lists, and
+  NNTT native title determinations and applications. Styles are the Victorian, NSW or Queensland ones.
+- Glossary: records from each download's `source.json`; the heritage and native title copies in
+  `E:/WebGIS-data/vic/downloads/au` have only a README and `download.json`, so their records are hand-written in
+  `tools/aus/glossary_records.json`.
+- Not built: G-NAF (skipped by request), the EPBC species and communities of national environmental significance (only
+  a Queensland cut and the large national geodatabase are on the home PC; too large for this step), the GA 3-second
+  DEM (only a Queensland cut; no national display path), and the BoM radar coverage polygons (IDR00006; no existing
+  style).
+
 ## Queensland v2 (3 Dec 2026, home PC, branch `states-qld`)
 
 Built on the home PC from `E:\WebGIS-data\downloads\{qld,national,buildings}` (each folder's `source.json` names the
 publisher, licence, service URL and SHA-256; only folders with `"status": "done"` are used). Layers keep Victoria's group
 tree (plus Pipelines and Flooding). Everything is cut at Queensland's real land border (ABS ASGS 2021 STE, state code 3;
 `clip_polygon` in the block, `tools/state_clip.py`; the box stays as a fast prefilter; points outside are dropped,
-lines and polygons cut; coast and sea kept), and a yellow State border line is drawn on top. The border rebuild writes
+lines and polygons cut; coast and sea kept), and a State border line is drawn on top (since 5 Dec 2026 the same as every state's: see "State border: each state's own outline" below). The border rebuild writes
 new tile files (`file_suffix` "-border"); the earlier box-clipped files stay in the tiles folder until removed. Personal fields are never in the tiles: no owners or holders, native title claim and applicant names left out
 (Tribunal numbers kept), WildNet localities (some are street addresses) left out. Preliminary prospecting information
 only.

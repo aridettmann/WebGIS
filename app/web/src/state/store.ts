@@ -144,7 +144,9 @@ interface AppState {
 export const useStore = create<AppState>()(() => ({
   catalog: null,
   catalogError: null,
-  view: loadView(),
+  // The map always opens on the whole state (owner, 5 Dec 2026: "Default on Victoria, zoom out to a statewide view");
+  // the rest of the saved view (layers, ticks, imagery) is kept. The last camera is still saved, but not reopened.
+  view: (({ camera: _lastCamera, ...rest }) => rest)(loadView()),
   tab: 'layers',
   panelOpen: true,
   legendOpen: false,

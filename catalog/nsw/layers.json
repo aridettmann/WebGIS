@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-12-04T02:33:47",
+  "generated": "2026-12-05T16:33:53",
   "tilesDir": "E:\\WebGIS-data\\tiles\\nsw",
   "groups": [
     {
@@ -218,29 +218,29 @@
       "minzoom": 3,
       "maxzoom": 13,
       "bounds": [
-        137.99905,
-        -38.056,
-        153.55217,
-        -25.99639
+        140.99927,
+        -37.50516,
+        153.63873,
+        -28.15689
       ],
-      "fileBytes": 986652,
+      "fileBytes": 1144862,
       "defaultVisible": true,
       "defaultOpacity": 1.0,
       "colorSource": "new",
       "style": {
-        "color": "#111827",
-        "width": 2.5,
-        "halo": "#ffffff",
-        "haloWidth": 1.5
+        "color": "#f5d0fe",
+        "width": 1.75,
+        "halo": "rgba(59,7,100,0.55)",
+        "haloWidth": 1
       },
       "identify": [
         {
-          "field": "border",
-          "label": "Border between"
+          "field": "state",
+          "label": "Outline of"
         }
       ],
       "attribution": "Australian Bureau of Statistics, ASGS Edition 3 (2021) States and Territories, CC BY 4.0",
-      "notes": "Land borders between the states and territories (no coastline), from the ABS STE polygons (tools/state_clip.py borders). Drawn on top of every layer. Along the Murray the ABS border follows the river's south bank.",
+      "notes": "New South Wales's own outline: the coast and the land borders with Queensland, South Australia, Victoria, the ACT and Jervis Bay Territory, from the ABS 2021 state boundaries (tools/state_clip.py outlines; islands of 1 km2 or more kept; Lord Howe Island is outside the NSW map's box and not drawn). The same look in every state. Along the Murray the ABS border follows the river's south bank. Every other NSW layer is cut at its land border.",
       "built": true
     },
     {
