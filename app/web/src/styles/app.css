@@ -2972,6 +2972,14 @@ summary.local-files__heading {
 .state-card__name { font-size: var(--text-lg); font-weight: 600; }
 .state-card__blurb { font-size: var(--text-sm); color: var(--text-muted); }
 .state-card__last { position: absolute; top: var(--space-2); right: var(--space-2); font-size: var(--text-xs); color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 1px 8px; }
+/* A private state (owner, 5 Dec 2026): its own row under the states, on this PC only. */
+.state-picker__private { margin-top: var(--space-5); padding-top: var(--space-4); border-top: 1px dashed var(--border, #c9d1d9); }
+.state-picker__private-title { margin: 0 0 var(--space-3); font-size: var(--text-sm); font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.state-card.is-private .state-card__outline path { fill: #f3e3d3; stroke: #a84300; }
 .state-switch { position: absolute; top: var(--edge); left: calc(var(--panel-width) + 2 * var(--edge)); z-index: 3; padding: 4px 10px; }
 .app.is-panel-closed .state-switch { left: calc(var(--edge) + 130px); }
 .state-switch .menu-button__toggle { font-weight: 600; color: var(--text); text-decoration: none; }
+/* All AOIs headings (the Automated Siting Study's sets, 5 Dec 2026). */
+.aoi-list__group { margin-top: var(--space-3); }
+.aoi-list__group-title { margin: 0 0 var(--space-1); padding: 0 var(--space-2); font-size: var(--text-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+.aoi-list__group-count { font-weight: 400; }

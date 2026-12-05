@@ -239,7 +239,7 @@
       "what": "Wind turbine positions of existing and planned wind farms (RenewMap).",
       "nature": "commercial",
       "rely": "Licensed commercial dataset; planned layouts change.",
-      "coverage": "Victoria and South Australia"
+      "coverage": "Victoria (cut at its border, 5 Dec 2026; the source also covers South Australia)"
     },
     "energy-projects": {
       "what": "Wind, solar and battery project layouts with status.",

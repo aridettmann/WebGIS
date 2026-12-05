@@ -252,21 +252,24 @@ export class LayoutSaver {
   /** POST /api/aois: a new AOI with version 1 of its first variation. */
   async createAoi(body: Json): Promise<Json> {
     // AOIs are Victorian for now (owner, 3 Dec 2026: Queensland starts with the home map only). No state = Victoria.
-    if (body.state !== undefined && body.state !== null && body.state !== 'vic') throw badRequest('AOIs can only be made in Victoria for now; AOIs for other states are coming.');
+    // A private state with its own AOI store (privateStates.ts) makes them there, as Victorian AOIs in every other way.
+    const privateRoot = this.store.privateRoot(body.state);
+    if (body.state !== undefined && body.state !== null && body.state !== 'vic' && !privateRoot) throw badRequest('AOIs can only be made in Victoria for now; AOIs for other states are coming.');
     const name = cleanName(body.name);
     const settings = checkSettings(body.settings, NEW_AOI_SETTINGS);
     (settings as Json).rules ??= newAoiRules();
     const pieces = checkPieces(body.pieces);
     if (pieces.length === 0) throw badRequest('Choose at least one piece of land before creating the AOI.');
-    const epsg = this.newAoiEpsg(body.state, pieces);
+    const epsg = this.newAoiEpsg(privateRoot ? 'vic' : body.state, pieces);
     const { derived, propertiesVersion } = withEpsg(epsg, () => this.derive(pieces, settings));
     const user = this.store.user;
     const at = now();
-    await mkdir(this.store.root, { recursive: true });
+    const root = privateRoot ?? this.store.root;
+    await mkdir(root, { recursive: true });
     for (let attempt = 0; attempt < 5; attempt++) {
       const id = newId('aoi');
       const vid = newId('var');
-      const staging = join(this.store.root, `.new-${randomBytes(6).toString('hex')}`);
+      const staging = join(root, `.new-${randomBytes(6).toString('hex')}`);
       try {
         const versions = join(staging, 'variations', vid, 'versions');
         await mkdir(versions, { recursive: true });
@@ -290,10 +293,11 @@ export class LayoutSaver {
           variationOrder: [vid],
           // The AOI's metre-based projection for every area, buffer and distance (aoiCrs.ts); never changed later.
           crs: crsText(epsg),
+          ...(privateRoot ? { state: String(body.state) } : {}),
         };
         await writeJsonAtomic(join(staging, 'aoi.json'), aoi);
         try {
-          await rename(staging, join(this.store.root, id)); // fails if that id already exists
+          await rename(staging, join(root, id)); // fails if that id already exists
         } catch (error) {
           const code = (error as NodeJS.ErrnoException).code;
           if (code === 'EEXIST' || code === 'ENOTEMPTY' || code === 'EPERM') continue;

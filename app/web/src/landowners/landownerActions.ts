@@ -6,6 +6,7 @@ import { create } from 'zustand';
 import type { FeatureCollection } from 'geojson';
 import type { Contact, OwnerType, PropertyOwners } from '@webgis/geometry/titles';
 import { api, ApiFailure, errorText } from '../api';
+import { stateHeaders } from '../state/states';
 import { useStore, type OpenAoi } from '../state/store';
 import { noteChange, registerUndo } from '../state/undo';
 import { geometryBox } from './getTitlesPick';
@@ -196,7 +197,7 @@ useStore.subscribe((s, prev) => {
 async function sendFile(url: string, file: Blob, type: string): Promise<unknown> {
   let res: Response;
   try {
-    res = await fetch(url, { method: 'POST', headers: { 'content-type': type }, body: file });
+    res = await fetch(url, { method: 'POST', headers: { 'content-type': type, ...stateHeaders() }, body: file });
   } catch {
     throw new ApiFailure('The local server is not responding. Is it running?');
   }

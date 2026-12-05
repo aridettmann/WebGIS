@@ -8,6 +8,7 @@ import { readFile } from 'node:fs/promises';
 import { dirname, join, resolve, sep } from 'node:path';
 import { badRequest } from './errors.ts';
 import type { Config } from './config.ts';
+import { privateStateInfo, readPrivateStates } from './privateStates.ts';
 
 export const DEFAULT_STATE = 'vic';
 const STATE_ID = /^[a-z]{2,4}$/;
@@ -59,14 +60,26 @@ export interface StateFiles {
   catalogPath: string;
   glossaryPath: string;
   tilesDir: string;
+  /** A private state whose catalogue and glossary also carry every Victorian layer (privateStates.ts). */
+  withVictoria?: boolean;
 }
 
-/** Where a state's catalogue, glossary and tiles are. Victoria (or no state given): the configured paths as before. */
-export async function stateFiles(config: Pick<Config, 'catalogPath' | 'tilesDir'>, state: string | null): Promise<StateFiles> {
+type StatesConfig = Pick<Config, 'catalogPath' | 'tilesDir'> & { localDataDir?: string };
+
+/**
+ * Where a state's catalogue, glossary and tiles are. Victoria (or no state given): the configured paths as before.
+ * A private state (privateStates.ts) only for a request from this computer (`local`); otherwise it is not known.
+ */
+export async function stateFiles(config: StatesConfig, state: string | null, local = false): Promise<StateFiles> {
   const dir = dirname(config.catalogPath);
   if (!state || state === DEFAULT_STATE) return { catalogPath: config.catalogPath, glossaryPath: join(dir, 'glossary.json'), tilesDir: config.tilesDir };
-  const entry = (await readStates(config.catalogPath)).find((s) => s.id === state);
-  if (!entry) throw badRequest('That state is not known.');
+  const states = await readStates(config.catalogPath);
+  const entry = states.find((s) => s.id === state);
+  if (!entry) {
+    const mine = local ? (await readPrivateStates(config, states.map((s) => s.id))).find((s) => s.id === state) : undefined;
+    if (mine) return { catalogPath: mine.catalogPath, glossaryPath: mine.glossaryPath, tilesDir: mine.tilesDir, ...(mine.withVictoria ? { withVictoria: true } : {}) };
+    throw badRequest('That state is not known.');
+  }
   return {
     catalogPath: inside(dir, entry.catalog),
     glossaryPath: inside(dir, entry.glossary),
@@ -74,10 +87,22 @@ export async function stateFiles(config: Pick<Config, 'catalogPath' | 'tilesDir'
   };
 }
 
-/** The list for the start page: every state, and whether its layers are on this computer. */
-export async function statesForPicker(config: Pick<Config, 'catalogPath' | 'tilesDir'>): Promise<{ states: { id: string; name: string; installed: boolean }[] }> {
+export interface PickerState {
+  id: string;
+  name: string;
+  installed: boolean;
+  /** A private state (privateStates.ts): only ever in the answer to this computer, with what the card needs. */
+  private?: true;
+  info?: Record<string, unknown>;
+}
+
+/**
+ * The list for the start page: every state, and whether its layers are on this computer. Private states follow,
+ * for a request from this computer only (`local`) and only when their file exists.
+ */
+export async function statesForPicker(config: StatesConfig, local = false): Promise<{ states: PickerState[] }> {
   const states = await readStates(config.catalogPath);
-  const out = [];
+  const out: PickerState[] = [];
   for (const s of states) {
     let installed = false;
     try {
@@ -87,6 +112,12 @@ export async function statesForPicker(config: Pick<Config, 'catalogPath' | 'tile
       installed = false;
     }
     out.push({ id: s.id, name: typeof s.name === 'string' ? s.name : s.id, installed });
+  }
+  if (local) {
+    for (const p of await readPrivateStates(config, states.map((s) => s.id))) {
+      const info = privateStateInfo(p);
+      out.push({ id: p.id, name: info.name as string, installed: existsSync(p.catalogPath), private: true, info });
+    }
   }
   return { states: out };
 }

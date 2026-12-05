@@ -9,11 +9,13 @@
 //   DELETE /api/views/:id          -> { ok }
 import { randomBytes } from 'node:crypto';
 import { mkdir, rename } from 'node:fs/promises';
-import { join } from 'node:path';
+import { existsSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import type { FastifyInstance } from 'fastify';
 import { ApiError, ID_PATTERN, badRequest } from './errors.ts';
 import { isMissing, listDir, readJson, writeJsonAtomic } from './files.ts';
 import { DEFAULT_STATE, stateOf, stateParam } from './states.ts';
+import { privateDirs, privateTarget } from './privateStates.ts';
 
 export interface SavedView {
   id: string;
@@ -29,15 +31,24 @@ const MAX_BYTES = 400_000;
 /** Only these keys of the view state are kept (anything else sent is dropped). */
 const VIEW_KEYS = ['layers', 'groupsOff', 'order', 'camera', 'basemapId', 'basemapOff', 'aoisHidden', 'identifyScope'];
 
-export function registerSavedViewRoutes(app: FastifyInstance, opts: { shared: string; user: string }): void {
-  const dir = join(opts.shared, 'views');
-  const fileOf = (id: string): string => {
+export function registerSavedViewRoutes(app: FastifyInstance, opts: { shared: string; user: string; config?: { localDataDir?: string; catalogPath?: string } }): void {
+  const shared = join(opts.shared, 'views');
+  const where = opts.config ?? {};
+  // A private state's views live in its own store (<store>/views), never the shared folder (privateStates.ts).
+  const dirFor = (state: unknown): string => {
+    const mine = privateTarget(where, { state });
+    return mine ? join(mine.dir, 'views') : shared;
+  };
+  const fileOf = (id: string, dir?: string): string => {
     if (!ID_PATTERN.test(id)) throw badRequest('That view id is not valid.');
-    return join(dir, `${id}.json`);
+    if (dir) return join(dir, `${id}.json`);
+    const own = privateDirs(where).map((p) => join(p.dir, 'views')).find((d) => existsSync(join(d, `${id}.json`)));
+    return join(own ?? shared, `${id}.json`);
   };
 
   app.get('/api/views', async (req) => {
     const state = stateParam(req.query);
+    const dir = dirFor(state);
     const views: (Omit<SavedView, 'view'> & { hasCamera: boolean })[] = [];
     for (const f of await listDir(dir)) {
       if (!f.endsWith('.json')) continue;
@@ -73,13 +84,15 @@ export function registerSavedViewRoutes(app: FastifyInstance, opts: { shared: st
     if (JSON.stringify(view).length > MAX_BYTES) throw badRequest('That view is too large to save.');
     const id = `view-${randomBytes(5).toString('hex')}`;
     const saved: SavedView = { id, name, savedBy: opts.user, savedAt: new Date().toISOString(), view, ...(state && state !== DEFAULT_STATE ? { state } : {}) };
+    const dir = dirFor(state);
     await mkdir(dir, { recursive: true });
-    await writeJsonAtomic(fileOf(id), saved);
+    await writeJsonAtomic(fileOf(id, dir), saved);
     return saved;
   });
 
   app.delete<{ Params: { id: string } }>('/api/views/:id', async (req) => {
     const from = fileOf(req.params.id);
+    const dir = dirname(from);
     await mkdir(join(dir, 'deleted'), { recursive: true });
     try {
       await rename(from, join(dir, 'deleted', `${req.params.id}-${Date.now()}.json`));

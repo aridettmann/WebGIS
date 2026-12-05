@@ -36,6 +36,10 @@ export interface AoiSummary {
   state?: string;
   /** The AOI's metre-based projection, "EPSG:7854" / "EPSG:7855" / "EPSG:7856"; absent = EPSG:7855 (@webgis/geometry/crs). */
   crs?: string;
+  /** A heading All AOIs lists it under (the Automated Siting Study's sets); absent = no heading. */
+  group?: string;
+  /** Where that heading comes in the list (lower first). */
+  groupOrder?: number;
 }
 
 export interface VersionEntry {
@@ -81,6 +85,20 @@ export interface LandCollection extends FeatureCollection {
 }
 
 /** AOI list order: by number, then name; AOIs without a number come last. */
+/** Live AOIs under their All AOIs headings (`group`), in heading order then by name; one untitled list when none has a heading. */
+export function groupAois(aois: readonly AoiSummary[]): { group: string | null; aois: AoiSummary[] }[] {
+  if (!aois.some((a) => a.group)) return [{ group: null, aois: [...aois] }];
+  const byGroup = new Map<string, AoiSummary[]>();
+  for (const a of aois) {
+    const g = a.group ?? '';
+    byGroup.set(g, [...(byGroup.get(g) ?? []), a]);
+  }
+  const order = (g: string): number => (g ? Math.min(...byGroup.get(g)!.map((a) => a.groupOrder ?? 1e6)) : Infinity);
+  return [...byGroup.keys()]
+    .sort((x, y) => order(x) - order(y) || x.localeCompare(y))
+    .map((g) => ({ group: g || 'Other AOIs', aois: byGroup.get(g)!.sort((a, b) => a.name.localeCompare(b.name, 'en-AU', { numeric: true })) }));
+}
+
 export function compareAois(a: AoiSummary, b: AoiSummary): number {
   const na = a.number ?? Infinity;
   const nb = b.number ?? Infinity;

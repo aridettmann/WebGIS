@@ -25,6 +25,7 @@ write(join(catalogDir, 'states.json'), {
     { id: 'qld', name: 'Queensland', catalog: 'qld/layers.json', glossary: 'qld/glossary.json', tiles: 'qld' },
     { id: 'nsw', name: 'New South Wales', catalog: 'nsw/layers.json', glossary: 'nsw/glossary.json', tiles: 'nsw' },
     { id: 'aus', name: 'Australia', catalog: 'aus/layers.json', glossary: 'aus/glossary.json', tiles: 'aus', aois: false },
+    { id: 'wa', name: 'Western Australia', catalog: 'wa/layers.json', glossary: 'wa/glossary.json', tiles: 'wa', aois: false },
     { id: 'bad', name: 'Escapes', catalog: '../../outside.json', glossary: 'x.json', tiles: '../..' },
   ],
 });
@@ -63,6 +64,7 @@ describe('states', () => {
       ['qld', true],
       ['nsw', false],
       ['aus', true],
+      ['wa', false],
       ['bad', false],
     ]);
   });
@@ -108,6 +110,7 @@ describe('states', () => {
     expect((await get('/api/catalog?state=../vic')).status).toBe(400);
     expect((await get('/api/catalog?state=bad')).status).toBe(400);
     expect((await get('/api/catalog?state=nsw')).status).toBe(503);
+    expect((await get('/api/catalog?state=wa')).status).toBe(503);
   });
 
   it('filters AOIs by state; an AOI without a state is Victorian; no state lists every AOI as before', async () => {

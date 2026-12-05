@@ -9,6 +9,7 @@ import { AoiRow } from './AoiRow';
 import { OpenAoiFile } from '../export/ExportDialog';
 import { TeamMore } from '../team/Team';
 import { currentState } from '../state/states';
+import { groupAois } from './types';
 
 
 export function AllAois(): ReactElement {
@@ -71,9 +72,21 @@ function AoiList(): ReactElement {
         </button>
       </div>
       {live.length === 0 && <p className="notice">No AOIs yet.</p>}
-      {live.map((aoi) => (
-        <AoiRow key={aoi.id} aoi={aoi} details />
-      ))}
+      {groupAois(live).map(({ group, aois: list }) =>
+        group === null ? (
+          list.map((aoi) => <AoiRow key={aoi.id} aoi={aoi} details />)
+        ) : (
+          // Headed lists (the Automated Siting Study's sets, 5 Dec 2026): each AOI's `group`.
+          <section key={group} className="aoi-list__group" aria-label={group}>
+            <h3 className="aoi-list__group-title">
+              {group} <span className="aoi-list__group-count">({list.length})</span>
+            </h3>
+            {list.map((aoi) => (
+              <AoiRow key={aoi.id} aoi={aoi} details />
+            ))}
+          </section>
+        ),
+      )}
       <div className="layer-tree__footer">
         <button className="link-button" onClick={() => aoiActions.showAbandoned(true)}>
           Abandoned AOIs ({abandoned.length})

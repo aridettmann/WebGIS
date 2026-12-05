@@ -1,0 +1,1079 @@
+{
+  "version": 2,
+  "generated": "2026-12-05T18:44:18",
+  "tilesDir": "E:\\WebGIS-data\\tiles\\sa",
+  "groups": [
+    {
+      "id": "buildings",
+      "name": "Buildings",
+      "parent": null,
+      "order": 2
+    },
+    {
+      "id": "constraints",
+      "name": "Constraints",
+      "parent": null,
+      "order": 3
+    },
+    {
+      "id": "infrastructure",
+      "name": "Infrastructure",
+      "parent": null,
+      "order": 4
+    },
+    {
+      "id": "wind-maps",
+      "name": "Wind Maps",
+      "parent": null,
+      "order": 5
+    },
+    {
+      "id": "planning",
+      "name": "Planning",
+      "parent": null,
+      "order": 6
+    },
+    {
+      "id": "other",
+      "name": "Other",
+      "parent": null,
+      "order": 7
+    },
+    {
+      "id": "local-files",
+      "name": "Local files",
+      "parent": null,
+      "order": 8
+    },
+    {
+      "id": "buildings-other",
+      "name": "Other",
+      "parent": "buildings",
+      "order": 1
+    },
+    {
+      "id": "constraints-airports",
+      "name": "Airports",
+      "parent": "constraints",
+      "order": 1
+    },
+    {
+      "id": "constraints-telecommunications",
+      "name": "Telecommunications",
+      "parent": "constraints",
+      "order": 2
+    },
+    {
+      "id": "constraints-cultural-heritage",
+      "name": "Cultural heritage",
+      "parent": "constraints",
+      "order": 3
+    },
+    {
+      "id": "constraints-environmental",
+      "name": "Environmental",
+      "parent": "constraints",
+      "order": 4
+    },
+    {
+      "id": "constraints-other",
+      "name": "Other",
+      "parent": "constraints",
+      "order": 5
+    },
+    {
+      "id": "constraints-environmental-bird-and-bat-sightings",
+      "name": "Bird and Bat Sightings",
+      "parent": "constraints-environmental",
+      "order": 1
+    },
+    {
+      "id": "constraints-environmental-wetlands",
+      "name": "Wetlands",
+      "parent": "constraints-environmental",
+      "order": 2
+    },
+    {
+      "id": "constraints-environmental-other-brolga-constraints",
+      "name": "Other Brolga Constraints",
+      "parent": "constraints-environmental-bird-and-bat-sightings-brolga",
+      "order": 3
+    },
+    {
+      "id": "constraints-environmental-bird-and-bat-sightings-non-brolga",
+      "name": "Non Brolga",
+      "parent": "constraints-environmental-bird-and-bat-sightings",
+      "order": 1
+    },
+    {
+      "id": "constraints-environmental-bird-and-bat-sightings-brolga",
+      "name": "Brolga",
+      "parent": "constraints-environmental-bird-and-bat-sightings",
+      "order": 2
+    },
+    {
+      "id": "constraints-environmental-bird-and-bat-sightings-brolga-breeding",
+      "name": "Brolga Breeding",
+      "parent": "constraints-environmental-bird-and-bat-sightings-brolga",
+      "order": 1
+    },
+    {
+      "id": "constraints-environmental-bird-and-bat-sightings-brolga-sighting",
+      "name": "Brolga sighting",
+      "parent": "constraints-environmental-bird-and-bat-sightings-brolga",
+      "order": 2
+    },
+    {
+      "id": "constraints-other-mining",
+      "name": "Mining",
+      "parent": "constraints-other",
+      "order": 1
+    },
+    {
+      "id": "constraints-other-other",
+      "name": "Other",
+      "parent": "constraints-other",
+      "order": 2
+    },
+    {
+      "id": "constraints-other-mining-licences",
+      "name": "Licences",
+      "parent": "constraints-other-mining",
+      "order": 1
+    },
+    {
+      "id": "infrastructure-substaions",
+      "name": "Substaions",
+      "parent": "infrastructure",
+      "order": 1
+    },
+    {
+      "id": "infrastructure-transmission-lines",
+      "name": "Transmission lines",
+      "parent": "infrastructure",
+      "order": 2
+    },
+    {
+      "id": "infrastructure-energy-generation",
+      "name": "Energy Generation",
+      "parent": "infrastructure",
+      "order": 3
+    },
+    {
+      "id": "infrastructure-data-centres",
+      "name": "Data Centres",
+      "parent": "infrastructure",
+      "order": 4
+    },
+    {
+      "id": "other-rez-s",
+      "name": "Rez's",
+      "parent": "other",
+      "order": 1
+    },
+    {
+      "id": "other-other",
+      "name": "Other",
+      "parent": "other",
+      "order": 2
+    },
+    {
+      "id": "other-other-wind-pioneers-sties",
+      "name": "Wind Pioneers Sties",
+      "parent": "other-other",
+      "order": 1
+    },
+    {
+      "id": "planning-usefull-planning",
+      "name": "Usefull Planning",
+      "parent": "planning",
+      "order": 1
+    },
+    {
+      "id": "planning-crown-land",
+      "name": "Crown land",
+      "parent": "planning",
+      "order": 2
+    },
+    {
+      "id": "planning-roads",
+      "name": "Roads",
+      "parent": "planning",
+      "order": 3
+    }
+  ],
+  "layers": [
+    {
+      "id": "state-border",
+      "oldId": null,
+      "name": "State border",
+      "group": null,
+      "order": 0,
+      "kind": "line",
+      "source": {
+        "type": "pmtiles",
+        "file": "state-border.pmtiles",
+        "sourceLayer": "state-border"
+      },
+      "minzoom": 3,
+      "maxzoom": 13,
+      "bounds": [
+        129.00184,
+        -38.06149,
+        141.00296,
+        -25.99639
+      ],
+      "fileBytes": 840232,
+      "defaultVisible": true,
+      "defaultOpacity": 1.0,
+      "colorSource": "new",
+      "style": {
+        "color": "#f5d0fe",
+        "width": 1.75,
+        "halo": "rgba(59,7,100,0.55)",
+        "haloWidth": 1
+      },
+      "identify": [
+        {
+          "field": "state",
+          "label": "Outline of"
+        }
+      ],
+      "attribution": "Australian Bureau of Statistics, ASGS Edition 3 (2021) States and Territories, CC BY 4.0",
+      "notes": "South Australia's own outline: the coast and its land borders, from the ABS 2021 state boundaries (tools/state_clip.py outlines; islands of 1 km2 or more kept). The same look in every state.",
+      "built": true
+    },
+    {
+      "id": "national-heritage",
+      "oldId": null,
+      "name": "National Heritage List",
+      "group": "constraints-cultural-heritage",
+      "order": 31,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "national-heritage.pmtiles",
+        "sourceLayer": "national-heritage"
+      },
+      "minzoom": 3,
+      "maxzoom": 12,
+      "bounds": [
+        129.83515,
+        -37.09672,
+        140.99956,
+        -26.31068
+      ],
+      "fileBytes": 52687,
+      "defaultVisible": false,
+      "defaultOpacity": 0.5,
+      "style": {
+        "color": "#729b6f",
+        "outline": "#232323",
+        "outlineWidth": 1.2
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "Place"
+        },
+        {
+          "field": "class",
+          "label": "Class"
+        },
+        {
+          "field": "status",
+          "label": "Status"
+        },
+        {
+          "field": "registered",
+          "label": "Listed"
+        },
+        {
+          "field": "state",
+          "label": "State"
+        }
+      ],
+      "attribution": "Australian Heritage Database, National Heritage List, (c) Commonwealth of Australia (DCCEEW)",
+      "colorSource": "old-v6.12",
+      "notes": "DCCEEW's National Heritage List places (151, copy of 3 Dec 2026). Victoria's Heritage Register colours.",
+      "built": true
+    },
+    {
+      "id": "commonwealth-heritage",
+      "oldId": null,
+      "name": "Commonwealth Heritage List",
+      "group": "constraints-cultural-heritage",
+      "order": 32,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "commonwealth-heritage.pmtiles",
+        "sourceLayer": "commonwealth-heritage"
+      },
+      "minzoom": 3,
+      "maxzoom": 13,
+      "bounds": [
+        136.70479,
+        -38.05687,
+        140.75042,
+        -33.17594
+      ],
+      "fileBytes": 11028,
+      "defaultVisible": false,
+      "defaultOpacity": 0.5,
+      "style": {
+        "color": "#a47158",
+        "outline": "#232323",
+        "outlineWidth": 1.2
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "Place"
+        },
+        {
+          "field": "class",
+          "label": "Class"
+        },
+        {
+          "field": "status",
+          "label": "Status"
+        },
+        {
+          "field": "registered",
+          "label": "Listed"
+        },
+        {
+          "field": "state",
+          "label": "State"
+        }
+      ],
+      "attribution": "Australian Heritage Database, Commonwealth Heritage List, (c) Commonwealth of Australia (DCCEEW)",
+      "colorSource": "old-v6.12",
+      "notes": "DCCEEW's Commonwealth Heritage List places (385, Commonwealth land; copy of 3 Dec 2026). Victoria's Heritage Inventory colours.",
+      "built": true
+    },
+    {
+      "id": "native-title-determinations",
+      "oldId": null,
+      "name": "Native title determinations",
+      "group": "constraints-cultural-heritage",
+      "order": 40,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "native-title-determinations.pmtiles",
+        "sourceLayer": "native-title-determinations"
+      },
+      "minzoom": 3,
+      "maxzoom": 12,
+      "bounds": [
+        128.9,
+        -38.10645,
+        141.1,
+        -25.99639
+      ],
+      "fileBytes": 1994549,
+      "defaultVisible": false,
+      "defaultOpacity": 0.6,
+      "style": {
+        "color": "#c2410c",
+        "outlineWidth": 1.6,
+        "fillOpacity": 0.25,
+        "categories": {
+          "field": "outcome",
+          "values": [
+            {
+              "value": "Native title exists in the entire determination area",
+              "label": "Exists (entire area)",
+              "color": "#9a3412"
+            },
+            {
+              "value": "Native title exists in parts of the determination area",
+              "label": "Exists (parts)",
+              "color": "#ea580c"
+            },
+            {
+              "value": "Native title does not exist",
+              "label": "Does not exist",
+              "color": "#a8a29e"
+            }
+          ],
+          "other": {
+            "label": "Other",
+            "color": "#d6d3d1"
+          }
+        }
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "Determination"
+        },
+        {
+          "field": "outcome",
+          "label": "Outcome"
+        },
+        {
+          "field": "type",
+          "label": "Type"
+        },
+        {
+          "field": "determined",
+          "label": "Determined"
+        },
+        {
+          "field": "pbc",
+          "label": "Prescribed body corporate"
+        },
+        {
+          "field": "fed_court_no",
+          "label": "Federal Court no."
+        }
+      ],
+      "attribution": "National Native Title Tribunal, National Native Title Register (determinations), CC BY 4.0",
+      "colorSource": "new",
+      "notes": "NNTT's national register of native title determinations (692, copy of 3 Dec 2026; judge field not copied). New South Wales's colours.",
+      "built": true
+    },
+    {
+      "id": "native-title-applications",
+      "oldId": null,
+      "name": "Native title applications (claims)",
+      "group": "constraints-cultural-heritage",
+      "order": 41,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "native-title-applications.pmtiles",
+        "sourceLayer": "native-title-applications"
+      },
+      "minzoom": 3,
+      "maxzoom": 12,
+      "bounds": [
+        129.00194,
+        -38.06661,
+        141.00071,
+        -25.99686
+      ],
+      "fileBytes": 567697,
+      "defaultVisible": false,
+      "defaultOpacity": 0.6,
+      "style": {
+        "color": "#f59e0b",
+        "outline": "#b45309",
+        "outlineWidth": 1.6,
+        "fillOpacity": 0.15
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "Application"
+        },
+        {
+          "field": "status",
+          "label": "Status"
+        },
+        {
+          "field": "registration",
+          "label": "Registration test"
+        },
+        {
+          "field": "lodged",
+          "label": "Lodged"
+        },
+        {
+          "field": "type",
+          "label": "Type"
+        },
+        {
+          "field": "fed_court_no",
+          "label": "Federal Court no."
+        }
+      ],
+      "attribution": "National Native Title Tribunal, Schedule of Native Title Determination Applications, CC BY 4.0",
+      "colorSource": "new",
+      "notes": "NNTT's national schedule of native title applications (192, registered and unregistered; copy of 3 Dec 2026; representative field not copied). New South Wales's claim colours.",
+      "built": true
+    },
+    {
+      "id": "world-heritage",
+      "oldId": null,
+      "name": "World Heritage areas",
+      "group": "constraints-environmental",
+      "order": 30,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "world-heritage.pmtiles",
+        "sourceLayer": "world-heritage"
+      },
+      "minzoom": 3,
+      "maxzoom": 12,
+      "bounds": [
+        140.7934,
+        -37.09672,
+        140.83619,
+        -37.02761
+      ],
+      "fileBytes": 4317,
+      "defaultVisible": false,
+      "defaultOpacity": 0.45,
+      "style": {
+        "color": "#0369a1",
+        "outline": "#0c4a6e",
+        "outlineWidth": 1.2
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "World Heritage area"
+        },
+        {
+          "field": "status",
+          "label": "Status"
+        },
+        {
+          "field": "inscribed",
+          "label": "Inscribed"
+        },
+        {
+          "field": "state",
+          "label": "State"
+        }
+      ],
+      "attribution": "Australian Heritage Database, World Heritage Areas, (c) Commonwealth of Australia (DCCEEW) 2024",
+      "colorSource": "new",
+      "notes": "DCCEEW's World Heritage Areas (49, copy of 3 Dec 2026). Queensland's World Heritage colours.",
+      "built": true
+    },
+    {
+      "id": "wetlands-international",
+      "oldId": 409,
+      "name": "Ramsar wetlands (international significance)",
+      "group": "constraints-environmental-wetlands",
+      "order": 2,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "wetlands-international.pmtiles",
+        "sourceLayer": "wetlands-international"
+      },
+      "minzoom": 5,
+      "maxzoom": 13,
+      "bounds": [
+        138.75065,
+        -38.10485,
+        141.1,
+        -26.32462
+      ],
+      "fileBytes": 391768,
+      "defaultVisible": false,
+      "defaultOpacity": 0.7,
+      "style": {
+        "color": "#ff9e17",
+        "outline": "#8c570d",
+        "outlineWidth": 2.2
+      },
+      "identify": [
+        {
+          "field": "site_name",
+          "label": "Ramsar site"
+        },
+        {
+          "field": "wetland",
+          "label": "Wetland"
+        },
+        {
+          "field": "ramsar",
+          "label": "Ramsar no."
+        },
+        {
+          "field": "hectares",
+          "label": "Area (ha)"
+        }
+      ],
+      "attribution": "Australian Government DCCEEW, Ramsar Wetlands of Australia, CC BY 3.0 AU",
+      "colorSource": "old-v6.12",
+      "notes": "National Ramsar file (121 sites, copy of 3 Dec 2026), cut at South Australia's border. Victoria's colours.",
+      "built": true
+    },
+    {
+      "id": "weather-radars",
+      "oldId": null,
+      "name": "Weather radar sites (Bureau of Meteorology)",
+      "group": "constraints-telecommunications",
+      "order": 1,
+      "kind": "circle",
+      "source": {
+        "type": "pmtiles",
+        "file": "weather-radars.pmtiles",
+        "sourceLayer": "weather-radars"
+      },
+      "minzoom": 4,
+      "maxzoom": 14,
+      "bounds": [
+        133.69636,
+        -37.74771,
+        140.77463,
+        -31.15581
+      ],
+      "fileBytes": 8634,
+      "defaultVisible": false,
+      "defaultOpacity": 1.0,
+      "style": {
+        "color": "#0ea5e9",
+        "outline": "#0c4a6e",
+        "outlineWidth": 1.5,
+        "radius": 7
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "Radar"
+        },
+        {
+          "field": "radar_id",
+          "label": "Radar no."
+        },
+        {
+          "field": "type",
+          "label": "Type"
+        },
+        {
+          "field": "status",
+          "label": "Status"
+        }
+      ],
+      "attribution": "© Commonwealth of Australia, Bureau of Meteorology (reuse with attribution)",
+      "notes": "BoM radar site points (IDR00007, 68 sites). Wind farms near weather radars need the Bureau's advice.",
+      "colorSource": "new",
+      "built": true
+    },
+    {
+      "id": "wind-turbines",
+      "oldId": 452,
+      "name": "Wind turbines — Victoria and SA (RenewMap)",
+      "group": "infrastructure-energy-generation",
+      "order": 2,
+      "kind": "circle",
+      "source": {
+        "type": "pmtiles",
+        "file": "wind-turbines.pmtiles",
+        "sourceLayer": "wind-turbines"
+      },
+      "minzoom": 6,
+      "maxzoom": 14,
+      "bounds": [
+        134.78225,
+        -37.84692,
+        140.44726,
+        -29.04666
+      ],
+      "fileBytes": 621163,
+      "defaultVisible": true,
+      "defaultOpacity": 1.0,
+      "style": {
+        "color": "#f3ff00",
+        "symbol": "triangle",
+        "radius": 5,
+        "outline": null,
+        "categories": {
+          "field": "project_status",
+          "values": [
+            {
+              "value": "Abandoned",
+              "label": "Abandoned",
+              "color": "#ff00e8"
+            },
+            {
+              "value": "Commissioning",
+              "label": "Commissioning",
+              "color": "#06ff00"
+            },
+            {
+              "value": "Construction",
+              "label": "Construction",
+              "color": "#00ff12"
+            },
+            {
+              "value": "Development",
+              "label": "Development",
+              "color": "#fa3137"
+            },
+            {
+              "value": "Operating",
+              "label": "Operating",
+              "color": "#f3ff00"
+            }
+          ]
+        }
+      },
+      "identify": [
+        {
+          "field": "project_name",
+          "label": "Project"
+        },
+        {
+          "field": "project_status",
+          "label": "Status"
+        },
+        {
+          "field": "mw",
+          "label": "Turbine MW"
+        },
+        {
+          "field": "oem",
+          "label": "Make"
+        },
+        {
+          "field": "model",
+          "label": "Model"
+        },
+        {
+          "field": "hub_height",
+          "label": "Hub height (m)"
+        },
+        {
+          "field": "rotor_diam",
+          "label": "Rotor (m)"
+        },
+        {
+          "field": "tip_height",
+          "label": "Tip height (m)"
+        },
+        {
+          "field": "da_status",
+          "label": "Approval"
+        }
+      ],
+      "attribution": "RenewMap (licensed)",
+      "notes": "RenewMap turbine layouts (our copy covers Victoria and South Australia), cut at South Australia's border. Victoria's colours.",
+      "colorSource": "old-v6.12",
+      "built": true
+    },
+    {
+      "id": "power-stations",
+      "oldId": null,
+      "name": "Major power stations",
+      "group": "infrastructure-energy-generation",
+      "order": 20,
+      "kind": "circle",
+      "source": {
+        "type": "pmtiles",
+        "file": "power-stations.pmtiles",
+        "sourceLayer": "power-stations"
+      },
+      "minzoom": 4,
+      "maxzoom": 13,
+      "bounds": [
+        135.58518,
+        -37.83883,
+        140.8057,
+        -31.52338
+      ],
+      "fileBytes": 46447,
+      "defaultOpacity": 1.0,
+      "style": {
+        "color": "#6b7280",
+        "outline": "#ffffff",
+        "outlineWidth": 1.2,
+        "radius": 6,
+        "categories": {
+          "field": "fuel",
+          "values": [
+            {
+              "value": "Wind",
+              "label": "Wind",
+              "color": "#2563eb"
+            },
+            {
+              "value": "Solar",
+              "label": "Solar",
+              "color": "#f59e0b"
+            },
+            {
+              "value": "Water",
+              "label": "Hydro",
+              "color": "#06b6d4"
+            },
+            {
+              "value": "Fossil",
+              "label": "Fossil",
+              "color": "#4b5563"
+            },
+            {
+              "value": "Biomass Or Waste",
+              "label": "Biomass or waste",
+              "color": "#65a30d"
+            }
+          ],
+          "other": {
+            "label": "Other",
+            "color": "#9ca3af"
+          }
+        }
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "Power station"
+        },
+        {
+          "field": "fuel",
+          "label": "Fuel"
+        },
+        {
+          "field": "technology",
+          "label": "Technology"
+        },
+        {
+          "field": "capacity_mw",
+          "label": "Capacity (MW)"
+        },
+        {
+          "field": "status",
+          "label": "Status"
+        },
+        {
+          "field": "locality",
+          "label": "Locality"
+        }
+      ],
+      "attribution": "Geoscience Australia, Electricity Infrastructure (major power stations), CC BY 4.0",
+      "defaultVisible": false,
+      "colorSource": "new",
+      "notes": "Geoscience Australia's national major power stations (copy of 3 Dec 2026, owner field removed), coloured by fuel.",
+      "built": true
+    },
+    {
+      "id": "terminal-stations",
+      "oldId": 447,
+      "name": "Substations (Geoscience Australia)",
+      "group": "infrastructure-substaions",
+      "order": 1,
+      "kind": "circle",
+      "source": {
+        "type": "pmtiles",
+        "file": "terminal-stations.pmtiles",
+        "sourceLayer": "terminal-stations"
+      },
+      "minzoom": 4,
+      "maxzoom": 13,
+      "bounds": [
+        135.33952,
+        -37.83892,
+        140.84043,
+        -29.73166
+      ],
+      "fileBytes": 107982,
+      "defaultVisible": true,
+      "defaultOpacity": 1.0,
+      "style": {
+        "color": "#0f766e",
+        "outline": "#ffffff",
+        "outlineWidth": 1.8,
+        "radius": 8,
+        "symbol": "grid-station"
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "Substation"
+        },
+        {
+          "field": "kind",
+          "label": "Type"
+        },
+        {
+          "field": "voltage_kv",
+          "label": "Voltage (kV)"
+        },
+        {
+          "field": "status",
+          "label": "Status"
+        },
+        {
+          "field": "locality",
+          "label": "Locality"
+        }
+      ],
+      "attribution": "Geoscience Australia, Electricity Infrastructure (substations), CC BY 4.0",
+      "colorSource": "old-v6.12",
+      "notes": "Geoscience Australia's national substations (copy of 3 Dec 2026, owner field removed), cut at South Australia's border. Victoria's terminal-station symbol.",
+      "built": true
+    },
+    {
+      "id": "transmission-lines",
+      "oldId": 448,
+      "name": "Electricity transmission lines",
+      "group": "infrastructure-transmission-lines",
+      "order": 1,
+      "kind": "line",
+      "source": {
+        "type": "pmtiles",
+        "file": "transmission-lines.pmtiles",
+        "sourceLayer": "transmission-lines"
+      },
+      "minzoom": 4,
+      "maxzoom": 13,
+      "bounds": [
+        133.68747,
+        -37.87206,
+        141.00285,
+        -29.73166
+      ],
+      "fileBytes": 1052952,
+      "defaultVisible": true,
+      "defaultOpacity": 1.0,
+      "style": {
+        "color": "#8b9298",
+        "width": 2,
+        "categories": {
+          "field": "capacitykv",
+          "values": [
+            {
+              "value": 11,
+              "label": "11 kV",
+              "color": "#f7fbff"
+            },
+            {
+              "value": 22,
+              "label": "22 kV",
+              "color": "#e8f2fa"
+            },
+            {
+              "value": 33,
+              "label": "33 kV",
+              "color": "#dae8f6"
+            },
+            {
+              "value": 44,
+              "label": "44 kV",
+              "color": "#cbdff1"
+            },
+            {
+              "value": 66,
+              "label": "66 kV",
+              "color": "#b7d5ea"
+            },
+            {
+              "value": 88,
+              "label": "88 kV",
+              "color": "#a0cbe2"
+            },
+            {
+              "value": 110,
+              "label": "110 kV",
+              "color": "#82bbdb"
+            },
+            {
+              "value": 132,
+              "label": "132 kV",
+              "color": "#65aad4"
+            },
+            {
+              "value": 220,
+              "label": "220 kV",
+              "color": "#4d99ca"
+            },
+            {
+              "value": 275,
+              "label": "275 kV",
+              "color": "#3787c0"
+            },
+            {
+              "value": 330,
+              "label": "330 kV",
+              "color": "#2474b6"
+            },
+            {
+              "value": 400,
+              "label": "400 kV",
+              "color": "#135fa7"
+            },
+            {
+              "value": 500,
+              "label": "500 kV",
+              "color": "#084991"
+            }
+          ],
+          "other": {
+            "label": "Unknown voltage",
+            "color": "#8b9298"
+          }
+        }
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "Line"
+        },
+        {
+          "field": "capacitykv",
+          "label": "Voltage (kV)"
+        },
+        {
+          "field": "status",
+          "label": "Status"
+        },
+        {
+          "field": "class",
+          "label": "Class"
+        },
+        {
+          "field": "state",
+          "label": "State"
+        },
+        {
+          "field": "source_date",
+          "label": "Source date"
+        }
+      ],
+      "attribution": "Geoscience Australia, Electricity Infrastructure (Power Lines), © Commonwealth of Australia (Geoscience Australia) 2026, CC BY 4.0",
+      "notes": "13 voltage colours as in Victoria. Geoscience Australia's national Electricity Infrastructure service (copy of 3 Dec 2026, 3,147 lines), cut at South Australia's border.",
+      "colorSource": "old-v6.12",
+      "built": true
+    },
+    {
+      "id": "rez-2024-isp",
+      "oldId": null,
+      "name": "Renewable Energy Zones (AEMO 2024 ISP)",
+      "group": "other-rez-s",
+      "order": 5,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "rez-2024-isp.pmtiles",
+        "sourceLayer": "rez-2024-isp"
+      },
+      "minzoom": 4,
+      "maxzoom": 12,
+      "bounds": [
+        134.03943,
+        -38.00435,
+        141.00213,
+        -29.79049
+      ],
+      "fileBytes": 207454,
+      "style": {
+        "color": "#a855f7",
+        "outline": "#7e22ce",
+        "outlineWidth": 2,
+        "fillOpacity": 0.12
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "REZ"
+        }
+      ],
+      "attribution": "AEMO 2024 Integrated System Plan, indicative REZ boundaries (attribution per AEMO copyright permissions)",
+      "notes": "AEMO's 2024 ISP REZ boundaries (Tasmanian Government mirror). The 2026 ISP boundaries are not downloaded yet (aemo.com.au refuses scripts).",
+      "defaultVisible": false,
+      "colorSource": "new",
+      "defaultOpacity": 0.7,
+      "built": true
+    }
+  ]
+}

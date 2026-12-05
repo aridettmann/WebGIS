@@ -38,6 +38,7 @@ import { constraintsPart } from './constraintsExport.ts';
 import { keepsFiles, keepsLayer, partsOf, wantedItems, type ExportItemId, type PartKey } from './exportItems.ts';
 import { zip } from './zip.ts';
 import { validPolygonal } from '../validity.ts';
+import { privateTarget, readPrivateStatesSync } from '../privateStates.ts';
 
 type Json = Record<string, unknown>;
 type Version = Json & { version: number; pieces?: Json[]; derived?: { boundary?: Polygon | MultiPolygon; areaHa?: number; propertyCount?: number }; settings?: Json };
@@ -76,6 +77,8 @@ export interface ExportDeps {
   /** For the terrain rule (Steep ground or valley): where the elevation and wind value grids are. */
   tilesDir?: string;
   catalogPath?: string;
+  /** Where private states are looked up (privateStates.ts): an AOI file opened in one goes into its own store. */
+  localDataDir?: string;
 }
 
 export function registerAoiExportRoutes(app: FastifyInstance, deps: ExportDeps): void {
@@ -471,7 +474,15 @@ export function registerAoiExportRoutes(app: FastifyInstance, deps: ExportDeps):
     const name = String((b.aoi as Json | undefined)?.name ?? 'Imported AOI').slice(0, 120).trim() || 'Imported AOI';
     const variations = (b.variations as Json[]).filter((v) => Array.isArray(v.versions) && (v.versions as unknown[]).length);
     if (!variations.length || variations.length > 50) throw badRequest('The AOI file has no versions to add.');
-    const existing = ((await store.list()).aois as { name?: string }[]).map((a) => String(a.name ?? ''));
+    // Opened while a private state is open: into that state's own store. A file from a private state is never added
+    // to the shared store (another state open, or another computer): refused.
+    const where = { localDataDir: deps.localDataDir, catalogPath: deps.catalogPath };
+    const mine = privateTarget(where, { state: (req.query as { state?: unknown }).state });
+    const fileState = (b.aoi as Json | undefined)?.state;
+    if (!mine && typeof fileState === 'string' && readPrivateStatesSync(where).some((s) => s.id === fileState)) {
+      throw badRequest('This AOI file is from a private section of the app. Open that section on the computer that holds it to add the AOI there.');
+    }
+    const existing = ((await store.list(mine ? mine.id : null)).aois as { name?: string }[]).map((a) => String(a.name ?? ''));
     let finalName = existing.includes(name) ? `${name} (copy)` : name;
     for (let i = 2; existing.includes(finalName); i++) finalName = `${name} (copy ${i})`;
     const counts = variations.map((v) => {
@@ -483,7 +494,7 @@ export function registerAoiExportRoutes(app: FastifyInstance, deps: ExportDeps):
     const aoiId = `aoi-${randomBytes(5).toString('hex')}`;
     const at = new Date().toISOString();
     const vids: string[] = [];
-    const dir = join(deps.sharedDataDir, 'aois', aoiId);
+    const dir = join(mine ? join(mine.dir, 'aois') : join(deps.sharedDataDir, 'aois'), aoiId);
     for (const v of variations) {
       const vid = `var-${randomBytes(5).toString('hex')}`;
       vids.push(vid);
@@ -500,11 +511,12 @@ export function registerAoiExportRoutes(app: FastifyInstance, deps: ExportDeps):
     const color = typeof (b.aoi as Json | undefined)?.color === 'string' ? String((b.aoi as Json).color) : '#e4572e';
     // The state and projection travel with the file (none = a Victorian AOI in EPSG:7855, as before).
     const from = (b.aoi ?? {}) as Json;
-    const where = {
-      ...(typeof from.state === 'string' && /^[a-z]{2,4}$/.test(from.state) && from.state !== 'vic' ? { state: from.state } : {}),
+    const place = {
+      ...(mine ? { state: mine.id } : {}),
+      ...(!mine && typeof from.state === 'string' && /^[a-z]{2,4}$/.test(from.state) && from.state !== 'vic' ? { state: from.state } : {}),
       ...(from.crs !== undefined ? { crs: crsText(readEpsg(from.crs)) } : {}),
     };
-    await writeJsonAtomic(join(dir, 'aoi.json'), { schema: 1, id: aoiId, name: finalName, number: null, color, ...where, createdAt: at, createdBy: user, abandoned: null, activeVariationId: vids[0], variationOrder: vids, legacy: null, importedFrom: 'aoi-file' });
+    await writeJsonAtomic(join(dir, 'aoi.json'), { schema: 1, id: aoiId, name: finalName, number: null, color, ...place, createdAt: at, createdBy: user, abandoned: null, activeVariationId: vids[0], variationOrder: vids, legacy: null, importedFrom: 'aoi-file' });
     void readJson;
     return reply.code(201).send({ ...preview, id: aoiId });
   });

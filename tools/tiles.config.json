@@ -224,7 +224,7 @@
   ],
   "clip_polygons": {
     "victoria": {
-      "_note": "Owner (5 Dec 2026): infrastructure that simply carries on into SA/NSW is cut at Victoria's border (coast and sea kept, the other states taken out), as the NSW and QLD blocks are. Constraints whose reach crosses the border (airport, radar and dwelling buffers, wind farms just over it, habitat records) are not cut. Layers name it with \"clip_polygon\": \"victoria\"; ABS ASGS 2021 STE, CC BY 4.0; tools/state_clip.py.",
+      "_note": "Owner (5 Dec 2026): infrastructure that simply carries on into SA/NSW is cut at Victoria's border (coast and sea kept, the other states taken out), as the NSW and QLD blocks are. Constraints whose reach crosses the border (airport, radar and dwelling buffers, habitat records) are not cut. Wind turbines, energy projects and substations were added on 5 Dec 2026 (owner: \"You can see South Australian projects in South Australia on the Victorian one\"); the existing-turbine spacing rule reads the source GeoPackage (app/server/src/referenceSources.ts), not these tiles, so it still sees turbines over the border. Layers name it with \"clip_polygon\": \"victoria\"; ABS ASGS 2021 STE, CC BY 4.0; tools/state_clip.py.",
       "root": "downloads",
       "path": "national/abs-state-boundaries-2021-2026-12-03/0-ste.gpkg",
       "layer": "ste",
@@ -845,6 +845,13 @@
         "layer": "features"
       },
       "sql": "SELECT Station_Code AS station_code, Terminal_Station_Name AS name, Site_Operator_and_Owner AS operator, Status AS status, VoltageKV AS voltage_kv, geom FROM {table}",
+      "clip_polygon": "victoria",
+      "clip_bbox": [
+        139.5,
+        -39.6,
+        150.6,
+        -33.4
+      ],
       "geometry_type": "POINT",
       "minzoom": 4,
       "maxzoom": 13,
@@ -897,6 +904,13 @@
         "layer": "Lines"
       },
       "sql": "SELECT Name AS name, geometry FROM Lines",
+      "clip_polygon": "victoria",
+      "clip_bbox": [
+        139.5,
+        -39.6,
+        150.6,
+        -33.4
+      ],
       "geometry_type": "MULTILINESTRING",
       "minzoom": 6,
       "maxzoom": 15,
@@ -917,7 +931,7 @@
           }
         ],
         "attribution": "Wind Pioneers (licensed dataset)",
-        "notes": "Footprint outlines (KML lines) drawn as solid yellow lines, no fill, as in the old app.",
+        "notes": "Footprint outlines (KML lines) drawn as solid yellow lines, no fill, as in the old app. Cut at Victoria's border (owner, 5 Dec 2026).",
         "order": 2,
         "colorSource": "old-v6.12"
       }
@@ -931,6 +945,13 @@
         "layer": "features"
       },
       "sql": "SELECT Name AS name, geom FROM {table} WHERE Name <> 'Offshore wind - corridor'",
+      "clip_polygon": "victoria",
+      "clip_bbox": [
+        139.5,
+        -39.6,
+        150.6,
+        -33.4
+      ],
       "minzoom": 4,
       "maxzoom": 13,
       "catalog": {
@@ -1031,6 +1052,13 @@
         "layer": "features"
       },
       "sql": "SELECT name, type, approval_status, construction_status, size_mw, CAST(turbines AS INTEGER) AS turbines, proponent, lga, ancillary_battery, ancillary_battery_size, pa_no, responsible_authority, geom FROM {table}",
+      "clip_polygon": "victoria",
+      "clip_bbox": [
+        139.5,
+        -39.6,
+        150.6,
+        -33.4
+      ],
       "minzoom": 4,
       "maxzoom": 14,
       "catalog": {
@@ -1134,6 +1162,13 @@
         "layer": "renewmap_wind_turbines_vic_sa"
       },
       "sql": "SELECT turbine_uid, project_name, state, project_status, da_status, mw, oem, model, hub_height, rotor_diam, tip_height, geom FROM {table}",
+      "clip_polygon": "victoria",
+      "clip_bbox": [
+        139.5,
+        -39.6,
+        150.6,
+        -33.4
+      ],
       "geometry_type": "POINT",
       "minzoom": 6,
       "maxzoom": 14,
@@ -1218,7 +1253,7 @@
           }
         ],
         "attribution": "RenewMap (licensed)",
-        "notes": "Solid triangles coloured by status, 100% opaque, no halo (27 Oct).",
+        "notes": "Solid triangles coloured by status, 100% opaque, no halo (27 Oct). Cut at Victoria's border (owner, 5 Dec 2026): South Australian turbines are in the Australia and South Australia maps; the existing-turbine spacing rule still reads the full RenewMap file.",
         "order": 2,
         "colorSource": "old-v6.12"
       }
@@ -1232,6 +1267,13 @@
         "layer": "features"
       },
       "sql": "SELECT CAST(id AS INTEGER) AS id, geom FROM {table}",
+      "clip_polygon": "victoria",
+      "clip_bbox": [
+        139.5,
+        -39.6,
+        150.6,
+        -33.4
+      ],
       "geometry_type": "MULTILINESTRING",
       "minzoom": 8,
       "maxzoom": 14,
@@ -9714,6 +9756,12 @@
           }
         },
         {
+          "from": "wind-turbines",
+          "catalog": {
+            "notes": "RenewMap turbine layouts for Victoria and South Australia (the only states in our copy), not cut at any border. Victoria's colours."
+          }
+        },
+        {
           "id": "rez-2024-isp",
           "source": {
             "root": "downloads",
@@ -9776,6 +9824,1151 @@
             ],
             "attribution": "Australian Government DCCEEW, Ramsar Wetlands of Australia, CC BY 3.0 AU",
             "notes": "National Ramsar file (121 sites, copy of 3 Dec 2026), the whole country. Victoria's colours."
+          }
+        },
+        {
+          "id": "weather-radars",
+          "source": {
+            "root": "downloads",
+            "path": "national/bom-weather-radar-sites-2026-12-03/IDR00007.zip",
+            "layer": "IDR00007"
+          },
+          "sql": "SELECT Full_Name AS name, Radar_id AS radar_id, Type AS type, Status AS status, State AS state, GEOMETRY FROM {table}",
+          "geometry_type": "POINT",
+          "minzoom": 4,
+          "maxzoom": 14,
+          "catalog": {
+            "name": "Weather radar sites (Bureau of Meteorology)",
+            "group": "constraints-telecommunications",
+            "kind": "circle",
+            "defaultVisible": false,
+            "defaultOpacity": 1.0,
+            "style": {
+              "color": "#0ea5e9",
+              "outline": "#0c4a6e",
+              "outlineWidth": 1.5,
+              "radius": 7
+            },
+            "identify": [
+              {
+                "field": "name",
+                "label": "Radar"
+              },
+              {
+                "field": "radar_id",
+                "label": "Radar no."
+              },
+              {
+                "field": "type",
+                "label": "Type"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              }
+            ],
+            "attribution": "© Commonwealth of Australia, Bureau of Meteorology (reuse with attribution)",
+            "notes": "BoM radar site points (IDR00007, 68 sites). Wind farms near weather radars need the Bureau's advice.",
+            "order": 1,
+            "colorSource": "new"
+          }
+        },
+        {
+          "id": "world-heritage",
+          "source": {
+            "root": "au_downloads",
+            "path": "australian-heritage-places-2026-12-03/australian-heritage-places.gpkg",
+            "layer": "world_heritage_areas"
+          },
+          "sql": "SELECT NAME AS name, STATUS AS status, STATE AS state, INSCRIBED AS inscribed, HECTARES AS hectares, ST_SimplifyPreserveTopology(geom, 0.0005) AS geom FROM {table}",
+          "minzoom": 3,
+          "maxzoom": 12,
+          "simplification": 2,
+          "catalog": {
+            "name": "World Heritage areas",
+            "group": "constraints-environmental",
+            "kind": "fill",
+            "order": 30,
+            "defaultVisible": false,
+            "defaultOpacity": 0.45,
+            "style": {
+              "color": "#0369a1",
+              "outline": "#0c4a6e",
+              "outlineWidth": 1.2
+            },
+            "identify": [
+              {
+                "field": "name",
+                "label": "World Heritage area"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "inscribed",
+                "label": "Inscribed"
+              },
+              {
+                "field": "state",
+                "label": "State"
+              }
+            ],
+            "attribution": "Australian Heritage Database, World Heritage Areas, (c) Commonwealth of Australia (DCCEEW) 2024",
+            "colorSource": "new",
+            "notes": "DCCEEW's World Heritage Areas (49, copy of 3 Dec 2026). Queensland's World Heritage colours."
+          },
+          "_note": "National polygons of up to 250,000 vertices (the Great Barrier Reef, the largest determinations) made the tiling crawl; the source is simplified to about 50 m (0.0005 degrees, SpatiaLite) as it is read. Fine for a national view; check the publisher's map for exact boundaries."
+        },
+        {
+          "id": "national-heritage",
+          "source": {
+            "root": "au_downloads",
+            "path": "australian-heritage-places-2026-12-03/australian-heritage-places.gpkg",
+            "layer": "national_heritage_list"
+          },
+          "sql": "SELECT NAME AS name, CLASS AS class, STATUS AS status, STATE AS state, REGISTER_DATE AS registered, URL AS url, ST_SimplifyPreserveTopology(geom, 0.0005) AS geom FROM {table}",
+          "minzoom": 3,
+          "maxzoom": 12,
+          "simplification": 2,
+          "catalog": {
+            "name": "National Heritage List",
+            "group": "constraints-cultural-heritage",
+            "kind": "fill",
+            "order": 31,
+            "defaultVisible": false,
+            "defaultOpacity": 0.5,
+            "style": {
+              "color": "#729b6f",
+              "outline": "#232323",
+              "outlineWidth": 1.2
+            },
+            "identify": [
+              {
+                "field": "name",
+                "label": "Place"
+              },
+              {
+                "field": "class",
+                "label": "Class"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "registered",
+                "label": "Listed"
+              },
+              {
+                "field": "state",
+                "label": "State"
+              }
+            ],
+            "attribution": "Australian Heritage Database, National Heritage List, (c) Commonwealth of Australia (DCCEEW)",
+            "colorSource": "old-v6.12",
+            "notes": "DCCEEW's National Heritage List places (151, copy of 3 Dec 2026). Victoria's Heritage Register colours."
+          },
+          "_note": "National polygons of up to 250,000 vertices (the Great Barrier Reef, the largest determinations) made the tiling crawl; the source is simplified to about 50 m (0.0005 degrees, SpatiaLite) as it is read. Fine for a national view; check the publisher's map for exact boundaries."
+        },
+        {
+          "id": "commonwealth-heritage",
+          "source": {
+            "root": "au_downloads",
+            "path": "australian-heritage-places-2026-12-03/australian-heritage-places.gpkg",
+            "layer": "commonwealth_heritage_list"
+          },
+          "sql": "SELECT NAME AS name, CLASS AS class, STATUS AS status, STATE AS state, REGISTER AS registered, geom FROM {table}",
+          "minzoom": 3,
+          "maxzoom": 13,
+          "simplification": 2,
+          "catalog": {
+            "name": "Commonwealth Heritage List",
+            "group": "constraints-cultural-heritage",
+            "kind": "fill",
+            "order": 32,
+            "defaultVisible": false,
+            "defaultOpacity": 0.5,
+            "style": {
+              "color": "#a47158",
+              "outline": "#232323",
+              "outlineWidth": 1.2
+            },
+            "identify": [
+              {
+                "field": "name",
+                "label": "Place"
+              },
+              {
+                "field": "class",
+                "label": "Class"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "registered",
+                "label": "Listed"
+              },
+              {
+                "field": "state",
+                "label": "State"
+              }
+            ],
+            "attribution": "Australian Heritage Database, Commonwealth Heritage List, (c) Commonwealth of Australia (DCCEEW)",
+            "colorSource": "old-v6.12",
+            "notes": "DCCEEW's Commonwealth Heritage List places (385, Commonwealth land; copy of 3 Dec 2026). Victoria's Heritage Inventory colours."
+          }
+        },
+        {
+          "id": "native-title-determinations",
+          "source": {
+            "root": "au_downloads",
+            "path": "native-title-determinations-2026-12-03/native-title-determinations.gpkg",
+            "layer": "determinations"
+          },
+          "sql": "SELECT NAME AS name, FCNO AS fed_court_no, DETTYPE AS type, DETOUTCOME AS outcome, DETDATE AS determined, RNTBCNAME AS pbc, JURIS AS juris, ST_SimplifyPreserveTopology(geom, 0.0005) AS geom FROM {table}",
+          "minzoom": 3,
+          "maxzoom": 12,
+          "simplification": 2,
+          "catalog": {
+            "name": "Native title determinations",
+            "group": "constraints-cultural-heritage",
+            "kind": "fill",
+            "order": 40,
+            "defaultVisible": false,
+            "defaultOpacity": 0.6,
+            "style": {
+              "color": "#c2410c",
+              "outlineWidth": 1.6,
+              "fillOpacity": 0.25,
+              "categories": {
+                "field": "outcome",
+                "values": [
+                  {
+                    "value": "Native title exists in the entire determination area",
+                    "label": "Exists (entire area)",
+                    "color": "#9a3412"
+                  },
+                  {
+                    "value": "Native title exists in parts of the determination area",
+                    "label": "Exists (parts)",
+                    "color": "#ea580c"
+                  },
+                  {
+                    "value": "Native title does not exist",
+                    "label": "Does not exist",
+                    "color": "#a8a29e"
+                  }
+                ],
+                "other": {
+                  "label": "Other",
+                  "color": "#d6d3d1"
+                }
+              }
+            },
+            "identify": [
+              {
+                "field": "name",
+                "label": "Determination"
+              },
+              {
+                "field": "outcome",
+                "label": "Outcome"
+              },
+              {
+                "field": "type",
+                "label": "Type"
+              },
+              {
+                "field": "determined",
+                "label": "Determined"
+              },
+              {
+                "field": "pbc",
+                "label": "Prescribed body corporate"
+              },
+              {
+                "field": "fed_court_no",
+                "label": "Federal Court no."
+              }
+            ],
+            "attribution": "National Native Title Tribunal, National Native Title Register (determinations), CC BY 4.0",
+            "colorSource": "new",
+            "notes": "NNTT's national register of native title determinations (692, copy of 3 Dec 2026; judge field not copied). New South Wales's colours."
+          },
+          "_note": "National polygons of up to 250,000 vertices (the Great Barrier Reef, the largest determinations) made the tiling crawl; the source is simplified to about 50 m (0.0005 degrees, SpatiaLite) as it is read. Fine for a national view; check the publisher's map for exact boundaries."
+        },
+        {
+          "id": "native-title-applications",
+          "source": {
+            "root": "au_downloads",
+            "path": "native-title-applications-2026-12-03/native-title-applications.gpkg",
+            "layer": "applications"
+          },
+          "sql": "SELECT NAME AS name, FCNO AS fed_court_no, STATUS AS status, RTSTATUS AS registration, DATELODGED AS lodged, APPLTYPE AS type, JURIS AS juris, ST_SimplifyPreserveTopology(geom, 0.0005) AS geom FROM {table}",
+          "minzoom": 3,
+          "maxzoom": 12,
+          "simplification": 2,
+          "catalog": {
+            "name": "Native title applications (claims)",
+            "group": "constraints-cultural-heritage",
+            "kind": "fill",
+            "order": 41,
+            "defaultVisible": false,
+            "defaultOpacity": 0.6,
+            "style": {
+              "color": "#f59e0b",
+              "outline": "#b45309",
+              "outlineWidth": 1.6,
+              "fillOpacity": 0.15
+            },
+            "identify": [
+              {
+                "field": "name",
+                "label": "Application"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "registration",
+                "label": "Registration test"
+              },
+              {
+                "field": "lodged",
+                "label": "Lodged"
+              },
+              {
+                "field": "type",
+                "label": "Type"
+              },
+              {
+                "field": "fed_court_no",
+                "label": "Federal Court no."
+              }
+            ],
+            "attribution": "National Native Title Tribunal, Schedule of Native Title Determination Applications, CC BY 4.0",
+            "colorSource": "new",
+            "notes": "NNTT's national schedule of native title applications (192, registered and unregistered; copy of 3 Dec 2026; representative field not copied). New South Wales's claim colours."
+          },
+          "_note": "National polygons of up to 250,000 vertices (the Great Barrier Reef, the largest determinations) made the tiling crawl; the source is simplified to about 50 m (0.0005 degrees, SpatiaLite) as it is read. Fine for a national view; check the publisher's map for exact boundaries."
+        }
+      ]
+    },
+    "sa": {
+      "_note": "South Australia home map (owner, 5 Dec 2026: \"Can you make a South Australian and Western Australian state as well, even if there's not really any layers on Western Australia?\"). Built only from data already on the home PC: the national downloads (root \"downloads\", \"au_downloads\"), the state outlines (\"derived\") and RenewMap's VIC+SA turbines (\"layers\"), each cut at South Australia's border (clip_polygon, ABS STE code 4). No state-specific datasets yet. Build: python tools/build_tiles.py --state sa; glossary: python tools/build_glossary.py --state sa. Preliminary prospecting information only.",
+      "drop_groups": [
+        "aois"
+      ],
+      "roots": {
+        "au_downloads": "E:\\WebGIS-data\\vic\\downloads\\au"
+      },
+      "clip_polygon": {
+        "root": "downloads",
+        "path": "national/abs-state-boundaries-2021-2026-12-03/0-ste.gpkg",
+        "layer": "ste",
+        "field": "state_code_2021",
+        "value": "4",
+        "sea": true,
+        "_note": "ABS ASGS 2021 STE, CC BY 4.0: every South Australia layer is cut at its border (other states taken out; coast and sea kept). tools/state_clip.py."
+      },
+      "layers": [
+        {
+          "from": "state-border",
+          "sql": "SELECT state, geom FROM {table} WHERE state = 'South Australia'",
+          "catalog": {
+            "notes": "South Australia's own outline: the coast and its land borders, from the ABS 2021 state boundaries (tools/state_clip.py outlines; islands of 1 km2 or more kept). The same look in every state."
+          }
+        },
+        {
+          "from": "transmission-lines",
+          "source": {
+            "root": "downloads",
+            "path": "national/ga-electricity-infrastructure-2026-12-03/2-power-lines.gpkg",
+            "layer": "power_lines"
+          },
+          "sql": "SELECT feature_name AS name, CAST(capacity_kv AS INTEGER) AS capacitykv, feature_subtype AS class, status, state, feature_type AS featuretyp, feature_source_date AS source_date, geom FROM {table}",
+          "catalog": {
+            "attribution": "Geoscience Australia, Electricity Infrastructure (Power Lines), © Commonwealth of Australia (Geoscience Australia) 2026, CC BY 4.0",
+            "notes": "13 voltage colours as in Victoria. Geoscience Australia's national Electricity Infrastructure service (copy of 3 Dec 2026, 3,147 lines), cut at South Australia's border.",
+            "identify": [
+              {
+                "field": "name",
+                "label": "Line"
+              },
+              {
+                "field": "capacitykv",
+                "label": "Voltage (kV)"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "class",
+                "label": "Class"
+              },
+              {
+                "field": "state",
+                "label": "State"
+              },
+              {
+                "field": "source_date",
+                "label": "Source date"
+              }
+            ]
+          }
+        },
+        {
+          "from": "terminal-stations",
+          "source": {
+            "root": "downloads",
+            "path": "national/ga-electricity-infrastructure-2026-12-03/0-substations.gpkg",
+            "layer": "substations"
+          },
+          "sql": "SELECT feature_name AS name, feature_subtype AS kind, voltage_kv, status, locality, state, geom FROM {table}",
+          "catalog": {
+            "name": "Substations (Geoscience Australia)",
+            "identify": [
+              {
+                "field": "name",
+                "label": "Substation"
+              },
+              {
+                "field": "kind",
+                "label": "Type"
+              },
+              {
+                "field": "voltage_kv",
+                "label": "Voltage (kV)"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "locality",
+                "label": "Locality"
+              }
+            ],
+            "attribution": "Geoscience Australia, Electricity Infrastructure (substations), CC BY 4.0",
+            "notes": "Geoscience Australia's national substations (copy of 3 Dec 2026, owner field removed), cut at South Australia's border. Victoria's terminal-station symbol."
+          }
+        },
+        {
+          "id": "power-stations",
+          "source": {
+            "root": "downloads",
+            "path": "national/ga-electricity-infrastructure-2026-12-03/1-major-power-stations.gpkg",
+            "layer": "major_power_stations"
+          },
+          "sql": "SELECT feature_name AS name, primary_fuel_type AS fuel, technology_type AS technology, generation_capacity_mw AS capacity_mw, status, locality, geom FROM {table}",
+          "minzoom": 4,
+          "maxzoom": 13,
+          "geometry_type": "POINT",
+          "catalog": {
+            "name": "Major power stations",
+            "group": "infrastructure-energy-generation",
+            "kind": "circle",
+            "order": 20,
+            "defaultOpacity": 1.0,
+            "style": {
+              "color": "#6b7280",
+              "outline": "#ffffff",
+              "outlineWidth": 1.2,
+              "radius": 6,
+              "categories": {
+                "field": "fuel",
+                "values": [
+                  {
+                    "value": "Wind",
+                    "label": "Wind",
+                    "color": "#2563eb"
+                  },
+                  {
+                    "value": "Solar",
+                    "label": "Solar",
+                    "color": "#f59e0b"
+                  },
+                  {
+                    "value": "Water",
+                    "label": "Hydro",
+                    "color": "#06b6d4"
+                  },
+                  {
+                    "value": "Fossil",
+                    "label": "Fossil",
+                    "color": "#4b5563"
+                  },
+                  {
+                    "value": "Biomass Or Waste",
+                    "label": "Biomass or waste",
+                    "color": "#65a30d"
+                  }
+                ],
+                "other": {
+                  "label": "Other",
+                  "color": "#9ca3af"
+                }
+              }
+            },
+            "identify": [
+              {
+                "field": "name",
+                "label": "Power station"
+              },
+              {
+                "field": "fuel",
+                "label": "Fuel"
+              },
+              {
+                "field": "technology",
+                "label": "Technology"
+              },
+              {
+                "field": "capacity_mw",
+                "label": "Capacity (MW)"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "locality",
+                "label": "Locality"
+              }
+            ],
+            "attribution": "Geoscience Australia, Electricity Infrastructure (major power stations), CC BY 4.0",
+            "defaultVisible": false,
+            "colorSource": "new",
+            "notes": "Geoscience Australia's national major power stations (copy of 3 Dec 2026, owner field removed), coloured by fuel."
+          }
+        },
+        {
+          "from": "wind-turbines",
+          "catalog": {
+            "notes": "RenewMap turbine layouts (our copy covers Victoria and South Australia), cut at South Australia's border. Victoria's colours."
+          }
+        },
+        {
+          "id": "rez-2024-isp",
+          "source": {
+            "root": "downloads",
+            "path": "national/aemo-rez-2024-isp-2026-12-03/6-indicative-rez-boundaries-2024-gis-data.gpkg",
+            "layer": "indicative_rez_boundaries_2024_gis_data"
+          },
+          "sql": "SELECT Name AS name, geom FROM {table}",
+          "minzoom": 4,
+          "maxzoom": 12,
+          "catalog": {
+            "name": "Renewable Energy Zones (AEMO 2024 ISP)",
+            "group": "other-rez-s",
+            "kind": "fill",
+            "order": 5,
+            "style": {
+              "color": "#a855f7",
+              "outline": "#7e22ce",
+              "outlineWidth": 2,
+              "fillOpacity": 0.12
+            },
+            "identify": [
+              {
+                "field": "name",
+                "label": "REZ"
+              }
+            ],
+            "attribution": "AEMO 2024 Integrated System Plan, indicative REZ boundaries (attribution per AEMO copyright permissions)",
+            "notes": "AEMO's 2024 ISP REZ boundaries (Tasmanian Government mirror). The 2026 ISP boundaries are not downloaded yet (aemo.com.au refuses scripts).",
+            "defaultVisible": false,
+            "colorSource": "new"
+          }
+        },
+        {
+          "from": "wetlands-international",
+          "source": {
+            "root": "downloads",
+            "path": "national/ramsar-wetlands-2026-12-03/0-ramsar-wetlands.gpkg",
+            "layer": "ramsar_wetlands"
+          },
+          "sql": "SELECT RAMSAR_NAME AS site_name, REFCODE AS ramsar, ROUND(AREA_HA, 1) AS hectares, WETLAND_NAME AS wetland, geom FROM {table}",
+          "catalog": {
+            "name": "Ramsar wetlands (international significance)",
+            "identify": [
+              {
+                "field": "site_name",
+                "label": "Ramsar site"
+              },
+              {
+                "field": "wetland",
+                "label": "Wetland"
+              },
+              {
+                "field": "ramsar",
+                "label": "Ramsar no."
+              },
+              {
+                "field": "hectares",
+                "label": "Area (ha)"
+              }
+            ],
+            "attribution": "Australian Government DCCEEW, Ramsar Wetlands of Australia, CC BY 3.0 AU",
+            "notes": "National Ramsar file (121 sites, copy of 3 Dec 2026), cut at South Australia's border. Victoria's colours."
+          }
+        },
+        {
+          "id": "weather-radars",
+          "source": {
+            "root": "downloads",
+            "path": "national/bom-weather-radar-sites-2026-12-03/IDR00007.zip",
+            "layer": "IDR00007"
+          },
+          "sql": "SELECT Full_Name AS name, Radar_id AS radar_id, Type AS type, Status AS status, State AS state, GEOMETRY FROM {table}",
+          "geometry_type": "POINT",
+          "minzoom": 4,
+          "maxzoom": 14,
+          "catalog": {
+            "name": "Weather radar sites (Bureau of Meteorology)",
+            "group": "constraints-telecommunications",
+            "kind": "circle",
+            "defaultVisible": false,
+            "defaultOpacity": 1.0,
+            "style": {
+              "color": "#0ea5e9",
+              "outline": "#0c4a6e",
+              "outlineWidth": 1.5,
+              "radius": 7
+            },
+            "identify": [
+              {
+                "field": "name",
+                "label": "Radar"
+              },
+              {
+                "field": "radar_id",
+                "label": "Radar no."
+              },
+              {
+                "field": "type",
+                "label": "Type"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              }
+            ],
+            "attribution": "© Commonwealth of Australia, Bureau of Meteorology (reuse with attribution)",
+            "notes": "BoM radar site points (IDR00007, 68 sites). Wind farms near weather radars need the Bureau's advice.",
+            "order": 1,
+            "colorSource": "new"
+          }
+        },
+        {
+          "id": "world-heritage",
+          "source": {
+            "root": "au_downloads",
+            "path": "australian-heritage-places-2026-12-03/australian-heritage-places.gpkg",
+            "layer": "world_heritage_areas"
+          },
+          "sql": "SELECT NAME AS name, STATUS AS status, STATE AS state, INSCRIBED AS inscribed, HECTARES AS hectares, ST_SimplifyPreserveTopology(geom, 0.0005) AS geom FROM {table}",
+          "minzoom": 3,
+          "maxzoom": 12,
+          "simplification": 2,
+          "catalog": {
+            "name": "World Heritage areas",
+            "group": "constraints-environmental",
+            "kind": "fill",
+            "order": 30,
+            "defaultVisible": false,
+            "defaultOpacity": 0.45,
+            "style": {
+              "color": "#0369a1",
+              "outline": "#0c4a6e",
+              "outlineWidth": 1.2
+            },
+            "identify": [
+              {
+                "field": "name",
+                "label": "World Heritage area"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "inscribed",
+                "label": "Inscribed"
+              },
+              {
+                "field": "state",
+                "label": "State"
+              }
+            ],
+            "attribution": "Australian Heritage Database, World Heritage Areas, (c) Commonwealth of Australia (DCCEEW) 2024",
+            "colorSource": "new",
+            "notes": "DCCEEW's World Heritage Areas (49, copy of 3 Dec 2026). Queensland's World Heritage colours."
+          },
+          "_note": "National polygons of up to 250,000 vertices (the Great Barrier Reef, the largest determinations) made the tiling crawl; the source is simplified to about 50 m (0.0005 degrees, SpatiaLite) as it is read. Fine for a national view; check the publisher's map for exact boundaries."
+        },
+        {
+          "id": "national-heritage",
+          "source": {
+            "root": "au_downloads",
+            "path": "australian-heritage-places-2026-12-03/australian-heritage-places.gpkg",
+            "layer": "national_heritage_list"
+          },
+          "sql": "SELECT NAME AS name, CLASS AS class, STATUS AS status, STATE AS state, REGISTER_DATE AS registered, URL AS url, ST_SimplifyPreserveTopology(geom, 0.0005) AS geom FROM {table}",
+          "minzoom": 3,
+          "maxzoom": 12,
+          "simplification": 2,
+          "catalog": {
+            "name": "National Heritage List",
+            "group": "constraints-cultural-heritage",
+            "kind": "fill",
+            "order": 31,
+            "defaultVisible": false,
+            "defaultOpacity": 0.5,
+            "style": {
+              "color": "#729b6f",
+              "outline": "#232323",
+              "outlineWidth": 1.2
+            },
+            "identify": [
+              {
+                "field": "name",
+                "label": "Place"
+              },
+              {
+                "field": "class",
+                "label": "Class"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "registered",
+                "label": "Listed"
+              },
+              {
+                "field": "state",
+                "label": "State"
+              }
+            ],
+            "attribution": "Australian Heritage Database, National Heritage List, (c) Commonwealth of Australia (DCCEEW)",
+            "colorSource": "old-v6.12",
+            "notes": "DCCEEW's National Heritage List places (151, copy of 3 Dec 2026). Victoria's Heritage Register colours."
+          },
+          "_note": "National polygons of up to 250,000 vertices (the Great Barrier Reef, the largest determinations) made the tiling crawl; the source is simplified to about 50 m (0.0005 degrees, SpatiaLite) as it is read. Fine for a national view; check the publisher's map for exact boundaries."
+        },
+        {
+          "id": "commonwealth-heritage",
+          "source": {
+            "root": "au_downloads",
+            "path": "australian-heritage-places-2026-12-03/australian-heritage-places.gpkg",
+            "layer": "commonwealth_heritage_list"
+          },
+          "sql": "SELECT NAME AS name, CLASS AS class, STATUS AS status, STATE AS state, REGISTER AS registered, geom FROM {table}",
+          "minzoom": 3,
+          "maxzoom": 13,
+          "simplification": 2,
+          "catalog": {
+            "name": "Commonwealth Heritage List",
+            "group": "constraints-cultural-heritage",
+            "kind": "fill",
+            "order": 32,
+            "defaultVisible": false,
+            "defaultOpacity": 0.5,
+            "style": {
+              "color": "#a47158",
+              "outline": "#232323",
+              "outlineWidth": 1.2
+            },
+            "identify": [
+              {
+                "field": "name",
+                "label": "Place"
+              },
+              {
+                "field": "class",
+                "label": "Class"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "registered",
+                "label": "Listed"
+              },
+              {
+                "field": "state",
+                "label": "State"
+              }
+            ],
+            "attribution": "Australian Heritage Database, Commonwealth Heritage List, (c) Commonwealth of Australia (DCCEEW)",
+            "colorSource": "old-v6.12",
+            "notes": "DCCEEW's Commonwealth Heritage List places (385, Commonwealth land; copy of 3 Dec 2026). Victoria's Heritage Inventory colours."
+          }
+        },
+        {
+          "id": "native-title-determinations",
+          "source": {
+            "root": "au_downloads",
+            "path": "native-title-determinations-2026-12-03/native-title-determinations.gpkg",
+            "layer": "determinations"
+          },
+          "sql": "SELECT NAME AS name, FCNO AS fed_court_no, DETTYPE AS type, DETOUTCOME AS outcome, DETDATE AS determined, RNTBCNAME AS pbc, JURIS AS juris, ST_SimplifyPreserveTopology(geom, 0.0005) AS geom FROM {table}",
+          "minzoom": 3,
+          "maxzoom": 12,
+          "simplification": 2,
+          "catalog": {
+            "name": "Native title determinations",
+            "group": "constraints-cultural-heritage",
+            "kind": "fill",
+            "order": 40,
+            "defaultVisible": false,
+            "defaultOpacity": 0.6,
+            "style": {
+              "color": "#c2410c",
+              "outlineWidth": 1.6,
+              "fillOpacity": 0.25,
+              "categories": {
+                "field": "outcome",
+                "values": [
+                  {
+                    "value": "Native title exists in the entire determination area",
+                    "label": "Exists (entire area)",
+                    "color": "#9a3412"
+                  },
+                  {
+                    "value": "Native title exists in parts of the determination area",
+                    "label": "Exists (parts)",
+                    "color": "#ea580c"
+                  },
+                  {
+                    "value": "Native title does not exist",
+                    "label": "Does not exist",
+                    "color": "#a8a29e"
+                  }
+                ],
+                "other": {
+                  "label": "Other",
+                  "color": "#d6d3d1"
+                }
+              }
+            },
+            "identify": [
+              {
+                "field": "name",
+                "label": "Determination"
+              },
+              {
+                "field": "outcome",
+                "label": "Outcome"
+              },
+              {
+                "field": "type",
+                "label": "Type"
+              },
+              {
+                "field": "determined",
+                "label": "Determined"
+              },
+              {
+                "field": "pbc",
+                "label": "Prescribed body corporate"
+              },
+              {
+                "field": "fed_court_no",
+                "label": "Federal Court no."
+              }
+            ],
+            "attribution": "National Native Title Tribunal, National Native Title Register (determinations), CC BY 4.0",
+            "colorSource": "new",
+            "notes": "NNTT's national register of native title determinations (692, copy of 3 Dec 2026; judge field not copied). New South Wales's colours."
+          },
+          "_note": "National polygons of up to 250,000 vertices (the Great Barrier Reef, the largest determinations) made the tiling crawl; the source is simplified to about 50 m (0.0005 degrees, SpatiaLite) as it is read. Fine for a national view; check the publisher's map for exact boundaries."
+        },
+        {
+          "id": "native-title-applications",
+          "source": {
+            "root": "au_downloads",
+            "path": "native-title-applications-2026-12-03/native-title-applications.gpkg",
+            "layer": "applications"
+          },
+          "sql": "SELECT NAME AS name, FCNO AS fed_court_no, STATUS AS status, RTSTATUS AS registration, DATELODGED AS lodged, APPLTYPE AS type, JURIS AS juris, ST_SimplifyPreserveTopology(geom, 0.0005) AS geom FROM {table}",
+          "minzoom": 3,
+          "maxzoom": 12,
+          "simplification": 2,
+          "catalog": {
+            "name": "Native title applications (claims)",
+            "group": "constraints-cultural-heritage",
+            "kind": "fill",
+            "order": 41,
+            "defaultVisible": false,
+            "defaultOpacity": 0.6,
+            "style": {
+              "color": "#f59e0b",
+              "outline": "#b45309",
+              "outlineWidth": 1.6,
+              "fillOpacity": 0.15
+            },
+            "identify": [
+              {
+                "field": "name",
+                "label": "Application"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "registration",
+                "label": "Registration test"
+              },
+              {
+                "field": "lodged",
+                "label": "Lodged"
+              },
+              {
+                "field": "type",
+                "label": "Type"
+              },
+              {
+                "field": "fed_court_no",
+                "label": "Federal Court no."
+              }
+            ],
+            "attribution": "National Native Title Tribunal, Schedule of Native Title Determination Applications, CC BY 4.0",
+            "colorSource": "new",
+            "notes": "NNTT's national schedule of native title applications (192, registered and unregistered; copy of 3 Dec 2026; representative field not copied). New South Wales's claim colours."
+          },
+          "_note": "National polygons of up to 250,000 vertices (the Great Barrier Reef, the largest determinations) made the tiling crawl; the source is simplified to about 50 m (0.0005 degrees, SpatiaLite) as it is read. Fine for a national view; check the publisher's map for exact boundaries."
+        }
+      ]
+    },
+    "wa": {
+      "_note": "Western Australia home map (owner, 5 Dec 2026: \"Can you make a South Australian and Western Australian state as well, even if there's not really any layers on Western Australia?\"). Built only from data already on the home PC: the national downloads (root \"downloads\", \"au_downloads\"), the state outlines (\"derived\"), each cut at Western Australia's border (clip_polygon, ABS STE code 5). No state-specific datasets yet. Build: python tools/build_tiles.py --state wa; glossary: python tools/build_glossary.py --state wa. Preliminary prospecting information only. AEMO's REZs are left out: Western Australia is not in the National Electricity Market, so the ISP has no WA zones.",
+      "drop_groups": [
+        "aois"
+      ],
+      "roots": {
+        "au_downloads": "E:\\WebGIS-data\\vic\\downloads\\au"
+      },
+      "clip_polygon": {
+        "root": "downloads",
+        "path": "national/abs-state-boundaries-2021-2026-12-03/0-ste.gpkg",
+        "layer": "ste",
+        "field": "state_code_2021",
+        "value": "5",
+        "sea": true,
+        "_note": "ABS ASGS 2021 STE, CC BY 4.0: every Western Australia layer is cut at its border (other states taken out; coast and sea kept). tools/state_clip.py."
+      },
+      "layers": [
+        {
+          "from": "state-border",
+          "sql": "SELECT state, geom FROM {table} WHERE state = 'Western Australia'",
+          "catalog": {
+            "notes": "Western Australia's own outline: the coast and its land borders, from the ABS 2021 state boundaries (tools/state_clip.py outlines; islands of 1 km2 or more kept). The same look in every state."
+          }
+        },
+        {
+          "from": "transmission-lines",
+          "source": {
+            "root": "downloads",
+            "path": "national/ga-electricity-infrastructure-2026-12-03/2-power-lines.gpkg",
+            "layer": "power_lines"
+          },
+          "sql": "SELECT feature_name AS name, CAST(capacity_kv AS INTEGER) AS capacitykv, feature_subtype AS class, status, state, feature_type AS featuretyp, feature_source_date AS source_date, geom FROM {table}",
+          "catalog": {
+            "attribution": "Geoscience Australia, Electricity Infrastructure (Power Lines), © Commonwealth of Australia (Geoscience Australia) 2026, CC BY 4.0",
+            "notes": "13 voltage colours as in Victoria. Geoscience Australia's national Electricity Infrastructure service (copy of 3 Dec 2026, 3,147 lines), cut at Western Australia's border.",
+            "identify": [
+              {
+                "field": "name",
+                "label": "Line"
+              },
+              {
+                "field": "capacitykv",
+                "label": "Voltage (kV)"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "class",
+                "label": "Class"
+              },
+              {
+                "field": "state",
+                "label": "State"
+              },
+              {
+                "field": "source_date",
+                "label": "Source date"
+              }
+            ]
+          }
+        },
+        {
+          "from": "terminal-stations",
+          "source": {
+            "root": "downloads",
+            "path": "national/ga-electricity-infrastructure-2026-12-03/0-substations.gpkg",
+            "layer": "substations"
+          },
+          "sql": "SELECT feature_name AS name, feature_subtype AS kind, voltage_kv, status, locality, state, geom FROM {table}",
+          "catalog": {
+            "name": "Substations (Geoscience Australia)",
+            "identify": [
+              {
+                "field": "name",
+                "label": "Substation"
+              },
+              {
+                "field": "kind",
+                "label": "Type"
+              },
+              {
+                "field": "voltage_kv",
+                "label": "Voltage (kV)"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "locality",
+                "label": "Locality"
+              }
+            ],
+            "attribution": "Geoscience Australia, Electricity Infrastructure (substations), CC BY 4.0",
+            "notes": "Geoscience Australia's national substations (copy of 3 Dec 2026, owner field removed), cut at Western Australia's border. Victoria's terminal-station symbol."
+          }
+        },
+        {
+          "id": "power-stations",
+          "source": {
+            "root": "downloads",
+            "path": "national/ga-electricity-infrastructure-2026-12-03/1-major-power-stations.gpkg",
+            "layer": "major_power_stations"
+          },
+          "sql": "SELECT feature_name AS name, primary_fuel_type AS fuel, technology_type AS technology, generation_capacity_mw AS capacity_mw, status, locality, geom FROM {table}",
+          "minzoom": 4,
+          "maxzoom": 13,
+          "geometry_type": "POINT",
+          "catalog": {
+            "name": "Major power stations",
+            "group": "infrastructure-energy-generation",
+            "kind": "circle",
+            "order": 20,
+            "defaultOpacity": 1.0,
+            "style": {
+              "color": "#6b7280",
+              "outline": "#ffffff",
+              "outlineWidth": 1.2,
+              "radius": 6,
+              "categories": {
+                "field": "fuel",
+                "values": [
+                  {
+                    "value": "Wind",
+                    "label": "Wind",
+                    "color": "#2563eb"
+                  },
+                  {
+                    "value": "Solar",
+                    "label": "Solar",
+                    "color": "#f59e0b"
+                  },
+                  {
+                    "value": "Water",
+                    "label": "Hydro",
+                    "color": "#06b6d4"
+                  },
+                  {
+                    "value": "Fossil",
+                    "label": "Fossil",
+                    "color": "#4b5563"
+                  },
+                  {
+                    "value": "Biomass Or Waste",
+                    "label": "Biomass or waste",
+                    "color": "#65a30d"
+                  }
+                ],
+                "other": {
+                  "label": "Other",
+                  "color": "#9ca3af"
+                }
+              }
+            },
+            "identify": [
+              {
+                "field": "name",
+                "label": "Power station"
+              },
+              {
+                "field": "fuel",
+                "label": "Fuel"
+              },
+              {
+                "field": "technology",
+                "label": "Technology"
+              },
+              {
+                "field": "capacity_mw",
+                "label": "Capacity (MW)"
+              },
+              {
+                "field": "status",
+                "label": "Status"
+              },
+              {
+                "field": "locality",
+                "label": "Locality"
+              }
+            ],
+            "attribution": "Geoscience Australia, Electricity Infrastructure (major power stations), CC BY 4.0",
+            "defaultVisible": false,
+            "colorSource": "new",
+            "notes": "Geoscience Australia's national major power stations (copy of 3 Dec 2026, owner field removed), coloured by fuel."
+          }
+        },
+        {
+          "from": "wetlands-international",
+          "source": {
+            "root": "downloads",
+            "path": "national/ramsar-wetlands-2026-12-03/0-ramsar-wetlands.gpkg",
+            "layer": "ramsar_wetlands"
+          },
+          "sql": "SELECT RAMSAR_NAME AS site_name, REFCODE AS ramsar, ROUND(AREA_HA, 1) AS hectares, WETLAND_NAME AS wetland, geom FROM {table}",
+          "catalog": {
+            "name": "Ramsar wetlands (international significance)",
+            "identify": [
+              {
+                "field": "site_name",
+                "label": "Ramsar site"
+              },
+              {
+                "field": "wetland",
+                "label": "Wetland"
+              },
+              {
+                "field": "ramsar",
+                "label": "Ramsar no."
+              },
+              {
+                "field": "hectares",
+                "label": "Area (ha)"
+              }
+            ],
+            "attribution": "Australian Government DCCEEW, Ramsar Wetlands of Australia, CC BY 3.0 AU",
+            "notes": "National Ramsar file (121 sites, copy of 3 Dec 2026), cut at Western Australia's border. Victoria's colours."
           }
         },
         {

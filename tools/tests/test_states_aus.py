@@ -32,7 +32,7 @@ class AustraliaBlock(unittest.TestCase):
 
     def test_listed_last_with_the_whole_country_and_no_aois(self):
         states = json.loads((REPO / "catalog" / "states.json").read_text(encoding="utf-8"))["states"]
-        self.assertEqual([s["id"] for s in states][-1], "aus")
+        self.assertEqual([s["id"] for s in states], ["vic", "qld", "nsw", "sa", "wa", "aus"])
         aus = states[-1]
         self.assertEqual((aus["name"], aus["short"], aus["tiles"]), ("Australia", "AUS", "aus"))
         self.assertEqual((aus["aois"], aus["addressSearch"], aus["sections"]), (False, False, []))
@@ -45,9 +45,9 @@ class AustraliaBlock(unittest.TestCase):
         for lid, l in self.layers.items():
             with self.subTest(layer=lid):
                 self.assertFalse(l.get("clip_polygon"))
-                self.assertIn(l["source"]["root"], {"downloads", "au_downloads", "derived"})
+                self.assertIn(l["source"]["root"], {"downloads", "au_downloads", "derived", "layers"})
                 path = l["source"]["path"]
-                self.assertTrue(path.startswith(("national/", "australian-heritage", "native-title")), path)
+                self.assertTrue(path.startswith(("national/", "australian-heritage", "native-title", "renewmap_")), path)
         self.assertNotIn("aois", [g["id"] for g in self.aus["groups"]])
 
     def test_every_state_border_with_the_same_look(self):
@@ -74,14 +74,15 @@ class VictoriaCutAtItsBorder(unittest.TestCase):
         cls.by_id = {l["id"]: l for l in cls.cfg["layers"]}
 
     def test_infrastructure_that_carries_on_is_cut_at_victoria(self):
-        for lid in ("transmission-lines", "data-centres"):
+        for lid in ("transmission-lines", "data-centres", "wind-turbines", "substation-outlines", "energy-projects",
+                    "transmission-projects", "terminal-stations", "wind-farm-cables"):
             with self.subTest(layer=lid):
                 spec = self.by_id[lid]["clip_polygon"]
                 self.assertEqual((spec["field"], spec["value"], spec["sea"]), ("state_code_2021", "2", True))
                 self.assertTrue(spec["file"].replace("\\", "/").endswith("abs-state-boundaries-2021-2026-12-03/0-ste.gpkg"))
 
     def test_constraints_reaching_across_the_border_are_left_whole(self):
-        for lid in ("wind-turbines", "airports", "airport-buffers-5km", "building-points", "birds-bats-concern", "state-border"):
+        for lid in ("airports", "airport-buffers-5km", "building-points", "birds-bats-concern", "state-border"):
             with self.subTest(layer=lid):
                 self.assertFalse(self.by_id[lid].get("clip_polygon"))
 
@@ -93,6 +94,44 @@ class VictoriaCutAtItsBorder(unittest.TestCase):
         cfg = {"settings": {"roots": {}}, "clip_polygons": {}, "layers": [{"id": "x", "clip_polygon": "nowhere", "clip_bbox": [0, 0, 1, 1]}]}
         with self.assertRaises(SystemExit):
             bt.resolve_clip_polygons(cfg)
+
+
+class SouthAndWesternAustralia(unittest.TestCase):
+    """South Australia and Western Australia (owner, 5 Dec 2026: "Can you make a South Australian and Western
+    Australian state as well, even if there's not really any layers on Western Australia?"): the national layers cut
+    at each state's own border, its own outline on top."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.cfg = config()
+        cls.states = {s["id"]: s for s in json.loads((REPO / "catalog" / "states.json").read_text(encoding="utf-8"))["states"]}
+
+    def test_cut_at_their_own_border_with_their_own_outline(self):
+        for sid, name, code in (("sa", "South Australia", "4"), ("wa", "Western Australia", "5")):
+            with self.subTest(state=sid):
+                st = self.states[sid]
+                self.assertEqual((st["aois"], st["addressSearch"], st["sections"], st["tiles"]), (False, False, [], sid))
+                layers = {l["id"]: l for l in bt.state_config(self.cfg, sid)["layers"]}
+                self.assertIn(f"WHERE state = '{name}'", layers["state-border"]["sql"])
+                self.assertFalse(layers["state-border"].get("clip_polygon"))
+                for lid, l in layers.items():
+                    if lid != "state-border":
+                        self.assertEqual(l["clip_polygon"]["value"], code, lid)
+
+    def test_sa_has_rezs_and_turbines_wa_has_neither(self):
+        sa = {l["id"] for l in bt.state_config(self.cfg, "sa")["layers"]}
+        wa = {l["id"] for l in bt.state_config(self.cfg, "wa")["layers"]}
+        self.assertTrue({"rez-2024-isp", "wind-turbines"} <= sa)
+        self.assertFalse({"rez-2024-isp", "wind-turbines"} & wa)  # WA is not in the NEM; RenewMap's copy is VIC + SA
+        for both in ("transmission-lines", "terminal-stations", "power-stations", "wetlands-international", "weather-radars",
+                     "world-heritage", "national-heritage", "commonwealth-heritage", "native-title-determinations",
+                     "native-title-applications"):
+            self.assertIn(both, sa)
+            self.assertIn(both, wa)
+
+    def test_middle_mga_zones(self):
+        self.assertEqual(self.states["sa"]["defaultCrs"], "EPSG:7853")
+        self.assertEqual(self.states["wa"]["defaultCrs"], "EPSG:7850")
 
 
 @unittest.skipUnless(importlib.util.find_spec("osgeo") is not None, "needs QGIS's Python")

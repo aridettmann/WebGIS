@@ -83,9 +83,15 @@ AOIs. Details: `docs/architecture.md`, "Projections: each AOI's own MGA zone".
   states taken out). A Victorian layer opts in with `"clip_polygon": "victoria"`; `tools/build_tiles.py`
   (`resolve_clip_polygons`) then cuts it as the NSW and Queensland blocks cut theirs (`tools/state_clip.py`). Another
   state's copy of the entry (`"from"`) takes that state's border instead.
-- Cut: `transmission-lines` (GA lines into SA and NSW) and `data-centres` (19 sites in the ACT, NSW and SA).
-- Left whole, because their reach across the border matters to a Victorian check: wind turbines (SA farms near the
-  border; spacing), airports, runways and 5 km airport buffers, dwellings (points, clusters, 1 km buffers), road
+- Cut: `transmission-lines` (GA lines into SA and NSW), `data-centres` (19 sites in the ACT, NSW and SA), and (owner,
+  later the same day: "You can see South Australian projects in South Australia on the Victorian one") `wind-turbines`
+  (1,808 SA turbines), `substation-outlines` (footprints in NSW and SA); `energy-projects`, `transmission-projects`,
+  `terminal-stations` and `wind-farm-cables` are marked too (nothing of theirs is over the border yet). The SA turbines
+  are in the Australia and South Australia maps. The existing-turbine spacing rule, the land rules and Site Finder read
+  the source GeoPackages (`app/server/src/referenceSources.ts`, the land-rule index, Site Finder's `prep.py`), never
+  these tiles, so turbines just over the border still count there.
+- Left whole, because their reach across the border matters to a Victorian check: airports, runways and 5 km
+  airport buffers, dwellings (points, clusters, 1 km buffers), road
   buffers and watercourses (setbacks), bird, bat and brolga records and habitat, restricted biodiversity, terrain and
   wind rasters, and the few layers that only overshoot by under 0.05 degrees.
 - Land and rule indexes and the engine's reference files are unchanged; only the display tiles and the catalogue.
@@ -104,7 +110,8 @@ AOIs. Details: `docs/architecture.md`, "Projections: each AOI's own MGA zone".
 - Layers (block `aus` in `tools/tiles.config.json`, never cut at a border; clip box = the whole country): State borders
   (every state's outline, the same look), GA transmission lines, substations and major power stations, AEMO 2024 ISP
   REZs, Ramsar wetlands, BoM weather radar sites, World Heritage areas, National and Commonwealth Heritage Lists, and
-  NNTT native title determinations and applications. Styles are the Victorian, NSW or Queensland ones.
+  NNTT native title determinations and applications, and RenewMap wind turbines (VIC and SA, uncut). Styles are the
+  Victorian, NSW or Queensland ones.
 - Glossary: records from each download's `source.json`; the heritage and native title copies in
   `E:/WebGIS-data/vic/downloads/au` have only a README and `download.json`, so their records are hand-written in
   `tools/aus/glossary_records.json`.
@@ -112,6 +119,20 @@ AOIs. Details: `docs/architecture.md`, "Projections: each AOI's own MGA zone".
   a Queensland cut and the large national geodatabase are on the home PC; too large for this step), the GA 3-second
   DEM (only a Queensland cut; no national display path), and the BoM radar coverage polygons (IDR00006; no existing
   style).
+
+## South Australia and Western Australia (5 Dec 2026, owner's request)
+
+- Owner: "Can you make a South Australian and Western Australian state as well, even if there's not really any layers
+  on Western Australia?" Cards after New South Wales, before Australia (states keep the order they were added in;
+  Australia stays last). Home map only, like Queensland and NSW: no AOIs, sections or address search.
+- `defaultCrs` (not used yet): SA EPSG:7853 (MGA zone 53, the middle of 52-54); WA EPSG:7850 (zone 50: WA spans 49-52
+  with no single middle zone, and zone 50 holds Perth, the South West grid and most wind prospects).
+- Blocks `sa` and `wa` in `tools/tiles.config.json`: the Australia layers cut at the state's own border (ABS STE codes 4
+  and 5, `clip_polygon`, sea kept) and the state's own outline on top. SA also has AEMO's 2024 ISP REZs and RenewMap's
+  turbines; WA has no REZs (not in the National Electricity Market) and no turbines (RenewMap's copy is VIC + SA only).
+- Tiles in `<tiles>/sa/` and `<tiles>/wa/` (home PC: junctions `E:/WebGIS-data/vic/tiles/sa` and `.../wa`); glossary
+  records for the heritage, native title and border layers in `tools/sa/` and `tools/wa/glossary_records.json`.
+- No state-specific datasets yet (nothing downloaded for these two states).
 
 ## Queensland v2 (3 Dec 2026, home PC, branch `states-qld`)
 
@@ -144,3 +165,41 @@ only.
 ## New South Wales v1 (3 Dec 2026)
 
 Home map only, built on the home PC from local downloads: `docs/spec/06-states-nsw.md`.
+
+## Private states: the Automated Siting Study (5 Dec 2026)
+
+Owner: "in the app can you show me all the finds but in a section that only I can see". The start page gets an extra
+card, **Automated Siting Study**, under the heading "On this PC only", on the home PC alone.
+
+- The card exists only when `<localDataDir>/private-states.json` exists (or the file `WEBGIS_PRIVATE_STATES` names).
+  The server (`app/server/src/privateStates.ts`) adds it to `/api/states` and answers its catalogue, glossary and tiles
+  (`/private-tiles/<id>/<file>`) to requests from this computer only (loopback). Without the file nothing changes and
+  nothing errors; a private entry can never replace a public state.
+- The web app adds it at start-up from `/api/states` (`registerStates`, at most 2.5 s wait); it is never in
+  `catalog/states.json`, so the repo and the coworker package know nothing of it. AOIs are off.
+- Its own tiles come from its own folder; a catalogue layer with `"source": {"base": "vic"}` reuses a Victorian tile
+  from `/tiles/` (the context layers: state border, transmission lines, energy projects, wind turbines). A state may
+  name its own home layers (`homeLayers`); this one opens on the 16-farm non-overlapping set.
+- Data: `python tools/build_siting_study.py [--register <localDataDir>]` reads the design search and Site Finder v5/v6
+  release folders (read-only) and writes everything to `E:\WebGIS-data\private\siting-study\` (outside the repo; the
+  tool refuses a folder inside it). PFIs, owner names or groups and landowner estimates are dropped.
+
+### The study's AOIs (5 Dec 2026)
+
+Owner: "I want all the AOIs in the AOI view with all of the layers, so I could see the Brolga and grid and airport and
+all this in the all AOIs section".
+
+- The private entry may name its own AOI store (`"aoiStore"`). The state then has AOIs and every section, like
+  Victoria. Its AOIs are listed, opened, saved and made in `<aoiStore>/aois` only (`AoiStore.rootOf` and
+  `rootForNew`), never in the shared folder, and only for requests from this computer. Victoria's list never shows
+  them. New AOIs there carry `"state"` and use EPSG:7855, as Victorian AOIs do.
+- `"withVictoria": true`: the server adds every Victorian group and layer (from `/tiles/`) and glossary record after
+  the state's own, so the AOI view's sections find their layers. The indexes (land, dwellings, rules, fauna,
+  addresses, reference, wind roses) are the server's own, as for Victoria.
+- All AOIs lists AOIs under headings when they carry `group` / `groupOrder` (set with PATCH `/api/aois/:id`).
+- `python tools/load_siting_study_aois.py --server http://127.0.0.1:<port>` loads the study's sites through the
+  API: the design search's 16 non-overlapping farms and the rest of the trade-off set (each with its saved full-rules
+  settings, turbines and keep-outs), the Site Finder v6 run-2 AOIs (copied from the v6 scratch store) and the v5
+  sites. It stops if an AOI does not land in the study's store.
+- Still written to the shared folder if used on a study AOI: slides, suggestions, landowner research and change
+  requests (the same as any AOI).

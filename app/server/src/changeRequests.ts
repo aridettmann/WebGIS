@@ -3,6 +3,7 @@
 // and drafts a proposed fix for approval). The file contract is in docs/dev/change-requests.md.
 // The request is also put on the existing review list (Suggest a change, <shared>/review), so nothing is lost when
 // the laptop task is not running.
+import { privateTarget } from './privateStates.ts';
 import { randomBytes } from 'node:crypto';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
@@ -138,15 +139,19 @@ export function registerChangeRequestRoutes(app: FastifyInstance, config: Config
       context,
       status: 'new',
     };
-    const file = join(dir, `${fileStamp(at)}-${cr.id.slice(3)}.json`);
-    await mkdir(dir, { recursive: true });
+    // From a private state (its AOI, its open page, or the state named): kept in that state's own store, never the
+    // team's change-request folder or the shared review list (privateStates.ts).
+    const mine = privateTarget(config, { aoiId: context?.aoiId ?? undefined, state: context?.state ?? b.state });
+    const into = mine ? join(mine.dir, 'change-requests') : dir;
+    const file = join(into, `${fileStamp(at)}-${cr.id.slice(3)}.json`);
+    await mkdir(into, { recursive: true });
     // Temp file then rename (writeJsonAtomic): the sync program and the laptop task never see half a file.
     await writeJsonAtomic(file, cr);
     sent.push(t);
 
     // Also on the review list (All AOIs > More), as "Suggest a change" did. A failure there does not lose the request.
     try {
-      await saveSuggestion(config.sharedDataDir, user, {
+      await saveSuggestion(mine?.dir ?? config.sharedDataDir, user, {
         text: cr.where ? `${cr.text}\n(Where: ${cr.where})` : cr.text,
         aoiId: context?.aoiId,
         aoiName: context?.aoiName,
@@ -158,6 +163,6 @@ export function registerChangeRequestRoutes(app: FastifyInstance, config: Config
     } catch (error) {
       console.error('change request: not added to the review list', error);
     }
-    return reply.code(201).send({ id: cr.id, file: file.slice(dir.length + 1), status: cr.status });
+    return reply.code(201).send({ id: cr.id, file: file.slice(into.length + 1), status: cr.status, ...(mine ? { private: true } : {}) });
   });
 }

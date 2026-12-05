@@ -1,6 +1,7 @@
 // The per-user view state that is saved between sessions, and the pure rules that change it.
 import type { TreeOrder } from '../catalog/tree';
 import type { Catalog, CatalogLayer, CategoryValue } from '../catalog/types';
+import { currentState } from './states';
 
 export type IdentifyScope = 'highlighted' | 'all';
 
@@ -259,9 +260,10 @@ export const withHomeTicks = (view: ViewState, home: HomeTicks): ViewState => {
 // ---------------------------------------------------------------------------------------------
 export const HOME_LAYERS = ['substation-outlines', 'terminal-stations', 'transmission-lines', 'transmission-projects', 'wind-turbines', 'energy-projects'] as const;
 
-export function homeStartView(view: ViewState, catalog: Pick<Catalog, 'groups' | 'layers'>): ViewState {
+/** `homeLayers`: a state's own home selection (a private state's study layers, state/states.ts) instead of HOME_LAYERS. */
+export function homeStartView(view: ViewState, catalog: Pick<Catalog, 'groups' | 'layers'>, homeLayers: readonly string[] = currentState().homeLayers ?? HOME_LAYERS): ViewState {
   const parent = new Map(catalog.groups.map((g) => [g.id, g.parent ?? null]));
-  const home = new Set<string>(HOME_LAYERS);
+  const home = new Set<string>(homeLayers);
   const homeGroups = new Set<string>();
   for (const l of catalog.layers) {
     if (!home.has(l.id) || !l.group) continue;

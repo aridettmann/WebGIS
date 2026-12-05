@@ -2349,12 +2349,12 @@
       "minzoom": 6,
       "maxzoom": 14,
       "bounds": [
-        134.78225,
+        141.06811,
         -38.93377,
         147.17644,
-        -29.04666
+        -35.65881
       ],
-      "fileBytes": 1917500,
+      "fileBytes": 1298875,
       "defaultVisible": true,
       "defaultOpacity": 1.0,
       "style": {
@@ -2432,7 +2432,7 @@
         }
       ],
       "attribution": "RenewMap (licensed)",
-      "notes": "Solid triangles coloured by status, 100% opaque, no halo (27 Oct).",
+      "notes": "Solid triangles coloured by status, 100% opaque, no halo (27 Oct). Cut at Victoria's border (owner, 5 Dec 2026): South Australian turbines are in the Australia and South Australia maps; the existing-turbine spacing rule still reads the full RenewMap file.",
       "colorSource": "old-v6.12",
       "built": true
     },
@@ -2617,10 +2617,10 @@
       "bounds": [
         141.37918,
         -38.74738,
-        149.95727,
-        -34.10202
+        149.57467,
+        -34.17415
       ],
-      "fileBytes": 467410,
+      "fileBytes": 335954,
       "defaultVisible": true,
       "defaultOpacity": 1.0,
       "style": {
@@ -2634,7 +2634,7 @@
         }
       ],
       "attribution": "Wind Pioneers (licensed dataset)",
-      "notes": "Footprint outlines (KML lines) drawn as solid yellow lines, no fill, as in the old app.",
+      "notes": "Footprint outlines (KML lines) drawn as solid yellow lines, no fill, as in the old app. Cut at Victoria's border (owner, 5 Dec 2026).",
       "colorSource": "old-v6.12",
       "built": true
     },

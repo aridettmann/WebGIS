@@ -32,9 +32,48 @@ export interface StateInfo {
   basemaps: string[];
   /** A small outline for the start page: an SVG path in a 100 x 100 box. */
   outline: string;
+  /** A private state (server privateStates.ts): on this computer only, added at start-up from /api/states. */
+  private?: boolean;
+  /** URL folder of a private state's tiles (/private-tiles/<id>/), instead of /tiles/<tiles>/. */
+  tilesUrl?: string;
+  /** The layers the home map turns on (default: view.ts HOME_LAYERS, the grid and energy layers). */
+  homeLayers?: string[];
 }
 
-export const STATES: readonly StateInfo[] = (statesFile as unknown as { states: StateInfo[] }).states;
+const PUBLIC_STATES: readonly StateInfo[] = (statesFile as unknown as { states: StateInfo[] }).states;
+/** Every state: those built into the app, then any private ones this computer's server added (registerStates). */
+export const STATES: StateInfo[] = [...PUBLIC_STATES];
+
+const isBox = (b: unknown): boolean => Array.isArray(b) && b.length === 2 && b.every((p) => Array.isArray(p) && p.length === 2 && p.every((n) => typeof n === 'number'));
+
+/**
+ * Adds private states (the server's /api/states `info`). A malformed entry, or one that would replace a state built
+ * into the app, is skipped; returns how many were added. AOIs are on only when the server says so (its own store).
+ */
+export function registerStates(extra: readonly unknown[]): number {
+  let added = 0;
+  for (const raw of extra) {
+    const s = raw as Partial<StateInfo> | null;
+    if (!s || typeof s !== 'object' || typeof s.id !== 'string' || !/^[a-z]{2,4}$/.test(s.id) || typeof s.name !== 'string') continue;
+    if (STATES.some((o) => o.id === s.id) || !isBox(s.bounds) || !Array.isArray(s.centre)) continue;
+    STATES.push({
+      short: s.name,
+      blurb: '',
+      defaultCrs: 'EPSG:7855',
+      tiles: '',
+      sections: [],
+      addressSearch: false,
+      basemaps: stateById(DEFAULT_STATE)?.basemaps ?? [],
+      outline: '',
+      ...s,
+      // AOIs only when the server gave the state its own AOI store (server privateStates.ts).
+      aois: s.aois === true,
+      private: true,
+    } as StateInfo);
+    added++;
+  }
+  return added;
+}
 export const DEFAULT_STATE: StateId = 'vic';
 export const STATE_KEY = 'webgis.state';
 /** Address-bar word that opens the start page whatever was chosen before ("All states" in the state menu). */
@@ -107,8 +146,18 @@ export function withState(path: string, state: StateInfo = current): string {
   return `${path}${path.includes('?') ? '&' : '?'}state=${encodeURIComponent(state.id)}`;
 }
 
-/** The URL folder of this state's tile files: /tiles/ for Victoria, /tiles/qld/ for Queensland. */
-export const tilesBase = (state: StateInfo = current): string => `/tiles/${state.tiles ? `${state.tiles.replace(/^\/+|\/+$/g, '')}/` : ''}`;
+/** The URL folder of this state's tile files: /tiles/ for Victoria, /tiles/qld/ for Queensland, a private state's own. */
+export const tilesBase = (state: StateInfo = current): string =>
+  state.tilesUrl ? state.tilesUrl : `/tiles/${state.tiles ? `${state.tiles.replace(/^\/+|\/+$/g, '')}/` : ''}`;
+
+/** The URL folder of one layer's tile file: a Victorian tile reused by another state (`base: 'vic'`) comes from /tiles/. */
+export const layerTilesBase = (source: { base?: string }, state: StateInfo = current): string => (source.base === 'vic' ? '/tiles/' : tilesBase(state));
+
+/**
+ * The header every API call carries outside Victoria: the state the page has open. The server keeps a private
+ * state's team data (slides, suggestions, change requests, views) in its own store by it (server privateStates.ts).
+ */
+export const stateHeaders = (state: StateInfo = current): Record<string, string> => (state.id === DEFAULT_STATE ? {} : { 'x-webgis-state': state.id });
 
 /** Whether an AOI section is offered in this state. */
 export const sectionOffered = (section: string, state: StateInfo = current): boolean => state.sections === 'all' || state.sections.includes(section);

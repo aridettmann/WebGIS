@@ -1,5 +1,6 @@
 // The shared AOI store (docs/aoi-model.md): many small JSON files under <sharedDataDir>/aois.
 // Reads skip and report broken or half-written folders; version files are never rewritten.
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { ApiError, badRequest, checkId, notFound } from './errors.ts';
 import { isMissing, isSyncTrouble, listDir, readJson, versionConflictCopies, writeJsonAtomic } from './files.ts';
@@ -63,16 +64,38 @@ const stillSyncing = (what: string): ApiError =>
 const describe = (error: unknown): string =>
   isMissing(error) ? 'missing' : error instanceof SyntaxError ? 'not valid JSON' : String((error as Error).message ?? error);
 
+/** A private state's own AOI folders for this request: state id -> <store>/aois (privateStates.ts). */
+export type PrivateAoiRoots = () => Map<string, string>;
+
 export class AoiStore {
+  /** The shared store's aois folder (every public state's AOIs). */
   readonly root: string;
   readonly user: string;
+  private readonly privateRoots: PrivateAoiRoots;
 
-  constructor(sharedDataDir: string, user: string) {
+  constructor(sharedDataDir: string, user: string, privateRoots: PrivateAoiRoots = () => new Map()) {
     this.root = join(sharedDataDir, 'aois');
     this.user = user;
+    this.privateRoots = privateRoots;
   }
 
-  aoiDir = (id: string): string => join(this.root, checkId(id, 'AOI'));
+  /**
+   * The aois folder an AOI lives in: a private state's own store when the AOI is there (and this request may see it),
+   * otherwise the shared store. Private AOIs are never written to or listed from the shared store.
+   */
+  rootOf(id: string): string {
+    checkId(id, 'AOI');
+    for (const root of this.privateRoots().values()) if (existsSync(join(root, id, 'aoi.json'))) return root;
+    return this.root;
+  }
+
+  /** A private state's aois folder (null for a public state, or a request that may not see it). */
+  privateRoot = (state: unknown): string | null => (typeof state === 'string' ? (this.privateRoots().get(state) ?? null) : null);
+
+  /** Where a new AOI of this state goes: its private store, or the shared store. */
+  rootForNew = (state: unknown): string => this.privateRoot(state) ?? this.root;
+
+  aoiDir = (id: string): string => join(this.rootOf(id), checkId(id, 'AOI'));
   variationDir = (id: string, vid: string): string =>
     join(this.aoiDir(id), 'variations', checkId(vid, 'variation'));
 
@@ -124,11 +147,13 @@ export class AoiStore {
   async list(state: string | null = null): Promise<{ aois: Json[]; problems: Problem[] }> {
     const problems: Problem[] = [];
     const aois: Json[] = [];
-    for (const id of await listDir(this.root)) {
+    // A private state's AOIs come from its own store only; every other list from the shared store, as before.
+    const root = this.privateRoot(state) ?? this.root;
+    for (const id of await listDir(root)) {
       if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) continue;
       let aoi: AoiFile;
       try {
-        aoi = await readJson<AoiFile>(join(this.root, id, 'aoi.json'));
+        aoi = await readJson<AoiFile>(join(root, id, 'aoi.json'));
       } catch (error) {
         problems.push({ path: join('aois', id, 'aoi.json'), message: describe(error) });
         continue;
@@ -218,6 +243,15 @@ export class AoiStore {
         const variation = await this.readVariation(id, String(value));
         if (variation.binned) throw badRequest('That variation is in the bin. Restore it first.');
         next.activeVariationId = variation.id;
+      } else if (key === 'group') {
+        // A heading All AOIs lists it under (the Automated Siting Study's sets); null removes it.
+        if (value === null) delete next.group;
+        else if (typeof value === 'string' && value.trim() && value.trim().length <= 80) next.group = value.trim();
+        else throw badRequest('The group must be a short text (80 characters at most) or null.');
+      } else if (key === 'groupOrder') {
+        if (value === null) delete next.groupOrder;
+        else if (typeof value === 'number' && Number.isFinite(value)) next.groupOrder = value;
+        else throw badRequest('The group order must be a number or null.');
       } else throw badRequest(`“${key}” cannot be changed here.`);
     }
     await writeJsonAtomic(join(this.aoiDir(id), 'aoi.json'), next);

@@ -17,7 +17,7 @@ import { DEFAULT_WIND_HIDDEN, WIND_MAPS, roseDirection, type WindMapKey } from '
 import { createBomAuto, type AutoState } from './bomRose';
 import { loadCapabilities, useCapabilities } from '../state/capabilities';
 import { noteChange, registerUndo } from '../state/undo';
-import { tilesBase } from '../state/states';
+import { layerTilesBase } from '../state/states';
 
 const get = useStore.getState;
 
@@ -117,7 +117,7 @@ export function windEntries(on: boolean, hidden: readonly WindMapKey[], layers: 
       // Blended between cells: square cell edges looked jagged, above all tilted in 3D (owner, 26 Nov 2026).
       paint: { 'raster-opacity': 0.75, 'raster-resampling': 'linear' },
     };
-    out.push({ id, shown, source: { id, spec: { type: 'raster', url: `pmtiles://${origin}${tilesBase()}${encodeURIComponent(layer.source.file)}`, tileSize: 256 } }, specs: [spec] });
+    out.push({ id, shown, source: { id, spec: { type: 'raster', url: `pmtiles://${origin}${layerTilesBase(layer.source)}${encodeURIComponent(layer.source.file)}`, tileSize: 256 } }, specs: [spec] });
   }
   return out;
 }

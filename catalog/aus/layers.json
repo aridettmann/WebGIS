@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-12-05T17:06:53",
+  "generated": "2026-12-05T18:43:00",
   "tilesDir": "E:\\WebGIS-data\\tiles\\aus",
   "groups": [
     {
@@ -648,6 +648,108 @@
       "attribution": "© Commonwealth of Australia, Bureau of Meteorology (reuse with attribution)",
       "notes": "BoM radar site points (IDR00007, 68 sites). Wind farms near weather radars need the Bureau's advice.",
       "colorSource": "new",
+      "built": true
+    },
+    {
+      "id": "wind-turbines",
+      "oldId": 452,
+      "name": "Wind turbines — Victoria and SA (RenewMap)",
+      "group": "infrastructure-energy-generation",
+      "order": 2,
+      "kind": "circle",
+      "source": {
+        "type": "pmtiles",
+        "file": "wind-turbines.pmtiles",
+        "sourceLayer": "wind-turbines"
+      },
+      "minzoom": 6,
+      "maxzoom": 14,
+      "bounds": [
+        134.78225,
+        -38.93377,
+        147.17644,
+        -29.04666
+      ],
+      "fileBytes": 1917500,
+      "defaultVisible": true,
+      "defaultOpacity": 1.0,
+      "style": {
+        "color": "#f3ff00",
+        "symbol": "triangle",
+        "radius": 5,
+        "outline": null,
+        "categories": {
+          "field": "project_status",
+          "values": [
+            {
+              "value": "Abandoned",
+              "label": "Abandoned",
+              "color": "#ff00e8"
+            },
+            {
+              "value": "Commissioning",
+              "label": "Commissioning",
+              "color": "#06ff00"
+            },
+            {
+              "value": "Construction",
+              "label": "Construction",
+              "color": "#00ff12"
+            },
+            {
+              "value": "Development",
+              "label": "Development",
+              "color": "#fa3137"
+            },
+            {
+              "value": "Operating",
+              "label": "Operating",
+              "color": "#f3ff00"
+            }
+          ]
+        }
+      },
+      "identify": [
+        {
+          "field": "project_name",
+          "label": "Project"
+        },
+        {
+          "field": "project_status",
+          "label": "Status"
+        },
+        {
+          "field": "mw",
+          "label": "Turbine MW"
+        },
+        {
+          "field": "oem",
+          "label": "Make"
+        },
+        {
+          "field": "model",
+          "label": "Model"
+        },
+        {
+          "field": "hub_height",
+          "label": "Hub height (m)"
+        },
+        {
+          "field": "rotor_diam",
+          "label": "Rotor (m)"
+        },
+        {
+          "field": "tip_height",
+          "label": "Tip height (m)"
+        },
+        {
+          "field": "da_status",
+          "label": "Approval"
+        }
+      ],
+      "attribution": "RenewMap (licensed)",
+      "notes": "RenewMap turbine layouts for Victoria and South Australia (the only states in our copy), not cut at any border. Victoria's colours.",
+      "colorSource": "old-v6.12",
       "built": true
     },
     {

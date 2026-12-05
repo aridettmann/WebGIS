@@ -219,8 +219,10 @@ export function TeamMore(): ReactElement {
   const backUp = async (): Promise<void> => {
     setBackup({ busy: true, text: null });
     try {
-      const r = await api<{ folder: string; files: number; bytes: number; seconds: number }>('/api/backup', { method: 'POST' });
-      setBackup({ busy: false, text: `Backed up ${r.files.toLocaleString('en-AU')} files (${(r.bytes / 1e6).toFixed(1)} MB) to ${r.folder}` });
+      const r = await api<{ folder: string | null; files: number; bytes: number; seconds: number; private?: { folder: string; files: number }[] }>('/api/backup', { method: 'POST' });
+      // A private state's own store is backed up beside it, never into the shared folder's backups (server teamRoutes.ts).
+      const mine = (r.private ?? []).map((p) => ` Private store: ${p.files.toLocaleString('en-AU')} files to ${p.folder}.`).join('');
+      setBackup({ busy: false, text: `${r.folder ? `Backed up ${r.files.toLocaleString('en-AU')} files (${(r.bytes / 1e6).toFixed(1)} MB) to ${r.folder}.` : ''}${mine}`.trim() });
     } catch (e) {
       setBackup({ busy: false, text: `The backup failed: ${errorText(e)}` });
     }

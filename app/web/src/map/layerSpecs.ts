@@ -12,7 +12,7 @@ import { darken, keyExpression, type Palette } from './shading';
 import { HIDE, KEY_EXPR, communityFilter, isCommunityLayer, plainHidden } from '../legend/communities';
 import { SPECIES } from '../legend/categoryTicks';
 import { STATION_BOX, STATION_SIZES, stationImageId } from './stationIcon';
-import { tilesBase } from '../state/states';
+import { layerTilesBase } from '../state/states';
 
 export const FALLBACK_COLOR = '#6b7280';
 /** Point symbols drawn from SDF images the map registers (see MapController); 'square' is the Grid section's. */
@@ -71,7 +71,7 @@ export const catalogIdOf = (mapLayerId: string): string => mapLayerId.replace(OU
 
 export function sourceSpec(layer: CatalogLayer, origin: string): SourceSpecification {
   // This state's tiles folder: /tiles/ for Victoria (as always), /tiles/qld/ for Queensland (state/states.ts).
-  const url = `pmtiles://${origin}${tilesBase()}${encodeURIComponent(layer.source.file)}`;
+  const url = `pmtiles://${origin}${layerTilesBase(layer.source)}${encodeURIComponent(layer.source.file)}`;
   const attribution = layer.attribution;
   if (layer.kind === 'raster') return { type: 'raster', url, tileSize: 256, attribution };
   // Tiles built with feature ids carry them as an attribute (GDAL writes no MVT ids): the map promotes it.

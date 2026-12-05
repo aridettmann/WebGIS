@@ -11,6 +11,9 @@ import type { FastifyInstance } from 'fastify';
 import { ApiError, ID_PATTERN, badRequest, checkId } from './errors.ts';
 import { isMissing, listDir, readJson, writeJsonAtomic } from './files.ts';
 import { buildPicturesZip, buildPptx, pictureOf, safeName, type DeckMeta, type ExportSlide } from './export/slidesExport.ts';
+import { privateDirs, privateTarget } from './privateStates.ts';
+
+type PrivateWhere = { localDataDir?: string; catalogPath?: string };
 
 const SLIDES_LIMIT = 200 * 1024 * 1024;
 export const MAX_SLIDES = 40;
@@ -87,11 +90,14 @@ async function folderSize(dir: string): Promise<{ files: number; bytes: number }
   return { files, bytes };
 }
 
-export function registerTeamRoutes(app: FastifyInstance, opts: { shared: string; user: string }): void {
+export function registerTeamRoutes(app: FastifyInstance, opts: { shared: string; user: string; config?: PrivateWhere }): void {
+  // A private state's AOI (privateStates.ts): its slides, suggestions and backups stay in that state's own store.
+  const where = opts.config ?? {};
+  const baseFor = (aoiId?: unknown, state?: unknown): string => privateTarget(where, { aoiId, state })?.dir ?? opts.shared;
   // ---- slides: one presentation per person (owner, 21 Nov 2026) -------------------------------
   // <shared>/slides/<aoiId>/<variationId>/<person>.json; a presentation saved before that (one shared file,
   // <variationId>.json) is moved to its author (the first slide's `by`, else who saved it) the first time it is read.
-  const varDir = (id: string, vid: string): string => join(opts.shared, 'slides', checkId(id, 'AOI'), checkId(vid, 'variation'));
+  const varDir = (id: string, vid: string): string => join(baseFor(id), 'slides', checkId(id, 'AOI'), checkId(vid, 'variation'));
   const personKey = (who: string): string => who.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'unknown';
   const deckFile = (id: string, vid: string, who = opts.user): string => join(varDir(id, vid), `${personKey(who)}.json`);
   /**
@@ -147,7 +153,7 @@ export function registerTeamRoutes(app: FastifyInstance, opts: { shared: string;
   const empty = (): SlideDeck => ({ schema: 1, revision: 0, title: '', savedBy: opts.user, savedAt: '', slides: [] });
 
   const migrate = async (id: string, vid: string): Promise<void> => {
-    const legacy = join(opts.shared, 'slides', checkId(id, 'AOI'), `${checkId(vid, 'variation')}.json`);
+    const legacy = join(baseFor(id), 'slides', checkId(id, 'AOI'), `${checkId(vid, 'variation')}.json`);
     if (!existsSync(legacy)) return;
     let deck: SlideDeck;
     try {
@@ -298,27 +304,33 @@ export function registerTeamRoutes(app: FastifyInstance, opts: { shared: string;
   });
 
   // ---- suggestions -----------------------------------------------------------------------------
-  const reviewDir = join(opts.shared, 'review');
+  // The shared review list, then (this computer only) each private state's own (<store>/review).
+  const reviewDirs = (): string[] => [join(opts.shared, 'review'), ...privateDirs(where).map((p) => join(p.dir, 'review'))];
   const suggestionFile = (id: string): string => {
     if (!ID_PATTERN.test(id)) throw badRequest('That suggestion id is not valid.');
-    return join(reviewDir, `${id}.json`);
+    const dirs = reviewDirs();
+    return join(dirs.slice(1).find((d) => existsSync(join(d, `${id}.json`))) ?? dirs[0]!, `${id}.json`);
   };
 
   app.get('/api/suggestions', async () => {
     const out: Suggestion[] = [];
-    for (const f of await listDir(reviewDir)) {
-      if (!f.endsWith('.json')) continue;
-      try {
-        out.push(await readJson<Suggestion>(join(reviewDir, f)));
-      } catch {
-        // half-synced file: skipped
+    for (const dir of reviewDirs()) {
+      for (const f of await listDir(dir)) {
+        if (!f.endsWith('.json')) continue;
+        try {
+          out.push(await readJson<Suggestion>(join(dir, f)));
+        } catch {
+          // half-synced file: skipped
+        }
       }
     }
     out.sort((a, b) => (a.at < b.at ? 1 : -1));
     return { suggestions: out };
   });
 
-  app.post<{ Body: Record<string, unknown> }>('/api/suggestions', async (req) => saveSuggestion(opts.shared, opts.user, req.body ?? {}));
+  app.post<{ Body: Record<string, unknown> }>('/api/suggestions', async (req) =>
+    saveSuggestion(baseFor(req.body?.aoiId, req.body?.state), opts.user, req.body ?? {}),
+  );
 
   app.post<{ Params: { sid: string }; Body: { reviewed?: unknown } }>('/api/suggestions/:sid/reviewed', async (req) => {
     const file = suggestionFile(req.params.sid);
@@ -343,7 +355,25 @@ export function registerTeamRoutes(app: FastifyInstance, opts: { shared: string;
   });
 
   app.post('/api/backup', async () => {
-    if (!existsSync(opts.shared)) throw new ApiError(503, 'no-shared', 'The shared folder is not on this computer.');
+    // A private state's store (this computer only) is backed up beside it (<store>/../backups/<date-time>/store), never
+    // into the shared folder's backups.
+    const privateBackups = [];
+    for (const p of privateDirs(where)) {
+      if (!existsSync(p.dir)) continue;
+      const d = new Date();
+      const pad = (n: number): string => String(n).padStart(2, '0');
+      const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
+      const root = join(dirname(p.dir), 'backups');
+      let target = join(root, stamp);
+      for (let n = 2; existsSync(target); n++) target = join(root, `${stamp}-${n}`);
+      await mkdir(target, { recursive: true });
+      await cp(p.dir, join(target, basename(p.dir)), { recursive: true, errorOnExist: true, force: false, preserveTimestamps: true });
+      privateBackups.push({ state: p.id, folder: target, ...(await folderSize(target)) });
+    }
+    if (!existsSync(opts.shared)) {
+      if (privateBackups.length) return { folder: null, files: 0, bytes: 0, seconds: 0, private: privateBackups };
+      throw new ApiError(503, 'no-shared', 'The shared folder is not on this computer.');
+    }
     const d = new Date();
     const pad = (n: number): string => String(n).padStart(2, '0');
     const stamp = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`;
@@ -354,6 +384,6 @@ export function registerTeamRoutes(app: FastifyInstance, opts: { shared: string;
     // Never over an existing folder; every file and folder of the shared folder, as it is now.
     await cp(opts.shared, join(target, basename(opts.shared)), { recursive: true, errorOnExist: true, force: false, preserveTimestamps: true });
     const size = await folderSize(target);
-    return { folder: target, ...size, seconds: Math.round((Date.now() - t0) / 100) / 10 };
+    return { folder: target, ...size, seconds: Math.round((Date.now() - t0) / 100) / 10, ...(privateBackups.length ? { private: privateBackups } : {}) };
   });
 }

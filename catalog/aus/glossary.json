@@ -1,6 +1,6 @@
 {
  "version": 1,
- "generated": "2026-12-05T17:06:59",
+ "generated": "2026-12-05T18:45:43",
  "note": "Preliminary prospecting information. None of these layers update by themselves: each is a copy taken on the date shown; the background imagery is the only thing loaded live.",
  "ratings": {
   "Current": "data dated within about a year",
@@ -333,6 +333,42 @@
    "rating": "Current",
    "ratingReason": "data dated 2026-12-03 (our copy of the publisher's live service, taken that day)",
    "notRecorded": []
+  },
+  {
+   "id": "wind-turbines",
+   "name": "Wind turbines — Victoria and SA (RenewMap)",
+   "group": "Infrastructure / Energy Generation",
+   "what": "Wind turbine positions of existing and planned wind farms (RenewMap).",
+   "kind": "Point",
+   "coverage": "Australia",
+   "count": 5538,
+   "cells": null,
+   "bytes": 1974272,
+   "crs": "EPSG:4326",
+   "publisher": "RenewMap (licensed)",
+   "dataset": "RenewMap Wind Turbine Layouts - VIC SA",
+   "obtained": "a file in the old QGIS project's Layers folder; how it was first obtained is not recorded",
+   "obtainedDate": null,
+   "sourceFile": "~\\OneDrive - ACCIONA S.A\\Documents\\1 Prospecting\\Layers\\renewmap_wind_turbine_layouts_vic_sa__64ba5c30.gpkg",
+   "sourceFileDate": "2026-09-11",
+   "dataDate": null,
+   "dataDateFrom": null,
+   "newestInData": null,
+   "builtDate": "2026-12-05",
+   "rating": "Unknown",
+   "ratingReason": "no date stated in the data or its records; file dated 2026-09-11",
+   "nature": "commercial",
+   "rely": "Licensed commercial dataset; planned layouts change.",
+   "landRules": [],
+   "sections": [],
+   "display": "built",
+   "updates": "No",
+   "refresh": "Replace the file in the Layers folder with a newer edition and rebuild the tiles (or rerun tools/build_wind_rasters.py for wind maps).",
+   "licence": "Licensed dataset; terms not recorded",
+   "credit": "RenewMap (licensed)",
+   "notRecorded": [
+    "date of the data"
+   ]
   },
   {
    "id": "power-stations",

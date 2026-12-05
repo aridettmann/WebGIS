@@ -1,5 +1,7 @@
 // Calls to the local server. Errors arrive as { error: { code, message } } with a message fit to show.
 
+import { stateHeaders } from './state/states';
+
 export class ApiFailure extends Error {
   /** HTTP status (0 when the server could not be reached). */
   readonly status: number;
@@ -21,8 +23,8 @@ export async function api<T>(path: string, init?: { method?: string; body?: unkn
     res = await fetch(path, {
       method: init?.method ?? 'GET',
       ...(init?.body !== undefined
-        ? { headers: { 'content-type': 'application/json' }, body: JSON.stringify(init.body) }
-        : {}),
+        ? { headers: { 'content-type': 'application/json', ...stateHeaders() }, body: JSON.stringify(init.body) }
+        : { headers: stateHeaders() }),
     });
   } catch {
     throw new ApiFailure('The local server is not responding. Is it running?');

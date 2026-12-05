@@ -80,7 +80,8 @@ export interface CatalogLayer {
   /** Parent group id; null puts the layer at the root of the tree. */
   group: string | null;
   kind: LayerKind;
-  source: { type: 'pmtiles'; file: string; sourceLayer: string };
+  /** base 'vic': a Victorian tile reused by a private state (from /tiles/, not that state's own folder). */
+  source: { type: 'pmtiles'; file: string; sourceLayer: string; base?: 'vic' };
   /** Zoom range present in the tile file. */
   minzoom?: number | null;
   maxzoom?: number | null;

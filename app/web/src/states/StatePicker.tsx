@@ -28,10 +28,21 @@ export function StatePicker({ current, onChoose }: { current: StateId | null; on
         <h1 className="state-picker__title">Web GIS</h1>
         <p className="state-picker__lead">Which state do you want to look at?</p>
         <div className="state-picker__cards">
-          {STATES.map((s) => (
+          {STATES.filter((s) => !s.private).map((s) => (
             <StateCard key={s.id} state={s} last={s.id === current} missing={installed !== null && installed[s.id] === false} onChoose={onChoose} />
           ))}
         </div>
+        {/* Private states (server privateStates.ts): only on the computer that holds their file, never a coworker's. */}
+        {STATES.some((s) => s.private) && (
+          <section className="state-picker__private" aria-label="On this PC only">
+            <h2 className="state-picker__private-title">On this PC only</h2>
+            <div className="state-picker__cards">
+              {STATES.filter((s) => s.private).map((s) => (
+                <StateCard key={s.id} state={s} last={s.id === current} missing={installed !== null && installed[s.id] === false} onChoose={onChoose} />
+              ))}
+            </div>
+          </section>
+        )}
         <p className="state-picker__note">You can switch state at any time from the top of the map. Preliminary prospecting information only.</p>
       </div>
     </main>
@@ -40,7 +51,7 @@ export function StatePicker({ current, onChoose }: { current: StateId | null; on
 
 function StateCard({ state, last, missing, onChoose }: { state: StateInfo; last: boolean; missing: boolean; onChoose: (id: StateId) => void }): ReactElement {
   return (
-    <button className={`state-card card${last ? ' is-last' : ''}`} disabled={missing} onClick={() => onChoose(state.id)} aria-describedby={`state-${state.id}-blurb`}>
+    <button className={`state-card card${last ? ' is-last' : ''}${state.private ? ' is-private' : ''}`} disabled={missing} onClick={() => onChoose(state.id)} aria-describedby={`state-${state.id}-blurb`}>
       <svg className="state-card__outline" viewBox="0 0 100 100" aria-hidden="true">
         <path d={state.outline} />
       </svg>

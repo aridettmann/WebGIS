@@ -21,6 +21,7 @@ import { exportDwellings } from './export/dwellingsExport.ts';
 import { normaliseDwellings, type Candidate } from '@webgis/geometry/dwellings';
 import type { MultiPolygon, Polygon } from 'geojson';
 import { stateParam } from './states.ts';
+import { privateAoiRoots } from './privateStates.ts';
 
 function checkLine(c: unknown): [number, number][] {
   if (!Array.isArray(c) || c.length < 2 || c.length > 2000 || !c.every((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]))) {
@@ -65,7 +66,8 @@ function objectBody(body: unknown): Body {
 }
 
 export function registerAoiRoutes(app: FastifyInstance, config: Config, user = currentUser(), fetcher?: Fetcher): void {
-  const store = new AoiStore(config.sharedDataDir, user);
+  // A private state's AOIs live in its own store (privateStates.ts), for this computer's requests only.
+  const store = new AoiStore(config.sharedDataDir, user, () => privateAoiRoots(config));
   const land = new LandIndex(config.landIndexPath);
   const dwellings = new DwellingIndex(config.dwellingIndexPath);
   const landRules = new LandRulesIndex(config.landRulesIndexPath);
