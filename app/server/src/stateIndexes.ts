@@ -2,44 +2,57 @@
 // (landIndexPath, dwellingIndexPath) exactly as before. Another state that has AOIs (catalog/states.json
 // `"aois": true`) may have its own land and dwelling index beside Victoria's: `<kind>-<state>.sqlite` in the same
 // folder (land-qld.sqlite, dwellings-qld.sqlite), or a path set in webgis.config.json `stateIndexes`. A state whose
-// file is missing simply has none; nothing errors. Preliminary prospecting information only.
+// file is missing simply has none; nothing errors. Its land rules (land-rules-qld.sqlite beside Victoria's
+// land-rules.sqlite, tools/build_land_rules_index.py --state qld) are read the same way, for boxes inside the file's
+// meta `bounds`; the rules a state has data for are listed in its `"stateRules"`. Preliminary prospecting information only.
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
-export type IndexKind = 'land' | 'dwellings';
+export type IndexKind = 'land' | 'dwellings' | 'land-rules';
 
 export interface StateIndexConfig {
   catalogPath: string;
   landIndexPath: string;
   dwellingIndexPath?: string;
+  landRulesIndexPath?: string;
   /** Per state, explicit paths (otherwise `<kind>-<state>.sqlite` beside Victoria's file). */
   stateIndexes?: Record<string, Partial<Record<IndexKind, string>>>;
 }
 
 const STATE_ID = /^[a-z]{2,4}$/;
-let statesCache: { file: string; mtime: number; ids: string[]; noVicRules: string[] } | null = null;
+interface AoiStates {
+  ids: string[];
+  noVicRules: string[];
+  /** Per state without Victoria's rule data, the rules it has its own data for (`"stateRules"`). */
+  stateRules: Record<string, string[]>;
+}
+let statesCache: ({ file: string; mtime: number } & AoiStates) | null = null;
 
-function readAoiStates(catalogPath: string): { ids: string[]; noVicRules: string[] } {
+function readAoiStates(catalogPath: string): AoiStates {
   const file = join(dirname(catalogPath), 'states.json');
   let mtime = -1;
   try {
     mtime = statSync(file).mtimeMs;
   } catch {
-    return { ids: [], noVicRules: [] };
+    return { ids: [], noVicRules: [], stateRules: {} };
   }
   if (statesCache && statesCache.file === file && statesCache.mtime === mtime) return statesCache;
   let ids: string[] = [];
   let noVicRules: string[] = [];
+  const stateRules: Record<string, string[]> = {};
   try {
-    const raw = JSON.parse(readFileSync(file, 'utf8')) as { states?: { id?: unknown; aois?: unknown; victorianRules?: unknown }[] };
+    const raw = JSON.parse(readFileSync(file, 'utf8')) as { states?: { id?: unknown; aois?: unknown; victorianRules?: unknown; stateRules?: unknown }[] };
     const own = (raw.states ?? []).filter((s) => typeof s.id === 'string' && STATE_ID.test(s.id) && s.id !== 'vic' && s.aois === true);
     ids = own.map((s) => s.id as string);
     noVicRules = own.filter((s) => s.victorianRules === false).map((s) => s.id as string);
+    for (const s of own) {
+      if (Array.isArray(s.stateRules)) stateRules[s.id as string] = s.stateRules.filter((k): k is string => typeof k === 'string');
+    }
   } catch {
     ids = [];
   }
-  statesCache = { file, mtime, ids, noVicRules };
+  statesCache = { file, mtime, ids, noVicRules, stateRules };
   return statesCache;
 }
 
@@ -49,11 +62,21 @@ export const aoiStates = (catalogPath: string): string[] => readAoiStates(catalo
 /** Whether a state's AOIs use Victoria's land rule data: false for a state with `"victorianRules": false` (Queensland). */
 export const usesVictorianRules = (catalogPath: string, state: string | null): boolean => !state || !readAoiStates(catalogPath).noVicRules.includes(state);
 
+/**
+ * What a state's AOIs may use of the Victoria-only land rules (@webgis/geometry/rules RuleData): every rule (no state,
+ * or a state using Victoria's data), else the rules it lists in `"stateRules"` (none when it lists none).
+ */
+export function stateRuleData(catalogPath: string, state: string | null): true | string[] {
+  if (usesVictorianRules(catalogPath, state)) return true;
+  return readAoiStates(catalogPath).stateRules[state!] ?? [];
+}
+
 /** The path a state's index would have (whether or not it exists). */
 export function stateIndexPath(config: StateIndexConfig, kind: IndexKind, state: string): string {
   const explicit = config.stateIndexes?.[state]?.[kind];
   if (explicit) return explicit;
-  const base = kind === 'dwellings' && config.dwellingIndexPath ? config.dwellingIndexPath : config.landIndexPath;
+  const base =
+    kind === 'dwellings' && config.dwellingIndexPath ? config.dwellingIndexPath : kind === 'land-rules' && config.landRulesIndexPath ? config.landRulesIndexPath : config.landIndexPath;
   return join(dirname(base), `${kind}-${state}.sqlite`);
 }
 

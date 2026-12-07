@@ -12,7 +12,7 @@ import { checkDwellings, checkSetbacks, stampDwellings } from './dwellingInput.t
 import type { DwellingIndex } from './dwellingIndex.ts';
 import { WETLAND_RULE_KEYS, checkWetlands, wetlandContent } from './wetlandInput.ts';
 import { GRID_RULE_KEYS, checkGridSettings, checkRoutes, checkSubstations, routeContent, substationContent } from './gridInput.ts';
-import { newAoiRules, withoutVictorianRules } from '@webgis/geometry/rules';
+import { STATE_RULES_VERSION, newAoiRules, withoutVictorianRules, type RuleData } from '@webgis/geometry/rules';
 import { normaliseRoutes, normaliseSubstations } from '@webgis/geometry/grid';
 import { MAX_NOTES, MAX_STEPS, MAX_STEP_DETAIL, MAX_STEP_TEXT, STEP_ID, normaliseNextSteps, type NextStep } from '@webgis/geometry/nextsteps';
 import { normaliseWetlands } from '@webgis/geometry/wetlands';
@@ -152,16 +152,19 @@ export class LayoutSaver {
   private readonly landRules: LandRulesIndex | null;
   /** The states other than Victoria whose AOIs are made in the shared store (catalog/states.json `"aois": true`). */
   private readonly aoiStates: () => readonly string[];
-  /** Whether a state's AOIs can use Victoria's land rule data (catalog/states.json `"victorianRules"`, default yes). */
-  private readonly victorianRules: (state: string | null) => boolean;
+  /**
+   * What a state's AOIs may use of Victoria-only land rules (catalog/states.json `"victorianRules"`, default every
+   * rule, and `"stateRules"`, the rules a state has its own data for): @webgis/geometry/rules RuleData.
+   */
+  private readonly ruleData: (state: string | null) => RuleData;
 
-  constructor(store: AoiStore, land: LandIndex, dwellings: DwellingIndex | null = null, landRules: LandRulesIndex | null = null, aoiStates: () => readonly string[] = () => [], victorianRules: (state: string | null) => boolean = () => true) {
+  constructor(store: AoiStore, land: LandIndex, dwellings: DwellingIndex | null = null, landRules: LandRulesIndex | null = null, aoiStates: () => readonly string[] = () => [], ruleData: (state: string | null) => RuleData = () => true) {
     this.store = store;
     this.land = land;
     this.dwellings = dwellings;
     this.landRules = landRules;
     this.aoiStates = aoiStates;
-    this.victorianRules = victorianRules;
+    this.ruleData = ruleData;
   }
 
   /** Resolves the pieces and computes `derived`; refuses unknown pfis (422). */
@@ -298,6 +301,16 @@ export class LayoutSaver {
     }
   }
 
+  /**
+   * Rules written by a save in a state with its own rule data (Queensland): stamped, so a rule saved off stays off
+   * (rules.ts STATE_RULES_VERSION). Victoria's version files are left as they were.
+   */
+  private async stampStateRules(id: string, settings: Json): Promise<void> {
+    const state = (await this.store.readAoi(id)).state;
+    const data = this.ruleData(typeof state === 'string' && state !== 'vic' ? state : null);
+    if (data !== true && data.length) settings.stateRulesVersion = STATE_RULES_VERSION;
+  }
+
   /** POST /api/aois: a new AOI with version 1 of its first variation. */
   async createAoi(body: Json): Promise<Json> {
     // No state = Victoria. Another state makes AOIs once catalog/states.json gives it `"aois": true` (Queensland,
@@ -308,8 +321,12 @@ export class LayoutSaver {
     if (body.state !== undefined && body.state !== null && body.state !== 'vic' && !privateRoot && !otherState) throw badRequest('AOIs cannot be made in that state yet.');
     const name = cleanName(body.name);
     const settings = checkSettings(body.settings, NEW_AOI_SETTINGS);
-    // A state without Victoria's rule data (Queensland) starts with those rules off (@webgis/geometry/rules).
-    (settings as Json).rules ??= this.victorianRules(otherState) ? newAoiRules() : withoutVictorianRules(newAoiRules());
+    // A state without Victoria's rule data (Queensland) starts with those rules off, except the ones it has its own
+    // data for (@webgis/geometry/rules).
+    const data = this.ruleData(otherState);
+    (settings as Json).rules ??= data === true ? newAoiRules() : withoutVictorianRules(newAoiRules(), data);
+    // Made knowing the state's own rule data: never switched on again when read (rules.ts STATE_RULES_VERSION).
+    if (data !== true && data.length) (settings as Json).stateRulesVersion = STATE_RULES_VERSION;
     const pieces = checkPieces(body.pieces);
     if (pieces.length === 0) throw badRequest('Choose at least one piece of land before creating the AOI.');
     const newType = body.type === undefined || body.type === null ? { ...DEFAULT_AOI_TYPE, hybridWith: [] } : checkAoiType(body.type);
@@ -636,6 +653,7 @@ export class LayoutSaver {
     const activeId = layouts?.active ?? baseLayouts.active;
     const settings: Json = { ...baseSettings };
     for (const key of TURBINE_SETTING_KEYS) if (sent[key] !== undefined) settings[key] = sent[key];
+    if (sent.rules) await this.stampStateRules(id, settings);
     const n = latest + 1;
     const out: Json = {
       ...base,
@@ -699,6 +717,7 @@ export class LayoutSaver {
     const at = now();
     const settings: Json = { ...baseSettings };
     if (sent.rules) settings.rules = sent.rules;
+    if (sent.rules) await this.stampStateRules(id, settings);
     const n = latest + 1;
     const out: Json = {
       ...base,
@@ -754,6 +773,7 @@ export class LayoutSaver {
     const at = now();
     const settings: Json = { ...baseSettings };
     if (sent.rules) settings.rules = sent.rules;
+    if (sent.rules) await this.stampStateRules(id, settings);
     if (grid) settings.grid = grid;
     const n = latest + 1;
     const out: Json = {

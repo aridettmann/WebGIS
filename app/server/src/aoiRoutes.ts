@@ -21,7 +21,7 @@ import { exportDwellings } from './export/dwellingsExport.ts';
 import { normaliseDwellings, type Candidate } from '@webgis/geometry/dwellings';
 import type { MultiPolygon, Polygon } from 'geojson';
 import { stateParam } from './states.ts';
-import { aoiStates, stateIndexFiles, usesVictorianRules } from './stateIndexes.ts';
+import { aoiStates, stateIndexFiles, stateRuleData } from './stateIndexes.ts';
 import { privateAoiRoots } from './privateStates.ts';
 import { viewerAllowed } from './activity.ts';
 import { meAnswer, myNameSync, peopleDir, peopleMap, readPeople, registerPeopleRoutes } from './people.ts';
@@ -81,8 +81,9 @@ export function registerAoiRoutes(app: FastifyInstance, config: Config, user = c
   // Victoria's indexes as before, plus another state's beside them (stateIndexes.ts: land-qld.sqlite, dwellings-qld.sqlite).
   const land = new LandIndex(config.landIndexPath, () => stateIndexFiles(config, 'land').map((f) => f.path));
   const dwellings = new DwellingIndex(config.dwellingIndexPath, () => stateIndexFiles(config, 'dwellings').map((f) => f.path));
-  const landRules = new LandRulesIndex(config.landRulesIndexPath);
-  const saver = new LayoutSaver(store, land, dwellings, landRules, () => aoiStates(config.catalogPath), (state) => usesVictorianRules(config.catalogPath, state));
+  // Victoria's land rules, plus another state's beside them (land-rules-qld.sqlite), for boxes inside its bounds.
+  const landRules = new LandRulesIndex(config.landRulesIndexPath, () => stateIndexFiles(config, 'land-rules').map((f) => f.path));
+  const saver = new LayoutSaver(store, land, dwellings, landRules, () => aoiStates(config.catalogPath), (state) => stateRuleData(config.catalogPath, state));
   // Every /api/aois/:id… request works in that AOI's own MGA zone (aoiCrs.ts); registered before any route.
   registerAoiCrs(app, store);
   registerBomRoutes(app, { roses: windRosesAt(windRosesPath(config)), store, saver });
@@ -265,7 +266,7 @@ export function registerAoiRoutes(app: FastifyInstance, config: Config, user = c
   app.get<{ Querystring: { bbox?: string } }>('/api/dwelling-candidates', async (req) => dwellings.inBox(parseBbox(req.query.bbox)));
 
   // Land rule source shapes in a box (docs/aoi-model.md, "Turbines and available land"); sent as stored text.
-  app.get('/api/land-rules', async () => ({ version: landRules.version() ?? null, meta: landRules.meta() }));
+  app.get('/api/land-rules', async () => ({ version: landRules.version() ?? null, meta: landRules.meta(), states: landRules.stateMeta() }));
 
   app.get<{ Params: { key: string }; Querystring: { bbox?: string } }>('/api/land-rules/:key', async (req, reply) => {
     const key = checkRuleKey(req.params.key);

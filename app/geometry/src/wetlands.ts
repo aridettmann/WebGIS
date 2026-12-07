@@ -84,6 +84,11 @@ export function familyOf(key: string): WetlandFamily {
   if (key.startsWith('409:')) return 'international';
   if (key.startsWith('410:')) return 'national';
   if (key.startsWith('411:')) return 'state';
+  // Queensland (land-rules-qld.sqlite, 7 Dec 2026): Ramsar sites, the Directory of Important Wetlands, and the wetlands
+  // of high ecological significance and the natural palustrine and lacustrine wetlands of the Queensland wetland mapping.
+  if (key.startsWith('qld-ramsar:')) return 'international';
+  if (key.startsWith('qld-diwa:')) return 'national';
+  if (key.startsWith('qld-hes:') || key.startsWith('qld-wet:')) return 'state';
   return 'drawn';
 }
 

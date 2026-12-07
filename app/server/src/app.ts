@@ -176,7 +176,7 @@ export async function buildApp(config: Config, user?: string, options: { referen
     store: aoiStore,
     land: landIndex,
     dwellings: new DwellingIndex(config.dwellingIndexPath, () => stateIndexFiles(config, 'dwellings').map((f) => f.path)),
-    landRules: new LandRulesIndex(config.landRulesIndexPath),
+    landRules: new LandRulesIndex(config.landRulesIndexPath, () => stateIndexFiles(config, 'land-rules').map((f) => f.path)),
     references,
     landowners,
     addresses: addressIndex,

@@ -4,8 +4,7 @@
 // layout" / "Fill the free land again" with progress and cancel, and saves every change in the background (about
 // 5 s after the last one; at once after generating). A failed save rolls back with a message; Undo takes back the
 // last change of this session. No React, no map: the screens read `useStore().turbines` and call `turbineActions`.
-import { usesVictorianRules } from '../state/states';
-import { isVictoriaOnlyRule } from '@webgis/geometry/rules';
+import { ruleDataHere, ruleUsableHere, usesVictorianRules } from '../state/states';
 import { sendsEpsg } from '../projection';
 import { noteChange, registerUndo } from '../state/undo';
 import { terrainGrid } from '../terrainGrid';
@@ -59,7 +58,9 @@ export const SAVE_DELAY_MS = 5000;
 
 export const ruleSourceCache = new RuleSourceCache(async (key, box) => {
   const bbox = box.map((v) => v.toFixed(6)).join(',');
-  if (!isCategoryRule(key)) return api<{ version: string | null; features: RuleSourceFeature[] }>(`/api/land-rules/${key}?bbox=${bbox}`);
+  // Another state's category shapes (Queensland's vegetation, heritage) come from its own land rules index, each
+  // naming its layer; Victoria's from the reference layers below.
+  if (!isCategoryRule(key) || !usesVictorianRules()) return api<{ version: string | null; features: RuleSourceFeature[] }>(`/api/land-rules/${key}?bbox=${bbox}`);
   // A reference section's layers, read from their sources near the AOI; each feature says its layer.
   const parts = await Promise.all(
     CATEGORY_RULE_LAYERS[key].map(async ({ layerId }) => {
@@ -253,7 +254,7 @@ async function load(open: OpenAoi): Promise<void> {
   const boundary = boundaryOf(open);
   const version = open.version;
   if (!version) return;
-  const settings = normaliseTurbineSettings(version.settings, usesVictorianRules());
+  const settings = normaliseTurbineSettings(version.settings, ruleDataHere());
   const mine = (): boolean => seq === loadSeq && get().turbines?.aoiId === open.id;
   const failed: IndexedRuleKey[] = [];
   if ((get().turbines?.settings.rules.terrain ?? settings.rules.terrain).on) loadTerrain(open);
@@ -275,10 +276,13 @@ async function load(open: OpenAoi): Promise<void> {
       runLand();
     })
     .catch(() => undefined); // without the dwelling index the land is worked out without houses (the Dwellings section says why)
+  // The working copy's rules when it is this AOI's: a rule just switched on in "What limits the land" (Queensland's
+  // vegetation and heritage) is not saved yet, but its shapes are needed now.
+  const working = get().turbines;
   await loadRuleSources(
     ruleSourceCache,
     boundary,
-    settings.rules,
+    working && working.aoiId === open.id ? working.settings.rules : settings.rules,
     (key, features) => {
       if (!mine()) return;
       sources = { ...sources, [key]: features };
@@ -438,7 +442,7 @@ useRunways.subscribe((r, prev) => {
 
 /** Whether a version holds exactly the turbines, keep-outs and turbine settings this copy was saved with. */
 function sameAsSaved(tv: TurbineView, version: VersionFile): boolean {
-  const s = normaliseTurbineSettings(version.settings, usesVictorianRules());
+  const s = normaliseTurbineSettings(version.settings, ruleDataHere());
   return (
     sameTurbines(normaliseTurbines(version.turbines), tv.saved.turbines) &&
     sameKeepOuts(normaliseKeepOuts(version.keepOuts), tv.saved.keepOuts) &&
@@ -565,8 +569,9 @@ export const turbineActions = {
   setRule(key: LandRuleKey, rule: RuleChange, label = 'Land rules'): void {
     const tv = get().turbines;
     if (!tv) return;
-    // A rule built on Victorian data cannot be switched on in a state without that data (Queensland).
-    if (rule.on && !usesVictorianRules() && isVictoriaOnlyRule(key)) return;
+    // A rule built on Victorian data cannot be switched on in a state without that data (Queensland), unless the
+    // state has its own data for it (catalog/states.json "stateRules").
+    if (rule.on && !ruleUsableHere(key)) return;
     const rules = setRule(tv.settings.rules, key, rule);
     // Steep ground or valley switched on: its elevations load first (the land waits for them).
     if (key === 'terrain' && rules.terrain.on && get().openAoi) loadTerrain(get().openAoi!);
