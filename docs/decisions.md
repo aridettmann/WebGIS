@@ -1176,3 +1176,35 @@ reference reads that block the server briefly, 3D turbines' shapes (1.1 s for 12
 - Sections offered in Queensland: Layout, Dwellings, Wind (manual direction or a CSV rose; BoM roses are Victoria
   only), Turbines, Available land (solar) and Next steps. The rest are greyed "Not available for Queensland yet".
 - Preliminary prospecting information only.
+
+## 2026-12-07 — Queensland land rules (branch `qld-rules`)
+
+Owner, 7 Dec 2026: "YES BUILD THEM". The land rules that were off for Queensland because they needed Victorian
+data now have Queensland data, built from the downloads already on this computer (no new downloads) by
+`python tools/build_land_rules_index.py --state qld` into a new file, `web-gis-data/index/land-rules-qld.sqlite`
+(Victoria's `land-rules.sqlite` is untouched). The server reads it beside Victoria's file for boxes inside its
+meta `bounds` (Queensland's clip box plus about 50 km); `catalog/states.json` lists the rules Queensland has data
+for in `"stateRules"`, and a plain-words note per rule in `"ruleNotes"` (shown under the rule in Turbines).
+Victoria's distances are used (owner: fine for now). Preliminary prospecting information only.
+
+| Rule | Victoria | Queensland (download, 3 Dec 2026) | Difference |
+| --- | --- | --- | --- |
+| Watercourses | Vicmap major and high-hierarchy streams | Watercourse Identification Map, `watercourse` layer (Water Act watercourses) | Queensland has no stream hierarchy; its statutory watercourses stand in. Drainage features ("not a watercourse") left out. |
+| Roads | every named road (Vicmap) | state-controlled roads (TMR) plus heavy-vehicle critical roads type A and B (TMR) | Most council roads are missing: no local road centre-lines are on this computer (the cadastre has no road lines). |
+| Transmission | Geoscience Australia lines (older copy) | Geoscience Australia lines (Dec 2026), cut to Queensland's box | Same dataset; name and kV kept. |
+| Airports | airport points and runway middle vertices | a point inside each airport area (not abandoned) and each operational runway | Station landing grounds (1,321, mostly gravel strips) left out. Same 5.6 km score as Victoria, not a no-go. |
+| Wetlands | modelled Brolga wetlands; international, national and state (Wetland Inventory) wetlands | Ramsar sites (international), Directory of Important Wetlands (national), wetlands of high ecological significance and natural palustrine and lacustrine wetlands of the Queensland wetland mapping (state) | No Brolga wetlands. Riverine wetlands (left to watercourses), modified or artificial ones (dams) and "contains palustrine" mosaics left out. Ids `qld-ramsar:`, `qld-diwa:`, `qld-hes:`, `qld-wet:` (wetlands.ts familyOf). |
+| Native vegetation | EVCs by bioregional conservation status | remnant regional ecosystems by biodiversity status (a mixed polygon takes its most threatened status); non-remnant left out | Off by default as in Victoria; switched on in Turbines, where it cuts every status (no category picker: the Native vegetation section is not offered in Queensland). |
+| Cultural heritage | heritage register, inventory, Aboriginal cultural heritage sensitivity | Queensland Heritage Register places | No statewide cultural heritage sensitivity map in Queensland's data. Off by default. |
+
+Still off in Queensland, and why:
+- **Planning overlays:** Queensland planning schemes are per council; no local copy (the app links out to them).
+- **Telecommunications buffer:** no Queensland or national telecom tower data is on this computer.
+- **Brolga rules** (Golden Plains, Willatook, flocking areas): Victorian studies; no Queensland equivalent.
+- **Steep ground or valley (terrain):** the GA 3-second DEM is here, but the terrain route samples a single
+  `ground-elevation.values` in the tiles folder (Victoria's DEM-H); a Queensland grid needs a per-state file and
+  route, and the Turbines terrain wording is being changed on branch `qld-aois-2`. Left for a follow-up.
+
+Queensland AOIs made before this change keep their rules switched off as saved (the app cannot tell a saved "off"
+from a choice); switch them on in Turbines > What limits the land. New Queensland AOIs start with wetlands,
+watercourses, transmission, roads and airports on.
