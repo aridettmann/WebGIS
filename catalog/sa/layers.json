@@ -659,10 +659,10 @@
       "kind": "circle",
       "source": {
         "type": "pmtiles",
-        "file": "wind-turbines.pmtiles",
+        "file": "wind-turbines-far.pmtiles",
         "sourceLayer": "wind-turbines"
       },
-      "minzoom": 6,
+      "minzoom": 3,
       "maxzoom": 14,
       "bounds": [
         134.78225,
@@ -670,7 +670,7 @@
         140.44726,
         -29.04666
       ],
-      "fileBytes": 706362,
+      "fileBytes": 723809,
       "defaultVisible": true,
       "defaultOpacity": 1.0,
       "style": {

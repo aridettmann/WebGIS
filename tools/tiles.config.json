@@ -1176,7 +1176,21 @@
         -33.4
       ],
       "geometry_type": "POINT",
-      "minzoom": 6,
+      "file": "wind-turbines-far",
+      "_note_far": "Owner (7 Dec 2026): turbines must show on a whole-state view. A light z3-5 band (name, status, MW only) under the full z6-14 detail; file renamed so the old z6-14 tiles stay as a backup. States add their file_suffix (wind-turbines-far-clip, wind-turbines-far-border).",
+      "bands": [
+        {
+          "name": "far",
+          "minzoom": 3,
+          "maxzoom": 5,
+          "fields": [
+            "project_name",
+            "project_status",
+            "mw"
+          ]
+        }
+      ],
+      "minzoom": 3,
       "maxzoom": 14,
       "catalog": {
         "name": "Wind turbines — RenewMap, Australia-wide (7 Dec 2026)",

@@ -232,3 +232,9 @@ these two layers' tiles in every state map were built from a scratch config that
 (`WHERE state = 'VIC'` and so on; the Australia map has no filter) instead of cutting at the border. The committed
 config still cuts at the border; rebuild with `python tools/qgis_python.py tools/build_tiles.py [--state x] --force
 wind-turbines wind-farms-renewmap` on a computer that has the border file (the different build hash makes them stale).
+
+Whole-state view (owner, 7 Dec 2026: zoomed out to all of Queensland and could not see the turbines): `wind-turbines`
+now starts at zoom 3. A light band (z3-5: project name, status and MW only) sits under the unchanged z6-14 detail, in
+new files `wind-turbines-far.pmtiles` (Victoria, Australia, SA, WA), `wind-turbines-far-clip.pmtiles` (NSW) and
+`wind-turbines-far-border.pmtiles` (Queensland), built the same scratch-config way (state field + box). The old z6-14
+files stay as backups. The config entry carries the band and the new file name, so a future rebuild keeps the low zooms.

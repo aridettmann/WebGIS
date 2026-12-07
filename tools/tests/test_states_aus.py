@@ -96,6 +96,32 @@ class VictoriaCutAtItsBorder(unittest.TestCase):
             bt.resolve_clip_polygons(cfg)
 
 
+class TurbinesOnAWholeStateView(unittest.TestCase):
+    """Owner, 7 Dec 2026: zoomed out to all of Queensland and could not see the turbines. A light z3-5 band under the
+    z6-14 detail, in new files (the old z6-14 files stay), in every state map."""
+
+    FILES = {"vic": "wind-turbines-far", "aus": "wind-turbines-far", "sa": "wind-turbines-far", "wa": "wind-turbines-far",
+             "nsw": "wind-turbines-far-clip", "qld": "wind-turbines-far-border"}
+
+    def test_config_keeps_the_low_zooms_in_every_state(self):
+        cfg = config()
+        for state, stem in self.FILES.items():
+            with self.subTest(state=state):
+                layers = bt.resolve_clip_polygons(cfg)["layers"] if state == "vic" else bt.state_config(cfg, state)["layers"]
+                t = next(l for l in layers if l["id"] == "wind-turbines")
+                self.assertEqual((t["minzoom"], t["maxzoom"]), (3, 14))
+                self.assertEqual([(b["minzoom"], b["maxzoom"]) for b in t["bands"]], [(3, 5)])
+                self.assertIn("project_status", t["bands"][0]["fields"])  # the status colours still apply
+                self.assertEqual(bt.file_stem(t), stem)
+
+    def test_catalogues_point_at_the_new_files_from_zoom_3(self):
+        for state, stem in self.FILES.items():
+            with self.subTest(state=state):
+                path = REPO / "catalog" / ("layers.json" if state == "vic" else f"{state}/layers.json")
+                t = next(l for l in json.loads(path.read_text(encoding="utf-8"))["layers"] if l["id"] == "wind-turbines")
+                self.assertEqual((t["source"]["file"], t["minzoom"]), (stem + ".pmtiles", 3))
+
+
 class SouthAndWesternAustralia(unittest.TestCase):
     """South Australia and Western Australia (owner, 5 Dec 2026: "Can you make a South Australian and Western
     Australian state as well, even if there's not really any layers on Western Australia?"): the national layers cut
