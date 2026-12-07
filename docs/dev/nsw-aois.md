@@ -47,6 +47,14 @@ each its own property `nsw-p<propid>-<n>` (shown as "propid (part n of m)"), so 
 state into an AOI: 904 properties became 3,602, giving **2,800,788 properties** in the index. Large single stations in
 the west (up to about 270,000 ha) are unchanged. `--split-existing <index>` applies this to an index built before it.
 
+**Overlapping properties (known limitation).** The NSW Property layer is not a clean partition: a lot can belong to more
+than one valuation property, so properties overlap. In a small sample (8 Dec) 6 of 76 properties of 20 ha or more
+overlapped another by more than 10%; near Birriwa (149.69 E, 32.23 S) one point lies in three: nsw-p3681978 (5,394 ha,
+15 lots), nsw-p4605495 (4,064 ha, 1 lot) and nsw-p3334587 (9,001 ha, 69 lots, type Incomplete). A click picks the
+property drawn on top, which may be the larger one; check the outline before adding, and click again to remove. The
+saved AOI area is recalculated from the joined shape, so overlaps are not counted twice there. A later build could
+prefer the smallest property, or leave out Incomplete properties that lie over others; owner to decide.
+
 Each property is measured in the GDA2020 MGA zone of its middle (54 west of 144 E, 55 to 150 E, 56 east of that), and
 each NSW AOI takes the zone of its own centre, stored as `crs` (as Queensland).
 
@@ -65,7 +73,7 @@ Built from them (`web-gis-data/`):
 
 | File | Size | Built by |
 |---|---|---|
-| `index/land-nsw.sqlite` | 1.27 GB, 2,798,090 properties (77.2 million ha) | `python tools/build_nsw_land_index.py` (about 21 min) |
+| `index/land-nsw.sqlite` | 1.40 GB, 2,800,788 properties (77.2 million ha), with the box index `properties_box` | `python tools/build_nsw_land_index.py` (about 21 min) |
 | `index/dwellings-nsw.sqlite` | 44 MB, 374,944 candidates (311,480 from the map, 63,464 NSW mapped dwellings with no candidate within 150 m) | `python tools/build_nsw_dwelling_index.py` (about 15 min) |
 | `tiles/nsw/nsw-properties.pmtiles` | 580 MB (580,116,315 bytes; 245,917 tiles, z5-14) | `python tools/build_nsw_property_tiles.py` (about 2 h 15 min on the laptop: 12 min export, the rest GDAL's PMTiles writer; needs ~5 GB free work space) |
 
@@ -105,9 +113,18 @@ What NSW AOIs offer then (as Queensland): Layout, Dwellings, Wind (manual direct
 land and Next steps; the rest greyed "Not available for New South Wales yet". The land rules that need Victorian data
 start and stay off; houses use Victoria's setbacks (provisional, owner to confirm).
 
+## Browser check (8 Dec 2026, scratch store, port 8875)
+
+With NSW switched on in a scratch catalogue copy (the committed catalogue keeps `"aois": false`): the NSW property
+layer draws statewide; "Create AOI" opens the editor with "Grey dashed lots are reserves: they cannot be part of an AOI";
+three farms between Birriwa and Merotherie (Central-West Orana) were clicked in, 2,871 ha, 14 houses inside and 96
+nearby, and saved as an NSW AOI in EPSG:7855. The Dwellings section counts them and says "Victorian setbacks used for
+New South Wales for now (owner to confirm)"; the Victoria-only sections are greyed. Screenshots in
+`docs/dev/nsw-aois-2026-12-08/`.
+
 ## Shared files this branch touches
 
 `catalog/states.json` (NSW entry only), `catalog/nsw/layers.json` (`properties` entry only),
-`app/web/src/test/statesNsw.test.ts` (one expectation). Everything else is new: `tools/nsw_land.py`,
+`app/web/src/test/statesNsw.test.ts` (one expectation), `app/web/src/state/states.ts` (optional `victorianValuesOk`), `app/web/src/dwellings/DwellingsSection.tsx` (the setbacks note says "owner OK" only where the owner has OK'd it; Queensland's entry in `catalog/states.json` gets `"victorianValuesOk": "7 Dec 2026"`). Everything else is new: `tools/nsw_land.py`,
 `tools/build_nsw_land_index.py`, `tools/build_nsw_property_tiles.py`, `tools/build_nsw_dwelling_index.py`, their tests,
 `app/server/test/nswAois.test.ts`, `app/web/src/test/nswAois.test.ts` and this note.

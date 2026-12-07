@@ -161,6 +161,12 @@ class BuildTest(unittest.TestCase):
             self.assertEqual((again["far_apart_properties_split"], again["properties_count"]), ("0", "8"))
             # No street address is copied.
             self.assertNotIn("address", cols)
+            # Box lookups (the server's neighbours and crossed-route queries) use an index, not a full scan.
+            db = sqlite3.connect(out)
+            plan = " ".join(str(r) for r in db.execute(
+                "EXPLAIN QUERY PLAN SELECT pfi FROM properties WHERE maxx >= 1 AND minx <= 2 AND maxy >= 3 AND miny <= 4"))
+            db.close()
+            self.assertIn("properties_box", plan)
             # Never replaced without --force.
             with self.assertRaises(SystemExit):
                 b.build(b.parse_args(["--input", str(raw), "--out", str(out)]))

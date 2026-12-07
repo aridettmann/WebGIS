@@ -60,6 +60,10 @@ CREATE TABLE properties(pfi TEXT PRIMARY KEY, wkb BLOB NOT NULL, area_ha REAL NO
                         lots INTEGER, reserve_share REAL);
 CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT);
 """
+# The server finds properties in a box (neighbours a route crosses, properties near an AOI) with
+# `maxx >= ? AND minx <= ? AND maxy >= ? AND miny <= ?`; without this index each lookup reads all 2.8 million rows
+# (3-20 s on the laptop), with it about 0.1 s. Made after the rows are in (faster), about 130 MB.
+BOX_INDEX = "CREATE INDEX IF NOT EXISTS properties_box ON properties(minx, maxx, miny, maxy)"
 
 
 def parse_args(argv):
@@ -315,6 +319,7 @@ def split_existing(path):
     meta["properties_by_flag"] = json.dumps({k or "private": v for k, v in sorted(db.execute("SELECT flag, count(*) FROM properties GROUP BY flag").fetchall())})
     meta["split_applied_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     db.executemany("INSERT OR REPLACE INTO meta VALUES(?,?)", meta.items())
+    db.execute(BOX_INDEX)
     db.commit()
     db.close()
     os.replace(tmp, out)
@@ -497,6 +502,7 @@ def build(args):
         "note": "Preliminary prospecting information only. No owner details or street addresses.",
     }
     db.executemany("INSERT INTO meta VALUES(?,?)", meta.items())
+    db.execute(BOX_INDEX)
     db.commit()
     db.close()
     if out.exists():
