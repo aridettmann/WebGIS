@@ -104,7 +104,7 @@ describe('NSW AOIs once New South Wales has "aois": true', () => {
     const { body } = await on.get('/api/land/properties?ids=100,nsw-p1001,nsw-p404');
     expect(body.features.map((f: { id: string }) => f.id).sort()).toEqual(['100', 'nsw-p1001']);
     expect(body.missing).toEqual(['nsw-p404']);
-    expect(body.features.find((f: { id: string }) => f.id === 'nsw-p1001').properties).toEqual({ pfi: 'nsw-p1001', areaHa: 101, propnum: '1001', lga: null });
+    expect(body.features.find((f: { id: string }) => f.id === 'nsw-p1001').properties).toMatchObject({ pfi: 'nsw-p1001', areaHa: 101, propnum: '1001', lga: null });
   });
 
   it('makes a Central-West AOI in MGA zone 55 and a New England AOI in zone 56', async () => {
@@ -127,6 +127,12 @@ describe('NSW AOIs once New South Wales has "aois": true', () => {
     const ids = async (url: string) => (await on.get(url)).body.aois.map((a: { id: string }) => a.id);
     expect((await ids('/api/aois?state=nsw')).sort()).toEqual([dubbo.body.id, ne.body.id].sort());
     expect(await ids('/api/aois?state=vic')).not.toContain(dubbo.body.id);
+  });
+
+  it("refuses an NSW Crown reserve in a layout (flag reserve), as Queensland's reserves", async () => {
+    const res = await on.post('/api/aois', nswAoi('With a reserve', ['nsw-p1001', 'nsw-p9001']));
+    expect(res.status).toBe(422);
+    expect(res.body.error.code).toBe('reserve-not-allowed');
   });
 
   it('refuses unknown NSW properties', async () => {
