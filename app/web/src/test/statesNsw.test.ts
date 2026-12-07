@@ -13,11 +13,12 @@ afterEach(() => {
 });
 
 describe('New South Wales', () => {
-  it('is in the states list with its box, a metre-based default zone and no AOIs or sections yet', () => {
+  it('is in the states list with its box, a metre-based default zone and no AOIs yet (its sections are set, ready for when AOIs are switched on)', () => {
     const nsw = stateById('nsw')!;
     expect(nsw.name).toBe('New South Wales');
     expect(nsw.aois).toBe(false);
-    expect(nsw.sections).toEqual([]);
+    // Ready for NSW AOIs (7 Dec 2026, nswAois.test.ts); offered only once `aois` is true.
+    expect(nsw.sections).toEqual(['layout', 'dwellings', 'wind', 'turbines', 'land', 'nextsteps']);
     expect(nsw.addressSearch).toBe(false);
     expect(nsw.tiles).toBe('nsw');
     expect(nsw.defaultCrs).toMatch(/^EPSG:785[456]$/);
