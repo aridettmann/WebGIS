@@ -59,7 +59,9 @@ describe('Queensland AOIs', () => {
     setCurrentState('qld');
     const html = renderToStaticMarkup(createElement(StateRulesNote));
     expect(html).toContain('Not in Queensland yet');
-    expect(html).toContain('roads');
+    // Queensland has its own data for roads and the others in "stateRules" (qldRules.test.ts); planning stays off.
+    expect(html).toContain('planning overlays');
+    expect(html).not.toContain('roads');
     expect(html).toContain('provisional for Queensland');
   });
 

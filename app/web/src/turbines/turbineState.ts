@@ -1,7 +1,7 @@
 // Pure turbine rules for the browser (section rethink, docs/spec/05-section-rethink.md "Turbines"): the working copy
 // the store keeps, the headline numbers, the rules roll-up, and what each edit does to the turbines, keep-out areas
 // and settings. No store, no map, no fetch. Preliminary prospecting information only.
-import { usesVictorianRules } from '../state/states';
+import { ruleDataHere } from '../state/states';
 import type { EffectiveDwelling } from '@webgis/geometry/dwellings';
 import type { DwellingCircle, LandInput, RuleSourceFeature } from '@webgis/geometry/land';
 import { CATEGORY_RULE_KEYS, EXISTING_SIZE_RANGES, LAND_RULE_KEYS, RULE_INFO, TERRAIN_DEFAULTS, existingSize, isCategoryRule, snapD, metres, ruleKeepsOut, type IndexedRuleKey, type LandRuleKey, type RuleInfo, type RuleSettings } from '@webgis/geometry/rules';
@@ -72,8 +72,9 @@ export interface VersionLike {
 
 /** A fresh working copy for a version. */
 export function viewFromVersion(aoiId: string, variationId: string, version: VersionLike, previous: TurbineView | null = null): TurbineView {
-  // In a state without Victoria's rule data (Queensland) the Victoria-only rules are off (@webgis/geometry/rules).
-  const settings = normaliseTurbineSettings(version.settings, usesVictorianRules());
+  // In a state without Victoria's rule data (Queensland) the Victoria-only rules are off (@webgis/geometry/rules),
+  // except those the state has its own data for.
+  const settings = normaliseTurbineSettings(version.settings, ruleDataHere());
   const turbines = normaliseTurbines(version.turbines);
   const keepOuts = normaliseKeepOuts(version.keepOuts);
   const layouts = readLayouts(version);
@@ -158,13 +159,14 @@ export const landLimits = (tv: TurbineView): { key: LandRuleKey; name: string; h
     .map((r) => ({ key: r.key, name: r.name, ha: r.excludedHa! }))
     .sort((a, b) => b.ha - a.ha);
 
-export function rollUp(view: Pick<TurbineView, 'settings' | 'land'>): RollUpRow[] {
+/** `listOff`: rules listed even while off, so they can be switched on there (a state's own rules, Queensland). */
+export function rollUp(view: Pick<TurbineView, 'settings' | 'land'>, listOff: readonly string[] = []): RollUpRow[] {
   const states = new Map((view.land.summary?.rules ?? []).map((r) => [r.key, r]));
   const out: RollUpRow[] = [];
   for (const key of LAND_RULE_KEYS) {
     const setting = view.settings.rules[key];
     const state = states.get(key);
-    if (!setting.on && !state?.present) continue;
+    if (!setting.on && !state?.present && !listOff.includes(key)) continue;
     const info = RULE_INFO[key];
     // Always-on rules (Brolga flocking areas), and existing turbines' spacing (on by default), are listed only where
     // they reach the AOI.

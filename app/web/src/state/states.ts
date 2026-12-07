@@ -5,6 +5,7 @@
 //   - an AOI link (#aoi=…) without a state is Victorian (every link made before 3 Dec 2026);
 //   - otherwise this browser's last choice; with none, the start page asks.
 // Victoria keeps the browser storage it always had; another state's view and place get their own keys.
+import { isVictoriaOnlyRule } from '@webgis/geometry/rules';
 import statesFile from '../../../../catalog/states.json';
 
 export type StateId = string;
@@ -27,6 +28,13 @@ export interface StateInfo {
    * state that has AOIs but not that data (Queensland): those rules are off there. Default true.
    */
   victorianRules?: boolean;
+  /**
+   * Of those rules, the ones this state has its own data for (land-rules-<state>.sqlite, Queensland 7 Dec 2026): they
+   * work as in Victoria. The others stay off.
+   */
+  stateRules?: string[];
+  /** Per rule, plain words on how this state's data differs from Victoria's (shown under the rule in Turbines). */
+  ruleNotes?: Record<string, string>;
   /** Plain words shown where a state's AOIs use values copied from Victoria (setbacks, wind, turbine). */
   provisionalNote?: string;
   /** AOIs can be listed, opened and created. */
@@ -146,6 +154,18 @@ export const sectionNotOfferedWhy = (state: StateInfo = current): string =>
   `Not available for ${state.name} yet: this section needs data the app only has for Victoria.`;
 /** Whether this state's AOIs use the land rules built on Victorian data (false for Queensland). */
 export const usesVictorianRules = (state: StateInfo = current): boolean => state.victorianRules !== false;
+/**
+ * What this state's AOIs may use of the Victoria-only rules (@webgis/geometry/rules RuleData): every rule, or the ones
+ * the state has its own data for.
+ */
+export const ruleDataHere = (state: StateInfo = current): true | readonly string[] => (usesVictorianRules(state) ? true : (state.stateRules ?? []));
+/** Whether a rule can be used in this state (every rule in Victoria; elsewhere the general ones and the state's own). */
+export const ruleUsableHere = (key: string, state: StateInfo = current): boolean => {
+  const data = ruleDataHere(state);
+  return data === true || !isVictoriaOnlyRule(key) || data.includes(key);
+};
+/** How this state's data for a rule differs from Victoria's, in plain words (none in Victoria). */
+export const ruleNoteHere = (key: string, state: StateInfo = current): string | undefined => state.ruleNotes?.[key];
 
 export function setCurrentState(id: StateId): StateInfo {
   current = stateById(id) ?? current;

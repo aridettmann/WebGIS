@@ -6,8 +6,8 @@ import { HowToEdit, MoreFold, Stats } from '../ui/SectionParts';
 import type { AoiSection } from '../dwellings/dwellingState';
 import { useEffect, useState, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
-import { EXISTING_SIZE_RANGES, RULE_INFO, TERRAIN_RANGES, VICTORIA_ONLY_RULES, existingSize, metres, snapD, terrainLimits } from '@webgis/geometry/rules';
-import { currentState, usesVictorianRules } from '../state/states';
+import { EXISTING_SIZE_RANGES, RULE_INFO, TERRAIN_RANGES, existingSize, metres, rulesWithoutData, snapD, terrainLimits } from '@webgis/geometry/rules';
+import { currentState, ruleNoteHere, sectionOffered, usesVictorianRules } from '../state/states';
 import { TURBINE_LIMITS, capacityMw, spacingOf, type TurbineModel } from '@webgis/geometry/turbines';
 import { dwellingActions } from '../dwellings/dwellingActions';
 import { loadCapabilities, useCapabilities } from '../state/capabilities';
@@ -542,7 +542,11 @@ const SECTION_TILE: Record<string, AoiSection> = {
 
 /** "What limits the land": each rule with its distance, an on/off switch and the land it takes. */
 function RollUp({ tv }: { tv: TurbineView }): ReactElement {
-  const rows = rollUp(tv);
+  // In a state with its own data for some rules (Queensland), those rules are listed even while off, so they can be
+  // switched on here (their sections are not offered there).
+  const state = currentState();
+  const listOff = usesVictorianRules(state) ? [] : (state.stateRules ?? []);
+  const rows = rollUp(tv, listOff);
   const [sizing, setSizing] = useState(false);
   return (
     <div className="turbines__rules" id="turbines-limits">
@@ -551,7 +555,9 @@ function RollUp({ tv }: { tv: TurbineView }): ReactElement {
         {rows.map((r) => {
           const info = RULE_INFO[r.key];
           const m = tv.settings.rules[r.key].m ?? info.defaultM;
-          const ownedElsewhere = info.section !== 'turbines' && BUILT_SECTIONS.has(info.section);
+          // Set in its own section, when that section is built and offered in this state; otherwise here.
+          const ownedElsewhere = info.section !== 'turbines' && BUILT_SECTIONS.has(info.section) && sectionOffered(SECTION_TILE[info.section] ?? '');
+          const stateNote = ruleNoteHere(r.key);
           return (
             <li key={r.key} className={`turbines__rule${r.on ? '' : ' is-off'}`}>
               {info.always ? (
@@ -583,6 +589,7 @@ function RollUp({ tv }: { tv: TurbineView }): ReactElement {
               </span>
               <span className="turbines__rule-ha">{r.loading ? '…' : r.excludedHa !== null ? `${n(Math.round(r.excludedHa))} ha` : ''}</span>
               {r.key === 'existingTurbines' && sizing && <ExistingSizeEditor tv={tv} />}
+              {stateNote && <span className="field__hint turbines__rule-note">{stateNote}</span>}
               {r.key === 'edge' && r.on && m < tv.settings.turbine.rotorM / 2 && (
                 <span className="field__hint turbines__rule-note">Less than half the rotor ({metres(tv.settings.turbine.rotorM / 2)}): blades could hang over the neighbour.</span>
               )}
@@ -602,7 +609,8 @@ function RollUp({ tv }: { tv: TurbineView }): ReactElement {
 export function StateRulesNote(): ReactElement | null {
   const state = currentState();
   if (usesVictorianRules(state)) return null;
-  const names = VICTORIA_ONLY_RULES.filter((k) => !RULE_INFO[k].always).map((k) => RULE_INFO[k].name.toLowerCase());
+  const names = rulesWithoutData(state.stateRules).filter((k) => !RULE_INFO[k].always).map((k) => RULE_INFO[k].name.toLowerCase());
+  if (names.length === 0) return null;
   return (
     <p className="field__hint turbines__state-note">
       Not in {state.name} yet (no {state.name} data in the app, so these cut nothing and are off): {names.join(', ')}.{' '}
