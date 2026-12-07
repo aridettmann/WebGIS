@@ -1333,3 +1333,16 @@ The app never buys anything and never talks to Terrain or Dye & Durham. Prelimin
   pick order (the order gives each its colour). Saved by `POST /api/aois/:id/variations/:vid/fauna { basedOn, highlight }`
   (new version "Birds & bats: highlighted species"; 409 when stale; 422 for more than 8 or non-strings). Layout saves keep
   the base version's `fauna`; turbine and other saves copy settings over unchanged.
+
+## Solar species (VBA) map layer (as built, 7 Dec 2026)
+
+- Data and build: `python tools/download_vba_fauna.py --set solar` then `python tools/build_fauna.py --set solar` and
+  `python tools/build_tiles.py solar-species-vba` (the entry is written by `build_fauna.py --set solar --tiles-config`).
+  The species list (41 names, five groups, names verified against the VBA) is `tools/fauna_solar.py`; the Birds & bats
+  list in `tools/fauna_concern.py` is untouched. Nothing is stored in an AOI and the Birds & bats section does not use it.
+- Layer: `solar-species-vba`, "Solar species (VBA)", Constraints / Environmental / Solar species, off by default. Fields:
+  `taxon_group`, `species`, `comm_name`, `sci_name`, `record_date`, `start_year`, `max_acc_km`, `totalcount`, `reliability`,
+  `recordtype`, `ffg_desc`, `epbc_desc`, `taxon_type`, `source`, `record_id`. Colour by `taxon_group` (legend rows can be
+  hidden); the catalogue style key `dim` (`{ field, before, opacity, label }`) draws points whose number field is under
+  `before` (or missing) at `opacity` times the layer opacity, and adds a legend row.
+- Not in the VBA open data: Plains-wanderer, Pink-tailed Worm-lizard, Rosenberg's Goanna, Kultarr (see decisions.md).

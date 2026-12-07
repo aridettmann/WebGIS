@@ -459,6 +459,12 @@
       "rely": "Sightings only: no record does not mean the species is absent. Positions are generalised (see each record's accuracy). The concern groups are a screening order, not a risk score.",
       "coverage": "Victoria"
     },
+    "solar-species-vba": {
+      "what": "Victorian Biodiversity Atlas records (Fauna 25 and Fauna 100) of 41 EPBC- or FFG-listed Victorian species that matter for solar farms: reptiles (Striped Legless Lizard, Grassland Earless Dragon), frogs (Growling Grass Frog), insects (Golden Sun Moth), ground mammals (Fat-tailed Dunnart, bandicoots) and grassland and woodland birds (Swift Parrot, Superb Parrot, Hooded Robin, Diamond Firetail). One colour per group; records from before 1990 are drawn dimmed. Preliminary prospecting information only.",
+      "nature": "observations",
+      "rely": "Sightings only: no record does not mean the species is absent, and the service withholds records of some sensitive species (no Plains-wanderer, Pink-tailed Worm-lizard, Rosenberg's Goanna or Kultarr records are in the open data). Positions are generalised (see each record's accuracy). The species list is our own screening choice, not a statutory list. Licence: Victorian Biodiversity Atlas © State of Victoria (DEECA), CC BY 4.0.",
+      "coverage": "Victoria"
+    },
     "ground-slope": {
       "what": "Ground slope in percent over 250 m, worked out from the ground elevations the way terrain screening measures it; under 5 % is left clear.",
       "nature": "derived",

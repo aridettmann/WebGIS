@@ -138,6 +138,13 @@ function fillOpacityValue(r: ResolvedLayer): Num {
   return expression(['match', ['get', categories.field], ...pairs, r.opacity]);
 }
 
+/** Point opacity: the slider value, times the style's dim factor for records older than its year (or with no year). */
+export function pointOpacity(r: ResolvedLayer): Num {
+  const dim = r.layer.style?.dim;
+  if (!dim) return r.opacity;
+  return expression(['case', ['<', ['to-number', ['get', dim.field], 0], dim.before], r.opacity * dim.opacity, r.opacity]);
+}
+
 export function categoryFilter(r: ResolvedLayer): FilterSpecification | undefined {
   const field = r.layer.style?.categories?.field;
   if (!field || r.hiddenCategories.length === 0) return undefined;
@@ -306,9 +313,9 @@ export function layerSpecs(r: ResolvedLayer, highlight: Highlight | null, palett
       paint: {
         'circle-color': color,
         'circle-radius': radius,
-        'circle-opacity': r.opacity,
+        'circle-opacity': pointOpacity(r),
         'circle-stroke-color': style.ring ? expression(['case', ['==', ['get', style.ring.field], style.ring.value], style.ring.color, ring ?? '#ffffff']) : (ring ?? '#ffffff'),
-        'circle-stroke-opacity': r.opacity,
+        'circle-stroke-opacity': pointOpacity(r),
         'circle-stroke-width': style.ring ? expression(['case', ['==', ['get', style.ring.field], style.ring.value], style.ring.width, ringWidth]) : width(r, highlight, ringWidth),
       },
     },
