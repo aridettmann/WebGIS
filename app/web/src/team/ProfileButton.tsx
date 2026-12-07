@@ -2,7 +2,8 @@
 // see who this computer is signed in as and change the name. Uses the same name form as the first-time box.
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { useStore } from '../state/store';
-import { NameForm } from './NamePrompt';
+import { ACTIVITY_NOTICE, NameForm } from './NamePrompt';
+import { openTeamActivity } from './TeamActivity';
 
 /** Up to two initials from a name ("Ari Dettmann" -> "AD") or a login ("jane.citizen_abc" -> "JC"); "?" when none. */
 export function initials(name: string | null, login: string | null): string {
@@ -18,6 +19,7 @@ export function initials(name: string | null, login: string | null): string {
 export function ProfileButton(): ReactElement | null {
   const me = useStore((s) => s.me);
   const myName = useStore((s) => s.myName);
+  const teamActivity = useStore((s) => s.teamActivity);
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
 
@@ -49,6 +51,20 @@ export function ProfileButton(): ReactElement | null {
           <p className="profile__name">{myName ?? 'No name yet'}</p>
           <p className="field__hint">Signed in on this computer as {me}</p>
           <NameForm key={myName ?? ''} saveLabel="Save" initial={myName ?? ''} autoFocus onDone={() => setOpen(false)} />
+          <p className="field__hint profile__notice">{ACTIVITY_NOTICE}</p>
+          {/* The owner's computer only (server activity.ts). */}
+          {teamActivity && (
+            <button
+              className="button profile__activity"
+              type="button"
+              onClick={() => {
+                setOpen(false);
+                openTeamActivity();
+              }}
+            >
+              Team activity
+            </button>
+          )}
         </div>
       )}
     </div>

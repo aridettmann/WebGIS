@@ -46,8 +46,8 @@ async function loadOpenAoi(id: string): Promise<void> {
 export const aoiActions = {
   async loadMe(): Promise<void> {
     try {
-      const me = await api<{ user: string; name?: string | null }>('/api/me');
-      set({ me: me.user, myName: me.name ?? null, meLoaded: true });
+      const me = await api<{ user: string; name?: string | null; teamActivity?: boolean }>('/api/me');
+      set({ me: me.user, myName: me.name ?? null, meLoaded: true, teamActivity: me.teamActivity === true });
     } catch {
       // Not essential: the name is only shown as a quiet note (and no name box is shown without an answer).
     }

@@ -112,6 +112,8 @@ interface AppState {
   /** The name this computer's person gave ("What's your name?"); null until then. `meLoaded`: the answer is in. */
   myName: string | null;
   meLoaded: boolean;
+  /** Whether this computer shows the owner's "Team activity" screen (server activity.ts; owner's computer only). */
+  teamActivity: boolean;
   /** Everyone who has given their name (owners; GET /api/people). */
   people: { login: string; name: string }[];
   /** Every state's AOIs for the AOIs list (GET /api/aois?all=1); null until loaded or on an older server. */
@@ -181,6 +183,7 @@ export const useStore = create<AppState>()(() => ({
   me: null,
   myName: null,
   meLoaded: false,
+  teamActivity: false,
   people: [],
   allAois: null,
   aoiOutlines: null,

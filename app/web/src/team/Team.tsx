@@ -11,7 +11,7 @@ import { currentState, stateHash } from '../state/states';
 import { resolveLayer } from '../state/view';
 import { cameraNow } from '../map/cameraNow';
 import { Icon } from '../ui/icons';
-import { NameForm } from './NamePrompt';
+import { ACTIVITY_NOTICE, NameForm } from './NamePrompt';
 
 // ---- links ---------------------------------------------------------------------------------------
 /** "#aoi=<id>&v=<variation>&s=<section>": the same AOI and section on any computer using the same shared folder. */
@@ -191,7 +191,10 @@ function YourName(): ReactElement {
     <>
       <h3 className="local-files__heading">Your name</h3>
       {changing ? (
-        <NameForm saveLabel="Save" autoFocus initial={myName ?? ''} onDone={() => setChanging(false)} onCancel={() => setChanging(false)} />
+        <>
+          <NameForm saveLabel="Save" autoFocus initial={myName ?? ''} onDone={() => setChanging(false)} onCancel={() => setChanging(false)} />
+          <p className="field__hint">{ACTIVITY_NOTICE}</p>
+        </>
       ) : (
         <p className="field__hint team-more__name">
           {myName ?? 'Not given yet'}

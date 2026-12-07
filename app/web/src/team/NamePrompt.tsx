@@ -6,6 +6,9 @@ import { create } from 'zustand';
 import { aoiActions } from '../aoi/aoiActions';
 import { useStore } from '../state/store';
 
+/** The short notice for staff (owner, 7 Dec 2026), where people type their name. */
+export const ACTIVITY_NOTICE = 'Web GIS records when it is used and how many things are saved (not what is in them), so the team owner can help.';
+
 /** Whether to ask: the server answered, and this computer's person has not given a name yet. */
 export const shouldAskName = (s: { meLoaded: boolean; me: string | null; myName: string | null }): boolean => s.meLoaded && !!s.me && !s.myName;
 
@@ -59,6 +62,7 @@ export function NamePrompt(): ReactElement | null {
         </h2>
         <p className="modal__text">So the team can see whose AOIs are whose. You only need to do this once on this computer.</p>
         <NameForm saveLabel="Save" autoFocus onCancel={notNow} cancelLabel="Not now" />
+        <p className="field__hint name-prompt__notice">{ACTIVITY_NOTICE}</p>
       </div>
     </div>
   );

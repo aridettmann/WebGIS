@@ -35,6 +35,8 @@ import { UpdateNotice } from './update/UpdateNotice';
 import { WhatsNewButton } from './whatsNew/WhatsNew';
 import { NamePrompt } from './team/NamePrompt';
 import { ProfileButton } from './team/ProfileButton';
+import { TeamActivity } from './team/TeamActivity';
+import { startHeartbeat } from './team/heartbeat';
 import { StateSwitch } from './states/StateSwitch';
 import { DEFAULT_STATE, PICK_STATE, currentState, goToState, hashState, withState } from './state/states';
 
@@ -68,6 +70,9 @@ export function App(): ReactElement {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
+  // Team activity: this computer's server notes when the app is open and in front (team/heartbeat.ts).
+  useEffect(() => startHeartbeat(), []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent): void => {
       // Ctrl+Z / Ctrl+Shift+Z / Ctrl+Y: the open AOI's one undo and redo (state/undo.ts); never while typing in a
@@ -96,6 +101,8 @@ export function App(): ReactElement {
       <NamePrompt />
       {/* Initials in the top-right corner: click to see or change your name (team/ProfileButton.tsx). */}
       <ProfileButton />
+      {/* The owner's "Team activity" screen, opened from the initials menu (owner's computer only). */}
+      <TeamActivity />
       <div className="top-right">
         <ErrorBoundary what="The map tools">
           {(currentState().addressSearch || currentState().locator) && <AddressSearch />}
