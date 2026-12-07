@@ -276,10 +276,13 @@ async function load(open: OpenAoi): Promise<void> {
       runLand();
     })
     .catch(() => undefined); // without the dwelling index the land is worked out without houses (the Dwellings section says why)
+  // The working copy's rules when it is this AOI's: a rule just switched on in "What limits the land" (Queensland's
+  // vegetation and heritage) is not saved yet, but its shapes are needed now.
+  const working = get().turbines;
   await loadRuleSources(
     ruleSourceCache,
     boundary,
-    settings.rules,
+    working && working.aoiId === open.id ? working.settings.rules : settings.rules,
     (key, features) => {
       if (!mine()) return;
       sources = { ...sources, [key]: features };
