@@ -96,6 +96,48 @@
    "notRecorded": []
   },
   {
+   "id": "qld-rural-properties",
+   "name": "Rural properties (named farms)",
+   "group": "Other",
+   "what": "Named rural properties (farms/stations) compiled by the Queensland Government. Not ownership; coverage incomplete. Preliminary only. Each piece is one cadastral lot (or part of one) carrying the property's name, so one farm is often several pieces.",
+   "kind": "Polygons",
+   "coverage": "Queensland",
+   "count": 109779,
+   "cells": null,
+   "bytes": 92905472,
+   "crs": "EPSG:7844",
+   "publisher": "State of Queensland (Queensland Spatial Catalogue, spatial-gis.information.qld.gov.au)",
+   "dataset": "Rural properties - Queensland",
+   "obtained": "downloaded from https://spatial-gis.information.qld.gov.au/arcgis/rest/services/PlanningCadastre/LandParcelPropertyFramework/MapServer/50",
+   "obtainedDate": "2026-12-07",
+   "sourceFile": "~\\code\\web-gis-data\\downloads\\qld\\rural-properties-2026-12-07\\rural-properties.gpkg",
+   "sourceFileDate": "2026-12-07",
+   "dataDate": "2026-12-07",
+   "dataDateFrom": "our copy of the publisher's live service, taken that day",
+   "newestInData": "2026-12-07",
+   "builtDate": "2026-12-07",
+   "nature": "official",
+   "rely": "Official published data, copied on the date shown. Names are not owners; about a third of rural lots of 40 ha or more have no name, and half the outlines date from 2016. Display only: not used in AOI rules. Preliminary prospecting information only.",
+   "landRules": [],
+   "sections": [],
+   "display": "built",
+   "updates": "No",
+   "refresh": "Download it again (needs the owner's approval): python tools/download_qld_rural_properties.py --date <today>, then python tools/build_qld_rural_property_tiles.py with --download pointing at the new folder",
+   "licence": "Creative Commons Attribution 4.0 (data.qld.gov.au: rural-properties-queensland)",
+   "credit": "Rural properties - Queensland, © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development), CC BY 4.0 (data.qld.gov.au; copy of 7 Dec 2026)",
+   "sourceUrls": [
+    "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/PlanningCadastre/LandParcelPropertyFramework/MapServer/50",
+    "https://www.data.qld.gov.au/dataset/rural-properties-queensland"
+   ],
+   "sha256": [],
+   "serviceCopyright": [
+    "© State of Queensland (Department of Natural Resources and Mines, Manufacturing, and Regional and Rural Development)"
+   ],
+   "rating": "Current",
+   "ratingReason": "data dated 2026-12-07 (our copy of the publisher's live service, taken that day)",
+   "notRecorded": []
+  },
+  {
    "id": "satellite-imagery",
    "name": "Satellite imagery",
    "group": "Other",

@@ -36,6 +36,7 @@ const lot = db.prepare('INSERT INTO properties VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?
 lot.run('1RP100', polygonWkb([square(151.8, -26.5)]), 110.3, '1RP100', 'South Burnett Regional', 151.8, -26.5, 151.81, -26.49, 'Freehold', '', 'Kingaroy', 1, 110.3, 7856);
 lot.run('2RP100', polygonWkb([square(151.81, -26.5)]), 110.3, '2RP100', 'South Burnett Regional', 151.81, -26.5, 151.82, -26.49, 'Freehold', '', 'Kingaroy', 1, 110.3, 7856);
 lot.run('3PH9', polygonWkb([square(151.9, -26.6)]), 110.3, '3PH9', 'South Burnett Regional', 151.9, -26.6, 151.91, -26.59, 'Lands Lease', 'lease', 'Kingaroy', 1, 110.3, 7856);
+lot.run('4R55', polygonWkb([square(151.85, -26.6)]), 110.3, '4R55', 'South Burnett Regional', 151.85, -26.6, 151.86, -26.59, 'Reserve', 'reserve', 'Kingaroy', 1, 110.3, 7856);
 db.prepare('INSERT INTO meta VALUES (?, ?)').run('properties_version', 'qld-dcdb-test');
 db.prepare('INSERT INTO meta VALUES (?, ?)').run('bounds', '151.8,-26.6,151.91,-26.49');
 db.close();
@@ -71,7 +72,26 @@ describe('Queensland AOIs', () => {
     expect(body.features.map((f: { id: string }) => f.id).sort()).toEqual(['100', '1RP100']);
     expect(body.missing).toEqual(['9XX9']);
     const qld = body.features.find((f: { id: string }) => f.id === '1RP100');
-    expect(qld.properties).toEqual({ pfi: '1RP100', areaHa: 110.3, propnum: '1RP100', lga: 'South Burnett Regional' });
+    expect(qld.properties).toEqual({ pfi: '1RP100', areaHa: 110.3, propnum: '1RP100', lga: 'South Burnett Regional', flag: '', tenure: 'Freehold' });
+    // Victorian properties have no flag or tenure: exactly as before.
+    expect(Object.keys(body.features.find((f: { id: string }) => f.id === '100').properties).sort()).toEqual(['areaHa', 'lga', 'pfi', 'propnum']);
+  });
+
+  it('refuses a Queensland reserve in a layout (whole, or part of a property), and keeps lease land selectable', async () => {
+    const whole = await post('/api/aois', { name: 'With a reserve', state: 'qld', pieces: [{ kind: 'property', pfi: '1RP100' }, { kind: 'property', pfi: '4R55' }] });
+    expect(whole.status).toBe(422);
+    expect(whole.body.error.code).toBe('reserve-not-allowed');
+    expect(whole.body.error.message).toContain('reserves cannot be part of an AOI');
+    expect(whole.body.error.message).toContain('4R55');
+    const part = await post('/api/aois', {
+      name: 'Part of a reserve',
+      state: 'qld',
+      pieces: [{ kind: 'shape', id: 'part-4r55', origin: 'cut', pfi: '4R55', geometry: { type: 'Polygon', coordinates: square(151.85, -26.6, 0.005) } }],
+    });
+    expect(part.status).toBe(422);
+    expect(part.body.error.code).toBe('reserve-not-allowed');
+    const lease = await post('/api/aois', { name: 'Lease land', state: 'qld', pieces: [{ kind: 'property', pfi: '3PH9' }] });
+    expect(lease.status).toBe(201);
   });
 
   it('makes a Queensland AOI in the shared store, in MGA zone 56, from Queensland lots', async () => {
@@ -94,7 +114,7 @@ describe('Queensland AOIs', () => {
     expect(rules.edge.on).toBe(true);
     // Listed under Queensland only.
     const ids = async (url: string) => (await get(url)).body.aois.map((a: { id: string }) => a.id);
-    expect(await ids('/api/aois?state=qld')).toEqual([res.body.id]);
+    expect(await ids('/api/aois?state=qld')).toContain(res.body.id);
     expect(await ids('/api/aois?state=vic')).not.toContain(res.body.id);
   });
 

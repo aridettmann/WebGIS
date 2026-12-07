@@ -2,7 +2,7 @@
 // helpful for other parts of the business"): planning, environment, heritage, community, grid and management. Areas are
 // cut to the AOI with their hectares inside it; points and lines carry their distance to the AOI.
 // Read from the same local sources the sections use. Preliminary prospecting information only.
-import { BoundaryIndex, deriveDwellings, toMga, type MultiPolygon, type Polygon } from '@webgis/geometry/dwellings';
+import { BoundaryIndex, deriveDwellings, isChecked, toMga, type MultiPolygon, type Polygon } from '@webgis/geometry/dwellings';
 import { clipToArea, ruleSourceBox, type LandResult, type RuleSourceFeature } from '@webgis/geometry/land';
 import { BROLGA_REACH_M, RULE_INFO, LAND_RULE_KEYS, withinWords, type SourceKey } from '@webgis/geometry/rules';
 import { capacityMw, spacingOf, type StoredTurbine, type TurbineSettings } from '@webgis/geometry/turbines';
@@ -207,7 +207,7 @@ export function dwellingTurbines(dwellings: Dwellings, turbines: readonly Stored
   return {
     name: 'dwellings_turbines', section: 'Dwellings', title: 'Houses with their nearest turbine (nearest first)', kind: 'point',
     fields: [f('id', 'dwelling id', 'C', 40), f('where', 'Inside AOI / Nearby', 'C', 12), f('checked', 'Yes when a person checked it', 'C', 3), f('near_turb', 'nearest turbine id', 'C', 20), f('near_m', 'metres to it', 'N', 8), f('in_1km', 'turbines within 1 km', 'N', 5), f('in_2km', 'turbines within 2 km', 'N', 5), f('in_3km', 'turbines within 3 km', 'N', 5), f('setback_m', 'setback kept, metres', 'N', 8)],
-    features: rows.map(({ d, nearest, within }) => ({ geometry: { type: 'Point', coordinates: [d.lon, d.lat] }, values: { id: d.record?.id ?? d.key, where: d.internal ? 'Inside AOI' : 'Nearby', checked: d.class === 'unverified' ? 'No' : 'Yes', near_turb: nearest.id, near_m: Math.round(nearest.m), in_1km: within(1000), in_2km: within(2000), in_3km: within(3000), setback_m: d.radiusM } })),
+    features: rows.map(({ d, nearest, within }) => ({ geometry: { type: 'Point', coordinates: [d.lon, d.lat] }, values: { id: d.record?.id ?? d.key, where: d.internal ? 'Inside AOI' : 'Nearby', checked: isChecked(d) ? 'Yes' : 'No', near_turb: nearest.id, near_m: Math.round(nearest.m), in_1km: within(1000), in_2km: within(2000), in_3km: within(3000), setback_m: d.radiusM } })),
   };
 }
 

@@ -8131,6 +8131,98 @@
           }
         },
         {
+          "id": "qld-rural-properties",
+          "file": "qld-rural-properties",
+          "clip_polygon": false,
+          "source": {
+            "root": "qld_downloads",
+            "path": "qld/rural-properties-2026-12-07/rural-properties.gpkg",
+            "layer": "rural_properties"
+          },
+          "sql": "SELECT name, additional_names AS other_names, local_government AS lga, area_ha, attribute_source AS name_source, feature_source AS outline_source, feature_date AS outline_date, pfi, geom FROM {table}",
+          "minzoom": 5,
+          "maxzoom": 14,
+          "bands": [
+            {
+              "name": "z5",
+              "minzoom": 5,
+              "maxzoom": 7,
+              "where": "area_ha >= 1000",
+              "fields": [
+                "name",
+                "lga",
+                "area_ha"
+              ],
+              "simplify_m": 150
+            },
+            {
+              "name": "z8",
+              "minzoom": 8,
+              "maxzoom": 9,
+              "where": "area_ha >= 50",
+              "fields": [
+                "name",
+                "lga",
+                "area_ha"
+              ],
+              "simplify_m": 30
+            }
+          ],
+          "max_tile_bytes": 1000000,
+          "_note": "Display only (owner, 7 Dec 2026): not used by AOI rules or the land index. Built by tools/build_qld_rural_property_tiles.py from the download of tools/download_qld_rural_properties.py; listed here so a regenerated Queensland catalogue keeps the layer.",
+          "catalog": {
+            "name": "Rural properties (named farms)",
+            "description": "Named rural properties (farms/stations) compiled by the Queensland Government. Not ownership; coverage incomplete. Preliminary only.",
+            "group": null,
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.06,
+            "style": {
+              "color": "#f59e0b",
+              "outline": "#b45309",
+              "outlineWidth": 1.8,
+              "dash": [
+                3,
+                1.5
+              ]
+            },
+            "order": 9.5,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "name",
+                "label": "Property name"
+              },
+              {
+                "field": "other_names",
+                "label": "Other names"
+              },
+              {
+                "field": "lga",
+                "label": "Local government"
+              },
+              {
+                "field": "area_ha",
+                "label": "Area (ha)"
+              },
+              {
+                "field": "name_source",
+                "label": "Name from"
+              },
+              {
+                "field": "outline_source",
+                "label": "Outline from"
+              },
+              {
+                "field": "outline_date",
+                "label": "Outline date"
+              }
+            ],
+            "attribution": "Rural properties - Queensland, © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development), CC BY 4.0 (data.qld.gov.au; copy of 7 Dec 2026)",
+            "notes": "Named rural properties (farms and stations) from the Queensland Government's Rural properties layer, outlines aligned to the cadastre (DCDB). A property name is not an owner; many rural lots are not in it. Display only: not used in AOI rules."
+          }
+        },
+        {
           "id": "qld-cadastre",
           "source": {
             "root": "qld_downloads",

@@ -21,7 +21,7 @@ import {
   type GridSettings,
   type ProposedSubstation,
 } from '@webgis/geometry/grid';
-import { mayBeHouse, normaliseDwellings } from '@webgis/geometry/dwellings';
+import { candidateClass, mayBeHouse, normaliseDwellings } from '@webgis/geometry/dwellings';
 import { bearingDeg, defaultLayout, faceTarget, normaliseAngle, okCustomSize, optionOf, type LayoutOptionId, type SubstationLayout } from '@webgis/geometry/substationLayout';
 import type { RuleSettings } from '@webgis/geometry/rules';
 import { api, ApiFailure, errorText } from '../api';
@@ -225,11 +225,11 @@ async function loadStats(r: ConnectionRoute, m: number, key: string): Promise<vo
   }
   try {
     if (box[2]! - box[0]! < 1 && box[3]! - box[1]! < 1) {
-      const c = await api<{ candidates: { id: string; lon: number; lat: number }[] }>(`/api/dwelling-candidates?bbox=${box.map((x) => x!.toFixed(6)).join(',')}`);
+      const c = await api<{ candidates: { id: string; lon: number; lat: number; hint?: string }[] }>(`/api/dwelling-candidates?bbox=${box.map((x) => x!.toFixed(6)).join(',')}`);
       const records = normaliseDwellings((get().openAoi?.version as { dwellings?: unknown } | undefined)?.dwellings);
       const byCandidate = new Map(records.filter((x) => x.candidateId).map((x) => [x.candidateId!, x]));
       const points = [
-        ...c.candidates.filter((p) => mayBeHouse(byCandidate.get(p.id)?.class ?? 'unverified')).map((p) => {
+        ...c.candidates.filter((p) => mayBeHouse(byCandidate.get(p.id)?.class ?? candidateClass(p))).map((p) => {
           const rec = byCandidate.get(p.id);
           return rec ? { lon: rec.lon, lat: rec.lat } : p;
         }),

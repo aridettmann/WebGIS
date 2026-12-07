@@ -1,0 +1,264 @@
+{
+ "layer": {
+  "features": 109779,
+  "fields": [
+   "name",
+   "additional_names",
+   "add_names_source",
+   "feature_type",
+   "attribute_source",
+   "attribute_date",
+   "feature_source",
+   "feature_date",
+   "local_government",
+   "property_code",
+   "pfi",
+   "ufi",
+   "dimension_m2",
+   "upper_scale",
+   "text_note",
+   "add_information",
+   "src_objectid",
+   "area_ha"
+  ],
+  "filled": {
+   "name": 109779,
+   "additional_names": 11,
+   "add_names_source": 11,
+   "feature_type": 109779,
+   "attribute_source": 109779,
+   "attribute_date": 109779,
+   "feature_source": 109779,
+   "feature_date": 109779,
+   "local_government": 109779,
+   "property_code": 109779,
+   "pfi": 109779,
+   "ufi": 109779,
+   "dimension_m2": 109779,
+   "upper_scale": 109779,
+   "text_note": 0,
+   "add_information": 1423,
+   "src_objectid": 109779,
+   "area_ha": 109779
+  },
+  "named": 109779,
+  "distinct_names": 21977,
+  "name_sources": [
+   [
+    "Qld_Dept Agriculture Fisheries and Forestry",
+    95552
+   ],
+   [
+    "Qld_Digital Cadastral Database",
+    13145
+   ],
+   [
+    "Advice from Property Owner",
+    474
+   ],
+   [
+    "Qld_DNRM Valuations Sales Data_2013 2015",
+    304
+   ],
+   [
+    "Qld_Government Regional Valuers_Toowoomba",
+    111
+   ],
+   [
+    "Advice from Regional Council",
+    65
+   ],
+   [
+    "Qld_Government Rural Valuations Project",
+    62
+   ],
+   [
+    "Advice from Property Manager",
+    25
+   ],
+   [
+    "Qld_Place Names Database",
+    16
+   ],
+   [
+    "Advice from Addressing Queensland",
+    6
+   ],
+   [
+    "Qld_Government Field Check",
+    5
+   ],
+   [
+    "Departmental Staff Investigations",
+    4
+   ]
+  ],
+  "outline_sources": [
+   [
+    "Qld_Digital Cadastral Database",
+    109779
+   ]
+  ],
+  "feature_types": [
+   [
+    "Rural Property",
+    109779
+   ]
+  ],
+  "outline_dates": [
+   "2016-01-15",
+   "2026-12-07"
+  ],
+  "outline_years": [
+   [
+    "2016",
+    56818
+   ],
+   [
+    "2017",
+    6474
+   ],
+   [
+    "2018",
+    6155
+   ],
+   [
+    "2019",
+    7111
+   ],
+   [
+    "2020",
+    5147
+   ],
+   [
+    "2021",
+    9319
+   ],
+   [
+    "2022",
+    6834
+   ],
+   [
+    "2023",
+    4899
+   ],
+   [
+    "2024",
+    3066
+   ],
+   [
+    "2025",
+    1991
+   ],
+   [
+    "2026",
+    1965
+   ]
+  ],
+  "name_dates": [
+   "2003-12-12",
+   "2026-12-02"
+  ],
+  "area_ha_total": 144940242,
+  "area_ha_quartiles": [
+   0.0,
+   4.1,
+   18.5,
+   65.4,
+   351.4,
+   2172.3,
+   543210.6
+  ],
+  "distinct_name_and_council": 28736,
+  "lgas": 69,
+  "examples": [
+   [
+    "Harkaway",
+    "Quilpie Shire",
+    3198.0,
+    "Qld_Digital Cadastral Database",
+    "2017-09-22"
+   ],
+   [
+    "Fairfield",
+    "Somerset Regional",
+    2.0,
+    "Qld_Digital Cadastral Database",
+    "2016-01-15"
+   ],
+   [
+    "Fairways",
+    "Central Highlands Regional",
+    1981.0,
+    "Qld_Digital Cadastral Database",
+    "2016-01-15"
+   ],
+   [
+    "Bloodwood Angora",
+    "Gympie Regional",
+    21.0,
+    "Qld_Digital Cadastral Database",
+    "2016-01-15"
+   ],
+   [
+    "Bottle Tree Park",
+    "Banana Shire",
+    575.0,
+    "Qld_Digital Cadastral Database",
+    "2020-01-29"
+   ],
+   [
+    "Patlyn Park",
+    "South Burnett Regional",
+    30.0,
+    "Qld_Digital Cadastral Database",
+    "2022-12-09"
+   ]
+  ]
+ },
+ "dcdb_rural_lots": {
+  "rule": "tenure IN ('Freehold', 'Lands Lease') AND area_ha >= 40",
+  "lots": 83351,
+  "area_ha": 154544754
+ },
+ "coverage": {
+  "Queensland (statewide)": {
+   "rural_lots_in_area": 83351,
+   "sampled": 3000,
+   "covered_by_count_pct": 64.5,
+   "covered_by_area_pct": 95.8
+  },
+  "Darling Downs (Dalby-Toowoomba-Goondiwindi)": {
+   "rural_lots_in_area": 13022,
+   "sampled": 3000,
+   "covered_by_count_pct": 73.8,
+   "covered_by_area_pct": 85.5,
+   "rural_properties_in_area": 18097
+  },
+  "Central Qld around Rockhampton": {
+   "rural_lots_in_area": 5258,
+   "sampled": 3000,
+   "covered_by_count_pct": 74.7,
+   "covered_by_area_pct": 86.7,
+   "rural_properties_in_area": 8107
+  },
+  "North Qld around Hughenden": {
+   "rural_lots_in_area": 492,
+   "sampled": 492,
+   "covered_by_count_pct": 95.1,
+   "covered_by_area_pct": 99.1,
+   "rural_properties_in_area": 930
+  }
+ },
+ "alignment": {
+  "sampled_features": 400,
+  "kinds_pct": {
+   "whole lot (95%+ both ways)": 67.2,
+   "part of one lot": 32.2,
+   "several whole lots": 0.0,
+   "edges do not match lots": 0.5
+  },
+  "outside_every_lot_median_pct": 0.0,
+  "features_with_5pct_or_more_outside_lots_pct": 0.0
+ }
+}

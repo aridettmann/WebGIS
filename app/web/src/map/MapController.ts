@@ -1,5 +1,6 @@
 // The MapLibre map: keeps it in step with the store and turns map events into store actions.
 // Imperative on purpose, so panning and hovering never re-render React.
+import { RESERVE_TOOLTIP, isReserveFlag } from '../editor/reserves';
 import type { FeatureCollection, Geometry } from 'geojson';
 import {
   Map as MapLibreMap,
@@ -34,7 +35,7 @@ import { FAUNA_LAYER_ID, faunaEntries, picksOf, useFaunaPicks } from '../referen
 import { formatHa, propertyText } from '../aoi/AoiRow';
 import { AOI_GROUP_ID, flattenNodes, groupKey, idOf, isGroupKey } from '../catalog/tree';
 import type { CatalogLayer, CategoryValue } from '../catalog/types';
-import { selectedPfis } from '../editor/draft';
+import { pieceOfProperty, selectedPfis } from '../editor/draft';
 import { approxAreaM2 } from '@webgis/geometry/drawing';
 import { editorActions } from '../editor/editorActions';
 import {
@@ -1785,10 +1786,16 @@ export class MapController {
 
   /** The property (or stored old property shape) under a point in selection mode. */
   private propertyAt(point: PointLike): string | null {
+    return this.propertyHit(point)?.pfi ?? null;
+  }
+
+  /** The property under a point and its tile `flag` (a Queensland reserve is 'reserve'; editor/reserves.ts). */
+  private propertyHit(point: PointLike): { pfi: string; flag: unknown } | null {
     const ids = [EDIT_PROPERTIES_FILL, EDIT_SHAPES_FILL].filter((id) => this.map.getLayer(id));
     for (const f of ids.length ? this.map.queryRenderedFeatures(point, { layers: ids }) : []) {
-      const pfi = f.layer.id === EDIT_PROPERTIES_FILL ? f.properties[PROPERTY_FIELD] : f.properties.pfi;
-      if (pfi !== undefined && pfi !== null && pfi !== '') return String(pfi);
+      const tile = f.layer.id === EDIT_PROPERTIES_FILL;
+      const pfi = tile ? f.properties[PROPERTY_FIELD] : f.properties.pfi;
+      if (pfi !== undefined && pfi !== null && pfi !== '') return { pfi: String(pfi), flag: tile ? f.properties.flag : undefined };
     }
     return null;
   }
@@ -1816,7 +1823,10 @@ export class MapController {
       return;
     }
     if (editor.tool === 'parcels') {
-      if (editor.parcels?.stage === 'pick') void editorActions.pickParcelsProperty(this.propertyAt(e.point));
+      if (editor.parcels?.stage === 'pick') {
+        const hit = this.propertyHit(e.point);
+        void editorActions.pickParcelsProperty(hit?.pfi ?? null, hit?.flag);
+      }
       else if (editor.parcels?.stage === 'choose' && this.map.getLayer(EDIT_PARCELS_FILL)) {
         const id = this.map.queryRenderedFeatures(e.point, { layers: [EDIT_PARCELS_FILL] })[0]?.properties.parcelPfi;
         if (id !== undefined && id !== null) editorActions.toggleParcel(String(id));
@@ -1834,10 +1844,13 @@ export class MapController {
     if (editor.selectBy === 'parcel') {
       // Parcel mode: the parcel under the click, and the property it belongs to (its parcels come from the server).
       const parcel = this.map.getLayer(EDIT_PARCEL_TILES_FILL) ? this.map.queryRenderedFeatures(e.point, { layers: [EDIT_PARCEL_TILES_FILL] })[0]?.properties[PARCEL_FIELD] : undefined;
-      if (parcel !== undefined && parcel !== null) return void editorActions.clickParcel(this.propertyAt(e.point), String(parcel));
+      if (parcel !== undefined && parcel !== null) {
+        const hit = this.propertyHit(e.point);
+        return void editorActions.clickParcel(hit?.pfi ?? null, String(parcel), hit?.flag);
+      }
     }
-    const pfi = this.propertyAt(e.point);
-    if (pfi) return editorActions.clickProperty(pfi);
+    const hit = this.propertyHit(e.point);
+    if (hit) return editorActions.clickProperty(hit.pfi, hit.flag);
     const other = this.otherLandAt(e.point);
     if (other) editorActions.removePiece(other);
   }
@@ -1879,15 +1892,26 @@ export class MapController {
   private readonly hover = (): void => {
     if (this.map.isMoving()) return;
     const editor = get().editor;
+    if (!editor && this.map.getCanvas().classList.contains('is-reserve')) {
+      this.map.getCanvas().classList.remove('is-reserve');
+      this.map.getCanvas().removeAttribute('title');
+    }
     if (editor) {
-      const pfi = this.hoverPoint ? this.propertyAt(this.hoverPoint) : null;
+      const hit = this.hoverPoint ? this.propertyHit(this.hoverPoint) : null;
+      const pfi = hit?.pfi ?? null;
+      // A Queensland reserve: a plain tooltip and a "not allowed" pointer, as it cannot be part of an AOI.
+      const reserve = isReserveFlag(hit?.flag) && !pieceOfProperty(editor.draft, hit!.pfi);
+      const canvas = this.map.getCanvas();
+      if (reserve) canvas.title = RESERVE_TOOLTIP;
+      else if (canvas.title === RESERVE_TOOLTIP) canvas.removeAttribute('title');
+      canvas.classList.toggle('is-reserve', reserve);
       if (pfi && pfi !== this.prefetchKey) {
         this.prefetchKey = pfi;
         editorActions.prefetch(pfi);
       }
       // The property (or, in Parcel mode, the parcel) a click would add or remove lights up.
       const choosing = editor.tool === 'select';
-      if (this.map.getLayer(EDIT_PROPERTY_HOVER)) this.map.setFilter(EDIT_PROPERTY_HOVER, pfiFilter(choosing && editor.selectBy === 'property' && pfi ? [pfi] : []));
+      if (this.map.getLayer(EDIT_PROPERTY_HOVER)) this.map.setFilter(EDIT_PROPERTY_HOVER, pfiFilter(choosing && editor.selectBy === 'property' && pfi && !reserve ? [pfi] : []));
       if (this.map.getLayer(EDIT_PARCEL_HOVER)) {
         const parcel = choosing && editor.selectBy === 'parcel' && this.hoverPoint && this.map.getLayer(EDIT_PARCEL_TILES_FILL)
           ? this.map.queryRenderedFeatures(this.hoverPoint, { layers: [EDIT_PARCEL_TILES_FILL] })[0]?.properties[PARCEL_FIELD]
