@@ -49,6 +49,8 @@ DATA = Path(r"C:\Users\ari.dettmann_bec\code\web-gis-data")
 DEFAULT_OUT = DATA / "index" / "land-nsw.sqlite"
 GRID_DEG = 0.05  # reserve lookup grid (about 5 km)
 LONLAT_AS_IS = {"4326", "4283", "7844"}
+FIELDS_READ = {"propid", "propertytype", "valnetlotcount", "dissolveparcelcount", "enddate", "lotidstring", "lotnumber",
+               "sectionnumber", "planlabel", "classsubtype", "stratumlevel", "planlotarea", "planlotareaunits"}
 DEFAULT_INPUT = DATA / "downloads" / "nsw" / "cadastre-properties-2026-12-03" / "12-property.gpkg"
 
 SCHEMA = """
@@ -108,12 +110,19 @@ def read_features(path, layer_name, lonlat):
             # them about 1.8 m). Projected copies (MGA, Web Mercator, NSW Lambert) are transformed.
             if code not in LONLAT_AS_IS and not srs.IsSame(lonlat):
                 transform = osr.CoordinateTransformation(srs, lonlat)
+        # Only the fields the rules read, by position (Feature.items() looks every field up by name: 10x slower over
+        # millions of rows). Other fields, such as any address a copy may still carry, are never read.
+        defn = layer.GetLayerDefn()
+        wanted = [(defn.GetFieldDefn(i).GetName().lower(), i) for i in range(defn.GetFieldCount())
+                  if defn.GetFieldDefn(i).GetName().lower() in FIELDS_READ]
+        layer.SetIgnoredFields([defn.GetFieldDefn(i).GetName() for i in range(defn.GetFieldCount())
+                                if defn.GetFieldDefn(i).GetName().lower() not in FIELDS_READ])
         for feat in layer:
             g = feat.GetGeometryRef()
             g = g.Clone() if g is not None else None
             if g is not None and transform is not None:
                 g.Transform(transform)
-            yield feat.items(), g
+            yield {name: feat.GetField(i) for name, i in wanted}, g
         ds = None
 
 
