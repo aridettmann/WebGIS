@@ -98,6 +98,22 @@ describe('Queensland land rules', () => {
     // No Queensland data: off.
     for (const key of ['planning', 'telecom', 'terrain', 'brolgaGoldenPlains', 'brolgaWillatook']) expect(rules[key].on).toBe(false);
     expect(rules.roads.m).toBe(200);
+    // Made knowing Queensland's rule data: stamped, so it is never switched on again when read.
+    expect(version.settings.stateRulesVersion).toBe(1);
+  });
+
+  it('stamps a Queensland save that writes the rules, so a rule saved off stays off', async () => {
+    const res = await app.inject({ method: 'POST', url: '/api/aois', payload: { name: 'Old Kingaroy', state: 'qld', pieces: [{ kind: 'property', pfi: '1RP100' }] } });
+    const made = res.json();
+    const saved = await app.inject({
+      method: 'POST',
+      url: `/api/aois/${made.id}/variations/${made.variationId}/turbines`,
+      payload: { basedOn: 1, turbines: [], keepOuts: [], settings: { rules: { roads: { on: false, m: 200 } } } },
+    });
+    expect(saved.statusCode).toBeLessThan(300);
+    const v2 = (await get(`/api/aois/${made.id}/variations/${made.variationId}/versions/2`)).body;
+    expect(v2.settings.rules.roads.on).toBe(false);
+    expect(v2.settings.stateRulesVersion).toBe(1);
   });
 
   it('lists the rules a state has data for, and every rule for Victoria', () => {

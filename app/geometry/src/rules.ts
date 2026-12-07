@@ -292,6 +292,22 @@ export function withoutVictorianRules(rules: RuleSettings, withData: readonly st
 }
 
 /**
+ * The state rules version a version file's `settings.stateRulesVersion` carries once its rules were saved knowing the
+ * state's own rule data (Queensland, 8 Dec 2026). A Queensland AOI saved before that (no stamp) had those rules
+ * forced off; when read, the ones on by default (wetlands, watercourses, transmission, roads, airports) are switched on
+ * (owner, 8 Dec 2026: "switch the rules on" for existing Queensland AOIs). A save that writes the rules stamps it, so a
+ * later deliberate "off" stays off.
+ */
+export const STATE_RULES_VERSION = 1;
+
+/** `rules` of an unstamped version in a state with its own data: that data's default-on rules switched on. */
+export function withStateRulesOn(rules: RuleSettings, withData: readonly string[]): RuleSettings {
+  const out = { ...rules };
+  for (const key of VICTORIA_ONLY_RULES) if (withData.includes(key) && RULE_INFO[key].defaultOn) out[key] = { ...rules[key], on: true };
+  return out;
+}
+
+/**
  * What a state's AOIs may use of the Victoria-only rules: `true` (Victoria, every rule) or the list of rules the state
  * has its own data for (an empty list: none of them).
  */

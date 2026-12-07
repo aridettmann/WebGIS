@@ -2,7 +2,7 @@
 // spacing ellipse, problems, and the layout generator (the packing itself is turbinePacking.ts). Pure TypeScript: no DOM and no Node-only APIs, so it runs in a
 // Web Worker, on the server and in tests. Only proj4 is needed. Preliminary prospecting information only.
 import { fromMga, toMga } from './mga.ts';
-import { metres, normaliseRules, withoutVictorianRules, type LandRuleKey, type RuleData, type RuleSettings } from './rules.ts';
+import { STATE_RULES_VERSION, metres, normaliseRules, withStateRulesOn, withoutVictorianRules, type LandRuleKey, type RuleData, type RuleSettings } from './rules.ts';
 import { normaliseRose, type WindRose } from './wind.ts';
 import { packSteps, type PackResult } from './turbinePacking.ts';
 
@@ -150,12 +150,14 @@ export interface TurbineSettings {
  */
 export function normaliseTurbineSettings(settings: unknown, ruleData: RuleData | false = true): TurbineSettings {
   const s = isObj(settings) ? settings : {};
-  const rules = normaliseRules(s.rules);
-  return {
-    turbine: normaliseTurbineModel(s.turbine),
-    wind: normaliseWind(s.wind),
-    rules: ruleData === true ? rules : withoutVictorianRules(rules, ruleData === false ? [] : ruleData),
-  };
+  let rules = normaliseRules(s.rules);
+  if (ruleData !== true) {
+    const own = ruleData === false ? [] : ruleData;
+    // Saved before the state had its own rule data (no stamp, rules.ts STATE_RULES_VERSION): its default-on rules on.
+    const stamped = typeof s.stateRulesVersion === 'number' && s.stateRulesVersion >= STATE_RULES_VERSION;
+    rules = withoutVictorianRules(stamped || own.length === 0 ? rules : withStateRulesOn(rules, own), own);
+  }
+  return { turbine: normaliseTurbineModel(s.turbine), wind: normaliseWind(s.wind), rules };
 }
 
 // ---------------------------------------------------------------------------------------------

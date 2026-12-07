@@ -164,11 +164,13 @@ def qld_sources(downloads):
         # Transmission: Geoscience Australia's lines (national; Victoria's file is an older copy of the same dataset).
         ("transmission", "ga-tx", str(au / "ga-electricity-infrastructure-2026-12-03" / "ga-electricity.gpkg"),
          "transmission_lines", "line", "qld-box", None),
-        # Airports: the middle of each airport area (Victoria: airport points) and of each runway (Victoria: the
-        # middle vertex of each runway). Landing grounds (mostly station airstrips) are left out; abandoned ones too.
+        # Airports: the middle of each airport area (Victoria: airport points), of each runway (Victoria: the middle
+        # vertex of each runway) and of each landing ground (mostly station airstrips). Abandoned ones are left out.
         ("airports", "qld-apt", airports, "airport_areas", "point", "centroid", "operational_status <> 'Abandoned'"),
         ("airports", "qld-rwy", airports, "runways", "point", "centroid",
          "feature_type = 'Runway' AND operational_status = 'Operational'"),
+        # Station landing grounds (owner, 8 Dec 2026: count them, same score), abandoned ones left out.
+        ("airports", "qld-lg", airports, "landing_grounds", "point", "centroid", "operational_status <> 'Abandoned'"),
         # Wetlands: Ramsar sites (international), the Directory of Important Wetlands (national), the wetlands of
         # high ecological significance and the natural palustrine and lacustrine wetlands of the Queensland wetland
         # mapping (both "state", as Victoria's Wetland Inventory). Riverine wetlands are left to the watercourses
@@ -205,7 +207,9 @@ def parse_args(argv):
     p.add_argument("--downloads", default=DEFAULT_DOWNLOADS, help="Queensland and national downloads (--state qld)")
     p.add_argument("--out", default=None)
     p.add_argument("--force", action="store_true", help="replace an existing index")
-    p.add_argument("--only", default="", help="comma-separated rule keys (testing)")
+    p.add_argument("--only", default="", help="comma-separated rule keys (testing, or with --update)")
+    p.add_argument("--update", action="store_true",
+                   help="rebuild only the --only keys and swap them into the existing --out file in one transaction")
     p.add_argument("--version", default=None, help="land_rules_version for meta; default land-rules-<today>")
     args = p.parse_args(argv)
     if args.out is None:
@@ -462,6 +466,44 @@ def feature_rows(feat, key, kind, how, fid, to_lonlat, clip, ogr):
     return out, int(boxes is not None)
 
 
+def update(args):
+    """Rebuilds the --only keys into a temporary file, then replaces those keys' rows (and their source entries in
+    meta) in the existing index in one transaction: the other rules are left as they are. A reader sees the old rows
+    or the new ones, never a mix."""
+    out = Path(args.out)
+    keys = [k.strip() for k in args.only.split(",") if k.strip()]
+    if not keys:
+        raise SystemExit("--update needs --only <keys>.")
+    if not out.exists():
+        raise SystemExit(f"{out} does not exist: build it first (without --update).")
+    part = out.with_name(out.name + ".part.sqlite")
+    part.unlink(missing_ok=True)
+    build(argparse.Namespace(**{**vars(args), "out": str(part), "force": True, "update": False}))
+    db = sqlite3.connect(out, isolation_level=None)  # transactions by hand
+    try:
+        db.execute("ATTACH DATABASE ? AS part", (str(part),))
+        db.execute("BEGIN")
+        marks = ",".join("?" * len(keys))
+        db.execute(f"DELETE FROM features WHERE key IN ({marks})", keys)
+        db.execute(f"INSERT INTO features SELECT * FROM part.features WHERE key IN ({marks})", keys)
+        old = dict(db.execute("SELECT key, value FROM meta"))
+        new = dict(db.execute("SELECT key, value FROM part.meta"))
+        for k, v in old.items():  # the replaced keys' old source entries go
+            if k.startswith("source_") and json.loads(v).get("key") in keys:
+                db.execute("DELETE FROM meta WHERE key = ?", (k,))
+        for k, v in new.items():
+            if k.startswith("source_") or k in ("land_rules_version", "built_at"):
+                db.execute("INSERT OR REPLACE INTO meta VALUES(?, ?)", (k, v))
+        counts = dict(db.execute("SELECT key, count(*) FROM features GROUP BY key"))
+        db.execute("INSERT OR REPLACE INTO meta VALUES('counts', ?)", (json.dumps(counts, sort_keys=True),))
+        db.execute("COMMIT")
+        db.execute("DETACH DATABASE part")
+    finally:
+        db.close()
+    part.unlink(missing_ok=True)
+    print(f"Updated {out}: {', '.join(keys)} replaced; rows {counts}")
+
+
 def build(args):
     from osgeo import gdal, ogr, osr
     gdal.UseExceptions()
@@ -561,7 +603,8 @@ def build(args):
 
 def main(argv=None):
     ensure_osgeo()
-    build(parse_args(sys.argv[1:] if argv is None else argv))
+    args = parse_args(sys.argv[1:] if argv is None else argv)
+    (update if args.update else build)(args)
 
 
 if __name__ == "__main__":

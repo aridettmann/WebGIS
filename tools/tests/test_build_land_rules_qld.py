@@ -97,6 +97,10 @@ class QueenslandBuildTests(unittest.TestCase):
                 (square(x + 0.1, y, 0.002), {"feature_type": "Runway", "operational_status": "Operational"}),
                 (square(x + 0.1, y + 0.003, 0.002), {"feature_type": "Taxiway", "operational_status": "Operational"}),
             ]),
+            "landing_grounds": (P, ["name", "operational_status"], [
+                (square(x - 0.1, y, 0.002), {"name": "Station strip", "operational_status": "Non Operational"}),
+                (square(x - 0.2, y, 0.002), {"name": "Gone", "operational_status": "Abandoned"}),
+            ]),
         })
         gpkg(a / "ramsar-wetlands-2026-12-03" / "ramsar-wetlands.gpkg", {
             "ramsar_wetlands": (P, ["name"], [(square(153.2, -27.4), {}), (square(145.0, -38.3), {})]),
@@ -143,7 +147,7 @@ class QueenslandBuildTests(unittest.TestCase):
 
     def test_airports_are_points_in_operational_areas_and_runways(self):
         rows = self.db.execute("SELECT id, kind FROM features WHERE key = 'airports' ORDER BY id").fetchall()
-        self.assertEqual([r[0].split(":")[0] for r in rows], ["qld-apt", "qld-rwy"])
+        self.assertEqual([r[0].split(":")[0] for r in rows], ["qld-apt", "qld-lg", "qld-rwy"])
         self.assertTrue(all(r[1] == "point" for r in rows))
 
     def test_wetlands_by_family_without_rivers_dams_or_victoria(self):
@@ -157,6 +161,22 @@ class QueenslandBuildTests(unittest.TestCase):
     def test_heritage_names_its_layer(self):
         rows = self.db.execute("SELECT a FROM features WHERE key = 'heritage'").fetchall()
         self.assertEqual(json.loads(rows[0][0]), {"layer": "qld-heritage-register", "name": "Kingaroy Peanut Silos"})
+
+    def test_update_replaces_only_the_keys_asked_for(self):
+        copy = self.tmp / "updated.sqlite"
+        shutil.copy(self.out, copy)
+        with sqlite3.connect(copy) as db:
+            db.execute("DELETE FROM features WHERE key = 'airports'")
+            db.execute("INSERT INTO features VALUES('airports','stale:1','point',0,0,0,0,0,0,'{}',NULL)")
+        before = sqlite3.connect(copy).execute("SELECT count(*) FROM features WHERE key <> 'airports'").fetchone()[0]
+        lr.update(lr.parse_args(["--state", "qld", "--downloads", str(self.tmp / "downloads"), "--out", str(copy),
+                                 "--only", "airports", "--update"]))
+        db = sqlite3.connect(copy)
+        ids = sorted(r[0].split(":")[0] for r in db.execute("SELECT id FROM features WHERE key = 'airports'"))
+        self.assertEqual(ids, ["qld-apt", "qld-lg", "qld-rwy"])
+        self.assertEqual(db.execute("SELECT count(*) FROM features WHERE key <> 'airports'").fetchone()[0], before)
+        self.assertEqual(json.loads(dict(db.execute("SELECT key, value FROM meta"))["counts"])["airports"], 3)
+        db.close()
 
     def test_meta_has_queensland_bounds_and_version(self):
         meta = dict(self.db.execute("SELECT key, value FROM meta"))

@@ -12,7 +12,7 @@ import { checkDwellings, checkSetbacks, stampDwellings } from './dwellingInput.t
 import type { DwellingIndex } from './dwellingIndex.ts';
 import { WETLAND_RULE_KEYS, checkWetlands, wetlandContent } from './wetlandInput.ts';
 import { GRID_RULE_KEYS, checkGridSettings, checkRoutes, checkSubstations, routeContent, substationContent } from './gridInput.ts';
-import { newAoiRules, withoutVictorianRules, type RuleData } from '@webgis/geometry/rules';
+import { STATE_RULES_VERSION, newAoiRules, withoutVictorianRules, type RuleData } from '@webgis/geometry/rules';
 import { normaliseRoutes, normaliseSubstations } from '@webgis/geometry/grid';
 import { MAX_NOTES, MAX_STEPS, MAX_STEP_DETAIL, MAX_STEP_TEXT, STEP_ID, normaliseNextSteps, type NextStep } from '@webgis/geometry/nextsteps';
 import { normaliseWetlands } from '@webgis/geometry/wetlands';
@@ -301,6 +301,16 @@ export class LayoutSaver {
     }
   }
 
+  /**
+   * Rules written by a save in a state with its own rule data (Queensland): stamped, so a rule saved off stays off
+   * (rules.ts STATE_RULES_VERSION). Victoria's version files are left as they were.
+   */
+  private async stampStateRules(id: string, settings: Json): Promise<void> {
+    const state = (await this.store.readAoi(id)).state;
+    const data = this.ruleData(typeof state === 'string' && state !== 'vic' ? state : null);
+    if (data !== true && data.length) settings.stateRulesVersion = STATE_RULES_VERSION;
+  }
+
   /** POST /api/aois: a new AOI with version 1 of its first variation. */
   async createAoi(body: Json): Promise<Json> {
     // No state = Victoria. Another state makes AOIs once catalog/states.json gives it `"aois": true` (Queensland,
@@ -315,6 +325,8 @@ export class LayoutSaver {
     // data for (@webgis/geometry/rules).
     const data = this.ruleData(otherState);
     (settings as Json).rules ??= data === true ? newAoiRules() : withoutVictorianRules(newAoiRules(), data);
+    // Made knowing the state's own rule data: never switched on again when read (rules.ts STATE_RULES_VERSION).
+    if (data !== true && data.length) (settings as Json).stateRulesVersion = STATE_RULES_VERSION;
     const pieces = checkPieces(body.pieces);
     if (pieces.length === 0) throw badRequest('Choose at least one piece of land before creating the AOI.');
     const newType = body.type === undefined || body.type === null ? { ...DEFAULT_AOI_TYPE, hybridWith: [] } : checkAoiType(body.type);
@@ -641,6 +653,7 @@ export class LayoutSaver {
     const activeId = layouts?.active ?? baseLayouts.active;
     const settings: Json = { ...baseSettings };
     for (const key of TURBINE_SETTING_KEYS) if (sent[key] !== undefined) settings[key] = sent[key];
+    if (sent.rules) await this.stampStateRules(id, settings);
     const n = latest + 1;
     const out: Json = {
       ...base,
@@ -704,6 +717,7 @@ export class LayoutSaver {
     const at = now();
     const settings: Json = { ...baseSettings };
     if (sent.rules) settings.rules = sent.rules;
+    if (sent.rules) await this.stampStateRules(id, settings);
     const n = latest + 1;
     const out: Json = {
       ...base,
@@ -759,6 +773,7 @@ export class LayoutSaver {
     const at = now();
     const settings: Json = { ...baseSettings };
     if (sent.rules) settings.rules = sent.rules;
+    if (sent.rules) await this.stampStateRules(id, settings);
     if (grid) settings.grid = grid;
     const n = latest + 1;
     const out: Json = {

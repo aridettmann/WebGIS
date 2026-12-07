@@ -28,6 +28,7 @@ import { ApiError, badRequest, checkId } from '../errors.ts';
 import { readJson, writeJsonAtomic } from '../files.ts';
 import type { LandIndex } from '../landIndex.ts';
 import type { LandRulesIndex } from '../landRulesIndex.ts';
+import { stateRuleData } from '../stateIndexes.ts';
 import type { LandownerExports } from '../landowners/landownerRoutes.ts';
 import type { ReferenceSources } from '../referenceSources.ts';
 import { aoiEpsg, crsText, readEpsg, zoneOf } from '@webgis/geometry/crs';
@@ -100,7 +101,9 @@ export function registerAoiExportRoutes(app: FastifyInstance, deps: ExportDeps):
     const keys: PartKey[] = [];
     const boundary = version.derived?.boundary ?? null;
     const pieces = (version.pieces ?? []) as Json[];
-    const settings = normaliseTurbineSettings(version.settings);
+    // In a state with its own rule data (Queensland) the rules read as the app reads them (rules.ts STATE_RULES_VERSION).
+    const aoiState = await store.readAoi(id).then((a) => (typeof a.state === 'string' && a.state !== 'vic' ? a.state : null), () => null);
+    const settings = normaliseTurbineSettings(version.settings, deps.catalogPath ? stateRuleData(deps.catalogPath, aoiState) : true);
     const wantsLand = what.has('turbines') || what.has('wetlands') || what.has('constraints') || items.has('summary');
     // Effective dwellings (for the Dwellings part and the houses rule of the free land).
     let effective: ReturnType<typeof deriveDwellings> = [];
