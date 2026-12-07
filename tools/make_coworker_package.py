@@ -432,6 +432,8 @@ def team_starter(dest, dry_run=False):
     team = Path(dest).resolve().parent
     if not (team / "Shared store").is_dir():
         return None
+    if team.name == "Other":  # Install, People and Shared store sit in "Other" (7 Dec 2026): the starter goes on top
+        team = team.parent
     out = team / TEAM_STARTER
     want = (REPO / "tools" / "coworker" / "setup.vbs").read_bytes()
     old = [team / n for n in OLD_TEAM_STARTERS if (team / n).exists()]

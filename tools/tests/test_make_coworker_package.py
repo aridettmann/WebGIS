@@ -163,6 +163,14 @@ class SetupLinkTests(unittest.TestCase):
             self.assertEqual(pkg.team_starter(team / "Install"), team / pkg.TEAM_STARTER)
             self.assertFalse(old.exists())  # the old name goes, so the folder shows one install file
 
+    def test_the_starter_goes_above_the_other_folder(self):
+        with tempfile.TemporaryDirectory() as d:
+            team = Path(d).resolve() / "1 Web GIS"
+            (team / "Other" / "Shared store").mkdir(parents=True)
+            (team / "Other" / "Install").mkdir()
+            self.assertEqual(pkg.team_starter(team / "Other" / "Install"), team / pkg.TEAM_STARTER)
+            self.assertTrue((team / pkg.TEAM_STARTER).exists())
+
     def test_the_vbs_starter_runs_powershell_hidden(self):
         text = (pkg.REPO / "tools" / "coworker" / "setup.vbs").read_text(encoding="ascii")
         self.assertIn("-WindowStyle Hidden", text)

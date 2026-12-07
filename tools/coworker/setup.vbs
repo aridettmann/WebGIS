@@ -1,5 +1,5 @@
 ' Web GIS: double-click to install or update Web GIS on this laptop (docs/dev/coworker-setup.md). In the team folder it is
-' "Install or update Web GIS" (in Install) and "INSTALL Web GIS" (one folder up, next to Install and Shared store).
+' "Install or update Web GIS" (in Install) and "INSTALL Web GIS" (at the top of the team folder; Install, People and Shared store are in its "Other" folder).
 ' It opens the setup window (setup-window.ps1 in Install) with no black command window, and waits for OneDrive to bring
 ' that file first if it is not on this laptop yet. No administrator rights.
 Option Explicit
@@ -7,10 +7,17 @@ Dim fso, sh, here, inst, ps1, i, cmd, rc
 Set fso = CreateObject("Scripting.FileSystemObject")
 Set sh = CreateObject("WScript.Shell")
 here = fso.GetParentFolderName(WScript.ScriptFullName)
-If fso.FolderExists(here & "\Install") And Not fso.FileExists(here & "\installer.mjs") Then
+'Where the install set is: beside this file (it is the set), in "Other\Install" (team folder since 7 Dec 2026, so
+' the folder shows just this file; owner), or in "Install" (the earlier layout). A new coworker's OneDrive may not have
+' brought either yet: then wait for the current layout.
+If fso.FileExists(here & "\installer.mjs") Then
+  inst = here
+ElseIf fso.FolderExists(here & "\Other\Install") Then
+  inst = here & "\Other\Install"
+ElseIf fso.FolderExists(here & "\Install") Then
   inst = here & "\Install"
 Else
-  inst = here
+  inst = here & "\Other\Install"
 End If
 ps1 = inst & "\setup-window.ps1"
 For i = 1 To 30
