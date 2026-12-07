@@ -90,7 +90,7 @@ class NswBlock(unittest.TestCase):
         self.assertGreaterEqual(len(ids), 20)
         for l in self.nsw["layers"]:
             with self.subTest(layer=l["id"]):
-                self.assertIn(l["source"]["root"], ("downloads", "derived"))
+                self.assertIn(l["source"]["root"], ("downloads", "derived", "layers"))  # "layers": RenewMap wind turbines and farms
                 self.assertIn(l["catalog"]["group"], groups | {None})
                 self.assertEqual(l["clip_bbox"], [140.9, -37.6, 153.7, -28.0])
                 self.assertTrue(self.nsw["settings"]["out_dir"].endswith("nsw"))

@@ -110,7 +110,7 @@ AOIs. Details: `docs/architecture.md`, "Projections: each AOI's own MGA zone".
 - Layers (block `aus` in `tools/tiles.config.json`, never cut at a border; clip box = the whole country): State borders
   (every state's outline, the same look), GA transmission lines, substations and major power stations, AEMO 2024 ISP
   REZs, Ramsar wetlands, BoM weather radar sites, World Heritage areas, National and Commonwealth Heritage Lists, and
-  NNTT native title determinations and applications, and RenewMap wind turbines (VIC and SA, uncut). Styles are the
+  NNTT native title determinations and applications, and RenewMap wind turbines and wind farms (Australia-wide file of 7 Dec 2026, uncut). Styles are the
   Victorian, NSW or Queensland ones.
 - Glossary: records from each download's `source.json`; the heritage and native title copies in
   `E:/WebGIS-data/vic/downloads/au` have only a README and `download.json`, so their records are hand-written in
@@ -203,3 +203,19 @@ all this in the all AOIs section".
   sites. It stops if an AOI does not land in the study's store.
 - Still written to the shared folder if used on a study AOI: slides, suggestions, landowner research and change
   requests (the same as any AOI).
+
+## RenewMap wind turbines and wind farms, Australia-wide (7 Dec 2026)
+
+`tools/renewmap_to_gpkg.py` turns the licensed RenewMap download (`web-gis-data/downloads/renewmap/2026-12-07` turbines,
+`2026-12-07-3` projects) into `renewmap_australia_2026-12-07.gpkg` in the `layers` root, with a README beside it (the
+old `renewmap_wind_turbine_layouts_vic_sa__64ba5c30.gpkg` stays untouched). Layers `wind-turbines` (about 28,400
+turbines) and `wind-farms-renewmap` (659 onshore and offshore projects, status-coloured circles) are in the Victoria,
+Australia, NSW, Queensland, SA and WA maps, each cut at its own border; the wind farms layer is off by default in
+Victoria and on elsewhere. The existing-turbine spacing rule reads `wind-turbines` through its config source, so it now
+reads the same Australia-wide file. Raw JSON, the GeoPackage and its README are licensed data and never go to git.
+
+Tile build note (7 Dec 2026, work laptop): the ABS state-border file the border cut needs is not on the laptop, so
+these two layers' tiles in every state map were built from a scratch config that selects by RenewMap's `state` field
+(`WHERE state = 'VIC'` and so on; the Australia map has no filter) instead of cutting at the border. The committed
+config still cuts at the border; rebuild with `python tools/qgis_python.py tools/build_tiles.py [--state x] --force
+wind-turbines wind-farms-renewmap` on a computer that has the border file (the different build hash makes them stale).

@@ -1158,10 +1158,10 @@
       "old_id": 452,
       "source": {
         "root": "layers",
-        "path": "renewmap_wind_turbine_layouts_vic_sa__64ba5c30.gpkg",
-        "layer": "renewmap_wind_turbines_vic_sa"
+        "path": "renewmap_australia_2026-12-07.gpkg",
+        "layer": "renewmap_wind_turbines_australia"
       },
-      "sql": "SELECT turbine_uid, project_name, state, project_status, da_status, mw, oem, model, hub_height, rotor_diam, tip_height, geom FROM {table}",
+      "sql": "SELECT turbine_uid, project_id, project_name, state, project_status, da_status, mw, oem, model, hub_height, rotor_diam, tip_height, developer, owner, geom FROM {table}",
       "clip_polygon": "victoria",
       "clip_bbox": [
         139.5,
@@ -1173,7 +1173,7 @@
       "minzoom": 6,
       "maxzoom": 14,
       "catalog": {
-        "name": "Wind turbines — Victoria and SA (RenewMap)",
+        "name": "Wind turbines — RenewMap, Australia-wide (7 Dec 2026)",
         "group": "infrastructure-energy-generation",
         "kind": "circle",
         "defaultVisible": true,
@@ -1200,6 +1200,11 @@
                 "value": "Construction",
                 "label": "Construction",
                 "color": "#00ff12"
+              },
+              {
+                "value": "Decommissioned",
+                "label": "Decommissioned",
+                "color": "#9ca3af"
               },
               {
                 "value": "Development",
@@ -1250,11 +1255,136 @@
           {
             "field": "da_status",
             "label": "Approval"
+          },
+          {
+            "field": "developer",
+            "label": "Developer"
+          },
+          {
+            "field": "owner",
+            "label": "Owner"
           }
         ],
         "attribution": "RenewMap (licensed)",
-        "notes": "Solid triangles coloured by status, 100% opaque, no halo (27 Oct). Cut at Victoria's border (owner, 5 Dec 2026): South Australian turbines are in the Australia and South Australia maps; the existing-turbine spacing rule still reads the full RenewMap file.",
+        "notes": "Solid triangles coloured by status, 100% opaque, no halo (27 Oct). RenewMap's Australia-wide turbine file of 7 Dec 2026 (about 28,400 turbines; state, status and approval come from the matching project, blank for turbines whose project is not in the projects download). Cut at each state map's own border: the Victorian map shows Victorian turbines only. The existing-turbine spacing rule reads the same file (full, uncut).",
         "order": 2,
+        "colorSource": "old-v6.12"
+      }
+    },
+    {
+      "id": "wind-farms-renewmap",
+      "source": {
+        "root": "layers",
+        "path": "renewmap_australia_2026-12-07.gpkg",
+        "layer": "renewmap_wind_projects_australia"
+      },
+      "sql": "SELECT id AS project_id, project_name, state, technology, project_status, da_status, size_mw, turbine_count, developer, owner, rez, council_area, geom FROM {table}",
+      "clip_polygon": "victoria",
+      "clip_bbox": [
+        139.5,
+        -39.6,
+        150.6,
+        -33.4
+      ],
+      "geometry_type": "POINT",
+      "minzoom": 4,
+      "maxzoom": 14,
+      "catalog": {
+        "name": "Wind farms (RenewMap)",
+        "group": "infrastructure-energy-generation",
+        "kind": "circle",
+        "defaultVisible": false,
+        "defaultOpacity": 1.0,
+        "style": {
+          "color": "#f3ff00",
+          "outline": "#373737",
+          "outlineWidth": 1,
+          "radius": 7,
+          "categories": {
+            "field": "project_status",
+            "values": [
+              {
+                "value": "Abandoned",
+                "label": "Abandoned",
+                "color": "#ff00e8"
+              },
+              {
+                "value": "Commissioning",
+                "label": "Commissioning",
+                "color": "#06ff00"
+              },
+              {
+                "value": "Construction",
+                "label": "Construction",
+                "color": "#00ff12"
+              },
+              {
+                "value": "Decommissioned",
+                "label": "Decommissioned",
+                "color": "#9ca3af"
+              },
+              {
+                "value": "Development",
+                "label": "Development",
+                "color": "#fa3137"
+              },
+              {
+                "value": "Operating",
+                "label": "Operating",
+                "color": "#f3ff00"
+              }
+            ]
+          }
+        },
+        "identify": [
+          {
+            "field": "project_name",
+            "label": "Wind farm"
+          },
+          {
+            "field": "project_status",
+            "label": "Status"
+          },
+          {
+            "field": "technology",
+            "label": "Technology"
+          },
+          {
+            "field": "size_mw",
+            "label": "Project size (MW)"
+          },
+          {
+            "field": "turbine_count",
+            "label": "Turbines"
+          },
+          {
+            "field": "da_status",
+            "label": "Approval"
+          },
+          {
+            "field": "developer",
+            "label": "Developer"
+          },
+          {
+            "field": "owner",
+            "label": "Owner"
+          },
+          {
+            "field": "rez",
+            "label": "REZ"
+          },
+          {
+            "field": "council_area",
+            "label": "Council area"
+          },
+          {
+            "field": "state",
+            "label": "State"
+          }
+        ],
+        "attribution": "RenewMap (licensed)",
+        "notes": "One point per wind farm project (onshore and offshore) from RenewMap's Australia-wide projects file of 7 Dec 2026, coloured by status like the turbines. The point is RenewMap's project location, not a turbine. Preliminary prospecting information only.",
+        "order": 4,
         "colorSource": "old-v6.12"
       }
     },
@@ -5473,6 +5603,19 @@
           }
         },
         {
+          "from": "wind-turbines",
+          "catalog": {
+            "notes": "RenewMap's Australia-wide turbine file (7 Dec 2026), cut at Queensland's border. Victoria's colours."
+          }
+        },
+        {
+          "from": "wind-farms-renewmap",
+          "catalog": {
+            "defaultVisible": true,
+            "notes": "RenewMap's Australia-wide wind projects (7 Dec 2026), cut at Queensland's border."
+          }
+        },
+        {
           "from": "data-centres",
           "catalog": {
             "notes": "RenewMap's Australia-wide data centres file, clipped to Queensland plus border regions."
@@ -8415,6 +8558,19 @@
           }
         },
         {
+          "from": "wind-turbines",
+          "catalog": {
+            "notes": "RenewMap's Australia-wide turbine file (7 Dec 2026), cut at New South Wales' border. Victoria's colours."
+          }
+        },
+        {
+          "from": "wind-farms-renewmap",
+          "catalog": {
+            "defaultVisible": true,
+            "notes": "RenewMap's Australia-wide wind projects (7 Dec 2026), cut at New South Wales' border."
+          }
+        },
+        {
           "id": "rez-2024-isp",
           "source": {
             "root": "downloads",
@@ -9758,7 +9914,14 @@
         {
           "from": "wind-turbines",
           "catalog": {
-            "notes": "RenewMap turbine layouts for Victoria and South Australia (the only states in our copy), not cut at any border. Victoria's colours."
+            "notes": "RenewMap's Australia-wide turbine file (7 Dec 2026), not cut at any border. Victoria's colours."
+          }
+        },
+        {
+          "from": "wind-farms-renewmap",
+          "catalog": {
+            "defaultVisible": true,
+            "notes": "RenewMap's Australia-wide wind projects (7 Dec 2026), not cut at any border."
           }
         },
         {
@@ -10159,7 +10322,7 @@
       ]
     },
     "sa": {
-      "_note": "South Australia home map (owner, 5 Dec 2026: \"Can you make a South Australian and Western Australian state as well, even if there's not really any layers on Western Australia?\"). Built only from data already on the home PC: the national downloads (root \"downloads\", \"au_downloads\"), the state outlines (\"derived\") and RenewMap's VIC+SA turbines (\"layers\"), each cut at South Australia's border (clip_polygon, ABS STE code 4). No state-specific datasets yet. Build: python tools/build_tiles.py --state sa; glossary: python tools/build_glossary.py --state sa. Preliminary prospecting information only.",
+      "_note": "South Australia home map (owner, 5 Dec 2026: \"Can you make a South Australian and Western Australian state as well, even if there's not really any layers on Western Australia?\"). Built only from data already on the home PC: the national downloads (root \"downloads\", \"au_downloads\"), the state outlines (\"derived\") and RenewMap's Australia-wide turbines and wind projects (7 Dec 2026) (\"layers\"), each cut at South Australia's border (clip_polygon, ABS STE code 4). No state-specific datasets yet. Build: python tools/build_tiles.py --state sa; glossary: python tools/build_glossary.py --state sa. Preliminary prospecting information only.",
       "drop_groups": [
         "aois"
       ],
@@ -10350,7 +10513,14 @@
         {
           "from": "wind-turbines",
           "catalog": {
-            "notes": "RenewMap turbine layouts (our copy covers Victoria and South Australia), cut at South Australia's border. Victoria's colours."
+            "notes": "RenewMap's Australia-wide turbine file (7 Dec 2026), cut at South Australia's border. Victoria's colours."
+          }
+        },
+        {
+          "from": "wind-farms-renewmap",
+          "catalog": {
+            "defaultVisible": true,
+            "notes": "RenewMap's Australia-wide wind projects (7 Dec 2026), cut at South Australia's border."
           }
         },
         {
@@ -10937,6 +11107,19 @@
             "defaultVisible": false,
             "colorSource": "new",
             "notes": "Geoscience Australia's national major power stations (copy of 3 Dec 2026, owner field removed), coloured by fuel."
+          }
+        },
+        {
+          "from": "wind-turbines",
+          "catalog": {
+            "notes": "RenewMap's Australia-wide turbine file (7 Dec 2026), cut at Western Australia's border. Victoria's colours."
+          }
+        },
+        {
+          "from": "wind-farms-renewmap",
+          "catalog": {
+            "defaultVisible": true,
+            "notes": "RenewMap's Australia-wide wind projects (7 Dec 2026), cut at Western Australia's border."
           }
         },
         {

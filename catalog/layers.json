@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-12-03T09:51:40",
+  "generated": "2026-12-07T11:26:15",
   "tilesDir": "C:\\Users\\ari.dettmann_bec\\code\\web-gis-data\\tiles",
   "groups": [
     {
@@ -2337,7 +2337,7 @@
     {
       "id": "wind-turbines",
       "oldId": 452,
-      "name": "Wind turbines — Victoria and SA (RenewMap)",
+      "name": "Wind turbines — RenewMap, Australia-wide (7 Dec 2026)",
       "group": "infrastructure-energy-generation",
       "order": 2,
       "kind": "circle",
@@ -2352,9 +2352,9 @@
         141.06811,
         -38.93377,
         147.17644,
-        -35.65881
+        -35.57478
       ],
-      "fileBytes": 1298875,
+      "fileBytes": 1570207,
       "defaultVisible": true,
       "defaultOpacity": 1.0,
       "style": {
@@ -2379,6 +2379,11 @@
               "value": "Construction",
               "label": "Construction",
               "color": "#00ff12"
+            },
+            {
+              "value": "Decommissioned",
+              "label": "Decommissioned",
+              "color": "#9ca3af"
             },
             {
               "value": "Development",
@@ -2429,10 +2434,18 @@
         {
           "field": "da_status",
           "label": "Approval"
+        },
+        {
+          "field": "developer",
+          "label": "Developer"
+        },
+        {
+          "field": "owner",
+          "label": "Owner"
         }
       ],
       "attribution": "RenewMap (licensed)",
-      "notes": "Solid triangles coloured by status, 100% opaque, no halo (27 Oct). Cut at Victoria's border (owner, 5 Dec 2026): South Australian turbines are in the Australia and South Australia maps; the existing-turbine spacing rule still reads the full RenewMap file.",
+      "notes": "Solid triangles coloured by status, 100% opaque, no halo (27 Oct). RenewMap's Australia-wide turbine file of 7 Dec 2026 (about 28,400 turbines; state, status and approval come from the matching project, blank for turbines whose project is not in the projects download). Cut at each state map's own border: the Victorian map shows Victorian turbines only. The existing-turbine spacing rule reads the same file (full, uncut).",
       "colorSource": "old-v6.12",
       "built": true
     },
@@ -2541,6 +2554,121 @@
       ],
       "attribution": "DataVic renewables (wind, solar, battery) © State of Victoria",
       "notes": "Old app opacity was 0.25 in Fast Victoria; home map uses the 30% transparency rule. Wind/Solar/Battery filter via 'type'.",
+      "colorSource": "old-v6.12",
+      "built": true
+    },
+    {
+      "id": "wind-farms-renewmap",
+      "oldId": null,
+      "name": "Wind farms (RenewMap)",
+      "group": "infrastructure-energy-generation",
+      "order": 4,
+      "kind": "circle",
+      "source": {
+        "type": "pmtiles",
+        "file": "wind-farms-renewmap.pmtiles",
+        "sourceLayer": "wind-farms-renewmap"
+      },
+      "minzoom": 4,
+      "maxzoom": 14,
+      "bounds": [
+        140.76728,
+        -39.5278,
+        147.97681,
+        -35.67846
+      ],
+      "fileBytes": 326323,
+      "defaultVisible": false,
+      "defaultOpacity": 1.0,
+      "style": {
+        "color": "#f3ff00",
+        "outline": "#373737",
+        "outlineWidth": 1,
+        "radius": 7,
+        "categories": {
+          "field": "project_status",
+          "values": [
+            {
+              "value": "Abandoned",
+              "label": "Abandoned",
+              "color": "#ff00e8"
+            },
+            {
+              "value": "Commissioning",
+              "label": "Commissioning",
+              "color": "#06ff00"
+            },
+            {
+              "value": "Construction",
+              "label": "Construction",
+              "color": "#00ff12"
+            },
+            {
+              "value": "Decommissioned",
+              "label": "Decommissioned",
+              "color": "#9ca3af"
+            },
+            {
+              "value": "Development",
+              "label": "Development",
+              "color": "#fa3137"
+            },
+            {
+              "value": "Operating",
+              "label": "Operating",
+              "color": "#f3ff00"
+            }
+          ]
+        }
+      },
+      "identify": [
+        {
+          "field": "project_name",
+          "label": "Wind farm"
+        },
+        {
+          "field": "project_status",
+          "label": "Status"
+        },
+        {
+          "field": "technology",
+          "label": "Technology"
+        },
+        {
+          "field": "size_mw",
+          "label": "Project size (MW)"
+        },
+        {
+          "field": "turbine_count",
+          "label": "Turbines"
+        },
+        {
+          "field": "da_status",
+          "label": "Approval"
+        },
+        {
+          "field": "developer",
+          "label": "Developer"
+        },
+        {
+          "field": "owner",
+          "label": "Owner"
+        },
+        {
+          "field": "rez",
+          "label": "REZ"
+        },
+        {
+          "field": "council_area",
+          "label": "Council area"
+        },
+        {
+          "field": "state",
+          "label": "State"
+        }
+      ],
+      "attribution": "RenewMap (licensed)",
+      "notes": "One point per wind farm project (onshore and offshore) from RenewMap's Australia-wide projects file of 7 Dec 2026, coloured by status like the turbines. The point is RenewMap's project location, not a turbine. Preliminary prospecting information only.",
       "colorSource": "old-v6.12",
       "built": true
     },

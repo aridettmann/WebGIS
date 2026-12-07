@@ -118,11 +118,14 @@ class SouthAndWesternAustralia(unittest.TestCase):
                     if lid != "state-border":
                         self.assertEqual(l["clip_polygon"]["value"], code, lid)
 
-    def test_sa_has_rezs_and_turbines_wa_has_neither(self):
+    def test_sa_has_rezs_wa_has_not_and_both_have_renewmap_wind(self):
         sa = {l["id"] for l in bt.state_config(self.cfg, "sa")["layers"]}
         wa = {l["id"] for l in bt.state_config(self.cfg, "wa")["layers"]}
-        self.assertTrue({"rez-2024-isp", "wind-turbines"} <= sa)
-        self.assertFalse({"rez-2024-isp", "wind-turbines"} & wa)  # WA is not in the NEM; RenewMap's copy is VIC + SA
+        self.assertIn("rez-2024-isp", sa)
+        self.assertNotIn("rez-2024-isp", wa)  # WA is not in the NEM
+        for lid in ("wind-turbines", "wind-farms-renewmap"):  # RenewMap's Australia-wide file of 7 Dec 2026
+            self.assertIn(lid, sa)
+            self.assertIn(lid, wa)
         for both in ("transmission-lines", "terminal-stations", "power-stations", "wetlands-international", "weather-radars",
                      "world-heritage", "national-heritage", "commonwealth-heritage", "native-title-determinations",
                      "native-title-applications"):

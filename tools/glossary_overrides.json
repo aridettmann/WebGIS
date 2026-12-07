@@ -236,10 +236,16 @@
       "coverage": "Victoria"
     },
     "wind-turbines": {
-      "what": "Wind turbine positions of existing and planned wind farms (RenewMap).",
+      "what": "Wind turbine positions of existing and planned wind farms (RenewMap), Australia-wide.",
       "nature": "commercial",
-      "rely": "Licensed commercial dataset; planned layouts change.",
-      "coverage": "Victoria (cut at its border, 5 Dec 2026; the source also covers South Australia)"
+      "rely": "Licensed commercial dataset; planned layouts change. State, status and approval come from the matching RenewMap project (blank where RenewMap has none); many turbines have no hub height or rotor size. Preliminary prospecting information only.",
+      "coverage": "Australia (each state map cut at its own border)",
+      "dataset": "RenewMap turbines, Australia-wide (API download of 7 Dec 2026)",
+      "how": "downloaded from the RenewMap API (licensed) on 7 Dec 2026 and turned into one Australia-wide GeoPackage by tools/renewmap_to_gpkg.py",
+      "dataDate": "2026-12-07",
+      "dataDateNote": "the day the RenewMap download was taken",
+      "licence": "RenewMap (licensed): licensed commercial data, do not share outside the licence",
+      "refresh": "Download RenewMap again (python tools/download_renewmap.py, needs the owner's approval), then python tools/renewmap_to_gpkg.py with a new date, point the two layers at the new file and rebuild the tiles."
     },
     "energy-projects": {
       "what": "Wind, solar and battery project layouts with status.",
@@ -471,6 +477,18 @@
       "coverage": "Victoria",
       "what": "The broad study corridor for offshore wind transmission in Gippsland (one shape, about 124 km2): one shape taken out of the transmission projects source so it can be switched on and off separately.",
       "rely": "A broad study area, not a route; the four route and station shapes stay in Transmission projects in development."
+    },
+    "wind-farms-renewmap": {
+      "what": "Wind farm projects (onshore and offshore), one point per project, coloured by status (RenewMap).",
+      "rely": "Licensed commercial dataset. The point is RenewMap's project location, not a turbine; status, size and approval are as RenewMap records them. Preliminary prospecting information only.",
+      "coverage": "Australia (each state map cut at its own border)",
+      "dataset": "RenewMap projects, onshore and offshore wind (API download of 7 Dec 2026)",
+      "nature": "commercial",
+      "how": "downloaded from the RenewMap API (licensed) on 7 Dec 2026 and turned into one Australia-wide GeoPackage by tools/renewmap_to_gpkg.py",
+      "dataDate": "2026-12-07",
+      "dataDateNote": "the day the RenewMap download was taken",
+      "licence": "RenewMap (licensed): licensed commercial data, do not share outside the licence",
+      "refresh": "Download RenewMap again (python tools/download_renewmap.py, needs the owner's approval), then python tools/renewmap_to_gpkg.py with a new date, point the two layers at the new file and rebuild the tiles."
     }
   },
   "extra": {

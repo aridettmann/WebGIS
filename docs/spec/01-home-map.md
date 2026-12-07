@@ -330,7 +330,8 @@ Proposed groups follow the naming proposal, in this order: AOIs; Grid & energy; 
 | Grid & energy | Electricity terminal stations | Terminal stations / 447 | on | |
 | Grid & energy | Electricity transmission lines | Electricity_Transmission_Lines / 448 | on | Colour by voltage (13 classes) |
 | Grid & energy | Transmission projects in development | 449 | on | Solid boundary |
-| Grid & energy | Wind turbines — Victoria and SA (RenewMap) | 452 | on | Status-coloured triangles, opaque |
+| Grid & energy | Wind turbines — RenewMap, Australia-wide (7 Dec 2026) | 452 | on | Status-coloured triangles, opaque; cut at Victoria's border |
+| Grid & energy | Wind farms (RenewMap) | new (7 Dec 2026) | off | One status-coloured point per wind project |
 | Grid & energy | Wind, solar and battery project layouts | 453 | on | Solid boundary; Wind/Solar/Battery filter |
 | Grid & energy | Wind farm cable routes | wind_farm_cable / 450 | off | |
 | Grid & energy | Data centres (RenewMap) | 454 | off | |
