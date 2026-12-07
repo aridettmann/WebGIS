@@ -12,7 +12,7 @@ import { checkDwellings, checkSetbacks, stampDwellings } from './dwellingInput.t
 import type { DwellingIndex } from './dwellingIndex.ts';
 import { WETLAND_RULE_KEYS, checkWetlands, wetlandContent } from './wetlandInput.ts';
 import { GRID_RULE_KEYS, checkGridSettings, checkRoutes, checkSubstations, routeContent, substationContent } from './gridInput.ts';
-import { newAoiRules, withoutVictorianRules } from '@webgis/geometry/rules';
+import { newAoiRules, withoutVictorianRules, type RuleData } from '@webgis/geometry/rules';
 import { normaliseRoutes, normaliseSubstations } from '@webgis/geometry/grid';
 import { MAX_NOTES, MAX_STEPS, MAX_STEP_DETAIL, MAX_STEP_TEXT, STEP_ID, normaliseNextSteps, type NextStep } from '@webgis/geometry/nextsteps';
 import { normaliseWetlands } from '@webgis/geometry/wetlands';
@@ -152,16 +152,19 @@ export class LayoutSaver {
   private readonly landRules: LandRulesIndex | null;
   /** The states other than Victoria whose AOIs are made in the shared store (catalog/states.json `"aois": true`). */
   private readonly aoiStates: () => readonly string[];
-  /** Whether a state's AOIs can use Victoria's land rule data (catalog/states.json `"victorianRules"`, default yes). */
-  private readonly victorianRules: (state: string | null) => boolean;
+  /**
+   * What a state's AOIs may use of Victoria-only land rules (catalog/states.json `"victorianRules"`, default every
+   * rule, and `"stateRules"`, the rules a state has its own data for): @webgis/geometry/rules RuleData.
+   */
+  private readonly ruleData: (state: string | null) => RuleData;
 
-  constructor(store: AoiStore, land: LandIndex, dwellings: DwellingIndex | null = null, landRules: LandRulesIndex | null = null, aoiStates: () => readonly string[] = () => [], victorianRules: (state: string | null) => boolean = () => true) {
+  constructor(store: AoiStore, land: LandIndex, dwellings: DwellingIndex | null = null, landRules: LandRulesIndex | null = null, aoiStates: () => readonly string[] = () => [], ruleData: (state: string | null) => RuleData = () => true) {
     this.store = store;
     this.land = land;
     this.dwellings = dwellings;
     this.landRules = landRules;
     this.aoiStates = aoiStates;
-    this.victorianRules = victorianRules;
+    this.ruleData = ruleData;
   }
 
   /** Resolves the pieces and computes `derived`; refuses unknown pfis (422). */
@@ -298,8 +301,10 @@ export class LayoutSaver {
     if (body.state !== undefined && body.state !== null && body.state !== 'vic' && !privateRoot && !otherState) throw badRequest('AOIs cannot be made in that state yet.');
     const name = cleanName(body.name);
     const settings = checkSettings(body.settings, NEW_AOI_SETTINGS);
-    // A state without Victoria's rule data (Queensland) starts with those rules off (@webgis/geometry/rules).
-    (settings as Json).rules ??= this.victorianRules(otherState) ? newAoiRules() : withoutVictorianRules(newAoiRules());
+    // A state without Victoria's rule data (Queensland) starts with those rules off, except the ones it has its own
+    // data for (@webgis/geometry/rules).
+    const data = this.ruleData(otherState);
+    (settings as Json).rules ??= data === true ? newAoiRules() : withoutVictorianRules(newAoiRules(), data);
     const pieces = checkPieces(body.pieces);
     if (pieces.length === 0) throw badRequest('Choose at least one piece of land before creating the AOI.');
     const newType = body.type === undefined || body.type === null ? { ...DEFAULT_AOI_TYPE, hybridWith: [] } : checkAoiType(body.type);

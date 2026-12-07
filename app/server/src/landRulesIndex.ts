@@ -2,11 +2,15 @@
 // areas) from the offline-built SQLite index (tools/build_land_rules_index.py; node:sqlite, read-only).
 // Like the other indexes, the file is opened per request, so the tool can rebuild it while the server runs.
 // Without the file (or the config key) the server still starts; these calls answer 503 with a plain message.
+// Another state's file (land-rules-qld.sqlite, stateIndexes.ts) is read beside Victoria's for boxes that meet its
+// meta `bounds`; an answer joins the rows of every file the box meets (their ids never meet: Queensland's start
+// "qld-" or "ga-").
 //
 // The stored geometry is GeoJSON text (lon/lat, 6 decimals): answers are put together as text, never parsed, so
 // a box with tens of thousands of road pieces still answers quickly.
 import { existsSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
+import { boxesMeet, indexBox } from './stateIndexes.ts';
 import { SOURCE_KEYS, type SourceKey } from '@webgis/geometry/rules';
 import type { Bbox } from './dwellingIndex.ts';
 import { ApiError, badRequest } from './errors.ts';
@@ -44,22 +48,32 @@ interface Row {
   a?: string | null;
 }
 
+const BOX_SQL = 'SELECT min(minx) AS a, min(miny) AS b, max(maxx) AS c, max(maxy) AS d FROM features';
+
 export class LandRulesIndex {
   private readonly path: string;
+  private readonly extra: () => readonly string[];
 
-  constructor(path: string) {
+  /** `extra`: other states' files that exist (stateIndexFiles(config, 'land-rules')), asked for on every call. */
+  constructor(path: string, extra: () => readonly string[] = () => []) {
     this.path = path;
+    this.extra = extra;
   }
 
   available(): boolean {
     return !!this.path && existsSync(this.path);
   }
 
-  private open<T>(use: (db: DatabaseSync) => T): T {
-    if (!this.available()) {
+  /** Victoria's file (when it exists) and the other states' files. */
+  private files(): string[] {
+    return [...(this.available() ? [this.path] : []), ...this.extra().filter((f) => f !== this.path && existsSync(f))];
+  }
+
+  private open<T>(use: (db: DatabaseSync) => T, path = this.path): T {
+    if (!path || !existsSync(path)) {
       throw new ApiError(503, 'no-land-rules-index', 'Land rules are not available yet: the land rules index has not been built or set up.');
     }
-    const db = new DatabaseSync(this.path, { readOnly: true });
+    const db = new DatabaseSync(path, { readOnly: true });
     try {
       return use(db);
     } finally {
@@ -67,10 +81,24 @@ export class LandRulesIndex {
     }
   }
 
-  meta(): Record<string, string> {
-    return this.open((db) =>
-      Object.fromEntries((db.prepare('SELECT key, value FROM meta').all() as { key: string; value: unknown }[]).map((r) => [r.key, String(r.value)])),
+  meta(path = this.path): Record<string, string> {
+    return this.open(
+      (db) => Object.fromEntries((db.prepare('SELECT key, value FROM meta').all() as { key: string; value: unknown }[]).map((r) => [r.key, String(r.value)])),
+      path,
     );
+  }
+
+  /** The other states' files with their meta (GET /api/land-rules). */
+  stateMeta(): { path: string; meta: Record<string, string> }[] {
+    return this.extra()
+      .filter((f) => f !== this.path && existsSync(f))
+      .map((path) => {
+        try {
+          return { path, meta: this.meta(path) };
+        } catch {
+          return { path, meta: {} };
+        }
+      });
   }
 
   /** The index version, or undefined when there is no index. */
@@ -89,28 +117,52 @@ export class LandRulesIndex {
    * equal answers).
    */
   inBoxJson(key: SourceKey, bbox: Bbox): string {
-    return this.open((db) => {
-      const [w, s, e, n] = bbox;
-      // A row's lower-left corner is at most one cell to the left of / below the box when it reaches into it.
-      // Indexes built before 21 Nov 2026 have no attribute column `a`.
-      const hasA = (db.prepare("SELECT count(*) AS n FROM pragma_table_info('features') WHERE name = 'a'").get() as { n: number }).n > 0;
-      const rows = db
-        .prepare(
-          `SELECT id, g${hasA ? ', a' : ''} FROM features WHERE key = ? AND cx BETWEEN ? AND ? AND cy BETWEEN ? AND ?
-           AND maxx >= ? AND minx <= ? AND maxy >= ? AND miny <= ? ORDER BY id LIMIT ?`,
-        )
-        .all(key, Math.floor(w / CELL) - 1, Math.floor(e / CELL), Math.floor(s / CELL) - 1, Math.floor(n / CELL), w, e, s, n, MAX_ROWS + 1) as unknown as Row[];
-      if (rows.length > MAX_ROWS) throw badRequest('Too many land rule shapes in that area. Ask for a smaller area.');
-      const version = (db.prepare("SELECT value FROM meta WHERE key = 'land_rules_version'").get() as { value?: unknown } | undefined)?.value;
-      const parts: string[] = [];
-      let bytes = 0;
-      for (const r of rows) {
-        const part = `{"id":${JSON.stringify(String(r.id))},"g":${r.g}${r.a ? `,"a":${r.a}` : ''}}`;
-        bytes += part.length + 1;
-        if (bytes > MAX_BYTES) throw badRequest('Too much land rule data in that area. Ask for a smaller area.');
-        parts.push(part);
-      }
-      return `{"version":${JSON.stringify(version === undefined ? null : String(version))},"key":${JSON.stringify(key)},"features":[${parts.join(',')}]}`;
+    const all = this.files();
+    // No file at all: the same 503 as before.
+    if (all.length === 0) this.open(() => null);
+    // Victoria's file is always read, as before; another state's only for boxes that meet its bounds.
+    const files = all.filter((f) => {
+      if (f === this.path) return true;
+      const own = indexBox(f, BOX_SQL);
+      return !own || boxesMeet(own, bbox);
     });
+    const rows: Row[] = [];
+    const versions: string[] = [];
+    let first: string | undefined;
+    for (const f of files) {
+      const got = this.open((db) => this.rowsIn(db, key, bbox, MAX_ROWS + 1 - rows.length), f);
+      rows.push(...got.rows);
+      first ??= got.version;
+      // The version names the files the answer came from (Victoria's alone when no file had rows).
+      if (got.rows.length && got.version !== undefined) versions.push(got.version);
+      if (rows.length > MAX_ROWS) throw badRequest('Too many land rule shapes in that area. Ask for a smaller area.');
+    }
+    if (versions.length > 1) rows.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    const version = versions.length ? versions.join('+') : first;
+    const parts: string[] = [];
+    let bytes = 0;
+    for (const r of rows) {
+      const part = `{"id":${JSON.stringify(String(r.id))},"g":${r.g}${r.a ? `,"a":${r.a}` : ''}}`;
+      bytes += part.length + 1;
+      if (bytes > MAX_BYTES) throw badRequest('Too much land rule data in that area. Ask for a smaller area.');
+      parts.push(part);
+    }
+    return `{"version":${JSON.stringify(version === undefined ? null : String(version))},"key":${JSON.stringify(key)},"features":[${parts.join(',')}]}`;
+  }
+
+  /** One file's rows of a rule touching the box (ids sorted), and its version. */
+  private rowsIn(db: DatabaseSync, key: SourceKey, bbox: Bbox, limit: number): { rows: Row[]; version: string | undefined } {
+    const [w, s, e, n] = bbox;
+    // A row's lower-left corner is at most one cell to the left of / below the box when it reaches into it.
+    // Indexes built before 21 Nov 2026 have no attribute column `a`.
+    const hasA = (db.prepare("SELECT count(*) AS n FROM pragma_table_info('features') WHERE name = 'a'").get() as { n: number }).n > 0;
+    const rows = db
+      .prepare(
+        `SELECT id, g${hasA ? ', a' : ''} FROM features WHERE key = ? AND cx BETWEEN ? AND ? AND cy BETWEEN ? AND ?
+         AND maxx >= ? AND minx <= ? AND maxy >= ? AND miny <= ? ORDER BY id LIMIT ?`,
+      )
+      .all(key, Math.floor(w / CELL) - 1, Math.floor(e / CELL), Math.floor(s / CELL) - 1, Math.floor(n / CELL), w, e, s, n, limit) as unknown as Row[];
+    const version = (db.prepare("SELECT value FROM meta WHERE key = 'land_rules_version'").get() as { value?: unknown } | undefined)?.value;
+    return { rows, version: version === undefined ? undefined : String(version) };
   }
 }

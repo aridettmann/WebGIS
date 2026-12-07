@@ -24,9 +24,9 @@ export interface Config {
   landRulesIndexPath: string;
   /**
    * Another state's land and dwelling indexes (stateIndexes.ts), when not `<kind>-<state>.sqlite` beside Victoria's:
-   * `{ "qld": { "land": "...", "dwellings": "..." } }`. Relative paths are taken from the config file's folder.
+   * `{ "qld": { "land": "...", "dwellings": "...", "land-rules": "..." } }`. Relative paths are taken from the config file's folder.
    */
-  stateIndexes?: Record<string, { land?: string; dwellings?: string }>;
+  stateIndexes?: Record<string, { land?: string; dwellings?: string; 'land-rules'?: string }>;
   /** SQLite address index built by tools/build_address_index.py ('' = not configured). */
   addressIndexPath?: string;
   /** SQLite bird and bat records index built by tools/build_fauna.py ('' = not configured). */
@@ -139,7 +139,7 @@ export function loadConfig(path = resolve(repoRoot, 'webgis.config.json')): Conf
     landRulesIndexPath: raw.landRulesIndexPath ? fromRoot(raw.landRulesIndexPath) : '',
     addressIndexPath: optional(raw.addressIndexPath),
     ...(raw.stateIndexes && typeof raw.stateIndexes === 'object'
-      ? { stateIndexes: Object.fromEntries(Object.entries(raw.stateIndexes).map(([k, v]) => [k, { ...(v?.land ? { land: fromRoot(v.land) } : {}), ...(v?.dwellings ? { dwellings: fromRoot(v.dwellings) } : {}) }])) }
+      ? { stateIndexes: Object.fromEntries(Object.entries(raw.stateIndexes).map(([k, v]) => [k, { ...(v?.land ? { land: fromRoot(v.land) } : {}), ...(v?.dwellings ? { dwellings: fromRoot(v.dwellings) } : {}), ...(v?.['land-rules'] ? { 'land-rules': fromRoot(v['land-rules']) } : {}) }])) }
       : {}),
     faunaIndexPath: optional(raw.faunaIndexPath),
     ...(raw.referenceDir ? { referenceDir: fromRoot(raw.referenceDir) } : {}),

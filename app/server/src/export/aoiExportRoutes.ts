@@ -165,6 +165,8 @@ export function registerAoiExportRoutes(app: FastifyInstance, deps: ExportDeps):
           if (!rules[key].on || !box) continue;
           try {
             const all = CATEGORY_RULE_LAYERS[key].flatMap(({ layerId }) => references.inBox(layerId, box).map((x) => ({ ...x, a: { ...x.a, layer: layerId } })) as RuleSourceFeature[]);
+            // Another state's category shapes come from its own land rules index (Queensland), each naming its layer.
+            all.push(...rulesIn(key, box));
             sources[key] = all.filter((x) => ruleKeepsOut(key, rules[key], x));
           } catch {
             unread.push(RULE_INFO[key].name);
