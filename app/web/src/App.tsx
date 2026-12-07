@@ -92,7 +92,7 @@ export function App(): ReactElement {
       <StateSwitch />
       <div className="top-right">
         <ErrorBoundary what="The map tools">
-          {currentState().addressSearch && <AddressSearch />}
+          {(currentState().addressSearch || currentState().locator) && <AddressSearch />}
           <MapToolbar />
           <IdentifyPanel />
         </ErrorBoundary>

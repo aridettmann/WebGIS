@@ -104,7 +104,7 @@ describe('per-state storage, API paths and tiles', () => {
   it('offers only the basemaps the state has (no Vicmap aerial in Queensland)', () => {
     expect(stateBasemaps().map((b) => b.id)).toEqual(['google-hybrid', 'plain', 'vicmap-aerial', 'esri-imagery']);
     setCurrentState('qld');
-    expect(stateBasemaps().map((b) => b.id)).toEqual(['google-hybrid', 'plain', 'esri-imagery']);
+    expect(stateBasemaps().map((b) => b.id)).toEqual(['google-hybrid', 'plain', 'esri-imagery', 'qld-aerial', 'qld-topo']);
     expect(basemapById('vicmap-aerial').id).toBe('google-hybrid');
     expect(basemapById('plain').id).toBe('plain');
   });

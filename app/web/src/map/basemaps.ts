@@ -1,6 +1,7 @@
 // Basemap choices. Imagery past `maxzoom` is over-zoomed (stretched), never left blank.
 // Imagery is streamed from the chosen provider; "Plain" needs no outside service.
 import { currentState, type StateInfo } from '../state/states';
+import { QLD_AERIAL_ATTRIBUTION, QLD_AERIAL_ENABLED, QLD_AERIAL_TILES, QLD_LABEL_TILES, QLD_TOPO_ATTRIBUTION, QLD_TOPO_TILES } from '../qld/qldServices';
 
 export interface Basemap {
   id: string;
@@ -11,6 +12,8 @@ export interface Basemap {
   retinaSuffix?: string;
   maxzoom?: number;
   attribution?: string;
+  /** Transparent tiles drawn over the imagery (place and road names), when the imagery has none of its own. */
+  overlay?: string;
   /** Slide pictures: imagery without labels (drawn from closer-in tiles) and labels at their normal size, when separate. */
   capture?: { imagery: string; labels: string };
 }
@@ -46,12 +49,28 @@ export const BASEMAPS: readonly Basemap[] = [
     maxzoom: 18,
     attribution: 'Esri, Maxar, Earthstar Geographics',
   },
+  {
+    // Queensland's own aerial mosaic (no token). LICENCE NOT CONFIRMED: see QLD_AERIAL_LICENCE_CONFIRMED in qld/qldServices.ts.
+    id: 'qld-aerial',
+    name: 'Aerial (Qld)',
+    tiles: QLD_AERIAL_TILES,
+    overlay: QLD_LABEL_TILES,
+    maxzoom: 20,
+    attribution: QLD_AERIAL_ATTRIBUTION,
+  },
+  {
+    id: 'qld-topo',
+    name: 'Topo (Qld)',
+    tiles: QLD_TOPO_TILES,
+    maxzoom: 23,
+    attribution: QLD_TOPO_ATTRIBUTION,
+  },
 ];
 
 export const DEFAULT_BASEMAP_ID = 'google-hybrid';
 
 /** The basemaps this state offers (catalog/states.json), in the order above: Vicmap aerial is Victoria's only. */
-export const stateBasemaps = (state: StateInfo = currentState()): Basemap[] => BASEMAPS.filter((b) => state.basemaps.includes(b.id));
+export const stateBasemaps = (state: StateInfo = currentState()): Basemap[] => BASEMAPS.filter((b) => state.basemaps.includes(b.id) && (QLD_AERIAL_ENABLED || b.id !== 'qld-aerial'));
 
 export const basemapById = (id: string | undefined): Basemap => {
   const offered = stateBasemaps();

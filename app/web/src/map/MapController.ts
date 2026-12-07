@@ -21,6 +21,9 @@ import {
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { Protocol } from 'pmtiles';
 import { api } from '../api';
+import { lookupParcel } from '../qld/qldLive';
+import { pendingParcelCard, renderParcelCard } from '../qld/parcelCard';
+import { PARCEL_MIN_ZOOM, parcelCardModel } from '../qld/qldServices';
 import { aoiActions } from '../aoi/aoiActions';
 import { AOI_FILL, AOI_SOURCE, LAND_SOURCE, aoiCollection, aoiEntry, bbox, landCollection, landEntries } from '../aoi/aoiMap';
 import { frontLayerIds, stackAoi } from './drawOrder';
@@ -155,6 +158,7 @@ const stateCentre = (): [number, number] => currentState().centre;
 /** Room kept for the side panel when fitting (its width can be dragged; ui/PanelResizer.tsx). */
 const panelRoom = (): number => (parseInt(getComputedStyle(document.documentElement).getPropertyValue('--panel-width'), 10) || 320) + 40;
 const BASEMAP = 'basemap';
+const BASEMAP_LABELS = 'basemap-labels';
 /** Empty layer that data layers are always inserted below, so highlights stay on top. */
 const ANCHOR = 'overlay:anchor';
 const HOVER = 'overlay:hover';
@@ -350,6 +354,8 @@ export class MapController {
   }
 
   destroy(): void {
+    if (this.parcelTimer) clearTimeout(this.parcelTimer);
+    this.parcelAbort?.abort();
     this.unsubscribe();
     registerCameraReader(null);
     cancelAnimationFrame(this.syncFrame);
@@ -1122,6 +1128,10 @@ export class MapController {
     if (map.getSource(BASEMAP)) map.removeSource(BASEMAP);
     const { basemapId, basemapOff } = get().view;
     const basemap = basemapById(basemapId);
+    for (const id of [BASEMAP_LABELS]) {
+      if (map.getLayer(id)) map.removeLayer(id);
+      if (map.getSource(id)) map.removeSource(id);
+    }
     if (basemapOff || !basemap.tiles) return;
     map.addSource(BASEMAP, {
       type: 'raster',
@@ -1133,6 +1143,11 @@ export class MapController {
     });
     // Directly above the background, below every data layer.
     map.addLayer({ id: BASEMAP, type: 'raster', source: BASEMAP }, map.getLayersOrder()[1]);
+    if (basemap.overlay) {
+      // Names over the imagery, still below every data layer.
+      map.addSource(BASEMAP_LABELS, { type: 'raster', tiles: [basemap.overlay], tileSize: 256, maxzoom: 23 });
+      map.addLayer({ id: BASEMAP_LABELS, type: 'raster', source: BASEMAP_LABELS }, map.getLayersOrder()[2]);
+    }
   }
 
   /**
@@ -1593,6 +1608,13 @@ export class MapController {
     if (!painted) {
       actions.selectLegendKey(null);
       this.popup.remove();
+      // Queensland: what is at this point, asked live of the state's parcel service (one request per click, debounced).
+      if (currentState().locator === 'qld' && this.map.getZoom() >= PARCEL_MIN_ZOOM) {
+        const card = pendingParcelCard();
+        this.popup.setLngLat(e.lngLat).setDOMContent(card).addTo(this.map);
+        this.liveParcel(card, e.lngLat.lng, e.lngLat.lat);
+        return;
+      }
       // Raster maps with readable values (wind maps) that are on: their original cell values at this point.
       const home = this.resolved().filter((r) => r.shown && r.layer.values).map((r) => r.layer);
       const shownRasters = [...visibleWindLayers(), ...home.filter((l) => !visibleWindLayers().some((w) => w.id === l.id))];
@@ -1664,7 +1686,32 @@ export class MapController {
       add('Only this category', () => actions.setHiddenCategories(top.layer.id, all.filter((v) => v !== value)));
       add('Hide this category', () => actions.setHiddenCategories(top.layer.id, [...new Set([...top.hiddenCategories, value])]));
     }
+    // Queensland: the offline parcel outline also gets the live lot, tenure, council and links under its fields.
+    if (currentState().locator === 'qld' && top.layer.id === 'qld-cadastre') {
+      const live = content.appendChild(pendingParcelCard());
+      live.className = 'dw-card qld-live';
+      this.popup.setLngLat(e.lngLat).setDOMContent(content).addTo(this.map);
+      this.liveParcel(live, e.lngLat.lng, e.lngLat.lat);
+      return;
+    }
     this.popup.setLngLat(e.lngLat).setDOMContent(content).addTo(this.map);
+  }
+
+  private parcelTimer: ReturnType<typeof setTimeout> | null = null;
+  private parcelAbort: AbortController | null = null;
+
+  /** Fills a live property card: waits a moment (a double click asks once), drops the answer of an older click. */
+  private liveParcel(card: HTMLElement, lon: number, lat: number): void {
+    if (this.parcelTimer) clearTimeout(this.parcelTimer);
+    this.parcelAbort?.abort();
+    const ctl = new AbortController();
+    this.parcelAbort = ctl;
+    this.parcelTimer = setTimeout(() => {
+      void lookupParcel(lon, lat, ctl.signal).then((answer) => {
+        if (ctl.signal.aborted) return;
+        renderParcelCard(card, parcelCardModel(answer));
+      });
+    }, 200);
   }
 
   /** A bird or bat record's card; with several records at the point, Previous and Next go through them. */

@@ -28,6 +28,8 @@ export interface StateInfo {
   aoisNote?: string;
   /** The address search (Vicmap Address) applies. */
   addressSearch: boolean;
+  /** A live place search (qld/qldServices.ts): the state's own locator, shown in the same box as the address search. */
+  locator?: 'qld';
   /** Basemap ids offered (map/basemaps.ts). */
   basemaps: string[];
   /** A small outline for the start page: an SVG path in a 100 x 100 box. */

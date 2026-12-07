@@ -978,3 +978,27 @@ reference reads that block the server briefly, 3D turbines' shapes (1.1 s for 12
 - **Known gaps:** no Key Biodiversity Areas, ACMA sites or AEMO 2026 REZs (need the owner in a
   browser); data centres (RenewMap) only on the work laptop; no statewide 1% AEP flood extent exists.
   Preliminary prospecting information only.
+
+## 2026-12-07 — Queensland live services: aerial, topo, property click, search, planning link-outs
+
+- Owner, 7 Dec 2026: "build 1-5" of the research report `web-gis-qld-services-report.md` (kept beside the repo).
+- **What:** Queensland only. (1) Basemap "Aerial (Qld)": the state's aerial mosaic tiles (z/y/x) with the service's own
+  copyright line and the transparent `QldImageryLabel` names over it. (2) Basemap "Topo (Qld)". (3) A plain click
+  (zoom 10 and closer) on empty ground, or on a Queensland cadastre outline, asks the state parcel service
+  (`LandParcelPropertyFramework` layer 4) for that one point and shows lot on plan, tenure, area, locality, council,
+  a SmartMap link, "Open in State planning map" and the Queensland Globe (plain page plus "paste the lot on plan");
+  200 ms debounce, 8 s timeout, a plain message when the service is down. (4) The search box (same place and style as
+  the Victorian address search) uses `QldLocator` (suggest, then findAddressCandidates with the chosen key; lot on plan
+  such as 1SP345166 works). (5) Planning link-outs: the SPP/SARA viewer `https://planning.dsdmip.qld.gov.au/maps?type=spp`
+  with no extra parameters (none could be verified), and, for the council scheme, only a plain note naming the council
+  (no single official list could be verified: planning.qld.gov.au refused an automated read). No Queensland Globe deep link.
+- **How:** called straight from the browser (the servers send CORS, no token; browsers cannot set a client name, so
+  there is none). Official `.qld.gov.au` hosts only; the SmartMap link is shown only if it is https on such a host.
+  Code: `app/web/src/qld/` (`qldServices.ts` pure URLs, parsing and card model; `qldLive.ts` fetching; `parcelCard.ts`
+  DOM). `catalog/states.json` gains `locator: "qld"` and the two basemaps on Queensland. Victoria is unchanged.
+- **Licence (open):** the aerial's licence is not confirmed (part is Planet imagery "reproduced under licence"). The flag
+  `QLD_AERIAL_LICENCE_CONFIRMED` (false) and the switch `QLD_AERIAL_ENABLED` in `qld/qldServices.ts` are the one place to
+  take the aerial out before a coworker build; the coworker packaging is unchanged. Do not use its screenshots outside
+  the team until checked on the QSpatial record. The tile servers' fair-use limits at scale are not stated: browser
+  caching only, no bulk pulls.
+- Preliminary prospecting information only. Tests: `app/web/src/test/qldServices.test.ts`.
