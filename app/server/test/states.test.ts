@@ -122,10 +122,10 @@ describe('states', () => {
     expect((await get('/api/aois?state=Q!')).status).toBe(400);
   });
 
-  it('does not make AOIs outside Victoria yet', async () => {
+  it('does not make AOIs in a state whose states.json entry does not switch them on', async () => {
     const res = await app.inject({ method: 'POST', url: '/api/aois', payload: { name: 'Qld', state: 'qld', pieces: [] } });
     expect(res.statusCode).toBe(400);
-    expect(res.json().error.message).toMatch(/only be made in Victoria/);
+    expect(res.json().error.message).toMatch(/cannot be made in that state yet/);
   });
 
   it('keeps saved views apart by state (a view without a state is Victorian)', async () => {

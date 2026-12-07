@@ -1,6 +1,7 @@
 // Checks what the browser sends when saving turbines, keep-out areas and the turbine / wind / land rule settings
 // (docs/aoi-model.md, "Turbines and available land contract"). Problems are answered with 422, the offending ids or
 // field names, and a plain-English message.
+import { inAppArea } from './area.ts';
 import { checkDrawnGeometry } from '@webgis/geometry/drawing';
 import { EXISTING_SIZE_DEFAULTS, EXISTING_SIZE_RANGES, LAND_RULE_KEYS, MAX_CATEGORY_CHARS, MAX_RULE_CATEGORIES, MAX_RULE_M, RULE_INFO, TERRAIN_DEFAULTS, TERRAIN_RANGES, isCategoryRule, normaliseRules, snapD, type LandRuleKey, type RuleSettings } from '@webgis/geometry/rules';
 import { normaliseRose } from '@webgis/geometry/wind';
@@ -22,11 +23,10 @@ type Json = Record<string, unknown>;
 const TURBINE_ID = /^[A-Za-z0-9_-]{1,20}$/;
 const MAX_NOTE = 1000;
 /** Victoria's extent (lon/lat), with a small margin (the same box as dwellings). */
-const VIC = { west: 140.8, east: 150.2, south: -39.3, north: -33.8 } as const;
 
 const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
 const inVic = (lon: unknown, lat: unknown): boolean =>
-  typeof lon === 'number' && typeof lat === 'number' && Number.isFinite(lon) && Number.isFinite(lat) && lon >= VIC.west && lon <= VIC.east && lat >= VIC.south && lat <= VIC.north;
+  typeof lon === 'number' && typeof lat === 'number' && Number.isFinite(lon) && Number.isFinite(lat) && inAppArea(lon, lat);
 const within = (v: unknown, [lo, hi]: readonly [number, number]): v is number => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
 const okCategories = (v: unknown): boolean =>
   Array.isArray(v) && v.length <= MAX_RULE_CATEGORIES && v.every((c) => typeof c === 'string' && c.length > 0 && c.length <= MAX_CATEGORY_CHARS);

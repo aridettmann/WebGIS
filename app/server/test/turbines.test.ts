@@ -95,7 +95,7 @@ describe('POST /api/aois/:id/variations/:vid/turbines', () => {
 
   it('refuses bad turbines, keep-outs and settings with 422 and the offending ids', async () => {
     const files = versionsOf('aoi-10-c3d4', 'v2-bb');
-    const t = await json('POST', URL_T, { basedOn: 3, turbines: [T1, { ...T2, id: 'T001' }, { id: 'T009', lon: 120, lat: -38 }] });
+    const t = await json('POST', URL_T, { basedOn: 3, turbines: [T1, { ...T2, id: 'T001' }, { id: 'T009', lon: 100, lat: -38 }] });
     expect(t.status).toBe(422);
     expect(t.body.error.code).toBe('bad-turbines');
     expect(t.body.error.ids).toEqual(['T001', 'T009']);
@@ -216,7 +216,7 @@ describe('named turbine layouts (owner, 30 Nov 2026)', () => {
           { id: 'layout-1', name: 'Layout A' },
           { id: 'layout-2', name: 'layout a', turbines: [], turbine: MODEL },
           { id: 'Layout 3', name: 'C', turbines: [], turbine: MODEL },
-          { id: 'layout-4', name: 'D', turbines: [{ id: 'T001', lon: 120, lat: -38 }], turbine: MODEL },
+          { id: 'layout-4', name: 'D', turbines: [{ id: 'T001', lon: 100, lat: -38 }], turbine: MODEL },
           { id: 'layout-5', name: 'E', turbines: [], turbine: { ...MODEL, rotorM: 0 } },
           { id: 'layout-6', name: '', turbines: [], turbine: MODEL },
         ],

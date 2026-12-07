@@ -1,5 +1,6 @@
 // Checks what the browser sends when saving a layout or a draft (docs/aoi-model.md, "Saving" and "Draft").
 // Every message is plain English so the panel can show it as-is.
+import { APP_AREA, OUTSIDE_AREA } from './area.ts';
 import { MAX_DRAWN_POINTS, checkDrawnGeometry, checkSplitLine } from '@webgis/geometry/drawing';
 import { ApiError, ID_PATTERN, badRequest } from './errors.ts';
 
@@ -10,9 +11,9 @@ const MAX_VERTICES_PER_SHAPE = 250_000;
 const PFI = /^[0-9A-Za-z_-]{1,40}$/;
 const KIND = /^[a-z][a-z0-9-]{0,40}$/;
 const SHAPE_ORIGINS = new Set(['drawn', 'legacy-property', 'legacy-residual', 'parcels', 'cut']);
-/** Generous box around Victoria (lon/lat). Anything outside is a mistake, not land. */
-const LON = [134, 155] as const;
-const LAT = [-45, -30] as const;
+/** The app's area (area.ts; lon/lat). Anything outside is a mistake, not land. */
+const LON = [APP_AREA.west, APP_AREA.east] as const;
+const LAT = [APP_AREA.south, APP_AREA.north] as const;
 
 const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
 
@@ -30,7 +31,7 @@ function checkRing(ring: unknown, where: string): number {
       throw badRequest(`${where}: a coordinate is not a pair of numbers.`);
     }
     if (p[0] < LON[0] || p[0] > LON[1] || p[1] < LAT[0] || p[1] > LAT[1]) {
-      throw badRequest(`${where}: a point lies outside Victoria (coordinates must be longitude, latitude).`);
+      throw badRequest(`${where}: a point lies ${OUTSIDE_AREA} (coordinates must be longitude, latitude).`);
     }
   }
   const first = ring[0] as number[];
@@ -44,7 +45,7 @@ function checkPosition(p: unknown, where: string): void {
     throw badRequest(`${where}: a coordinate is not a pair of numbers.`);
   }
   if (p[0] < LON[0] || p[0] > LON[1] || p[1] < LAT[0] || p[1] > LAT[1]) {
-    throw badRequest(`${where}: a point lies outside Victoria (coordinates must be longitude, latitude).`);
+    throw badRequest(`${where}: a point lies ${OUTSIDE_AREA} (coordinates must be longitude, latitude).`);
   }
 }
 

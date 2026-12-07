@@ -3,6 +3,7 @@
 import { existsSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { ApiError } from './errors.ts';
+import { boxesMeet, indexBox, type Box } from './stateIndexes.ts';
 import { wkbToGeoJSON, type Geometry } from './wkb.ts';
 
 const MAX_IDS = 5000;
@@ -23,21 +24,50 @@ export interface PropertyFeature {
   geometry: Geometry;
 }
 
+const BOX_SQL = 'SELECT min(minx), min(miny), max(maxx), max(maxy) FROM properties';
+
+/**
+ * Victoria's land index (`path`, exactly as before) and any other state's (Queensland: land-qld.sqlite,
+ * stateIndexes.ts; `extra` is asked on every call, so a file built while the server runs is picked up). A property is
+ * looked up in Victoria's file first, then in the others (Victorian PFIs are digits; a Queensland id is its lot on
+ * plan, so they never clash); a box is looked up only in the files whose own box it meets.
+ */
 export class LandIndex {
   private readonly path: string;
+  private readonly extra: () => readonly string[];
 
-  constructor(path: string) {
+  constructor(path: string, extra: () => readonly string[] = () => []) {
     this.path = path;
+    this.extra = extra;
   }
 
-  private open<T>(use: (db: DatabaseSync) => T): T {
-    if (!existsSync(this.path)) throw new ApiError(503, 'no-land-index', 'The land index has not been built yet.');
-    const db = new DatabaseSync(this.path, { readOnly: true });
+  /** Every index file on this computer, Victoria's first. */
+  private files(): string[] {
+    return [this.path, ...this.extra()].filter((p) => !!p && existsSync(p));
+  }
+
+  private openFile<T>(path: string, use: (db: DatabaseSync) => T): T {
+    const db = new DatabaseSync(path, { readOnly: true });
     try {
       return use(db);
     } finally {
       db.close();
     }
+  }
+
+  private open<T>(use: (db: DatabaseSync) => T): T {
+    if (!existsSync(this.path)) throw new ApiError(503, 'no-land-index', 'The land index has not been built yet.');
+    return this.openFile(this.path, use);
+  }
+
+  /** The files whose box meets `box` (all of them when a file's box cannot be read); 503 when there are none at all. */
+  private filesFor(box: Box): string[] {
+    const files = this.files();
+    if (!files.length) throw new ApiError(503, 'no-land-index', 'The land index has not been built yet.');
+    return files.filter((f) => {
+      const own = indexBox(f, BOX_SQL);
+      return !own || boxesMeet(own, box);
+    });
   }
 
   /** Properties a line crosses or touches (Grid route cards): their count and PFIs. */
@@ -55,7 +85,7 @@ export class LandIndex {
     if (e - w > 1.5 || n - s > 1.5) throw new ApiError(400, 'too-large', 'That route is too long to check (at most about 150 km across).');
     const segs: [number, number, number, number][] = [];
     for (let i = 1; i < line.length; i++) segs.push([line[i - 1]![0], line[i - 1]![1], line[i]![0], line[i]![1]]);
-    const pfis = this.open((db) => {
+    const pfis = this.filesFor([w, s, e, n]).flatMap((file) => this.openFile(file, (db) => {
       const rows = db.prepare('SELECT pfi, wkb, minx, miny, maxx, maxy FROM properties WHERE maxx >= ? AND minx <= ? AND maxy >= ? AND miny <= ?').all(w, e, s, n) as unknown as (PropertyRow & { minx: number; miny: number; maxx: number; maxy: number })[];
       const out: string[] = [];
       for (const row of rows) {
@@ -64,7 +94,7 @@ export class LandIndex {
         if (lineMeetsPolygon(segs, wkbToGeoJSON(row.wkb))) out.push(String(row.pfi));
       }
       return out;
-    });
+    }));
     return { count: pfis.length, pfis };
   }
 
@@ -74,7 +104,7 @@ export class LandIndex {
    */
   outlinesNear(box: [number, number, number, number], stepDeg: number, near: (lon: number, lat: number) => boolean, skip: ReadonlySet<string>): string[] {
     const [w, s, e, n] = box;
-    return this.open((db) => {
+    return this.filesFor(box).flatMap((file) => this.openFile(file, (db) => {
       const rows = db.prepare('SELECT pfi, wkb FROM properties WHERE maxx >= ? AND minx <= ? AND maxy >= ? AND miny <= ?').all(w, e, s, n) as unknown as PropertyRow[];
       const out: string[] = [];
       for (const row of rows) {
@@ -98,14 +128,38 @@ export class LandIndex {
         if (hit) out.push(pfi);
       }
       return out;
-    });
+    }));
   }
 
   /** Properties by PFI; ids not in the index are listed in `missing`. */
   properties(ids: string[]): { type: 'FeatureCollection'; features: PropertyFeature[]; missing: string[] } {
+    const { features, missing } = this.find(ids);
+    return { type: 'FeatureCollection', features, missing };
+  }
+
+  /** The properties found, the ids not found, and the `properties_version` of each file that answered. */
+  private find(ids: string[]): { features: PropertyFeature[]; missing: string[]; versions: string[] } {
     const wanted = [...new Set(ids.map((id) => id.trim()).filter(Boolean))];
     if (wanted.length > MAX_IDS) throw new ApiError(400, 'too-many', `Ask for at most ${MAX_IDS} properties at once.`);
-    const features = this.open((db) => {
+    const files = this.files();
+    if (!files.length) throw new ApiError(503, 'no-land-index', 'The land index has not been built yet.');
+    const features: PropertyFeature[] = [];
+    const versions: string[] = [];
+    let left = wanted;
+    for (const file of files) {
+      if (!left.length) break;
+      const found = this.openFile(file, (db) => this.lookUp(db, left));
+      if (!found.length) continue;
+      features.push(...found);
+      const v = this.versionOf(file);
+      if (v && !versions.includes(v)) versions.push(v);
+      const got = new Set(found.map((f) => f.id));
+      left = left.filter((id) => !got.has(id));
+    }
+    return { features, missing: left, versions };
+  }
+
+  private lookUp(db: DatabaseSync, wanted: string[]): PropertyFeature[] {
       const found: PropertyFeature[] = [];
       for (let i = 0; i < wanted.length; i += CHUNK) {
         const chunk = wanted.slice(i, i + CHUNK);
@@ -120,9 +174,42 @@ export class LandIndex {
         }
       }
       return found;
-    });
-    const got = new Set(features.map((f) => f.id));
-    return { type: 'FeatureCollection', features, missing: wanted.filter((id) => !got.has(id)) };
+  }
+
+  private readonly versions = new Map<string, string | null>();
+
+  /** A file's `properties_version` (kept while the server runs; a rebuilt file under the same name keeps its first). */
+  private versionOf(file: string): string | null {
+    if (!this.versions.has(file)) {
+      let v: string | null = null;
+      try {
+        v = this.openFile(file, (db) => (db.prepare("SELECT value FROM meta WHERE key = 'properties_version'").get() as { value?: unknown } | undefined)?.value as string | undefined) ?? null;
+      } catch {
+        v = null;
+      }
+      this.versions.set(file, v);
+    }
+    return this.versions.get(file) ?? null;
+  }
+
+  /**
+   * The `properties_version` a layout's land came from: Victoria's as before, or another state's (e.g.
+   * qld-dcdb-2026-12-03) when every property is in that state's file; both joined with " + " if mixed.
+   */
+  versionFor(ids: readonly string[]): string | undefined {
+    if (ids.length) {
+      try {
+        const v = this.find([...ids]).versions;
+        if (v.length) return v.join(' + ');
+      } catch {
+        // fall through to Victoria's meta
+      }
+    }
+    try {
+      return this.meta().properties_version;
+    } catch {
+      return undefined;
+    }
   }
 
   meta(): Record<string, string> {

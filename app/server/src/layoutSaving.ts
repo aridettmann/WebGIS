@@ -126,17 +126,39 @@ const KNOWN_VERSION_KEYS = [
   'dataVersions', 'settings', 'pieces', 'dwellings', 'turbines', 'keepOuts', 'turbineLayouts', 'wetlands', 'substations', 'routes', 'notes', 'nextSteps', 'constraints', 'derived', 'carried',
 ];
 
+/** The lon/lat box of a version's saved boundary (which state's dwelling index it used), or undefined. */
+function boundaryBox(version: unknown): [number, number, number, number] | undefined {
+  const b = (version as { derived?: { boundary?: { coordinates?: unknown } } } | null)?.derived?.boundary?.coordinates;
+  const box: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity];
+  const visit = (c: unknown): void => {
+    if (!Array.isArray(c)) return;
+    if (typeof c[0] === 'number' && typeof c[1] === 'number') {
+      box[0] = Math.min(box[0], c[0]);
+      box[1] = Math.min(box[1], c[1]);
+      box[2] = Math.max(box[2], c[0]);
+      box[3] = Math.max(box[3], c[1]);
+      return;
+    }
+    c.forEach(visit);
+  };
+  visit(b);
+  return Number.isFinite(box[0]) ? box : undefined;
+}
+
 export class LayoutSaver {
   private readonly store: AoiStore;
   private readonly land: LandIndex;
   private readonly dwellings: DwellingIndex | null;
   private readonly landRules: LandRulesIndex | null;
+  /** The states other than Victoria whose AOIs are made in the shared store (catalog/states.json `"aois": true`). */
+  private readonly aoiStates: () => readonly string[];
 
-  constructor(store: AoiStore, land: LandIndex, dwellings: DwellingIndex | null = null, landRules: LandRulesIndex | null = null) {
+  constructor(store: AoiStore, land: LandIndex, dwellings: DwellingIndex | null = null, landRules: LandRulesIndex | null = null, aoiStates: () => readonly string[] = () => []) {
     this.store = store;
     this.land = land;
     this.dwellings = dwellings;
     this.landRules = landRules;
+    this.aoiStates = aoiStates;
   }
 
   /** Resolves the pieces and computes `derived`; refuses unknown pfis (422). */
@@ -190,12 +212,9 @@ export class LayoutSaver {
     };
     if (result.repaired.length) derived.repaired = result.repaired;
     if (resolved.skippedKinds.length) derived.piecesNotIncluded = resolved.skippedKinds.length;
-    let propertiesVersion: string | undefined;
-    try {
-      propertiesVersion = this.land.meta().properties_version;
-    } catch {
-      propertiesVersion = undefined;
-    }
+    // Victoria's land index version as before; another state's (e.g. qld-dcdb-2026-12-03) when its land came from there.
+    const ids = pieces.filter((p) => p.kind === 'property' || p.kind === 'split').map((p) => String(p.pfi));
+    const propertiesVersion = this.land.versionFor(ids);
     return { derived, propertiesVersion };
   }
 
@@ -268,10 +287,12 @@ export class LayoutSaver {
 
   /** POST /api/aois: a new AOI with version 1 of its first variation. */
   async createAoi(body: Json): Promise<Json> {
-    // AOIs are Victorian for now (owner, 3 Dec 2026: Queensland starts with the home map only). No state = Victoria.
+    // No state = Victoria. Another state makes AOIs once catalog/states.json gives it `"aois": true` (Queensland,
+    // 7 Dec 2026): in the shared store, carrying `state`, in the MGA zone of its middle.
     // A private state with its own AOI store (privateStates.ts) makes them there, as Victorian AOIs in every other way.
     const privateRoot = this.store.privateRoot(body.state);
-    if (body.state !== undefined && body.state !== null && body.state !== 'vic' && !privateRoot) throw badRequest('AOIs can only be made in Victoria for now; AOIs for other states are coming.');
+    const otherState = typeof body.state === 'string' && body.state !== 'vic' && !privateRoot && this.aoiStates().includes(body.state) ? body.state : null;
+    if (body.state !== undefined && body.state !== null && body.state !== 'vic' && !privateRoot && !otherState) throw badRequest('AOIs cannot be made in that state yet.');
     const name = cleanName(body.name);
     const settings = checkSettings(body.settings, NEW_AOI_SETTINGS);
     (settings as Json).rules ??= newAoiRules();
@@ -316,7 +337,7 @@ export class LayoutSaver {
           variationOrder: [vid],
           // The AOI's metre-based projection for every area, buffer and distance (aoiCrs.ts); never changed later.
           crs: crsText(epsg),
-          ...(privateRoot ? { state: String(body.state) } : {}),
+          ...(privateRoot || otherState ? { state: String(body.state) } : {}),
         };
         await writeJsonAtomic(join(staging, 'aoi.json'), aoi);
         try {
@@ -448,7 +469,7 @@ export class LayoutSaver {
       dwellings,
     };
     delete out.from; // `from` belongs to a variation's first version only
-    const dwellingsVersion = this.dwellings?.version();
+    const dwellingsVersion = this.dwellings?.version(boundaryBox(base));
     if (dwellingsVersion) out.dataVersions = { ...(isObject(base.dataVersions) ? base.dataVersions : {}), dwellings: dwellingsVersion };
     const ordered: Json = {};
     for (const key of KNOWN_VERSION_KEYS) if (key in out) ordered[key] = out[key];
@@ -487,7 +508,7 @@ export class LayoutSaver {
       const out: Json = { ...base, aoiId: id, variationId: vid, version: n, basedOn: latest, savedAt: at, savedBy: user, label, settings, dwellings: records };
       if (rescued.names.length) out.mergedSetAside = rescued.names;
       delete out.from;
-      const dwellingsVersion = this.dwellings?.version();
+      const dwellingsVersion = this.dwellings?.version(boundaryBox(base));
       if (dwellingsVersion) out.dataVersions = { ...(isObject(base.dataVersions) ? base.dataVersions : {}), dwellings: dwellingsVersion };
       const ordered: Json = {};
       for (const key of KNOWN_VERSION_KEYS) if (key in out) ordered[key] = out[key];

@@ -1,5 +1,6 @@
 // Checks what the browser sends when saving wetland answers and the wetland rules (docs/aoi-model.md,
 // "Brolga & wetlands contract"). Problems are answered with 422 and the offending ids, in plain English.
+import { inAppArea } from './area.ts';
 import { checkDrawnGeometry } from '@webgis/geometry/drawing';
 import { WETLAND_ANSWERS, type WetlandAnswer, type WetlandRecord } from '@webgis/geometry/wetlands';
 import { ApiError, ID_PATTERN, badRequest } from './errors.ts';
@@ -9,13 +10,12 @@ type Json = Record<string, unknown>;
 export const MAX_WETLANDS = 5000;
 const MAX_NOTE = 1000;
 const SOURCE_ID = /^\d{3,5}:\d{1,9}$/;
-const VIC = { west: 140.8, east: 150.2, south: -39.3, north: -33.8 } as const;
 /** The rules this section sets. */
 export const WETLAND_RULE_KEYS = ['wetlands', 'brolgaGoldenPlains', 'brolgaWillatook'] as const;
 
 const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
 const inVic = (p: unknown): boolean =>
-  Array.isArray(p) && typeof p[0] === 'number' && typeof p[1] === 'number' && p[0] >= VIC.west && p[0] <= VIC.east && p[1] >= VIC.south && p[1] <= VIC.north;
+  Array.isArray(p) && typeof p[0] === 'number' && typeof p[1] === 'number' && inAppArea(p[0], p[1]);
 
 /** A hand-drawn outline's problem, or null. */
 function outlineProblem(g: unknown): string | null {

@@ -1,6 +1,7 @@
 // Checks what the browser sends when saving dwellings and setbacks (docs/aoi-model.md, "Dwellings contract" as
 // changed by the section rethink: house / not a house, and per-house exceptions). Problems are answered with 422
 // and the ids of the offending records, in plain English.
+import { OUTSIDE_AREA, inAppArea } from './area.ts';
 import {
   DWELLING_CLASSES,
   EXCEPTION_REASONS,
@@ -20,7 +21,6 @@ export const MAX_DWELLINGS = 20_000;
 const MAX_NOTE = 1000;
 const CANDIDATE_ID = /^[A-Za-z0-9_.:-]{1,40}$/;
 /** Victoria's extent (lon/lat), with a small margin. */
-const VIC = { west: 140.8, east: 150.2, south: -39.3, north: -33.8 } as const;
 const CLASSES = new Set<string>(DWELLING_CLASSES);
 
 const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -43,7 +43,7 @@ function recordProblem(r: Json): string | null {
   for (const k of ['lon', 'lat'] as const) if (typeof r[k] !== 'number' || !Number.isFinite(r[k])) return 'its position is not a pair of numbers';
   const lon = r.lon as number;
   const lat = r.lat as number;
-  if (lon < VIC.west || lon > VIC.east || lat < VIC.south || lat > VIC.north) return 'it lies outside Victoria';
+  if (!inAppArea(lon, lat)) return `it lies ${OUTSIDE_AREA}`;
   if (typeof r.class !== 'string' || !CLASSES.has(r.class)) return `its class must be one of ${DWELLING_CLASSES.join(', ')}`;
   if (r.exception !== undefined && r.exception !== null) {
     if (r.class === 'nothing') return '“nothing there” cannot have a setback';

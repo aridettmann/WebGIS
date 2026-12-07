@@ -1,15 +1,15 @@
 // Checks what the browser sends when saving the Grid section: proposed substations, connection routes, the route
 // distance for house counts, and the transmission rule (docs/aoi-model.md, "Grid (as built)"). 422 with the
 // offending ids, in plain English.
+import { inAppArea } from './area.ts';
 import { MAX_NAME, MAX_ROUTES, MAX_ROUTE_POINTS, MAX_SUBSTATIONS, type ConnectionRoute, type ProposedSubstation } from '@webgis/geometry/grid';
 import { CUSTOM_MAX_M, CUSTOM_MIN_M, LAYOUT_OPTION_IDS, okCustomSize, type LayoutOptionId, type SubstationLayout } from '@webgis/geometry/substationLayout';
 import { ApiError, ID_PATTERN, badRequest } from './errors.ts';
 
 type Json = Record<string, unknown>;
 const isObject = (v: unknown): v is Json => typeof v === 'object' && v !== null && !Array.isArray(v);
-const VIC = { west: 140.8, east: 150.2, south: -39.3, north: -33.8 } as const;
 const inVic = (lon: unknown, lat: unknown): boolean =>
-  typeof lon === 'number' && typeof lat === 'number' && lon >= VIC.west && lon <= VIC.east && lat >= VIC.south && lat <= VIC.north;
+  typeof lon === 'number' && typeof lat === 'number' && inAppArea(lon, lat);
 const nameOk = (v: unknown): v is string => typeof v === 'string' && v.trim().length > 0 && v.length <= MAX_NAME;
 
 /** The rules this section sets. */

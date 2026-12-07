@@ -64,7 +64,7 @@ describe('split pieces when saving', () => {
 
   it.each([
     [{ ...split(), line: [cut[0]] }, 'between 2 and'],
-    [{ ...split(), line: [[142.004, -38.001], [5, 50]] }, 'outside Victoria'],
+    [{ ...split(), line: [[142.004, -38.001], [5, 50]] }, 'outside Australia'],
     [{ ...split(), line: [[142.001, -38.001], [142.009, -37.991], [142.009, -38.001], [142.001, -37.991]] }, 'crosses over itself'],
     [{ ...split(), keep: 'west' }, 'side to keep'],
     [{ kind: 'split', line: cut, keep: sides.left.point }, 'PFI'],

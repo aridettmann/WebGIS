@@ -135,7 +135,7 @@ describe('POST …/dwellings', () => {
     const bad = [
       { ...residential, id: 'dw-ok' },
       { ...residential, id: 'dw-class', candidateId: 'C000002', class: 'residential' },
-      { ...residential, id: 'dw-far', candidateId: null, lon: 120, lat: -30 },
+      { ...residential, id: 'dw-far', candidateId: null, lon: 100, lat: -30 },
       { ...residential, id: 'dw-nan', candidateId: null, lon: 'x' },
       { ...residential, id: 'dw-big', candidateId: null, exception: { use: 'own', m: 20001, reason: 'agreement', note: '' } },
       { ...residential, id: 'dw-ok', candidateId: null },

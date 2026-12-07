@@ -6,6 +6,7 @@ import fastifyStatic from '@fastify/static';
 import { currentUser, registerAoiRoutes, storePeople } from './aoiRoutes.ts';
 import type { Fetcher } from './wind/atlasRoutes.ts';
 import { AoiStore } from './aoiStore.ts';
+import { stateIndexFiles } from './stateIndexes.ts';
 import { LandIndex } from './landIndex.ts';
 import { registerLandownerRoutes } from './landowners/landownerRoutes.ts';
 import { PropertyParcels } from './landowners/parcels.ts';
@@ -154,7 +155,7 @@ export async function buildApp(config: Config, user?: string, options: { referen
   registerRunwayRoutes(app, config, references);
   const who = user ?? currentUser();
   const aoiStore = new AoiStore(config.sharedDataDir, who, () => privateAoiRoots(config), storePeople(config));
-  const landIndex = new LandIndex(config.landIndexPath);
+  const landIndex = new LandIndex(config.landIndexPath, () => stateIndexFiles(config, 'land').map((f) => f.path));
   const addressIndex = new AddressIndex(config.addressIndexPath ?? '');
   registerAddressRoutes(app, addressIndex);
   const faunaIndex = new FaunaIndex(config.faunaIndexPath ?? '');
@@ -174,7 +175,7 @@ export async function buildApp(config: Config, user?: string, options: { referen
   registerAoiExportRoutes(app, {
     store: aoiStore,
     land: landIndex,
-    dwellings: new DwellingIndex(config.dwellingIndexPath),
+    dwellings: new DwellingIndex(config.dwellingIndexPath, () => stateIndexFiles(config, 'dwellings').map((f) => f.path)),
     landRules: new LandRulesIndex(config.landRulesIndexPath),
     references,
     landowners,

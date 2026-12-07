@@ -104,7 +104,7 @@ describe('POST /api/aois', () => {
     [{ name: 'A', pieces: [{ kind: 'Bad Kind' }] }, 'kind'],
     [{ name: 'A', pieces: [{ ...drawn('s1', 142, -38), id: 'Bad Id' }] }, 'id of lowercase'],
     [{ name: 'A', pieces: [{ ...drawn('s1', 142, -38), origin: 'magic' }] }, 'origin'],
-    [{ name: 'A', pieces: [drawn('s1', 5, 50)] }, 'outside Victoria'],
+    [{ name: 'A', pieces: [drawn('s1', 5, 50)] }, 'outside Australia'],
     [{ name: 'A', pieces: [{ ...drawn('s1', 142, -38), geometry: { type: 'Point', coordinates: [142, -38] } }] }, 'Polygon'],
     [{ name: 'A', pieces: [{ ...drawn('s1', 142, -38), geometry: { type: 'Polygon', coordinates: [[[142, -38], [142.1, -38], [142, -38.1]]] } }] }, 'four points'],
     [{ name: 'A', pieces: [{ kind: 'property', pfi: '100' }], settings: { gapJoinM: -5 } }, 'gap-join'],

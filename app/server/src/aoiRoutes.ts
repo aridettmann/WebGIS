@@ -21,6 +21,7 @@ import { exportDwellings } from './export/dwellingsExport.ts';
 import { normaliseDwellings, type Candidate } from '@webgis/geometry/dwellings';
 import type { MultiPolygon, Polygon } from 'geojson';
 import { stateParam } from './states.ts';
+import { aoiStates, stateIndexFiles } from './stateIndexes.ts';
 import { privateAoiRoots } from './privateStates.ts';
 import { viewerAllowed } from './activity.ts';
 import { meAnswer, myNameSync, peopleDir, peopleMap, readPeople, registerPeopleRoutes } from './people.ts';
@@ -77,10 +78,11 @@ function objectBody(body: unknown): Body {
 export function registerAoiRoutes(app: FastifyInstance, config: Config, user = currentUser(), fetcher?: Fetcher): void {
   // A private state's AOIs live in its own store (privateStates.ts), for this computer's requests only.
   const store = new AoiStore(config.sharedDataDir, user, () => privateAoiRoots(config), storePeople(config));
-  const land = new LandIndex(config.landIndexPath);
-  const dwellings = new DwellingIndex(config.dwellingIndexPath);
+  // Victoria's indexes as before, plus another state's beside them (stateIndexes.ts: land-qld.sqlite, dwellings-qld.sqlite).
+  const land = new LandIndex(config.landIndexPath, () => stateIndexFiles(config, 'land').map((f) => f.path));
+  const dwellings = new DwellingIndex(config.dwellingIndexPath, () => stateIndexFiles(config, 'dwellings').map((f) => f.path));
   const landRules = new LandRulesIndex(config.landRulesIndexPath);
-  const saver = new LayoutSaver(store, land, dwellings, landRules);
+  const saver = new LayoutSaver(store, land, dwellings, landRules, () => aoiStates(config.catalogPath));
   // Every /api/aois/:id… request works in that AOI's own MGA zone (aoiCrs.ts); registered before any route.
   registerAoiCrs(app, store);
   registerBomRoutes(app, { roses: windRosesAt(windRosesPath(config)), store, saver });
