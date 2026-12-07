@@ -4,7 +4,7 @@
 import type { ReactElement } from 'react';
 import { SOLAR_RULES_NOTE } from '@webgis/geometry/aoiType';
 import { useStore } from '../state/store';
-import { FreeLand, LandLimits } from '../turbines/TurbinesSection';
+import { FreeLand, LandLimits, StateRulesNote } from '../turbines/TurbinesSection';
 
 export function LandSection(): ReactElement {
   const tv = useStore((s) => s.turbines);
@@ -19,6 +19,7 @@ export function LandSection(): ReactElement {
           <FreeLand tv={tv} showLimits={() => document.getElementById('land-limits')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })} />
           <div id="land-limits">
             <LandLimits tv={tv} />
+            <StateRulesNote />
           </div>
         </>
       )}

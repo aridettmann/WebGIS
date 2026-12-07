@@ -18,7 +18,7 @@ write(join(catalogDir, 'states.json'), {
   version: 1,
   states: [
     { id: 'vic', name: 'Victoria', catalog: 'layers.json', glossary: 'glossary.json', tiles: '', aois: true },
-    { id: 'qld', name: 'Queensland', catalog: 'qld/layers.json', glossary: 'qld/glossary.json', tiles: 'qld', aois: true },
+    { id: 'qld', name: 'Queensland', catalog: 'qld/layers.json', glossary: 'qld/glossary.json', tiles: 'qld', aois: true, victorianRules: false },
     { id: 'nsw', name: 'New South Wales', catalog: 'nsw/layers.json', glossary: 'nsw/glossary.json', tiles: 'nsw', aois: false },
   ],
 });
@@ -85,6 +85,13 @@ describe('Queensland AOIs', () => {
     expect(res.body.derived.areaHa).toBeLessThan(226);
     const version = (await get(`/api/aois/${res.body.id}/variations/${res.body.variationId}/versions/1`)).body;
     expect(version.dataVersions.properties).toBe('qld-dcdb-test');
+    // Rules that need Victoria-only data start off; houses, keep-outs and the edge work everywhere.
+    const rules = version.settings.rules;
+    for (const key of ['wetlands', 'watercourses', 'transmission', 'roads', 'airports', 'terrain', 'brolgaGoldenPlains']) expect(rules[key].on).toBe(false);
+    expect(rules.roads.m).toBe(200); // Victoria's distance kept for when Queensland data comes
+    expect(rules.dwellings.on).toBe(true);
+    expect(rules.keepOuts.on).toBe(true);
+    expect(rules.edge.on).toBe(true);
     // Listed under Queensland only.
     const ids = async (url: string) => (await get(url)).body.aois.map((a: { id: string }) => a.id);
     expect(await ids('/api/aois?state=qld')).toEqual([res.body.id]);
@@ -105,6 +112,7 @@ describe('Queensland AOIs', () => {
     expect(res.body.aoi.crs).toBe('EPSG:7855');
     const version = (await get(`/api/aois/${res.body.id}/variations/${res.body.variationId}/versions/1`)).body;
     expect(version.dataVersions.properties).toBe('interim-test');
+    expect(version.settings.rules.roads.on).toBe(true);
   });
 
   it('answers dwelling candidates from the Queensland index for a Queensland box, Victoria\'s for a Victorian one', async () => {

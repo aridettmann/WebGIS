@@ -7,6 +7,7 @@ import { useEffect, useState, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 import { MAX_SETBACK_M, type DwellingException, type EffectiveDwelling } from '@webgis/geometry/dwellings';
 import { useStore } from '../state/store';
+import { currentState, isVictoria } from '../state/states';
 import { Icon } from '../ui/icons';
 import { cardHost } from './cardHost';
 import { dwellingActions } from './dwellingActions';
@@ -92,6 +93,12 @@ function SetbacksLine({ dv }: { dv: DwellingView }): ReactElement {
     <p className="dwellings__setbacks">
       Setbacks: <Metres label="Inside" value={dv.setbacks.internalM} onCommit={(internalM) => dwellingActions.setSetbacks({ internalM })} /> m inside ·{' '}
       <Metres label="Nearby" value={dv.setbacks.externalM} onCommit={(externalM) => dwellingActions.setSetbacks({ externalM })} /> m nearby
+      {!isVictoria() && (
+        <span className="field__hint dwellings__provisional">
+          {' '}
+          Victoria's setbacks, provisional for {currentState().name}: owner to confirm.
+        </span>
+      )}
     </p>
   );
 }

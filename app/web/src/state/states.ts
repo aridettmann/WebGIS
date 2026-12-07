@@ -20,8 +20,15 @@ export interface StateInfo {
   defaultCrs: string;
   /** Tiles sub-folder ('' = the tiles folder itself). */
   tiles: string;
-  /** The AOI sections offered: 'all', or a list (empty = none yet). */
+  /** The AOI sections offered: 'all', or a list (empty = none yet). Others show greyed: "Not available for … yet". */
   sections: 'all' | string[];
+  /**
+   * Whether the land rules that need Victorian data (@webgis/geometry/rules VICTORIA_ONLY_RULES) apply. False for a
+   * state that has AOIs but not that data (Queensland): those rules are off there. Default true.
+   */
+  victorianRules?: boolean;
+  /** Plain words shown where a state's AOIs use values copied from Victoria (setbacks, wind, turbine). */
+  provisionalNote?: string;
   /** AOIs can be listed, opened and created. */
   aois: boolean;
   /** What All AOIs says when `aois` is false (default: "AOIs for <state> are coming…"). */
@@ -133,6 +140,12 @@ let current: StateInfo = stateById(DEFAULT_STATE) ?? STATES[0]!;
 /** The state this page shows (Victoria until the start chooses another; tests see Victoria). */
 export const currentState = (): StateInfo => current;
 export const isVictoria = (): boolean => current.id === DEFAULT_STATE;
+
+/** Why a section is greyed in this state. */
+export const sectionNotOfferedWhy = (state: StateInfo = current): string =>
+  `Not available for ${state.name} yet: this section needs data the app only has for Victoria.`;
+/** Whether this state's AOIs use the land rules built on Victorian data (false for Queensland). */
+export const usesVictorianRules = (state: StateInfo = current): boolean => state.victorianRules !== false;
 
 export function setCurrentState(id: StateId): StateInfo {
   current = stateById(id) ?? current;

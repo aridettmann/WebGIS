@@ -4,6 +4,8 @@
 // layout" / "Fill the free land again" with progress and cancel, and saves every change in the background (about
 // 5 s after the last one; at once after generating). A failed save rolls back with a message; Undo takes back the
 // last change of this session. No React, no map: the screens read `useStore().turbines` and call `turbineActions`.
+import { usesVictorianRules } from '../state/states';
+import { isVictoriaOnlyRule } from '@webgis/geometry/rules';
 import { sendsEpsg } from '../projection';
 import { noteChange, registerUndo } from '../state/undo';
 import { terrainGrid } from '../terrainGrid';
@@ -251,7 +253,7 @@ async function load(open: OpenAoi): Promise<void> {
   const boundary = boundaryOf(open);
   const version = open.version;
   if (!version) return;
-  const settings = normaliseTurbineSettings(version.settings);
+  const settings = normaliseTurbineSettings(version.settings, usesVictorianRules());
   const mine = (): boolean => seq === loadSeq && get().turbines?.aoiId === open.id;
   const failed: IndexedRuleKey[] = [];
   if ((get().turbines?.settings.rules.terrain ?? settings.rules.terrain).on) loadTerrain(open);
@@ -436,7 +438,7 @@ useRunways.subscribe((r, prev) => {
 
 /** Whether a version holds exactly the turbines, keep-outs and turbine settings this copy was saved with. */
 function sameAsSaved(tv: TurbineView, version: VersionFile): boolean {
-  const s = normaliseTurbineSettings(version.settings);
+  const s = normaliseTurbineSettings(version.settings, usesVictorianRules());
   return (
     sameTurbines(normaliseTurbines(version.turbines), tv.saved.turbines) &&
     sameKeepOuts(normaliseKeepOuts(version.keepOuts), tv.saved.keepOuts) &&
@@ -563,6 +565,8 @@ export const turbineActions = {
   setRule(key: LandRuleKey, rule: RuleChange, label = 'Land rules'): void {
     const tv = get().turbines;
     if (!tv) return;
+    // A rule built on Victorian data cannot be switched on in a state without that data (Queensland).
+    if (rule.on && !usesVictorianRules() && isVictoriaOnlyRule(key)) return;
     const rules = setRule(tv.settings.rules, key, rule);
     // Steep ground or valley switched on: its elevations load first (the land waits for them).
     if (key === 'terrain' && rules.terrain.on && get().openAoi) loadTerrain(get().openAoi!);

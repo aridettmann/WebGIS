@@ -7930,6 +7930,207 @@
           }
         },
         {
+          "id": "properties",
+          "file": "qld-properties",
+          "tile_layer": "properties",
+          "clip_polygon": false,
+          "source": {
+            "root": "qld_work",
+            "path": "qld-property-tiles/qld-properties-source.gpkg",
+            "layer": "properties"
+          },
+          "minzoom": 5,
+          "maxzoom": 14,
+          "feature_ids": true,
+          "max_tile_bytes": 1000000,
+          "_note": "Built by tools/build_qld_property_tiles.py from index/land-qld.sqlite (tools/build_qld_land_index.py), not by build_tiles.py; listed here so a regenerated Queensland catalogue keeps the layer.",
+          "catalog": {
+            "name": "Property boundaries (lots on plan, for AOIs)",
+            "group": null,
+            "kind": "fill",
+            "defaultVisible": false,
+            "defaultOpacity": 0.7,
+            "style": {
+              "color": "#fc8868",
+              "outline": "#a70f15",
+              "outlineWidth": 0.6,
+              "categories": {
+                "field": "area_band",
+                "values": [
+                  {
+                    "value": -3,
+                    "label": "< 1 ha",
+                    "color": "#fffaf7",
+                    "outline": "#fca98d"
+                  },
+                  {
+                    "value": -2,
+                    "label": "1–4 ha",
+                    "color": "#fff8f4",
+                    "outline": "#fca98d"
+                  },
+                  {
+                    "value": -1,
+                    "label": "4–10 ha",
+                    "color": "#fff7f2",
+                    "outline": "#fca98d"
+                  },
+                  {
+                    "value": 0,
+                    "label": "10–16 ha",
+                    "color": "#fff5f0",
+                    "outline": "#fca98d"
+                  },
+                  {
+                    "value": 1,
+                    "label": "16–25 ha",
+                    "color": "#ffece4",
+                    "outline": "#fc997a"
+                  },
+                  {
+                    "value": 2,
+                    "label": "25–40 ha",
+                    "color": "#fee4d8",
+                    "outline": "#fc8868"
+                  },
+                  {
+                    "value": 3,
+                    "label": "40–63 ha",
+                    "color": "#fed8c7",
+                    "outline": "#fb7858"
+                  },
+                  {
+                    "value": 4,
+                    "label": "63–100 ha",
+                    "color": "#fdc9b4",
+                    "outline": "#fa6849"
+                  },
+                  {
+                    "value": 5,
+                    "label": "100–158 ha",
+                    "color": "#fcbaa0",
+                    "outline": "#f6553c"
+                  },
+                  {
+                    "value": 6,
+                    "label": "158–251 ha",
+                    "color": "#fca98d",
+                    "outline": "#f14230"
+                  },
+                  {
+                    "value": 7,
+                    "label": "251–398 ha",
+                    "color": "#fc997a",
+                    "outline": "#e63228"
+                  },
+                  {
+                    "value": 8,
+                    "label": "398–631 ha",
+                    "color": "#fc8868",
+                    "outline": "#d72422"
+                  },
+                  {
+                    "value": 9,
+                    "label": "631–1,000 ha",
+                    "color": "#fb7858",
+                    "outline": "#c8171c"
+                  },
+                  {
+                    "value": 10,
+                    "label": "1,000–1,585 ha",
+                    "color": "#fa6849",
+                    "outline": "#b71319"
+                  },
+                  {
+                    "value": 11,
+                    "label": "1,585–2,512 ha",
+                    "color": "#f6553c",
+                    "outline": "#a70f15"
+                  },
+                  {
+                    "value": 12,
+                    "label": "2,512–3,981 ha",
+                    "color": "#f14230",
+                    "outline": "#880811"
+                  },
+                  {
+                    "value": 13,
+                    "label": "3,981–6,310 ha",
+                    "color": "#e63228",
+                    "outline": "#67000d"
+                  },
+                  {
+                    "value": 14,
+                    "label": "6,310–10,000 ha",
+                    "color": "#d72422",
+                    "outline": "#67000d"
+                  },
+                  {
+                    "value": 15,
+                    "label": "10,000–15,849 ha",
+                    "color": "#c8171c",
+                    "outline": "#67000d"
+                  },
+                  {
+                    "value": 16,
+                    "label": "15,849–25,119 ha",
+                    "color": "#b71319",
+                    "outline": "#67000d"
+                  },
+                  {
+                    "value": 17,
+                    "label": "25,119–39,811 ha",
+                    "color": "#a70f15",
+                    "outline": "#67000d"
+                  },
+                  {
+                    "value": 18,
+                    "label": "39,811–63,096 ha",
+                    "color": "#880811",
+                    "outline": "#67000d"
+                  },
+                  {
+                    "value": 19,
+                    "label": "63,096 ha or more",
+                    "color": "#67000d",
+                    "outline": "#67000d"
+                  }
+                ]
+              }
+            },
+            "order": 8,
+            "colorSource": "new",
+            "identify": [
+              {
+                "field": "prop_pfi",
+                "label": "Lot on plan"
+              },
+              {
+                "field": "area_ha",
+                "label": "Area (ha)"
+              },
+              {
+                "field": "tenure",
+                "label": "Tenure"
+              },
+              {
+                "field": "flag",
+                "label": "Flag (lease, reserve, state-land, protected; empty = freehold)"
+              },
+              {
+                "field": "locality",
+                "label": "Locality"
+              },
+              {
+                "field": "lga",
+                "label": "Local authority"
+              }
+            ],
+            "attribution": "Queensland Digital Cadastral Database (DCDB), © State of Queensland, CC BY 4.0 (copy of 3 Dec 2026)",
+            "notes": "One property per lot on plan (parts of the same lot joined); roads, easements, watercourses, unlinked, strata and volumetric parcels left out; leases, reserves, state land and protected areas kept and flagged (tools/qld_land.py). The AOI editor clicks these (the same ids as index/land-qld.sqlite). Areas in each property's own MGA zone. Built by tools/build_qld_property_tiles.py, not build_tiles.py."
+          }
+        },
+        {
           "id": "qld-cadastre",
           "source": {
             "root": "qld_downloads",

@@ -21,7 +21,7 @@ import { exportDwellings } from './export/dwellingsExport.ts';
 import { normaliseDwellings, type Candidate } from '@webgis/geometry/dwellings';
 import type { MultiPolygon, Polygon } from 'geojson';
 import { stateParam } from './states.ts';
-import { aoiStates, stateIndexFiles } from './stateIndexes.ts';
+import { aoiStates, stateIndexFiles, usesVictorianRules } from './stateIndexes.ts';
 import { privateAoiRoots } from './privateStates.ts';
 import { viewerAllowed } from './activity.ts';
 import { meAnswer, myNameSync, peopleDir, peopleMap, readPeople, registerPeopleRoutes } from './people.ts';
@@ -82,7 +82,7 @@ export function registerAoiRoutes(app: FastifyInstance, config: Config, user = c
   const land = new LandIndex(config.landIndexPath, () => stateIndexFiles(config, 'land').map((f) => f.path));
   const dwellings = new DwellingIndex(config.dwellingIndexPath, () => stateIndexFiles(config, 'dwellings').map((f) => f.path));
   const landRules = new LandRulesIndex(config.landRulesIndexPath);
-  const saver = new LayoutSaver(store, land, dwellings, landRules, () => aoiStates(config.catalogPath));
+  const saver = new LayoutSaver(store, land, dwellings, landRules, () => aoiStates(config.catalogPath), (state) => usesVictorianRules(config.catalogPath, state));
   // Every /api/aois/:id… request works in that AOI's own MGA zone (aoiCrs.ts); registered before any route.
   registerAoiCrs(app, store);
   registerBomRoutes(app, { roses: windRosesAt(windRosesPath(config)), store, saver });

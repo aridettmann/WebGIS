@@ -2,7 +2,7 @@
 // spacing ellipse, problems, and the layout generator (the packing itself is turbinePacking.ts). Pure TypeScript: no DOM and no Node-only APIs, so it runs in a
 // Web Worker, on the server and in tests. Only proj4 is needed. Preliminary prospecting information only.
 import { fromMga, toMga } from './mga.ts';
-import { metres, normaliseRules, type LandRuleKey, type RuleSettings } from './rules.ts';
+import { metres, normaliseRules, withoutVictorianRules, type LandRuleKey, type RuleSettings } from './rules.ts';
 import { normaliseRose, type WindRose } from './wind.ts';
 import { packSteps, type PackResult } from './turbinePacking.ts';
 
@@ -143,10 +143,14 @@ export interface TurbineSettings {
   rules: RuleSettings;
 }
 
-/** The turbine, wind and rule settings of a version file's `settings`, each in the current form. */
-export function normaliseTurbineSettings(settings: unknown): TurbineSettings {
+/**
+ * The turbine, wind and rule settings of a version file's `settings`, each in the current form. `victorianRules:
+ * false` (an AOI in a state without Victoria's rule data, e.g. Queensland) turns the Victoria-only rules off.
+ */
+export function normaliseTurbineSettings(settings: unknown, victorianRules = true): TurbineSettings {
   const s = isObj(settings) ? settings : {};
-  return { turbine: normaliseTurbineModel(s.turbine), wind: normaliseWind(s.wind), rules: normaliseRules(s.rules) };
+  const rules = normaliseRules(s.rules);
+  return { turbine: normaliseTurbineModel(s.turbine), wind: normaliseWind(s.wind), rules: victorianRules ? rules : withoutVictorianRules(rules) };
 }
 
 // ---------------------------------------------------------------------------------------------

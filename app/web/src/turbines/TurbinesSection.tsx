@@ -6,7 +6,8 @@ import { HowToEdit, MoreFold, Stats } from '../ui/SectionParts';
 import type { AoiSection } from '../dwellings/dwellingState';
 import { useEffect, useState, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
-import { EXISTING_SIZE_RANGES, RULE_INFO, TERRAIN_RANGES, existingSize, metres, snapD, terrainLimits } from '@webgis/geometry/rules';
+import { EXISTING_SIZE_RANGES, RULE_INFO, TERRAIN_RANGES, VICTORIA_ONLY_RULES, existingSize, metres, snapD, terrainLimits } from '@webgis/geometry/rules';
+import { currentState, usesVictorianRules } from '../state/states';
 import { TURBINE_LIMITS, capacityMw, spacingOf, type TurbineModel } from '@webgis/geometry/turbines';
 import { dwellingActions } from '../dwellings/dwellingActions';
 import { loadCapabilities, useCapabilities } from '../state/capabilities';
@@ -589,7 +590,24 @@ function RollUp({ tv }: { tv: TurbineView }): ReactElement {
           );
         })}
       </ul>
+      <StateRulesNote />
     </div>
+  );
+}
+
+/**
+ * In a state without Victoria's rule data (Queensland, 7 Dec 2026): which rules are off and why, and that the distances
+ * and setbacks in use are Victoria's, provisional until the owner confirms them.
+ */
+export function StateRulesNote(): ReactElement | null {
+  const state = currentState();
+  if (usesVictorianRules(state)) return null;
+  const names = VICTORIA_ONLY_RULES.filter((k) => !RULE_INFO[k].always).map((k) => RULE_INFO[k].name.toLowerCase());
+  return (
+    <p className="field__hint turbines__state-note">
+      Not in {state.name} yet (no {state.name} data in the app, so these cut nothing and are off): {names.join(', ')}.{' '}
+      {state.provisionalNote ?? `Houses, keep-out areas, the edge of the site and existing turbines' spacing use Victoria's values, provisional for ${state.name}.`}
+    </p>
   );
 }
 

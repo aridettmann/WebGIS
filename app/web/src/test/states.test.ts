@@ -35,8 +35,10 @@ describe('the states list (catalog/states.json)', () => {
     expect(vic.centre).toEqual([145.2, -36.7]);
     expect(vic.sections).toBe('all');
     const qld = STATES[1]!;
-    expect(qld.aois).toBe(false);
-    expect(qld.sections).toEqual([]);
+    // AOIs since 7 Dec 2026, with only the sections its data supports and no Victorian land rules.
+    expect(qld.aois).toBe(true);
+    expect(qld.sections).toEqual(['layout', 'dwellings', 'wind', 'turbines', 'land', 'nextsteps']);
+    expect(qld.victorianRules).toBe(false);
     expect(qld.basemaps).not.toContain('vicmap-aerial');
     expect(qld.bounds[0][0]).toBeLessThan(138.1);
     expect(qld.bounds[1][1]).toBeGreaterThan(-11);
@@ -119,10 +121,10 @@ describe('the start page and a state without AOIs', () => {
     expect(html.match(/<path d="M/g)).toHaveLength(STATES.length);
     expect(html).toContain('Last used');
   });
-  it('All AOIs in Queensland: a plain note, no Create AOI', () => {
-    setCurrentState('qld');
+  it('All AOIs in a state without AOIs (New South Wales): a plain note, no Create AOI', () => {
+    setCurrentState('nsw');
     const html = renderToStaticMarkup(createElement(AllAois));
-    expect(html).toContain('AOIs for Queensland are coming');
+    expect(html).toContain('AOIs for New South Wales are coming');
     expect(html).not.toContain('Create AOI');
   });
   it('All AOIs in Victoria still offers Create AOI', () => {

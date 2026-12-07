@@ -18,28 +18,36 @@ export interface StateIndexConfig {
 }
 
 const STATE_ID = /^[a-z]{2,4}$/;
-let statesCache: { file: string; mtime: number; ids: string[] } | null = null;
+let statesCache: { file: string; mtime: number; ids: string[]; noVicRules: string[] } | null = null;
 
-/** The states other than Victoria that have AOIs in catalog/states.json (read again when the file changes). */
-export function aoiStates(catalogPath: string): string[] {
+function readAoiStates(catalogPath: string): { ids: string[]; noVicRules: string[] } {
   const file = join(dirname(catalogPath), 'states.json');
   let mtime = -1;
   try {
     mtime = statSync(file).mtimeMs;
   } catch {
-    return [];
+    return { ids: [], noVicRules: [] };
   }
-  if (statesCache && statesCache.file === file && statesCache.mtime === mtime) return statesCache.ids;
+  if (statesCache && statesCache.file === file && statesCache.mtime === mtime) return statesCache;
   let ids: string[] = [];
+  let noVicRules: string[] = [];
   try {
-    const raw = JSON.parse(readFileSync(file, 'utf8')) as { states?: { id?: unknown; aois?: unknown }[] };
-    ids = (raw.states ?? []).filter((s) => typeof s.id === 'string' && STATE_ID.test(s.id) && s.id !== 'vic' && s.aois === true).map((s) => s.id as string);
+    const raw = JSON.parse(readFileSync(file, 'utf8')) as { states?: { id?: unknown; aois?: unknown; victorianRules?: unknown }[] };
+    const own = (raw.states ?? []).filter((s) => typeof s.id === 'string' && STATE_ID.test(s.id) && s.id !== 'vic' && s.aois === true);
+    ids = own.map((s) => s.id as string);
+    noVicRules = own.filter((s) => s.victorianRules === false).map((s) => s.id as string);
   } catch {
     ids = [];
   }
-  statesCache = { file, mtime, ids };
-  return ids;
+  statesCache = { file, mtime, ids, noVicRules };
+  return statesCache;
 }
+
+/** The states other than Victoria that have AOIs in catalog/states.json (read again when the file changes). */
+export const aoiStates = (catalogPath: string): string[] => readAoiStates(catalogPath).ids;
+
+/** Whether a state's AOIs use Victoria's land rule data: false for a state with `"victorianRules": false` (Queensland). */
+export const usesVictorianRules = (catalogPath: string, state: string | null): boolean => !state || !readAoiStates(catalogPath).noVicRules.includes(state);
 
 /** The path a state's index would have (whether or not it exists). */
 export function stateIndexPath(config: StateIndexConfig, kind: IndexKind, state: string): string {

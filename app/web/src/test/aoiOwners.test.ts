@@ -172,9 +172,9 @@ describe('history, the name box and the AOIs tab', () => {
   });
 
   it('a state without AOIs keeps its note and lists the other states underneath', () => {
-    setCurrentState('qld');
+    setCurrentState('nsw'); // Queensland has AOIs since 7 Dec 2026
     const html = renderToStaticMarkup(createElement(AoisTab, { ...base, aois: [], all: [aoi('AOI 2', { state: 'vic', owner: owner('Terry Tester') })] }));
-    expect(html).toContain('AOIs for Queensland are coming');
+    expect(html).toContain('AOIs for New South Wales are coming');
     expect(html).not.toContain('Create AOI');
     expect(html).toContain('Victoria');
     expect(html).toContain('AOI 2');

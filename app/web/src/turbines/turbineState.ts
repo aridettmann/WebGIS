@@ -1,6 +1,7 @@
 // Pure turbine rules for the browser (section rethink, docs/spec/05-section-rethink.md "Turbines"): the working copy
 // the store keeps, the headline numbers, the rules roll-up, and what each edit does to the turbines, keep-out areas
 // and settings. No store, no map, no fetch. Preliminary prospecting information only.
+import { usesVictorianRules } from '../state/states';
 import type { EffectiveDwelling } from '@webgis/geometry/dwellings';
 import type { DwellingCircle, LandInput, RuleSourceFeature } from '@webgis/geometry/land';
 import { CATEGORY_RULE_KEYS, EXISTING_SIZE_RANGES, LAND_RULE_KEYS, RULE_INFO, TERRAIN_DEFAULTS, existingSize, isCategoryRule, snapD, metres, ruleKeepsOut, type IndexedRuleKey, type LandRuleKey, type RuleInfo, type RuleSettings } from '@webgis/geometry/rules';
@@ -71,7 +72,8 @@ export interface VersionLike {
 
 /** A fresh working copy for a version. */
 export function viewFromVersion(aoiId: string, variationId: string, version: VersionLike, previous: TurbineView | null = null): TurbineView {
-  const settings = normaliseTurbineSettings(version.settings);
+  // In a state without Victoria's rule data (Queensland) the Victoria-only rules are off (@webgis/geometry/rules).
+  const settings = normaliseTurbineSettings(version.settings, usesVictorianRules());
   const turbines = normaliseTurbines(version.turbines);
   const keepOuts = normaliseKeepOuts(version.keepOuts);
   const layouts = readLayouts(version);

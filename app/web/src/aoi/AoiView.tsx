@@ -36,6 +36,7 @@ import { OwnerPicker } from './OwnerPicker';
 import { AoiTypeIcon, TypeControl } from './AoiTypeUi';
 import { LandSection } from './LandSection';
 import { aoiTypeLabel, readAoiType, sectionsForType } from '@webgis/geometry/aoiType';
+import { currentState, sectionNotOfferedWhy, sectionOffered, type StateInfo } from '../state/states';
 
 /** Every section in the owner's order (30 Nov 2026); this list drives everywhere sections are listed. Only those with an id are built (the rest show greyed). */
 export const SECTION_TILES: { title: string; id?: AoiSection; why?: string; needs?: 'fauna' }[] = [
@@ -234,10 +235,15 @@ export function AoiView({ open }: { open: OpenAoi }): ReactElement {
  * Section buttons, 3 per row (spec 02 feature 10): each switches on and stays on until clicked again; several
  * can be on together; a section that is on has a tick. Switching never moves the map.
  */
-/** The section tiles of this AOI's type (@webgis/geometry/aoiType): Wind exactly as before. */
-export function tilesFor(type: unknown): typeof SECTION_TILES {
+/**
+ * The section tiles of this AOI's type (@webgis/geometry/aoiType): Wind exactly as before. In a state that offers only
+ * some sections (catalog/states.json `sections`, e.g. Queensland), the others stay in the grid, greyed, saying why.
+ */
+export function tilesFor(type: unknown, state: StateInfo = currentState()): typeof SECTION_TILES {
   const allowed: readonly string[] = sectionsForType(readAoiType(type));
-  return SECTION_TILES.filter((t) => !t.id || allowed.includes(t.id));
+  return SECTION_TILES.filter((t) => !t.id || allowed.includes(t.id)).map((t) =>
+    t.id && !sectionOffered(t.id, state) ? { title: t.title, why: sectionNotOfferedWhy(state) } : t,
+  );
 }
 
 function SectionGrid({ on, focus, expanded, setExpanded, tiles }: { on: AoiSection[]; focus: AoiSection | null; expanded: boolean; setExpanded: (v: boolean) => void; tiles: typeof SECTION_TILES }): ReactElement {

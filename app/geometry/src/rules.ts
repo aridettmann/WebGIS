@@ -229,6 +229,37 @@ export function defaultRules(): RuleSettings {
   return out;
 }
 
+/**
+ * Rules whose shapes come only from Victorian data: the land rules index (wetlands, watercourses, transmission, roads,
+ * airports, Brolga areas), the Victorian reference layers (planning, vegetation, telecom, heritage) and the Victorian
+ * elevations (terrain). In a state whose entry in catalog/states.json has `"victorianRules": false` (Queensland, 7 Dec
+ * 2026) they are off and cannot be switched on, because there they would cut nothing and the free land would look
+ * bigger than it is. Houses, keep-out areas, the edge of the site and existing turbines' spacing work everywhere.
+ */
+export const VICTORIA_ONLY_RULES: readonly LandRuleKey[] = [
+  'wetlands',
+  'watercourses',
+  'transmission',
+  'roads',
+  'airports',
+  'planning',
+  'vegetation',
+  'telecom',
+  'heritage',
+  'terrain',
+  'brolgaGoldenPlains',
+  'brolgaWillatook',
+  'brolgaFlocking',
+];
+export const isVictoriaOnlyRule = (key: string): boolean => (VICTORIA_ONLY_RULES as readonly string[]).includes(key);
+
+/** `rules` with every Victoria-only rule off (distances kept), for an AOI in a state without that data. */
+export function withoutVictorianRules(rules: RuleSettings): RuleSettings {
+  const out = { ...rules };
+  for (const key of VICTORIA_ONLY_RULES) out[key] = { ...rules[key], on: false };
+  return out;
+}
+
 /** The rules a brand-new AOI starts with: the defaults, with turbines kept 100 m from the edge (owner, 24 Nov 2026). */
 export const newAoiRules = (): RuleSettings => ({ ...defaultRules(), edge: { on: true, m: RULE_INFO.edge.defaultM } });
 

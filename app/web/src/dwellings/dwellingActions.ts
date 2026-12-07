@@ -3,6 +3,7 @@
 // in the background: about 5 s after the last change and before anything else saves this
 // AOI. A failed save rolls the change back with a message. Undo takes back the last change of this session, even
 // one already saved (the earlier state is saved as a new version). One version per batch.
+import { sectionOffered } from '../state/states';
 import { noteChange, registerUndo } from '../state/undo';
 import type { MultiPolygon, Polygon } from 'geojson';
 import {
@@ -372,6 +373,8 @@ export const dwellingActions = {
    * clicked last. The map never moves (spec 02 feature 10).
    */
   toggleSection(section: AoiSection): void {
+    // A section this state does not offer (catalog/states.json `sections`) never opens, even from an old link or slide.
+    if (!sectionOffered(section) && !sectionsOf(get().openAoi).includes(section)) return;
     set((s) => {
       if (!s.openAoi) return {};
       const now = sectionsOf(s.openAoi);
