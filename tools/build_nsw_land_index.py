@@ -264,6 +264,9 @@ def build(args):
     skipped = Counter()
     base_flags = {}  # id -> flag before the reserve check
     extra_parts = {}  # id -> [wkb of further parts]
+    shape_hash = {}  # id -> hash of its first row's shape
+    extra_hashes = {}  # id -> hashes of its further parts
+    repeats = 0
     batch = []
 
     def row_for(pid, shape, propnum, base_flag, tenure, n_parts, lot_ha, lots):
@@ -288,10 +291,19 @@ def build(args):
         if g.GetGeometryType() not in (ogr.wkbPolygon, ogr.wkbMultiPolygon):
             skipped[nsw_land.SKIP_NO_GEOMETRY] += 1
             continue
+        wkb = bytes(g.ExportToIsoWkb())
+        digest = hash(wkb)
         if pid in base_flags:
-            extra_parts.setdefault(pid, []).append(bytes(g.ExportToIsoWkb()))
+            # NSW repeats a "superlot" property's whole shape once per lot (one property of 1,143 lots has 1,144
+            # identical rows): an exact repeat adds nothing, so only a different part is kept for joining.
+            if digest == shape_hash[pid] or digest in extra_hashes.setdefault(pid, set()):
+                repeats += 1
+                continue
+            extra_hashes[pid].add(digest)
+            extra_parts.setdefault(pid, []).append(wkb)
             continue
         base_flags[pid] = why
+        shape_hash[pid] = digest
         low = nsw_land.lower_keys(props)
         if args.source == nsw_land.SOURCE_PROPERTY:
             ptype = nsw_land._int(low.get("propertytype"))
@@ -369,6 +381,7 @@ def build(args):
         "multi_part_rows_merged": str(merged_rows),
         "multi_part_properties": str(multi),
         "multi_part_union_failed": str(union_failed),
+        "repeated_rows_skipped": str(repeats),
         "bounds": f"{w},{s},{e},{n_}",
         "geometry": "ISO WKB, lon/lat GDA2020 (EPSG:7844, x=longitude)",
         "area": "area_ha in the GDA2020 MGA zone of each property's middle (EPSG:7854/7855/7856; column epsg)",
@@ -383,7 +396,7 @@ def build(args):
         out.unlink()
     os.replace(tmp, out)
     print(f"Wrote {out}: {count:,} properties ({rows:,} rows read; left out {dict(skipped)}; "
-          f"{merged_rows:,} extra parts joined into {multi:,} properties, {union_failed} kept unjoined; "
+          f"{merged_rows:,} extra parts joined into {multi:,} properties, {union_failed} kept unjoined; {repeats:,} exact repeats skipped; "
           f"flags {dict(flags)}) in {time.time() - started:.0f} s; version {version}", flush=True)
     return meta
 

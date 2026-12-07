@@ -107,7 +107,7 @@ class BuildTest(unittest.TestCase):
             write_pages(raw, [
                 [prop(1001, 149.00, -34.80), prop(1002, 149.05, -34.80, ptype=2), prop(1003, 149.10, -34.80, ptype=2),
                  prop(1004, 149.20, -34.80, d=0.05, ptype=3)],
-                [prop(1001, 149.01, -34.80), prop(1005, 149.30, -34.80, enddate=PAST), prop(None, 149.4, -34.8),
+                [prop(1001, 149.01, -34.80), prop(1001, 149.00, -34.80), prop(1001, 149.01, -34.80), prop(1005, 149.30, -34.80, enddate=PAST), prop(None, 149.4, -34.8),
                  prop(2001, 141.50, -31.95), prop(3001, 151.80, -32.30)],
             ])
             reserves = Path(tmp) / "crown-reserves.geojson"
@@ -120,6 +120,7 @@ class BuildTest(unittest.TestCase):
             self.assertEqual(meta["properties_count"], "6")
             self.assertEqual(json.loads(meta["source_rows_left_out"]), {"ended": 1, "no-property-id": 1})
             self.assertEqual(meta["multi_part_properties"], "1")
+            self.assertEqual(meta["repeated_rows_skipped"], "2")  # a superlot's shape repeated row by row
             self.assertEqual(json.loads(meta["properties_by_flag"]), {"crown": 1, "private": 3, "protected": 1, "reserve": 1})
             db = sqlite3.connect(out)
             db.row_factory = sqlite3.Row
