@@ -34,6 +34,7 @@ import { aoiActions } from './aoi/aoiActions';
 import { UpdateNotice } from './update/UpdateNotice';
 import { WhatsNewButton } from './whatsNew/WhatsNew';
 import { NamePrompt } from './team/NamePrompt';
+import { ProfileButton } from './team/ProfileButton';
 import { StateSwitch } from './states/StateSwitch';
 import { DEFAULT_STATE, PICK_STATE, currentState, goToState, hashState, withState } from './state/states';
 
@@ -93,6 +94,8 @@ export function App(): ReactElement {
       <StateSwitch />
       {/* "What's your name?" the first time Web GIS is opened on a computer (team/NamePrompt.tsx). */}
       <NamePrompt />
+      {/* Initials in the top-right corner: click to see or change your name (team/ProfileButton.tsx). */}
+      <ProfileButton />
       <div className="top-right">
         <ErrorBoundary what="The map tools">
           {(currentState().addressSearch || currentState().locator) && <AddressSearch />}

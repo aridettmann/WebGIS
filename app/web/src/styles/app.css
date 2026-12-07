@@ -3023,3 +3023,12 @@ summary.local-files__heading {
 .aoi-type-fields__hybrid { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .aoi-type-fields__check { display: inline-flex; align-items: center; gap: 4px; }
 .aoi-name__type { display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; background: rgb(255 255 255 / 85%); font-size: var(--text-xs); color: var(--text); }
+
+/* Profile initials in the top-right corner (7 Dec 2026); the zoom buttons move down below it. */
+.profile { position: absolute; top: var(--edge); right: var(--edge); z-index: 3; }
+.profile__avatar { display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid #fff; border-radius: 50%; background: var(--accent); color: #fff; font: 600 13px / 1 var(--font); letter-spacing: 0.5px; box-shadow: 0 1px 4px rgb(0 0 0 / 25%); cursor: pointer; }
+.profile__avatar:hover, .profile__avatar[aria-expanded="true"] { filter: brightness(1.1); }
+.profile__card { position: absolute; top: 40px; right: 0; width: 280px; padding: var(--space-3) var(--space-4); }
+.profile__name { margin: 0; font-weight: 600; }
+.profile__card .name-form { margin-top: var(--space-2); }
+.maplibregl-ctrl-top-right { top: 44px; }
