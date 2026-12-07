@@ -27,7 +27,7 @@ names are written. Candidates are not checked dwellings. Preliminary prospecting
 The index is written to `<out>.building` and renamed; an existing index is replaced only with --force. Runs under
 QGIS's Python (GDAL's PMTiles and GeoPackage readers). No network.
 
-    python tools/build_nsw_dwelling_index.py                 # a few minutes
+    python tools/build_nsw_dwelling_index.py                 # about 5-15 minutes
     python tools/build_nsw_dwelling_index.py --no-foi        # the map's candidates only
 """
 import argparse
@@ -77,6 +77,10 @@ def read_points(path, zoom=None, where=None):
         code = srs.GetAuthorityCode(None) if srs.IsGeographic() else None
         if code not in ("4326", "4283", "7844"):  # lon/lat read as is (see build_nsw_land_index.py)
             transform = osr.CoordinateTransformation(srs, lonlat)
+    # Only the fields used, by position (Feature.items() looks every field up by name: slow over many points).
+    defn = layer.GetLayerDefn()
+    wanted = [(defn.GetFieldDefn(i).GetName(), i) for i in range(defn.GetFieldCount())
+              if defn.GetFieldDefn(i).GetName() in ("cluster_id", "source", "count_150m", "max_span_m", "topoid")]
     out = []
     for f in layer:
         g = f.GetGeometryRef()
@@ -88,7 +92,7 @@ def read_points(path, zoom=None, where=None):
         pts = [g.GetGeometryRef(k) for k in range(g.GetGeometryCount())] if g.GetGeometryCount() else [g]
         for p in pts:
             if p.GetGeometryType() in (ogr.wkbPoint, ogr.wkbPoint25D):
-                out.append((p.GetX(), p.GetY(), f.items()))
+                out.append((p.GetX(), p.GetY(), {name: f.GetField(i) for name, i in wanted}))
                 break
     ds = None
     return out
