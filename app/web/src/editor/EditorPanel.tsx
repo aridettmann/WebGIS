@@ -626,7 +626,8 @@ export function EditorHint(): ReactElement {
 
 /** Queensland: reserves are greyed on the map and cannot be chosen, with a short "About" line on what they are. */
 export function ReservesNote({ state = currentState() }: { state?: StateInfo }): ReactElement | null {
-  if (!state.reservesNotSelectable) return null;
+  // NSW (8 Dec 2026): reserves would be refused too, but its property copy has no reserves yet, and the wording is Queensland's.
+  if (!state.reservesNotSelectable || state.id !== 'qld') return null;
   return (
     <details className="how-to-edit editor__reserves">
       <summary>Grey dashed lots are reserves: they cannot be part of an AOI</summary>
