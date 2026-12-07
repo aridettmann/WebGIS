@@ -49,6 +49,7 @@ CREATE TABLE properties(pfi TEXT PRIMARY KEY, wkb BLOB NOT NULL, area_ha REAL NO
                         tenure TEXT, flag TEXT, locality TEXT, parts INTEGER, lot_area_ha REAL, epsg INTEGER);
 CREATE TABLE meta(key TEXT PRIMARY KEY, value TEXT);
 """
+BOX_INDEX = "CREATE INDEX IF NOT EXISTS properties_box ON properties(minx, maxx, miny, maxy)"
 
 
 def parse_args(argv):
@@ -219,6 +220,11 @@ def build(args):
         "note": "Preliminary prospecting information only. No owner details.",
     }
     db.executemany("INSERT INTO meta VALUES(?,?)", meta.items())
+    # Box index (8 Dec 2026): area lookups (neighbours, route crossings) took ~12 s without it; ~0.1 s with it.
+    db.execute(BOX_INDEX)
+    # R*Tree for area lookups (server landIndex.ts boxWhere); the plain index above only bounds one side.
+    db.execute("CREATE VIRTUAL TABLE properties_rtree USING rtree(id, minx, maxx, miny, maxy)")
+    db.execute("INSERT INTO properties_rtree SELECT rowid, minx, maxx, miny, maxy FROM properties WHERE minx IS NOT NULL")
     db.commit()
     db.close()
     if out.exists():

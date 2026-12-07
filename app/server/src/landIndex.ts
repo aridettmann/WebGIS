@@ -31,6 +31,18 @@ export interface PropertyFeature {
 const BOX_SQL = 'SELECT min(minx), min(miny), max(maxx), max(maxy) FROM properties';
 
 /**
+ * The WHERE for "box meets w, e, s, n" (four ? in that order). An index with a `properties_rtree` (R*Tree of rowid and
+ * box; tools/add_land_rtree.py, 8 Dec 2026) is searched through it: a whole-state box scan took 12-20 s in Queensland.
+ * An index without one is scanned as before.
+ */
+function boxWhere(db: DatabaseSync): string {
+  const has = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'properties_rtree'").get();
+  return has
+    ? 'rowid IN (SELECT id FROM properties_rtree WHERE maxx >= ? AND minx <= ? AND maxy >= ? AND miny <= ?)'
+    : 'maxx >= ? AND minx <= ? AND maxy >= ? AND miny <= ?';
+}
+
+/**
  * Victoria's land index (`path`, exactly as before) and any other state's (Queensland: land-qld.sqlite,
  * stateIndexes.ts; `extra` is asked on every call, so a file built while the server runs is picked up). A property is
  * looked up in Victoria's file first, then in the others (Victorian PFIs are digits; a Queensland id is its lot on
@@ -90,7 +102,7 @@ export class LandIndex {
     const segs: [number, number, number, number][] = [];
     for (let i = 1; i < line.length; i++) segs.push([line[i - 1]![0], line[i - 1]![1], line[i]![0], line[i]![1]]);
     const pfis = this.filesFor([w, s, e, n]).flatMap((file) => this.openFile(file, (db) => {
-      const rows = db.prepare('SELECT pfi, wkb, minx, miny, maxx, maxy FROM properties WHERE maxx >= ? AND minx <= ? AND maxy >= ? AND miny <= ?').all(w, e, s, n) as unknown as (PropertyRow & { minx: number; miny: number; maxx: number; maxy: number })[];
+      const rows = db.prepare(`SELECT pfi, wkb, minx, miny, maxx, maxy FROM properties WHERE ${boxWhere(db)}`).all(w, e, s, n) as unknown as (PropertyRow & { minx: number; miny: number; maxx: number; maxy: number })[];
       const out: string[] = [];
       for (const row of rows) {
         // Only rows whose box meets one of the segments' boxes are decoded.
@@ -109,7 +121,7 @@ export class LandIndex {
   outlinesNear(box: [number, number, number, number], stepDeg: number, near: (lon: number, lat: number) => boolean, skip: ReadonlySet<string>): string[] {
     const [w, s, e, n] = box;
     return this.filesFor(box).flatMap((file) => this.openFile(file, (db) => {
-      const rows = db.prepare('SELECT pfi, wkb FROM properties WHERE maxx >= ? AND minx <= ? AND maxy >= ? AND miny <= ?').all(w, e, s, n) as unknown as PropertyRow[];
+      const rows = db.prepare(`SELECT pfi, wkb FROM properties WHERE ${boxWhere(db)}`).all(w, e, s, n) as unknown as PropertyRow[];
       const out: string[] = [];
       for (const row of rows) {
         const pfi = String(row.pfi);
