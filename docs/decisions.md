@@ -1155,3 +1155,24 @@ reference reads that block the server briefly, 3D turbines' shapes (1.1 s for 12
 - AOI names on the screen come from the shared store when it opens, never from the Activity files.
 - A short notice where people type their name, in "Your name", in the coworker READ ME and in What's new.
 - Details and the one-off key setup: docs/dev/team-activity.md. Not live until merged, keys made, built and published.
+
+## 2026-12-07 — Queensland AOIs (branch `qld-aois`)
+
+- A Queensland property is one lot on plan from the DCDB (3 Dec 2026 download): parcel type "Lot Type Parcel", cover
+  "Base", with a lot/plan. Parts of one lot are joined. Roads, easements, watercourses, unlinked parcels, transport
+  routes and strata/volumetric lots are left out. Tenure is kept and flagged: lease, reserve, state-land, protected
+  (national park, state forest), other. Index `<data>/index/land-qld.sqlite` (tools/build_qld_land_index.py):
+  2,386,244 properties from 3,473,750 rows; area measured in each lot's own MGA zone (mean 0.86% from the DCDB's area).
+- Dwellings: `<data>/index/dwellings-qld.sqlite` (tools/build_qld_dwelling_index.py), Microsoft building points of
+  the Queensland map grouped within 150 m: 175,526 candidates from 2,340,510 buildings. Unverified; no Qld addresses.
+- Property tiles for the editor: `<tiles>/qld/qld-properties.pmtiles` (tools/build_qld_property_tiles.py), catalogue
+  layer `properties` in catalog/qld/layers.json.
+- Server: other states' indexes sit beside Victoria's as `<kind>-<state>.sqlite` (or `stateIndexes` in the config)
+  and are used for states with `"aois": true` (app/server/src/stateIndexes.ts). Lookups go by id and by bounding box;
+  Victorian requests are unchanged. A Queensland AOI stores `state: "qld"` and the MGA zone of its middle.
+- `"victorianRules": false` in states.json: land rules that need Victorian data (VICTORIA_ONLY_RULES in
+  @webgis/geometry/rules) start and stay off; houses, keep-outs, the AOI edge, spacing and existing turbines work.
+  Their distances are kept for when Queensland data exists; the values in use are labelled provisional.
+- Sections offered in Queensland: Layout, Dwellings, Wind (manual direction or a CSV rose; BoM roses are Victoria
+  only), Turbines, Available land (solar) and Next steps. The rest are greyed "Not available for Queensland yet".
+- Preliminary prospecting information only.
