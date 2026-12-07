@@ -54,7 +54,7 @@ describe('Queensland AOIs', () => {
     expect(normaliseTurbineSettings(saved).rules.roads).toEqual({ on: true, m: 250 });
   });
 
-  it('says which rules are off and that the values in use are provisional, only outside Victoria', () => {
+  it('says which rules are off and that Victorian values are used for now, only outside Victoria', () => {
     expect(renderToStaticMarkup(createElement(StateRulesNote))).toBe('');
     setCurrentState('qld');
     const html = renderToStaticMarkup(createElement(StateRulesNote));
@@ -62,7 +62,8 @@ describe('Queensland AOIs', () => {
     // Queensland has its own data for roads and the others in "stateRules" (qldRules.test.ts); planning stays off.
     expect(html).toContain('planning overlays');
     expect(html).not.toContain('roads');
-    expect(html).toContain('provisional for Queensland');
+    expect(html).toContain('Victorian values used for Queensland for now (owner OK, 7 Dec 2026)');
+    expect(html).not.toContain('owner to confirm');
   });
 
   it('gives the editor a property layer with the same ids the server saves (lots on plan)', () => {

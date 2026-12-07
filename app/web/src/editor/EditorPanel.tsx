@@ -16,6 +16,8 @@ import { BUFFER_LAYER_ID, PARCEL_LAYER_ID, PROPERTY_LAYER_ID, SPLIT_SIDE_COLORS 
 import { hasChanges, legacyArea, otherLandRows, unhandledCount, type EditorState } from './editorState';
 import { FinishDialog } from './FinishDialog';
 import { useSketchCursor } from './sketchCursor';
+import { RESERVE_ABOUT } from './reserves';
+import { currentState, type StateInfo } from '../state/states';
 
 /** Approximate area of a stored shape in hectares (for the "other land" rows). */
 function shapeHa(geometry: Polygon | MultiPolygon | null): number {
@@ -355,6 +357,8 @@ export function EditorPanel({ editor }: { editor: EditorState }): ReactElement {
         </div>
       )}
 
+      {choosing && <ReservesNote />}
+
       {choosing ? (
         <div className="editor__tools">
           <button className="button" onClick={editorActions.startDraw} disabled={!editor.ready} title="Draw a shape on the map to add land">
@@ -617,5 +621,16 @@ export function EditorHint(): ReactElement {
         <strong>Ctrl+Z</strong> undoes the last change.
       </p>
     </div>
+  );
+}
+
+/** Queensland: reserves are greyed on the map and cannot be chosen, with a short "About" line on what they are. */
+export function ReservesNote({ state = currentState() }: { state?: StateInfo }): ReactElement | null {
+  if (!state.reservesNotSelectable) return null;
+  return (
+    <details className="how-to-edit editor__reserves">
+      <summary>Grey dashed lots are reserves: they cannot be part of an AOI</summary>
+      <p className="field__hint">{RESERVE_ABOUT} Freehold, lease, state land and protected land can be chosen.</p>
+    </details>
   );
 }

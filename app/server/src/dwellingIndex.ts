@@ -19,9 +19,16 @@ export interface CandidateRow {
   lon: number;
   lat: number;
   dwelling: number | null;
+  /** Only from an index with a `hint` column (Queensland v2): 'possible-other' (tools/qld_gnaf.py). */
+  hint?: string;
 }
 
 export type Bbox = [number, number, number, number];
+
+/** Whether an index has the `hint` column (Queensland v2; Victoria's and Queensland v1's do not). */
+function hasHint(db: DatabaseSync): boolean {
+  return (db.prepare('PRAGMA table_info(candidates)').all() as { name?: unknown }[]).some((c) => c.name === 'hint');
+}
 
 /** "minLon,minLat,maxLon,maxLat" -> numbers, or 400 with a plain message. */
 export function parseBbox(value: unknown): Bbox {
@@ -123,15 +130,20 @@ export class DwellingIndex {
     const asked = this.mainAvailable() && !files.includes(this.path) ? [this.path, ...files] : files;
     for (const file of asked) {
       this.openFile(file, (db) => {
+        const hinted = hasHint(db);
         const rows = db
-          .prepare('SELECT id, lon, lat, dwelling FROM candidates WHERE lat BETWEEN ? AND ? AND lon BETWEEN ? AND ? LIMIT ?')
-          .all(s, n, w, e, MAX_ROWS + 1) as unknown as CandidateRow[];
+          .prepare(`SELECT id, lon, lat, dwelling${hinted ? ', hint' : ''} FROM candidates WHERE lat BETWEEN ? AND ? AND lon BETWEEN ? AND ? LIMIT ?`)
+          .all(s, n, w, e, MAX_ROWS + 1) as unknown as (CandidateRow & { hint?: string | null })[];
         if (rows.length + candidates.length > MAX_ROWS) throw badRequest('Too many dwelling candidates in that area. Ask for a smaller area.');
         const raw = (db.prepare("SELECT value FROM meta WHERE key = 'dwellings_version'").get() as { value?: unknown } | undefined)?.value;
         const version = raw === undefined || raw === null ? null : String(raw);
         if (file === this.path) mainVersion = version;
         if (rows.length && version && !answered.includes(version)) answered.push(version);
-        for (const r of rows) candidates.push({ id: String(r.id), lon: r.lon, lat: r.lat, dwelling: r.dwelling ?? null });
+        for (const r of rows) {
+          const row: CandidateRow = { id: String(r.id), lon: r.lon, lat: r.lat, dwelling: r.dwelling ?? null };
+          if (r.hint) row.hint = String(r.hint);
+          candidates.push(row);
+        }
       });
     }
     // The version of the file(s) that had candidates here; with none, Victoria's (as before).

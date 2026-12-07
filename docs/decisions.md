@@ -1177,6 +1177,47 @@ reference reads that block the server briefly, 3D turbines' shapes (1.1 s for 12
   only), Turbines, Available land (solar) and Next steps. The rest are greyed "Not available for Queensland yet".
 - Preliminary prospecting information only.
 
+## 2026-12-07 — Queensland AOIs, follow-up (branch `qld-aois-2`)
+
+- **Reserves are not AOI land** (owner: "everything except reserves"). A Queensland lot with tenure Reserve (`flag`
+  'reserve' in the property tiles and land-qld.sqlite) stays on the map; in Edit layout it is grey with a dashed edge,
+  shows a "not allowed" pointer and a plain tooltip, and a click, "Use part of a property" or Parcel mode will not add
+  it. The server refuses to save a layout holding a reserve, whole, split or as part of a lot (422
+  `reserve-not-allowed`, with the lot ids), so a reserve already in an older layout must be taken out before the
+  next layout save (it can still be clicked off). Freehold, lease, state land and protected land stay selectable.
+  The editor's About line: a Queensland reserve is state land set aside for a community purpose and managed by a
+  trustee, often the council (recreation, stock routes, water, cemeteries). `reservesNotSelectable` in states.json
+  turns the About line on; the rule itself follows the flag. Code: app/web/src/editor/reserves.ts,
+  app/server/src/layoutPieces.ts.
+- **Victoria's values for Queensland "for now"** (owner OK, 7 Dec 2026): setbacks, turbine model, wind direction and
+  spacing. The label now says "Victorian values used for Queensland for now (owner OK, 7 Dec 2026)"; the words live
+  in `provisionalNote` of catalog/states.json (per state), and every value can still be changed in each AOI.
+- **Rough edges:** the AOI summary line shows "Landowners: …" only in a state whose AOIs have the Landowners section;
+  Turbines > More shows "Avoid steep ground and valleys" only where the terrain rule can be on (not Queensland).
+- **Houses, v2 index** (owner: fix the gaps "SOON"; tools/qld_gnaf.py, tools/build_qld_dwelling_index_v2.py): a new
+  file `index/dwellings-qld-v2.sqlite`; v1 is untouched and its 175,526 building groups keep their ids (so answers
+  already given in Queensland AOIs still apply). G-NAF November 2026 (already on the laptop; ADDRESS_SITE read
+  straight from the downloaded zip) adds an address point where no building point is within 150 m, when it is a
+  current principal address, not a secondary address of a complex, not an obvious non-dwelling (flat types such as
+  SHOP, SHED, FACTORY; names such as SCHOOL, CEMETERY, PUMP STATION), not confirmed by no source (confidence -1), not
+  on a reserve, park, forest, railway, road or water lot, and placed on a building (building centroid, front door,
+  access, unit) or, when placed only near the lot (property centroid, frontage...), on a lot of at most 40 ha with no
+  building point at all (on a bigger lot the middle can be far from the house); never a street or locality point.
+  In Queensland's G-NAF nearly every address type is "unknown" (3.35 M of 3.36 M) and nearly every point is the
+  property centroid (3.14 M), so the lot test and the geocode type carry the rule, not the address type. Addresses within 150 m are one candidate (ids QA…). A building group with
+  no address within 150 m (plus its own spread) on a lot with no address is marked `hint = 'possible-other'`: grey,
+  no setback, counted apart in Dwellings, and one click ("House") makes it a house again. Nothing is dropped.
+  Victoria's dwellings are unchanged (no hint column, same answers).
+- **Counts (built 7 Dec 2026, 7 minutes from cached arrays):** v1 175,526 candidates, all counted as houses. v2
+  207,726: the same 175,526 building groups, of which 26,848 are marked possible shed/other (148,678 still counted
+  as houses), plus 32,200 address candidates (from 83,272 addresses; 386 placed on a building centroid, the rest
+  lot middles). Houses counted: 175,526 -> 180,878. Rural ring 3-20 km from town, v1 -> v2 houses (address points
+  added, possible sheds): Kingaroy 1,663 -> 1,898 (+259, 24), Chinchilla 666 -> 617 (+33, 82), Dalby 669 -> 772
+  (+203, 100), Warwick 1,710 -> 1,869 (+459, 300).
+- **Switching:** the server reads v2 when webgis.config.json has
+  `"stateIndexes": { "qld": { "dwellings": "<data>/index/dwellings-qld-v2.sqlite" } }`; without it, v1 as before.
+- Preliminary prospecting information only.
+
 ## 2026-12-07 — Queensland land rules (branch `qld-rules`)
 
 Owner, 7 Dec 2026: "YES BUILD THEM". The land rules that were off for Queensland because they needed Victorian

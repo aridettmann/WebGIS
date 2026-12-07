@@ -7,6 +7,7 @@ import {
   circleRing,
   DEFAULT_SETBACKS,
   deriveDwellings,
+  isChecked,
   type Candidate,
   type DwellingRecord,
   type EffectiveDwelling,
@@ -81,7 +82,7 @@ function basis(d: EffectiveDwelling): string {
 /** Field values of one dwelling (shapefile names, at most 10 characters). */
 export function dwellingValues(d: EffectiveDwelling, input: Pick<DwellingExportInput, 'aoiName' | 'variationName' | 'version' | 'options'>): Record<string, string | number> {
   const r = d.record;
-  const checked = d.class !== 'unverified';
+  const checked = isChecked(d);
   const v: Record<string, string | number> = {
     id: r?.id ?? d.key,
     type: TYPE[d.class] ?? d.class,
@@ -163,7 +164,7 @@ export const FIELD_WORDS: Record<string, string> = {
 /** The zip (file name and bytes). */
 export function exportDwellings(input: DwellingExportInput): { fileName: string; data: Buffer; points: number; circles: number } {
   const all = deriveDwellings(input.boundary, input.candidates as Candidate[], input.records as DwellingRecord[], readSetbacks(input.setbacks));
-  const chosen = input.options.scope === 'checked' ? all.filter((d) => d.class !== 'unverified') : all;
+  const chosen = input.options.scope === 'checked' ? all.filter(isChecked) : all;
   const fields = input.options.notes ? [...POINT_FIELDS, NOTE_FIELD] : POINT_FIELDS;
   const points: ShapeFeature[] = chosen.map((d) => ({ geometry: { type: 'Point', coordinates: [d.lon, d.lat] }, values: dwellingValues(d, input) }));
   const files: { name: string; data: Buffer }[] = [...shapefile('dwellings_points', 'point', fields, points)];

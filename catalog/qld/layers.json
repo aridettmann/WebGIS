@@ -507,6 +507,74 @@
       "built": true
     },
     {
+      "id": "qld-rural-properties",
+      "oldId": null,
+      "name": "Rural properties (named farms)",
+      "group": null,
+      "order": 9.5,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "qld-rural-properties.pmtiles",
+        "sourceLayer": "qld-rural-properties"
+      },
+      "minzoom": 5,
+      "maxzoom": 14,
+      "bounds": [
+        137.99465,
+        -29.17777,
+        153.45599,
+        -10.70903
+      ],
+      "fileBytes": 158102661,
+      "description": "Named rural properties (farms/stations) compiled by the Queensland Government. Not ownership; coverage incomplete. Preliminary only.",
+      "defaultVisible": false,
+      "defaultOpacity": 0.06,
+      "style": {
+        "color": "#f59e0b",
+        "outline": "#b45309",
+        "outlineWidth": 1.8,
+        "dash": [
+          3,
+          1.5
+        ]
+      },
+      "colorSource": "new",
+      "identify": [
+        {
+          "field": "name",
+          "label": "Property name"
+        },
+        {
+          "field": "other_names",
+          "label": "Other names"
+        },
+        {
+          "field": "lga",
+          "label": "Local government"
+        },
+        {
+          "field": "area_ha",
+          "label": "Area (ha)"
+        },
+        {
+          "field": "name_source",
+          "label": "Name from"
+        },
+        {
+          "field": "outline_source",
+          "label": "Outline from"
+        },
+        {
+          "field": "outline_date",
+          "label": "Outline date"
+        }
+      ],
+      "attribution": "Rural properties - Queensland, © State of Queensland (Department of Natural Resources and Mines, Manufacturing and Regional and Rural Development), CC BY 4.0 (data.qld.gov.au; copy of 7 Dec 2026)",
+      "notes": "Named rural properties (farms and stations) from the Queensland Government's Rural properties layer, outlines aligned to the cadastre (DCDB). A property name is not an owner; many rural lots are not in it. Display only: not used in AOI rules.",
+      "built": true
+    },
+    {
       "id": "satellite-imagery",
       "oldId": 549,
       "name": "Satellite imagery",

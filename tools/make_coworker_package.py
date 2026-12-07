@@ -65,13 +65,18 @@ WHATS_NEW = REPO / "app" / "web" / "src" / "whatsNew" / "updates.ts"
 CHUNK = 8 << 20
 ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 
-INDEX_FILES = ["land.sqlite", "dwellings.sqlite", "land-rules.sqlite", "addresses.sqlite", "fauna.sqlite", "wind-roses.json"]
+INDEX_FILES = ["land.sqlite", "dwellings.sqlite", "land-rules.sqlite", "addresses.sqlite", "fauna.sqlite", "wind-roses.json",
+               # Queensland AOIs (7 Dec 2026): the server finds these beside the Victorian files.
+               "land-qld.sqlite", "dwellings-qld.sqlite"]
 TILE_EXTRAS = ["ground-elevation.values", "ground-elevation-overview.values", "ground-elevation.json"]
 NODE_FILES = ["node.exe", "LICENSE", "README.md"]
 #: Team activity (docs/dev/team-activity.md): the owner's PUBLIC key, made once by tools/make-activity-key.mjs in
 #: <data>/keys, travels in the set as activity-key.pem. Each copy encrypts its own Activity file with it.
 ACTIVITY_KEY = "activity-key.pem"
 ACTIVITY_PUBLIC_KEY = Path("keys") / "activity-public.pem"
+#: Owner, 7 Dec 2026: "the team activity recording is only for me right now". The key goes into the set only when
+#: this file exists beside it, so coworkers' copies record nothing for the team until the owner turns it on.
+ACTIVITY_SHARE_SWITCH = Path("keys") / "share-activity-key-with-coworkers.txt"
 SKIP_SRC_DIRS = {"test", "scripts", "__pycache__"}
 #: Not needed at run time inside node_modules (types, docs, source maps): smaller zip, shorter paths.
 SKIP_MODULE_SUFFIXES = (".d.ts", ".d.mts", ".d.cts", ".md", ".markdown", ".map")
@@ -433,6 +438,8 @@ def activity_key_item(data):
     src = Path(data) / ACTIVITY_PUBLIC_KEY if data else None
     if not src or not src.is_file() or b"-----BEGIN PUBLIC KEY-----" not in src.read_bytes():
         return None
+    if not (Path(data) / ACTIVITY_SHARE_SWITCH).exists():
+        return None
     return Item(ACTIVITY_KEY, "file", src=src)
 
 
@@ -530,8 +537,8 @@ def update_set(dest, data, cache_dir, dry_run=False):
     datas, missing = data_items(data, catalog)
     tops = top_items(data)
     if not any(i.rel == ACTIVITY_KEY for i in tops):
-        print(f"  No Team activity key in {data / ACTIVITY_PUBLIC_KEY}: copies record activity on their own computer only"
-              " (node tools/make-activity-key.mjs makes it).")
+        print(f"  Team activity key not shared (it needs {data / ACTIVITY_PUBLIC_KEY} and {data / ACTIVITY_SHARE_SWITCH}):"
+              " coworkers' copies record nothing for the team.")
     print("Checking what changed ...")
     current = {"app.zip": combined_key(app, cache), "node.zip": combined_key(nodes, cache)}
     by_rel = {}

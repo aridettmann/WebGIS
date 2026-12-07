@@ -20,7 +20,11 @@ interface PropertyRow {
 export interface PropertyFeature {
   type: 'Feature';
   id: string;
-  properties: { pfi: string; areaHa: number | null; propnum: string | null; lga: string | null };
+  /**
+   * `flag` and `tenure` only from an index that has them (Queensland: '' freehold, lease, reserve, state-land,
+   * protected, other; tools/qld_land.py). Victorian features are exactly as before.
+   */
+  properties: { pfi: string; areaHa: number | null; propnum: string | null; lga: string | null; flag?: string; tenure?: string | null };
   geometry: Geometry;
 }
 
@@ -161,16 +165,17 @@ export class LandIndex {
 
   private lookUp(db: DatabaseSync, wanted: string[]): PropertyFeature[] {
       const found: PropertyFeature[] = [];
+      const flagged = hasFlagColumns(db);
       for (let i = 0; i < wanted.length; i += CHUNK) {
         const chunk = wanted.slice(i, i + CHUNK);
-        const sql = `SELECT pfi, wkb, area_ha, propnum, lga FROM properties WHERE pfi IN (${chunk.map(() => '?').join(',')})`;
-        for (const row of db.prepare(sql).all(...chunk) as unknown as PropertyRow[]) {
-          found.push({
-            type: 'Feature',
-            id: String(row.pfi),
-            properties: { pfi: String(row.pfi), areaHa: row.area_ha, propnum: row.propnum, lga: row.lga },
-            geometry: wkbToGeoJSON(row.wkb),
-          });
+        const sql = `SELECT pfi, wkb, area_ha, propnum, lga${flagged ? ', flag, tenure' : ''} FROM properties WHERE pfi IN (${chunk.map(() => '?').join(',')})`;
+        for (const row of db.prepare(sql).all(...chunk) as unknown as (PropertyRow & { flag?: string | null; tenure?: string | null })[]) {
+          const properties: PropertyFeature['properties'] = { pfi: String(row.pfi), areaHa: row.area_ha, propnum: row.propnum, lga: row.lga };
+          if (flagged) {
+            properties.flag = row.flag ?? '';
+            properties.tenure = row.tenure ?? null;
+          }
+          found.push({ type: 'Feature', id: String(row.pfi), properties, geometry: wkbToGeoJSON(row.wkb) });
         }
       }
       return found;
@@ -220,6 +225,15 @@ export class LandIndex {
     );
   }
 }
+
+/** Whether an index's properties table has Queensland's `flag` and `tenure` columns (Victoria's does not). */
+function hasFlagColumns(db: DatabaseSync): boolean {
+  const cols = (db.prepare('PRAGMA table_info(properties)').all() as { name?: unknown }[]).map((c) => String(c.name));
+  return cols.includes('flag') && cols.includes('tenure');
+}
+
+/** The `flag` of a Queensland reserve lot (tools/qld_land.py); such a lot cannot be part of an AOI (owner, 7 Dec 2026). */
+export const RESERVE_FLAG = 'reserve';
 
 type Seg4 = [number, number, number, number];
 const orient = (ax: number, ay: number, bx: number, by: number, cx: number, cy: number): number => (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);

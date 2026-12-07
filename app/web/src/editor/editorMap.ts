@@ -10,6 +10,7 @@ import { sourceId, sourceSpec } from '../map/layerSpecs';
 import type { SyncEntry } from '../map/layerSync';
 import { isCut, isLegacyProperty, isParcels, isSplit, pieceKey, type Position } from './draft';
 import { otherLandRows, type EditorState } from './editorState';
+import { RESERVE_FLAG } from './reserves';
 
 export const PROPERTY_LAYER_ID = 'properties';
 export const PROPERTY_FIELD = 'prop_pfi';
@@ -48,7 +49,13 @@ const COLORS = {
   splitLeft: '#ff8a00',
   splitRight: '#00b3ff',
   hover: '#ff3df5',
+  reserve: '#7d838c',
+  reserveLine: '#d9dce0',
 } as const;
+
+/** Queensland reserves in the property tiles (not selectable; editor/reserves.ts). */
+export const EDIT_RESERVES_FILL = 'edit:properties::reserves';
+export const RESERVE_FILTER = ['==', ['get', 'flag'], RESERVE_FLAG] as FilterSpecification;
 
 /** The two sides of a cut, in the map's colours (the panel names them by colour). */
 export const SPLIT_SIDE_COLORS = { left: COLORS.splitLeft, right: COLORS.splitRight } as const;
@@ -446,6 +453,26 @@ export function editorEntries(
           layout: { visibility: vis(on) },
           // Clickable everywhere; by area band (about 35 %) when "Colour properties by size" is ticked.
           paint: { 'fill-color': editor?.colourBySize ? sizeFill(properties) : COLORS.propertyFill, 'fill-opacity': editor?.colourBySize ? 0.35 : showBorders ? 0.04 : 0 },
+        },
+        {
+          // Queensland reserves (editor/reserves.ts): grey with a dashed grey edge, so they read as not selectable.
+          // Shown whether or not the borders are ticked; Victorian tiles have no flag, so this draws nothing there.
+          id: EDIT_RESERVES_FILL,
+          type: 'fill',
+          ...tiles,
+          ...zoom,
+          filter: RESERVE_FILTER,
+          layout: { visibility: vis(on) },
+          paint: { 'fill-color': COLORS.reserve, 'fill-opacity': 0.45 },
+        },
+        {
+          id: `${EDIT_RESERVES_FILL}-line`,
+          type: 'line',
+          ...tiles,
+          ...zoom,
+          filter: RESERVE_FILTER,
+          layout: { visibility: vis(on), 'line-join': 'round' },
+          paint: { 'line-color': COLORS.reserveLine, 'line-width': 1.6, 'line-dasharray': [2, 2] },
         },
         {
           // A dark halo under the white border, so it reads over forest, satellite and pale ground alike.

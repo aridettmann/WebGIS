@@ -190,6 +190,16 @@ export class LayoutSaver {
         { ids: resolved.missing },
       );
     }
+    if (resolved.reserves.length) {
+      const shown = resolved.reserves.slice(0, 10).join(', ') + (resolved.reserves.length > 10 ? ', …' : '');
+      throw new ApiError(
+        422,
+        'reserve-not-allowed',
+        `${resolved.reserves.length === 1 ? 'This lot is a reserve' : 'These lots are reserves'}, so the layout was not saved: reserves cannot be part of an AOI. Take ${resolved.reserves.length === 1 ? 'it' : 'them'} out and save again: ${shown}.`,
+        undefined,
+        { ids: resolved.reserves },
+      );
+    }
     if (resolved.problems.length) {
       throw new ApiError(
         422,

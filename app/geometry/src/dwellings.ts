@@ -54,7 +54,24 @@ export interface Candidate {
   lat: number;
   /** 1 = "dwelling candidate", 0 = "small building cluster" in the source. */
   dwelling?: number | null;
+  /**
+   * Queensland v2 index only (tools/qld_gnaf.py, owner 7 Dec 2026): 'possible-other' for a building group with no
+   * address near it or on its lot. Untouched, it counts as "other" (no setback) until someone says it is a house.
+   * Victorian candidates have no hint, so they count exactly as before.
+   */
+  hint?: string | null;
 }
+
+export const POSSIBLE_OTHER = 'possible-other';
+
+/** The class of a candidate nobody has touched: not checked (counted as a house), or "other" for a possible shed. */
+export const candidateClass = (c: Pick<Candidate, 'hint'> | null | undefined): DwellingClass => (c?.hint === POSSIBLE_OTHER ? 'other' : 'unverified');
+
+/** A possible shed nobody has looked at yet (its "other" comes from the index, not from a person). */
+export const isPossibleOther = (d: { record: DwellingRecord | null; candidate: Candidate | null }): boolean => !d.record && d.candidate?.hint === POSSIBLE_OTHER;
+
+/** Whether a person has said what a point is (a possible shed from the index is not checked). */
+export const isChecked = (d: { class: DwellingClass; record: DwellingRecord | null; candidate: Candidate | null }): boolean => d.class !== 'unverified' && !isPossibleOther(d);
 
 /** A touched dwelling, stored in the version file (checked, moved, added by hand, or with an exception). */
 export interface DwellingRecord {
@@ -512,7 +529,7 @@ export function effectiveDwellings(
     if (!(bits & 2)) return;
     const internal = (bits & 1) === 1;
     const r = p.record;
-    const cls = r?.class ?? ('unverified' as DwellingClass);
+    const cls = r?.class ?? candidateClass(p.candidate);
     const d = { class: cls, exception: r && canHaveSetback(cls) ? (r.exception ?? null) : null };
     const radiusM = setbackRadius(d, internal, setbacks);
     const canAffect = internal || !index ? true : radiusM > 0 && index.reaches(p.lon, p.lat, radiusM);

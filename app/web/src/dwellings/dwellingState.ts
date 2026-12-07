@@ -4,6 +4,7 @@
 import {
   DEFAULT_SETBACKS,
   canHaveSetback,
+  isPossibleOther,
   mayBeHouse,
   type DwellingClass,
   boundaryIndex,
@@ -20,6 +21,7 @@ import {
   type Polygon,
   type Setbacks,
 } from '@webgis/geometry/dwellings';
+import { workingEpsg } from '@webgis/geometry/crs';
 
 export type AoiSection = 'layout' | 'dwellings' | 'turbines' | 'wetlands' | 'wind' | 'grid' | 'airports' | 'birds' | 'vegetation' | 'telecom' | 'heritage' | 'planning' | 'regional' | 'landowners' | 'nextsteps' | 'topography' | 'land';
 
@@ -99,12 +101,18 @@ export function sameRecords(a: readonly DwellingRecord[], b: readonly DwellingRe
 // ---------------------------------------------------------------------------------------------
 // Placement: the boundary index is built once per boundary object; placing ~1,000 points takes a few ms.
 // ---------------------------------------------------------------------------------------------
-const indexes = new WeakMap<object, BoundaryIndex | null>();
+// The index is in the working MGA zone, so it is kept per zone: a Queensland AOI's index built while the page was
+// still in zone 55 (before the AOI's own zone was set) placed every house wrongly (none found; 7 Dec 2026).
+const indexes = new WeakMap<object, { epsg: number; index: BoundaryIndex | null }>();
 
 export function indexFor(boundary: Polygon | MultiPolygon | null | undefined): BoundaryIndex | null {
   if (!boundary) return null;
-  if (!indexes.has(boundary)) indexes.set(boundary, boundaryIndex(boundary));
-  return indexes.get(boundary) ?? null;
+  const epsg = workingEpsg();
+  const hit = indexes.get(boundary);
+  if (hit && hit.epsg === epsg) return hit.index;
+  const index = boundaryIndex(boundary);
+  indexes.set(boundary, { epsg, index });
+  return index;
 }
 
 export function computeEffective(
@@ -230,13 +238,16 @@ export interface DwellingCounts {
   /** Sheds, other buildings and "nothing there" (listed in the legend, not the headline). */
   notHouse: number;
   exceptions: number;
+  /** Of `notHouse`: Queensland possible sheds from the index (no address near them or on their lot), not checked. */
+  possibleOther: number;
 }
 
 export function countDwellings(effective: readonly EffectiveDwelling[]): DwellingCounts {
-  const c: DwellingCounts = { inside: 0, nearby: 0, nearbyAffect: 0, notChecked: 0, notHouse: 0, exceptions: 0 };
+  const c: DwellingCounts = { inside: 0, nearby: 0, nearbyAffect: 0, notChecked: 0, notHouse: 0, exceptions: 0, possibleOther: 0 };
   for (const d of effective) {
     if (!mayBeHouse(d.class)) {
       c.notHouse++;
+      if (isPossibleOther(d)) c.possibleOther++;
       if (d.exception) c.exceptions++;
       continue;
     }
@@ -272,6 +283,8 @@ export function describeDwelling(d: EffectiveDwelling, me: string | null): strin
   const when = r?.at ? new Date(r.at).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) : null;
   const stamp = who ? `, checked by ${who}${when ? ` on ${when}` : ''}` : '';
   if (d.class === 'unverified') return r ? 'Not checked yet (moved by hand)' : 'Not checked yet';
+  // Queensland: a building group with no address near it or on its lot (tools/qld_gnaf.py, owner 7 Dec 2026).
+  if (isPossibleOther(d)) return 'Possible shed or other (no address near it or on its lot): not checked yet. Say “House” if it is one.';
   if (d.class === 'house') return `House${r?.candidateId === null ? ' added by hand' : ''}${stamp}`;
   return `${TYPE_WORDS[d.class]}${r?.candidateId === null ? ', added by hand' : ''}${stamp}`;
 }

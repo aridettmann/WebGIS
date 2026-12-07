@@ -56,7 +56,7 @@ for (const [k, v] of [
   ['land_rules_version', 'land-rules-qld-test'],
   ['bounds', '137.4,-29.9,154.3,-8.5'],
   ['state', 'qld'],
-])
+] as const)
   lr.prepare('INSERT INTO meta VALUES (?, ?)').run(k, v);
 lr.close();
 
