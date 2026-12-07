@@ -53,6 +53,19 @@ Next steps (owner approval needed for each download) are in the Victoria-only au
 heritage, regional ecosystems, wetlands, QLUMP, mining and petroleum tenure, roads, watercourses, SPP layers), and
 per-AOI MGA zones before the first Queensland AOI.
 
+## Queensland live services (7 Dec 2026)
+
+Queensland also uses the state's live services (decision record: `docs/decisions.md`, 2026-12-07). Needs an internet
+connection; everything else on the Queensland map works offline.
+
+- Basemaps "Aerial (Qld)" (with road and place names) and "Topo (Qld)" in `catalog/states.json` (`basemaps`).
+  **Aerial licence unconfirmed:** TODO check the QSpatial record; `QLD_AERIAL_ENABLED` /
+  `QLD_AERIAL_LICENCE_CONFIRMED` in `app/web/src/qld/qldServices.ts` take it out of a build in one place.
+- Click a property (zoom 10+): live lot on plan, tenure, area, locality, council, SmartMap and planning link-outs.
+- Search box (`"locator": "qld"`): addresses, places and lot on plan from the state locator.
+- Planning: "Open in State planning map" (no extra parameters) and a plain council-scheme note; no verified Qld Globe
+  deep link, no council link list. Queensland has no VicPlan-style zoning service.
+
 ## Projections (3 Dec 2026)
 
 Each AOI keeps the GDA2020 MGA zone of its middle (54, 55 or 56) as `crs` in its `aoi.json`, and all its maths uses

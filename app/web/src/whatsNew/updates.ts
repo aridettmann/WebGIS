@@ -11,6 +11,9 @@
 import type { Update } from './entries';
 
 export const UPDATES: readonly Update[] = [
+  // ---- 7 December 2026 ----
+  { date: '2026-12-07', title: 'Queensland: state aerial and topographic backgrounds, click a property for its live lot details, and a search box', details: 'Choose "Aerial (Qld)" or "Topo (Qld)" at the bottom left. Click the map (zoomed in) to see the lot on plan, tenure, area, locality and council from the state parcel service, with links to SmartMap and the State planning map. Search for a place, an address or a lot on plan at the top right. These need an internet connection; the rest of the map does not.' },
+
   // ---- 3 December 2026 ----
   { date: '2026-12-03', title: '"Request a change" (bottom right of the map) sends your request straight to the owner', details: "Say what you would like changed and, if you like, where. Tick \"Attach what I'm looking at\" to include the map position, the layers shown and the open AOI. The owner reviews every request before anything changes." },
   { date: '2026-12-03', title: "Setting up Web GIS is simpler: one setup window, no black windows, a new icon, and it's in the Start menu — type 'webgis'" },
