@@ -1,5 +1,5 @@
 ' Web GIS: double-click to install or update Web GIS on this laptop (docs/dev/coworker-setup.md). In the team folder it is
-' "Install or update Web GIS" (in Install) and "Set up Web GIS" (one folder up, next to Install and Shared store).
+' "Install or update Web GIS" (in Install) and "INSTALL Web GIS" (one folder up, next to Install and Shared store).
 ' It opens the setup window (setup-window.ps1 in Install) with no black command window, and waits for OneDrive to bring
 ' that file first if it is not on this laptop yet. No administrator rights.
 Option Explicit

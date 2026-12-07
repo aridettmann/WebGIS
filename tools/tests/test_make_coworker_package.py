@@ -158,6 +158,10 @@ class SetupLinkTests(unittest.TestCase):
             self.assertEqual(pkg.team_starter(team / "Install"), team / pkg.TEAM_STARTER)
             self.assertEqual((team / pkg.TEAM_STARTER).read_bytes(), (pkg.REPO / "tools" / "coworker" / "setup.vbs").read_bytes())
             self.assertIsNone(pkg.team_starter(team / "Install"))  # the same already: not written again
+            old = team / pkg.OLD_TEAM_STARTERS[0]
+            old.write_bytes(b"old")
+            self.assertEqual(pkg.team_starter(team / "Install"), team / pkg.TEAM_STARTER)
+            self.assertFalse(old.exists())  # the old name goes, so the folder shows one install file
 
     def test_the_vbs_starter_runs_powershell_hidden(self):
         text = (pkg.REPO / "tools" / "coworker" / "setup.vbs").read_text(encoding="ascii")

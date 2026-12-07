@@ -426,7 +426,7 @@ def top_items():
 
 
 def team_starter(dest, dry_run=False):
-    """"Set up Web GIS.vbs" one folder up from the set, when that is the team folder (it has "Shared store"): what a new
+    """"INSTALL Web GIS.vbs" one folder up from the set, when that is the team folder (it has "Shared store"): what a new
     coworker double-clicks once the setup link has made OneDrive sync the team folder. Written only when it differs.
     Returns the path written (or that would be), else None."""
     team = Path(dest).resolve().parent
@@ -434,7 +434,8 @@ def team_starter(dest, dry_run=False):
         return None
     out = team / TEAM_STARTER
     want = (REPO / "tools" / "coworker" / "setup.vbs").read_bytes()
-    if out.exists() and out.read_bytes() == want:
+    old = [team / n for n in OLD_TEAM_STARTERS if (team / n).exists()]
+    if out.exists() and out.read_bytes() == want and not old:
         return None
     if dry_run:
         print(f"Would write {out}")
@@ -442,6 +443,9 @@ def team_starter(dest, dry_run=False):
     tmp = out.with_name(out.name + ".part")
     tmp.write_bytes(want)
     os.replace(tmp, out)
+    for f in old:
+        f.unlink()
+        print(f"Removed {f} (old name of the install file)")
     print(f"Wrote {out} (what a new coworker double-clicks after the setup link)")
     return out
 
@@ -568,7 +572,10 @@ def unique_dest(out, name):
 
 #: What the coworker double-clicks in Install (opens the setup window), and its copy one folder up in the team folder.
 INSTALL_STARTER = "Install or update Web GIS.vbs"
-TEAM_STARTER = "Set up Web GIS.vbs"
+TEAM_STARTER = "INSTALL Web GIS.vbs"
+# Earlier names of the team-folder starter (owner, 7 Dec 2026: "there should just be an install button"); removed when
+# the new one is written so the folder shows one install file.
+OLD_TEAM_STARTERS = ("Set up Web GIS.vbs",)
 ICON = REPO / "tools" / "coworker" / "icon" / "webgis.ico"
 
 README = """WEB GIS - READ ME FIRST
@@ -586,13 +593,13 @@ Install (once; the first time takes 15-60 minutes, mostly waiting for OneDrive)
 1. Click the setup link the owner of the app sent you. If the browser asks to open Microsoft OneDrive, say yes.
    OneDrive starts bringing the "3 Web GIS" folder to your laptop (it shows in File Explorer, under your company's
    name or under "OneDrive - <company>").
-2. In that folder double-click "Set up Web GIS" (or "Install or update Web GIS" inside Install). A Web GIS setup
+2. In that folder double-click "INSTALL Web GIS" (or "Install or update Web GIS" inside Install). A Web GIS setup
    window opens. Leave it open: it waits for OneDrive to finish, installs Web GIS in your own folder,
    C:\\Users\\<you>\\WebGIS (no administrator rights needed), copies and checks about 12 GB of map data (it shows
    how far it is; if you close it, double-click again later and it carries on), sets up the shared folder for you,
    and opens Web GIS in its own window.
    - No black command windows: everything runs in the background, and anything to tell you comes in a window.
-   - Do not run anything from inside this synced folder other than "Set up Web GIS" / "Install or update Web GIS":
+   - Do not run anything from inside this synced folder other than "INSTALL Web GIS" / "Install or update Web GIS":
      the app itself always runs from C:\\Users\\<you>\\WebGIS.
 3. From then on open Web GIS like any program: press the Windows key, type webgis and press Enter, or double-click
    the Web GIS icon on the Desktop. It also starts by itself when you sign in to Windows, and starts again by itself

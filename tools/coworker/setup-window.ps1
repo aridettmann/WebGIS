@@ -1,5 +1,5 @@
 ﻿# Web GIS: the setup window (docs/dev/coworker-setup.md). Opened, hidden (no black window), by "Install or update Web
-# GIS" (a .vbs) in the team folder's Install folder, or by "Set up Web GIS" one folder up. It:
+# GIS" (a .vbs) in the team folder's Install folder, or by "INSTALL Web GIS" one folder up. It:
 #   1. waits until OneDrive has brought the install set to this laptop (manifest.json can be read);
 #   2. stops a Web GIS that runs (so nothing is locked; the keep-running watchdog leaves it stopped);
 #   3. the first time, unpacks node.zip into %USERPROFILE%\WebGIS\node (Windows' own tar.exe), waiting for it to arrive;
