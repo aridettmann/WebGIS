@@ -258,6 +258,13 @@
       "minzoom": 5,
       "maxzoom": 14,
       "promoteId": "_id",
+      "bounds": [
+        140.99931,
+        -37.44074,
+        159.08457,
+        -28.15702
+      ],
+      "fileBytes": 580116315,
       "defaultVisible": false,
       "defaultOpacity": 0.7,
       "style": {

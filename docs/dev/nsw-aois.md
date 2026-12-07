@@ -67,7 +67,7 @@ Built from them (`web-gis-data/`):
 |---|---|---|
 | `index/land-nsw.sqlite` | 1.27 GB, 2,798,090 properties (77.2 million ha) | `python tools/build_nsw_land_index.py` (about 21 min) |
 | `index/dwellings-nsw.sqlite` | 44 MB, 374,944 candidates (311,480 from the map, 63,464 NSW mapped dwellings with no candidate within 150 m) | `python tools/build_nsw_dwelling_index.py` (about 15 min) |
-| `tiles/nsw/nsw-properties.pmtiles` | TILES_SIZE | `python tools/build_nsw_property_tiles.py` (TILES_TIME) |
+| `tiles/nsw/nsw-properties.pmtiles` | 580 MB (580,116,315 bytes; 245,917 tiles, z5-14) | `python tools/build_nsw_property_tiles.py` (about 2 h 15 min on the laptop: 12 min export, the rest GDAL's PMTiles writer; needs ~5 GB free work space) |
 
 Optional, to download later (not needed to switch on): the **Crown Reserves** layer, NSW Planning Portal
 `https://mapprod3.environment.nsw.gov.au/arcgis/rest/services/ePlanning/Planning_Portal_Crown_Land/MapServer/312`
