@@ -64,6 +64,12 @@ function Overview({ dv }: { dv: DwellingView }): ReactElement {
           { value: n(c.notChecked), label: 'not checked' },
         ]}
       />
+      {c.possibleOther > 0 && (
+        <p className="field__hint dwellings__possible-other">
+          {n(c.possibleOther)} {c.possibleOther === 1 ? 'building group has' : 'building groups have'} no address near {c.possibleOther === 1 ? 'it' : 'them'} or on {c.possibleOther === 1 ? 'its' : 'their'} lot, so {c.possibleOther === 1 ? 'it shows' : 'they show'} grey as a
+          possible shed or other, with no setback. Click one and say “House” if it is a home.
+        </p>
+      )}
       {/* In view, not under More (owner, 26 Nov 2026): the setbacks are the section's main setting. */}
       <SetbacksLine dv={dv} />
       {c.exceptions > 0 && <Exceptions dv={dv} />}

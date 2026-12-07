@@ -4,6 +4,7 @@
 import {
   DEFAULT_SETBACKS,
   canHaveSetback,
+  isPossibleOther,
   mayBeHouse,
   type DwellingClass,
   boundaryIndex,
@@ -230,13 +231,16 @@ export interface DwellingCounts {
   /** Sheds, other buildings and "nothing there" (listed in the legend, not the headline). */
   notHouse: number;
   exceptions: number;
+  /** Of `notHouse`: Queensland possible sheds from the index (no address near them or on their lot), not checked. */
+  possibleOther: number;
 }
 
 export function countDwellings(effective: readonly EffectiveDwelling[]): DwellingCounts {
-  const c: DwellingCounts = { inside: 0, nearby: 0, nearbyAffect: 0, notChecked: 0, notHouse: 0, exceptions: 0 };
+  const c: DwellingCounts = { inside: 0, nearby: 0, nearbyAffect: 0, notChecked: 0, notHouse: 0, exceptions: 0, possibleOther: 0 };
   for (const d of effective) {
     if (!mayBeHouse(d.class)) {
       c.notHouse++;
+      if (isPossibleOther(d)) c.possibleOther++;
       if (d.exception) c.exceptions++;
       continue;
     }
@@ -272,6 +276,8 @@ export function describeDwelling(d: EffectiveDwelling, me: string | null): strin
   const when = r?.at ? new Date(r.at).toLocaleDateString('en-AU', { day: 'numeric', month: 'short' }) : null;
   const stamp = who ? `, checked by ${who}${when ? ` on ${when}` : ''}` : '';
   if (d.class === 'unverified') return r ? 'Not checked yet (moved by hand)' : 'Not checked yet';
+  // Queensland: a building group with no address near it or on its lot (tools/qld_gnaf.py, owner 7 Dec 2026).
+  if (isPossibleOther(d)) return 'Possible shed or other (no address near it or on its lot): not checked yet. Say “House” if it is one.';
   if (d.class === 'house') return `House${r?.candidateId === null ? ' added by hand' : ''}${stamp}`;
   return `${TYPE_WORDS[d.class]}${r?.candidateId === null ? ', added by hand' : ''}${stamp}`;
 }
