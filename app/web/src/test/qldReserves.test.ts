@@ -84,3 +84,21 @@ describe('AOI summary line per state', () => {
     expect(html).not.toContain('Landowners');
   });
 });
+
+describe('dwelling placement follows the AOI zone', () => {
+  it('rebuilds the boundary index when the working MGA zone changes (a Queensland AOI opened from zone 55)', async () => {
+    const { setWorkingEpsg } = await import('@webgis/geometry/crs');
+    const { computeEffective } = await import('../dwellings/dwellingState');
+    const boundary = { type: 'Polygon' as const, coordinates: [[[151.80, -26.52], [151.82, -26.52], [151.82, -26.50], [151.80, -26.50], [151.80, -26.52]]] };
+    const candidates = [{ id: 'Q1', lon: 151.81, lat: -26.51 }, { id: 'Q2', lon: 151.825, lat: -26.51 }];
+    try {
+      setWorkingEpsg(7855);
+      expect(computeEffective(boundary, candidates, [], { internalM: 1000, externalM: 1500 })).toHaveLength(2);
+      setWorkingEpsg(7856);
+      const effective = computeEffective(boundary, candidates, [], { internalM: 1000, externalM: 1500 });
+      expect(effective.map((d) => [d.key, d.internal])).toEqual([['Q1', true], ['Q2', false]]);
+    } finally {
+      setWorkingEpsg(7855);
+    }
+  });
+});
