@@ -25,7 +25,8 @@ import { lookupParcel } from '../qld/qldLive';
 import { pendingParcelCard, renderParcelCard } from '../qld/parcelCard';
 import { PARCEL_MIN_ZOOM, parcelCardModel } from '../qld/qldServices';
 import { aoiActions } from '../aoi/aoiActions';
-import { AOI_FILL, AOI_SOURCE, LAND_SOURCE, aoiCollection, aoiEntry, bbox, landCollection, landEntries } from '../aoi/aoiMap';
+import type { AoiSummary } from '../aoi/types';
+import { AOI_FILL, AOI_SOURCE, LAND_SOURCE, OUTLINES_LINE, OUTLINES_SOURCE, aoiCollection, aoiEntry, bbox, landCollection, landEntries, outlineCollection, outlineEntry } from '../aoi/aoiMap';
 import { frontLayerIds, stackAoi } from './drawOrder';
 import { ALL, constraintHoverLayers, highlightLayers, isPoint, notPoint } from './highlightLayers';
 import { faunaCard } from '../reference/faunaCard';
@@ -622,6 +623,7 @@ export class MapController {
         s.view.aoisHidden !== prev.view.aoisHidden ||
         (s.tool === 'measure') !== (prev.tool === 'measure') ||
         s.hoverAoiId !== prev.hoverAoiId ||
+        s.aoiOutlines !== prev.aoiOutlines ||
         s.openAoi !== prev.openAoi ||
         s.editor?.showProperties !== prev.editor?.showProperties ||
         s.editor?.showBuffers !== prev.editor?.showBuffers ||
@@ -641,6 +643,7 @@ export class MapController {
       if (s.legendHover !== prev.legendHover) this.drawLegendHover(s.legendHover);
       if (s.cameraJump && s.cameraJump !== prev.cameraJump) map.flyTo({ center: s.cameraJump.center, zoom: s.cameraJump.zoom, duration: 800 });
       if (s.aois !== prev.aois) this.setData(AOI_SOURCE, aoiCollection(s.aois ?? []));
+      if (s.aoiOutlines !== prev.aoiOutlines || s.openAoi?.id !== prev.openAoi?.id) this.setData(OUTLINES_SOURCE, outlineCollection(s.aoiOutlines, s.openAoi?.id ?? null));
       this.onEditorChange(s.editor, prev.editor);
       this.onDwellingsChange(s, prev);
       this.onTurbinesChange(s, prev);
@@ -747,7 +750,9 @@ export class MapController {
       const r = !isGroupKey(key) && added.has(idOf(key)) ? resolved.get(idOf(key)) : undefined;
       return r ? [catalogEntry({ ...r, shown: r.layer.built && editorLayersOf(s.view, editor?.draft.aoiId)[r.layer.id] === true }, null, this.palettes.get(r.layer.id), origin)] : [];
     });
-    const homeList: SyncEntry[] = [];
+    // The AOIs tab's "Show AOI outlines on map": thin outlines at the top of the home list (aoiMap.ts outlineEntry).
+    const outlinesShown = !editor && (s.aoiOutlines?.length ?? 0) > 0;
+    const homeList: SyncEntry[] = [outlineEntry(s.aoiOutlines, s.openAoi?.id ?? null, outlinesShown, s.hoverAoiId)];
     for (const key of flattenNodes(s.view.order)) {
       if (!isGroupKey(key) && frontIds.has(idOf(key))) continue; // drawn with the section in front
       if (focus === 'airports' && !isGroupKey(key) && idOf(key) === AIRPORT_BUFFER_LAYER) continue; // the section draws the AOI's own buffer
@@ -1317,10 +1322,23 @@ export class MapController {
     return this.map.getLayer(AOI_FILL) && this.map.getLayoutProperty(AOI_FILL, 'visibility') !== 'none' ? [AOI_FILL] : [];
   }
 
+  /** The AOIs tab's outline within a few pixels of `point` (a thin line is hard to hit exactly), or null. */
+  private outlineAt(at: PointLike): string | null {
+    const point = Array.isArray(at) ? { x: at[0], y: at[1] } : at;
+    if (!this.map.getLayer(OUTLINES_LINE) || this.map.getLayoutProperty(OUTLINES_LINE, 'visibility') === 'none') return null;
+    const r = 4;
+    const hit = this.map.queryRenderedFeatures([[point.x - r, point.y - r], [point.x + r, point.y + r]], { layers: [OUTLINES_LINE] })[0];
+    return hit ? String(hit.properties.id) : null;
+  }
+
   /** Details of a clicked AOI, with a button to open it (an outline never opens an AOI by itself). */
   private aoiPopup(e: MapMouseEvent, id: string): void {
-    const aoi = get().aois?.find((a) => a.id === id);
+    const s = get();
+    const here = currentState().id;
+    // An outline from the AOIs tab can be another state's AOI: its button opens that state's map with it.
+    const aoi: (AoiSummary & { state?: string }) | undefined = s.aois?.find((a) => a.id === id) ?? s.aoiOutlines?.find((a) => a.id === id);
     if (!aoi) return;
+    const elsewhere = aoi.state && aoi.state !== here ? aoi.state : null;
     const derived = aoi.active?.derived;
     const variations = aoi.variations.filter((v) => !v.binned).length;
     const rows: [string, string][] = [
@@ -1342,7 +1360,8 @@ export class MapController {
     button.textContent = 'Open AOI';
     button.addEventListener('click', () => {
       this.popup.remove();
-      aoiActions.open(id);
+      if (elsewhere) aoiActions.openInState(elsewhere, id);
+      else aoiActions.open(id);
     });
     this.setHighlight(CLICKED, IDENTIFY_COLOR, true, null);
     actions.selectLegendKey(null);
@@ -1604,6 +1623,8 @@ export class MapController {
     const byId = new Map(layers.map((r) => [r.layer.id, r]));
     const ids = [...this.aoiLayer(), ...layers.map((r) => mapLayerIds(r.layer)[0]!)];
     const features = ids.length ? this.map.queryRenderedFeatures(e.point, { layers: ids }) : [];
+    const outline = this.outlineAt(e.point);
+    if (outline) return this.aoiPopup(e, outline);
     const painted = features.find((f) => f.layer.id === AOI_FILL || isPainted(byId.get(catalogIdOf(f.layer.id))!, f.properties));
     if (painted?.layer.id === AOI_FILL) return this.aoiPopup(e, String(painted.properties.id));
     if (!painted) {
@@ -1888,7 +1909,8 @@ export class MapController {
     const layers = this.queryable().filter((r) => r.layer.style?.categories);
     const ids = [...this.aoiLayer(), ...layers.map((r) => mapLayerIds(r.layer)[0]!)];
     const feature = this.hoverPoint && ids.length ? this.map.queryRenderedFeatures(this.hoverPoint, { layers: ids })[0] : undefined;
-    const aoiId = feature?.layer.id === AOI_FILL ? String(feature.properties.id) : null;
+    const outline = this.hoverPoint ? this.outlineAt(this.hoverPoint) : null;
+    const aoiId = outline ?? (feature?.layer.id === AOI_FILL ? String(feature.properties.id) : null);
     if (get().hoverAoiId !== aoiId) useStore.setState({ hoverAoiId: aoiId });
     if (!feature || aoiId) return this.setHover(null, null);
     const layerId = catalogIdOf(feature.layer.id);

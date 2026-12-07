@@ -10,10 +10,15 @@ export const AOI_SOURCE = 'aois';
 export const AOI_FILL = 'aois::fill';
 export const LAND_SOURCE = 'aoi-land';
 const AOI_OUTLINE = 'aois::outline';
+/** The AOIs tab's "Show AOI outlines on map" (every listed AOI, every state). */
+export const OUTLINES_SOURCE = 'aoi-outlines';
+export const OUTLINES_LINE = 'aoi-outlines::line';
 
 /** Fill about 80 % transparent; stronger while hovered. */
 const FILL = { normal: 0.2, hover: 0.38 } as const;
 const OUTLINE = { normal: 2.2, hover: 4 } as const;
+/** Thin, so many AOIs at once stay readable. */
+const LIST_OUTLINE = { normal: 1.4, hover: 3 } as const;
 
 const empty = (): FeatureCollection => ({ type: 'FeatureCollection', features: [] });
 
@@ -24,7 +29,7 @@ export function aoiCollection(sorted: AoiSummary[]): FeatureCollection {
     type: 'FeatureCollection',
     features: live.map((a, i) => ({
       type: 'Feature',
-      properties: { id: a.id, color: a.color, rank: live.length - i },
+      properties: { id: a.id, name: a.name, color: a.color, rank: live.length - i },
       geometry: a.active!.derived!.boundary!,
     })),
   };
@@ -57,6 +62,33 @@ export function aoiEntry(sorted: AoiSummary[], visibleIds: string[], shown: bool
         filter,
         layout: { visibility, 'line-join': 'round', 'line-sort-key': ['get', 'rank'] },
         paint: { 'line-color': ['get', 'color'], 'line-width': hovered(hoverId, OUTLINE.hover, OUTLINE.normal) },
+      },
+    ],
+  };
+}
+
+/** The listed AOIs' outlines, without the open AOI (it keeps its own outline and land: landEntries). */
+export function outlineCollection(listed: readonly AoiSummary[] | null, openId: string | null): FeatureCollection {
+  return aoiCollection((listed ?? []).filter((a) => a.id !== openId));
+}
+
+/**
+ * The AOIs tab's outlines as one map entry: a thin line in each AOI's colour, no fill, thicker while hovered.
+ * MapController puts it at the top of the home list: above the basemap and every catalogue layer, under the open
+ * AOI's section shapes, the tools, and the hover and Identify highlights.
+ */
+export function outlineEntry(listed: readonly AoiSummary[] | null, openId: string | null, shown: boolean, hoverId: string | null): SyncEntry {
+  return {
+    id: OUTLINES_SOURCE,
+    shown,
+    source: { id: OUTLINES_SOURCE, spec: { type: 'geojson', data: outlineCollection(listed, openId) } },
+    specs: [
+      {
+        id: OUTLINES_LINE,
+        type: 'line',
+        source: OUTLINES_SOURCE,
+        layout: { visibility: shown ? 'visible' : 'none', 'line-join': 'round', 'line-sort-key': ['get', 'rank'] },
+        paint: { 'line-color': ['get', 'color'], 'line-width': hovered(hoverId, LIST_OUTLINE.hover, LIST_OUTLINE.normal), 'line-opacity': 0.9 },
       },
     ],
   };
