@@ -123,7 +123,7 @@ function Step {
       try { $m = [IO.File]::ReadAllText((Join-Path $Source 'manifest.json')) | ConvertFrom-Json } catch { }
       if ($m -and $m.files) {
         Add-Line "Install set version $($m.version) found in $Source."
-        Add-Line "Web GIS goes in your own folder: $Dest (no administrator rights needed)."
+        Add-Line "Web GIS goes in your own folder: $Dest."
         New-Item -ItemType Directory -Force -Path $Dest | Out-Null
         $script:state = 'stop'
       } else {

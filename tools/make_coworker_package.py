@@ -604,7 +604,7 @@ Install (once; the first time takes 15-60 minutes, mostly waiting for OneDrive)
    name or under "OneDrive - <company>").
 2. In that folder double-click "INSTALL Web GIS" (or "Install or update Web GIS" inside Install). A Web GIS setup
    window opens. Leave it open: it waits for OneDrive to finish, installs Web GIS in your own folder,
-   C:\\Users\\<you>\\WebGIS (no administrator rights needed), copies and checks about 12 GB of map data (it shows
+   C:\\Users\\<you>\\WebGIS, copies and checks about 12 GB of map data (it shows
    how far it is; if you close it, double-click again later and it carries on), sets up the shared folder for you,
    and opens Web GIS in its own window.
    - No black command windows: everything runs in the background, and anything to tell you comes in a window.

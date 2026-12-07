@@ -83,7 +83,7 @@ function showMessage(text, icon = 'Warning') {
 
 /** Web GIS could not be opened: what happened (the last lines said) and what to do, in a message window. */
 function cannotOpen() {
-  const lines = said.filter((l) => l.trim() && !/^\s|^\(No administrator|^Web GIS goes in/.test(l)).slice(-8);
+  const lines = said.filter((l) => l.trim() && !/^\s|^\((?:No administrator|Nothing outside)|^Web GIS goes in/.test(l)).slice(-8);
   showMessage(
     `Web GIS could not be opened.\n\n${lines.join('\n')}\n\nTry "Web GIS" on the Desktop again in a minute. If it still does not open, ` +
       `double-click "Install or update Web GIS" in the team folder, or restart the computer. ` +

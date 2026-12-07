@@ -370,8 +370,8 @@ export async function runInstall({
   dest = resolve(dest);
   mkdirSync(dest, { recursive: true });
   log(`Web GIS goes in your own folder: ${dest}`);
-  log('(No administrator rights are needed. Nothing outside that folder changes, apart from "Web GIS" on the Desktop and in');
-  log(' the Start menu, and a sign-in task for you that starts Web GIS and keeps it running.)');
+  log('(Nothing outside that folder changes, apart from "Web GIS" on the Desktop and in the Start menu, and a sign-in');
+  log(' task for you that starts Web GIS and keeps it running.)');
   let manifest = null;
   const manifestBy = Date.now() + (waitForSync ? stallMs : 30_000);
   for (let i = 0; !manifest; i++) {
