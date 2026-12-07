@@ -32,6 +32,8 @@ export interface StateInfo {
    * says so in an About line. The rule itself follows the flag in any state (editor/reserves.ts, server layoutPieces.ts).
    */
   reservesNotSelectable?: boolean;
+  /** When the owner OK'd Victoria's values for this state's AOIs (e.g. '7 Dec 2026'); absent = still to confirm. */
+  victorianValuesOk?: string;
   /** Plain words shown where a state's AOIs use values copied from Victoria (setbacks, wind, turbine). */
   provisionalNote?: string;
   /** AOIs can be listed, opened and created. */

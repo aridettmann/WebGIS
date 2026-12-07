@@ -27,6 +27,9 @@ describe('NSW AOIs (ready, not yet on)', () => {
     const raw = (statesFile as { states: { id: string; reservesNotSelectable?: boolean; provisionalNote?: string }[] }).states.find((s) => s.id === 'nsw')!;
     expect(raw.reservesNotSelectable).toBe(true);
     expect(raw.provisionalNote).toContain('New South Wales');
+    // Victoria's values are OK'd for Queensland only (7 Dec 2026); NSW says "owner to confirm" until the owner says so.
+    expect(nsw.victorianValuesOk).toBeUndefined();
+    expect(stateById('qld')!.victorianValuesOk).toBe('7 Dec 2026');
   });
 
   it('offers Layout, Dwellings, Wind, Turbines and Next steps; the rest are greyed with the reason', () => {
