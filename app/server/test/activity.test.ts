@@ -74,6 +74,7 @@ describe('activity record (pure)', () => {
     expect(classifyRequest('PUT', '/api/aois/:id/variations/:vid/slides', 200)).toBe('slidesSaved');
     expect(classifyRequest('GET', '/api/aois', 200)).toBeNull();
     expect(classifyRequest('POST', '/api/activity/beat', 204)).toBeNull();
+    expect(classifyRequest('POST', '/api/aoi-files', 200)).toBeNull(); // dry runs use the same route
   });
 
   it('labels each day and says where each person stands', () => {

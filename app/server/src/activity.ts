@@ -185,7 +185,6 @@ export function classifyRequest(method: string, route: string | undefined, statu
   if (m === 'POST' && (route === '/api/change-requests' || route === '/api/suggestions')) return 'changeRequests';
   if (m === 'PUT' && route.endsWith('/slides')) return 'slidesSaved';
   if (m === 'POST' && route === '/api/views') return 'viewsSaved';
-  if (m === 'POST' && route === '/api/aoi-files') return 'aoisCreated';
   if (m === 'POST' && (/^\/api\/(titles|ownership|research)(\/|$)/.test(route) || /\/landowners\//.test(route))) return 'landownerEdits';
   // Every other save on an AOI's variation writes a new version (layout, dwellings, turbines, grid, wetlands, wind, …).
   if ((m === 'POST' || m === 'PATCH') && /^\/api\/aois\/:id\/variations\/:vid(\/|$)/.test(route) && !/\/slides/.test(route)) return 'versionsSaved';
