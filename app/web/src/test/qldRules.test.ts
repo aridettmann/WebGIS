@@ -4,7 +4,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it } from 'vitest';
-import { categoryKey, defaultRules, ruleKeepsOut, rulesWithoutData, withoutVictorianRules } from '@webgis/geometry/rules';
+import { STATE_RULES_VERSION, categoryKey, defaultRules, ruleKeepsOut, rulesWithoutData, withoutVictorianRules } from '@webgis/geometry/rules';
 import { normaliseTurbineSettings } from '@webgis/geometry/turbines';
 import { familyOf } from '@webgis/geometry/wetlands';
 import { DEFAULT_STATE, ruleDataHere, ruleNoteHere, ruleUsableHere, setCurrentState, stateById } from '../state/states';
@@ -78,5 +78,19 @@ describe('Queensland land rules', () => {
     expect(html).toContain('steep ground or valley');
     expect(html).not.toContain('roads');
     expect(html).not.toContain('watercourses');
+  });
+});
+
+describe('Queensland AOIs saved before the Queensland rules', () => {
+  const qld = stateById('qld')!;
+  it('reads the five default-on rules as on when the version has no stamp, and keeps a stamped "off"', () => {
+    const old = { rules: withoutVictorianRules(defaultRules()) };
+    const read = normaliseTurbineSettings(old, ruleDataHere(qld)).rules;
+    for (const key of ['wetlands', 'watercourses', 'transmission', 'roads', 'airports'] as const) expect(read[key].on).toBe(true);
+    expect([read.vegetation.on, read.heritage.on, read.planning.on, read.terrain.on]).toEqual([false, false, false, false]);
+    const stamped = { ...old, stateRulesVersion: STATE_RULES_VERSION };
+    expect(normaliseTurbineSettings(stamped, ruleDataHere(qld)).rules.roads.on).toBe(false);
+    // Victoria: never changed by the stamp or its absence.
+    expect(normaliseTurbineSettings(old).rules.roads.on).toBe(false);
   });
 });

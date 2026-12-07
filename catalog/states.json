@@ -42,7 +42,7 @@
         "watercourses": "Queensland: watercourses of the Watercourse Identification Map (Water Act); drainage features left out (Victoria: major and high-hierarchy streams).",
         "transmission": "Queensland: Geoscience Australia's transmission lines, as in Victoria.",
         "roads": "Queensland: state-controlled roads and the heavy-vehicle critical roads only; most council roads are not in the data (Victoria: every named road).",
-        "airports": "Queensland: the middle of each airport area and runway (Victoria: airport points and runway middles). Station landing grounds are left out. A conservative score, not a no-go.",
+        "airports": "Queensland: the middle of each airport area, runway and landing ground, station airstrips included (Victoria: airport points and runway middles). A conservative score, not a no-go.",
         "vegetation": "Queensland: remnant regional ecosystems, every biodiversity status (Victoria: native vegetation communities). Off until switched on.",
         "heritage": "Queensland: places on the Queensland Heritage Register only; no cultural heritage sensitivity map (Victoria: register, inventory and sensitivity). Off until switched on."
       },

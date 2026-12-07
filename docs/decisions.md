@@ -1233,7 +1233,7 @@ Victoria's distances are used (owner: fine for now). Preliminary prospecting inf
 | Watercourses | Vicmap major and high-hierarchy streams | Watercourse Identification Map, `watercourse` layer (Water Act watercourses) | Queensland has no stream hierarchy; its statutory watercourses stand in. Drainage features ("not a watercourse") left out. |
 | Roads | every named road (Vicmap) | state-controlled roads (TMR) plus heavy-vehicle critical roads type A and B (TMR) | Most council roads are missing: no local road centre-lines are on this computer (the cadastre has no road lines). |
 | Transmission | Geoscience Australia lines (older copy) | Geoscience Australia lines (Dec 2026), cut to Queensland's box | Same dataset; name and kV kept. |
-| Airports | airport points and runway middle vertices | a point inside each airport area (not abandoned) and each operational runway | Station landing grounds (1,321, mostly gravel strips) left out. Same 5.6 km score as Victoria, not a no-go. |
+| Airports | airport points and runway middle vertices | a point inside each airport area, each operational runway and each landing ground (not abandoned) | Landing grounds (1,301 kept, mostly station gravel strips) count, owner 8 Dec 2026. Same 5.6 km score as Victoria, not a no-go. |
 | Wetlands | modelled Brolga wetlands; international, national and state (Wetland Inventory) wetlands | Ramsar sites (international), Directory of Important Wetlands (national), wetlands of high ecological significance and natural palustrine and lacustrine wetlands of the Queensland wetland mapping (state) | No Brolga wetlands. Riverine wetlands (left to watercourses), modified or artificial ones (dams) and "contains palustrine" mosaics left out. Ids `qld-ramsar:`, `qld-diwa:`, `qld-hes:`, `qld-wet:` (wetlands.ts familyOf). |
 | Native vegetation | EVCs by bioregional conservation status | remnant regional ecosystems by biodiversity status (a mixed polygon takes its most threatened status); non-remnant left out | Off by default as in Victoria; switched on in Turbines, where it cuts every status (no category picker: the Native vegetation section is not offered in Queensland). |
 | Cultural heritage | heritage register, inventory, Aboriginal cultural heritage sensitivity | Queensland Heritage Register places | No statewide cultural heritage sensitivity map in Queensland's data. Off by default. |
@@ -1246,6 +1246,10 @@ Still off in Queensland, and why:
   `ground-elevation.values` in the tiles folder (Victoria's DEM-H); a Queensland grid needs a per-state file and
   route, and the Turbines terrain wording is being changed on branch `qld-aois-2`. Left for a follow-up.
 
-Queensland AOIs made before this change keep their rules switched off as saved (the app cannot tell a saved "off"
-from a choice); switch them on in Turbines > What limits the land. New Queensland AOIs start with wetlands,
-watercourses, transmission, roads and airports on.
+New Queensland AOIs start with wetlands, watercourses, transmission, roads and airports on. Queensland AOIs saved
+before these rules existed get the same five switched on when read (owner, 8 Dec 2026: "switch the rules on"): a
+version whose `settings` has no `stateRulesVersion` (rules.ts `STATE_RULES_VERSION`, 1) had them forced off, so they
+are read as on. Every save that writes the rules of an AOI in such a state, and every new one, stamps
+`stateRulesVersion: 1`, so a later deliberate "off" stays off. Nothing is written to existing AOIs; the change
+applies as the app reads them (Turbines and the export). Landing grounds added to the airports rule the same day
+(`build_land_rules_index.py --state qld --only airports --update` swaps one rule's rows in place).
