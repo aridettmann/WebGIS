@@ -140,3 +140,13 @@ export type TypeFilter = 'all' | AoiKind;
 export const typeFilterFromText = (text: string | null | undefined): TypeFilter => (text && (AOI_KINDS as readonly string[]).includes(text) ? (text as AoiKind) : 'all');
 
 export const matchesType = (aoi: Pick<AoiSummary, 'type'>, filter: TypeFilter): boolean => filter === 'all' || hasKind(readAoiType(aoi.type), filter);
+
+/** The rows the list shows for the Owner and Type filters (every state's; the map outlines follow the same choice). */
+export function filterList<T extends Pick<AoiSummary, 'owner' | 'type'>>(rows: readonly T[], owner: OwnerFilter, type: TypeFilter, me: { login: string | null; name: string | null }): T[] {
+  return rows.filter((a) => matchesOwner(a, owner, me) && matchesType(a, type));
+}
+
+// ---- "Show AOI outlines on map" (owner, 7 Dec 2026): off unless ticked; the choice is kept in this browser. ----
+export const OUTLINES_KEY = 'webgis.aois.outlines.v1';
+export const outlinesFromText = (text: string | null | undefined): boolean => text === '1';
+export const outlinesToText = (on: boolean): string => (on ? '1' : '0');

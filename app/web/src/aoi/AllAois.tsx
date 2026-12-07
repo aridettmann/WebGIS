@@ -17,14 +17,16 @@ import {
   OWNER_FILTER_KEY,
   effectiveFilter,
   filterFromText,
+  filterList,
   filterToText,
   groupByState,
   listForAllStates,
-  matchesOwner,
   ownerNames,
   stateHeading,
   TYPE_FILTER_KEY,
-  matchesType,
+  OUTLINES_KEY,
+  outlinesFromText,
+  outlinesToText,
   typeFilterFromText,
   type OwnerFilter,
   type TypeFilter,
@@ -106,9 +108,28 @@ export function AoisTab({ aois, all, error, showAbandoned, me, myName }: AoisTab
     setTypeFilterState(f);
     writeKey(TYPE_FILTER_KEY, f);
   };
+  const [outlines, setOutlinesState] = useState<boolean>(() => outlinesFromText(readKey(OUTLINES_KEY)));
+  const setOutlines = (on: boolean): void => {
+    setOutlinesState(on);
+    writeKey(OUTLINES_KEY, outlinesToText(on));
+  };
   useEffect(() => {
     void aoiActions.loadAllAois();
   }, []);
+
+  // The open state's own list when it has AOIs; a state without them lists the other states' only.
+  const here = currentState().id;
+  const own = hasAois ? (aois ?? []) : [];
+  const live = own.filter((a) => !a.abandoned);
+  const abandoned = own.filter((a) => a.abandoned);
+  const rows = listForAllStates(live, all, here).filter((a) => !a.abandoned);
+  const shownFilter = effectiveFilter(filter, rows);
+  const listed = filterList(rows, shownFilter, typeFilter, { login: me, name: myName });
+  // "Show AOI outlines on map": the AOIs the list shows, in every state, drawn by the map (MapController). They stay
+  // on the map after the tab closes; unticking takes them off.
+  useEffect(() => {
+    aoiActions.showOutlines(outlines ? listed : null);
+  });
 
   const setFilter = (f: OwnerFilter): void => {
     setFilterState(f);
@@ -122,10 +143,6 @@ export function AoisTab({ aois, all, error, showAbandoned, me, myName }: AoisTab
 
   if (error && hasAois) return <p className="notice">{error}</p>;
   if (!aois && hasAois) return <p className="notice">Loading AOIs…</p>;
-  // The open state's own list when it has AOIs; a state without them lists the other states' only.
-  const own = hasAois ? (aois ?? []) : [];
-  const live = own.filter((a) => !a.abandoned);
-  const abandoned = own.filter((a) => a.abandoned);
 
   if (showAbandoned) {
     return (
@@ -153,11 +170,8 @@ export function AoisTab({ aois, all, error, showAbandoned, me, myName }: AoisTab
     );
   }
 
-  const here = currentState().id;
-  const rows = listForAllStates(live, all, here).filter((a) => !a.abandoned);
-  const shownFilter = effectiveFilter(filter, rows);
   const groups = groupByState(
-    rows.filter((a) => matchesOwner(a, shownFilter, { login: me, name: myName }) && matchesType(a, typeFilter)),
+    listed,
     STATES.map((s) => ({ id: s.id, name: s.name, ...(s.private ? { private: true } : {}) })),
     compareAois,
   );
@@ -186,6 +200,12 @@ export function AoisTab({ aois, all, error, showAbandoned, me, myName }: AoisTab
             ))}
           </select>
         </div>
+      )}
+      {rows.length > 0 && (
+        <label className="aoi-list__outlines" title="Draws the outline of every AOI listed below (all states, these filters) on the map">
+          <input type="checkbox" className="checkbox" checked={outlines} onChange={(e) => setOutlines(e.target.checked)} />
+          Show AOI outlines on map
+        </label>
       )}
       {hasAois && rows.length === 0 && <p className="notice">No AOIs yet.</p>}
       {rows.length > 0 && groups.length === 0 && <p className="notice">No AOIs for this choice.</p>}

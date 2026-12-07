@@ -116,6 +116,8 @@ interface AppState {
   people: { login: string; name: string }[];
   /** Every state's AOIs for the AOIs list (GET /api/aois?all=1); null until loaded or on an older server. */
   allAois: (AoiSummary & { state?: string })[] | null;
+  /** AOIs tab, "Show AOI outlines on map": the listed AOIs (every state, after the filters) drawn as thin outlines; null: off. */
+  aoiOutlines: (AoiSummary & { state?: string })[] | null;
   /** All AOIs, abandoned included, in list order. */
   aois: AoiSummary[] | null;
   aoisError: string | null;
@@ -181,6 +183,7 @@ export const useStore = create<AppState>()(() => ({
   meLoaded: false,
   people: [],
   allAois: null,
+  aoiOutlines: null,
   aois: null,
   aoisError: null,
   openAoi: null,

@@ -85,6 +85,14 @@ export const aoiActions = {
     }
   },
 
+  /** The AOIs tab's "Show AOI outlines on map": the AOIs to outline (null: none). Unchanged lists leave the map alone. */
+  showOutlines(list: (AoiSummary & { state?: string })[] | null): void {
+    const now = get().aoiOutlines;
+    const key = (l: typeof list): string => (l ? l.map((a) => `${a.state ?? ''}:${a.id}:${a.color}:${a.active?.version ?? ''}`).join('|') : '');
+    if (now === list || (now !== null && list !== null && key(now) === key(list))) return;
+    set({ aoiOutlines: list });
+  },
+
   /** An AOI in another state: open that state's map with the AOI (the page reloads into it, as a link would). */
   openInState(state: string, id: string): void {
     rememberState(state);

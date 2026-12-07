@@ -2987,6 +2987,7 @@ summary.local-files__heading {
 /* ---------- AOI owners and the AOIs list by state (7 Dec 2026) ---------- */
 .aoi-list__filters { display: flex; gap: var(--space-2); padding: 0 var(--space-4) var(--space-3); }
 .aoi-list__filter-select { flex: 1 1 0; min-width: 0; width: auto; padding: 4px 6px; font: var(--text-sm) / 1.4 var(--font); }
+.aoi-list__outlines { display: flex; align-items: center; gap: var(--space-2); margin-top: calc(-1 * var(--space-1)); padding: 0 var(--space-4) var(--space-2); color: var(--text-muted); font-size: var(--text-sm); cursor: pointer; }
 .aoi-list__state { margin-top: var(--space-2); }
 .aoi-list__state-title { display: flex; align-items: center; gap: var(--space-1); width: 100%; padding: var(--space-1) var(--space-3); border: 0; border-bottom: 1px solid var(--border); background: none; color: var(--text); font: 600 var(--text-sm) / 1.4 var(--font); text-align: left; cursor: pointer; }
 .aoi-list__state-title:hover { background: var(--accent-soft); }
