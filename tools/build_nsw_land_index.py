@@ -27,7 +27,8 @@ The index is written to `<out>.building` and renamed at the end, so a failed bui
 existing index is replaced only with --force. Runs under QGIS's Python (GDAL `osgeo`); with ordinary `python` it
 re-starts itself there. No network.
 
-    python tools/build_nsw_land_index.py --input <nsw-property.gpkg> --reserves <crown-reserves.gpkg>
+    python tools/build_nsw_land_index.py                     # the 3 Dec 2026 Property download -> index/land-nsw.sqlite
+    python tools/build_nsw_land_index.py --reserves <crown-reserves.gpkg>     # reserves from the Crown Reserves layer
     python tools/build_nsw_land_index.py --source lot --input <nsw-lots folder> --out <scratch>/land-nsw.sqlite --limit 5000
 """
 import argparse
@@ -47,6 +48,8 @@ import nsw_land  # noqa: E402
 DATA = Path(r"C:\Users\ari.dettmann_bec\code\web-gis-data")
 DEFAULT_OUT = DATA / "index" / "land-nsw.sqlite"
 GRID_DEG = 0.05  # reserve lookup grid (about 5 km)
+LONLAT_AS_IS = {"4326", "4283", "7844"}
+DEFAULT_INPUT = DATA / "downloads" / "nsw" / "cadastre-properties-2026-12-03" / "12-property.gpkg"
 
 SCHEMA = """
 CREATE TABLE properties(pfi TEXT PRIMARY KEY, wkb BLOB NOT NULL, area_ha REAL NOT NULL,
@@ -61,7 +64,7 @@ def parse_args(argv):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--source", choices=[nsw_land.SOURCE_PROPERTY, nsw_land.SOURCE_LOT], default=nsw_land.SOURCE_PROPERTY,
                    help="property (recommended: Valuer General properties) or lot (one lot per property)")
-    p.add_argument("--input", required=True, help="the Property (or Lot) copy: a file GDAL reads or a folder of GeoJSON pages")
+    p.add_argument("--input", default=str(DEFAULT_INPUT), help="the Property (or Lot) copy: a file GDAL reads or a folder of GeoJSON pages (default: the 3 Dec 2026 Property download)")
     p.add_argument("--layer", default=None, help="layer name inside --input (default: the first)")
     p.add_argument("--reserves", default=None, help="the Crown Reserves copy (file or folder); without it every Crown property is a reserve")
     p.add_argument("--reserves-layer", default=None)
@@ -99,7 +102,11 @@ def read_features(path, layer_name, lonlat):
         transform = None
         if srs is not None:
             srs.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
-            if not srs.IsSame(lonlat):
+            code = srs.GetAuthorityCode(None) if srs.IsGeographic() else None
+            # Lon/lat in WGS84, GDA94 or GDA2020 is read as it is: the NSW services serve GDA2020 and the copies
+            # labelled EPSG:4326 were asked for in WGS84, which ArcGIS answers without a datum shift (PROJ would move
+            # them about 1.8 m). Projected copies (MGA, Web Mercator, NSW Lambert) are transformed.
+            if code not in LONLAT_AS_IS and not srs.IsSame(lonlat):
                 transform = osr.CoordinateTransformation(srs, lonlat)
         for feat in layer:
             g = feat.GetGeometryRef()
@@ -180,6 +187,20 @@ def polygons_only(g):
             for j in range(part.GetGeometryCount()):
                 polys.AddGeometry(part.GetGeometryRef(j))
     return polys
+
+
+def download_date(path):
+    """The download's date: source.json `date` beside the input (the NSW downloads have one), else the file's date."""
+    p = Path(path)
+    for folder in (p.parent, p) if p.is_file() else (p, p.parent):
+        try:
+            return json.loads((folder / "source.json").read_text(encoding="utf-8"))["date"]
+        except (OSError, ValueError, KeyError):
+            pass
+    try:
+        return datetime.fromtimestamp(p.stat().st_mtime).strftime("%Y-%m-%d")
+    except OSError:
+        return datetime.now().strftime("%Y-%m-%d")
 
 
 def lot_area_ha(props):
@@ -326,10 +347,7 @@ def build(args):
     count, = db.execute("SELECT count(*) FROM properties").fetchone()
     w, s, e, n_ = db.execute("SELECT min(minx), min(miny), max(maxx), max(maxy) FROM properties").fetchone()
     total_ha, = db.execute("SELECT sum(area_ha) FROM properties").fetchone()
-    try:
-        stamp = datetime.fromtimestamp(Path(args.input).stat().st_mtime).strftime("%Y-%m-%d")
-    except OSError:
-        stamp = datetime.now().strftime("%Y-%m-%d")
+    stamp = download_date(args.input)
     version = args.version or f"nsw-{args.source}-{stamp}"
     meta = {
         "properties_version": version,
