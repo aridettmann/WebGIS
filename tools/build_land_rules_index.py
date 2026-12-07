@@ -379,6 +379,40 @@ def category_attributes(key, feat):
     return json.dumps({k: v for k, v in out.items() if v is not None}, separators=(",", ":"))
 
 
+def split_line(lo, hi):
+    """The cell line nearest the middle of [lo, hi] strictly inside it, or None when [lo, hi] lies within one cell."""
+    eps = 1e-9  # a shape that ends on a cell line (within rounding) is not cut there again
+    inside = [i for i in range(math.floor(lo / CELL), math.ceil(hi / CELL) + 1) if lo + eps < i * CELL < hi - eps]
+    if not inside:
+        return None
+    mid = (lo + hi) / 2
+    return min(inside, key=lambda i: abs(i * CELL - mid)) * CELL
+
+
+def split_at_cell_lines(g, ogr):
+    """A geometry cut at the cell lines into pieces that each lie within one cell, by halving it again and again along
+    the cell line nearest its middle. Gives the same pieces as cutting it by every cell, but a large shape (a river
+    wetland across hundreds of cells) is only intersected about log(cells) times per vertex, not once per cell."""
+    out, todo = [], [g]
+    while todo:
+        piece = todo.pop()
+        minx, maxx, miny, maxy = piece.GetEnvelope()
+        x, y = split_line(minx, maxx), split_line(miny, maxy)
+        if x is None and y is None:
+            out.append(piece)
+            continue
+        if x is not None and (y is None or maxx - minx >= maxy - miny):
+            halves = ((minx - 1, miny - 1, x, maxy + 1), (x, miny - 1, maxx + 1, maxy + 1))
+        else:
+            halves = ((minx - 1, miny - 1, maxx + 1, y), (minx - 1, y, maxx + 1, maxy + 1))
+        for b in halves:
+            box = ogr.CreateGeometryFromWkt("POLYGON(({0} {1},{2} {1},{2} {3},{0} {3},{0} {1}))".format(*b))
+            part = piece.Intersection(box)
+            if part is not None and not part.IsEmpty():
+                todo.append(part)
+    return out
+
+
 def feature_rows(feat, key, kind, how, fid, to_lonlat, clip, ogr):
     """The index rows of one source feature (cut at cell lines when larger than a cell) and whether it was cut."""
     g = feat.GetGeometryRef()
@@ -414,17 +448,7 @@ def feature_rows(feat, key, kind, how, fid, to_lonlat, clip, ogr):
             g = simpler
     minx, maxx, miny, maxy = g.GetEnvelope()
     boxes = cells_needed(minx, miny, maxx, maxy) if kind != "point" else None
-    if boxes is None:
-        pieces = [g]
-    else:
-        pieces = []
-        for b in boxes:
-            box = ogr.CreateGeometryFromWkt("POLYGON(({0} {1},{2} {1},{2} {3},{0} {3},{0} {1}))".format(*b))
-            if not g.Intersects(box):
-                continue
-            piece = g.Intersection(box)
-            if piece is not None and not piece.IsEmpty():
-                pieces.append(piece)
+    pieces = [g] if boxes is None else split_at_cell_lines(g, ogr)
     out, k = [], 0
     for piece in pieces:
         for part_kind, geometry in geojson_parts(piece, ogr):

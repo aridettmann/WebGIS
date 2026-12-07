@@ -36,6 +36,29 @@ class HelperTests(unittest.TestCase):
         self.assertEqual(lr.middle_vertex([(0, 0), (1, 1), (2, 2), (3, 3)]), (1, 1))  # (4 + 1) // 2 = 2nd point
         self.assertEqual(lr.middle_vertex([(5, 5)]), (5, 5))
 
+    def test_split_line_is_the_cell_line_nearest_the_middle(self):
+        self.assertIsNone(lr.split_line(142.01, 142.04))
+        self.assertAlmostEqual(lr.split_line(142.01, 142.12), 142.05)  # 142.05 and 142.10 inside; 142.05 nearer 142.065
+        self.assertAlmostEqual(lr.split_line(142.01, 142.19), 142.10)
+
+    def test_queensland_status_takes_the_most_threatened_part(self):
+        self.assertEqual(lr.re_status("NC/OC/E"), "Endangered")
+        self.assertEqual(lr.re_status("NC/OC"), "Of concern")
+        self.assertEqual(lr.re_status("NC"), "No concern at present")
+        self.assertEqual(lr.re_status("-"), "Not stated")
+        self.assertEqual(lr.re_status(None), "Not stated")
+
+    def test_queensland_output_sits_beside_victorias(self):
+        args = lr.parse_args(["--state", "qld"])
+        self.assertTrue(args.out.endswith("land-rules-qld.sqlite"))
+        self.assertTrue(lr.parse_args([]).out.endswith("land-rules.sqlite"))
+
+    def test_queensland_sources_never_reuse_victorian_ids(self):
+        prefixes = {s[1] for s in lr.qld_sources("D:/nowhere")}
+        self.assertTrue(all(str(p).startswith(("qld-", "ga-")) for p in prefixes))
+        keys = {s[0] for s in lr.qld_sources("D:/nowhere")}
+        self.assertEqual(keys, {"wetlands", "watercourses", "transmission", "roads", "airports", "vegetation", "heritage"})
+
 
 if __name__ == "__main__":
     unittest.main()
