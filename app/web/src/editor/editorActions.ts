@@ -15,6 +15,7 @@ import { grow, type Bbox } from '../dwellings/candidates';
 import { readSetbacks } from '../dwellings/dwellingState';
 import type { AoiDetail, LandCollection, Piece, VersionFile } from '../aoi/types';
 import { actions, useStore, type OpenAoi } from '../state/store';
+import { currentState, isVictoria } from '../state/states';
 import {
   addPiece,
   dropAdded,
@@ -748,7 +749,8 @@ export const editorActions = {
     save(async (e) => {
       const body = await api<unknown>('/api/aois', {
         method: 'POST',
-        body: { name: name.trim(), pieces: e.draft.pieces, settings: settingsFor(e), ...(e.draft.aoiType ? { type: e.draft.aoiType } : {}) },
+        // Outside Victoria the AOI carries its state (Queensland, 7 Dec 2026); a Victorian AOI is sent exactly as before.
+        body: { name: name.trim(), pieces: e.draft.pieces, settings: settingsFor(e), ...(e.draft.aoiType ? { type: e.draft.aoiType } : {}), ...(isVictoria() ? {} : { state: currentState().id }) },
       });
       const id = idOf(body, 'id');
       // A new AOI gets its Bureau of Meteorology rose once, in the background, when this computer has the roses file.

@@ -54,6 +54,20 @@ describe('the open AOI sets the working projection', () => {
   });
 });
 
+describe('a new AOI being made outside Victoria', () => {
+  it('measures in the zone of the land chosen so far (or of the map), Victoria always 7855', () => {
+    const draft = { aoiId: null } as never;
+    const boundary = { type: 'MultiPolygon', coordinates: [[[[151.8, -26.5], [151.82, -26.5], [151.82, -26.49], [151.8, -26.5]]]] };
+    const view = { center: [143.5, -25] } as never;
+    const make = (derived: unknown) => ({ openAoi: null, aois: null, editor: { draft, derived } as never, view });
+    expect(openAoiEpsg(make({ boundary }), 'qld')).toBe(7856);
+    expect(openAoiEpsg(make(null), 'qld')).toBe(7854); // nothing chosen yet: the map's middle
+    expect(openAoiEpsg(make({ boundary }), 'vic')).toBe(7855);
+    // Editing an existing AOI keeps the AOI's own zone (not the draft's).
+    expect(openAoiEpsg({ openAoi: null, aois: null, editor: { draft: { aoiId: 'a' }, derived: { boundary } } as never, view }, 'qld')).toBe(7855);
+  });
+});
+
 describe('workers and server requests', () => {
   it('adds the projection to every worker message and the worker takes it', () => {
     const sent: unknown[] = [];
