@@ -121,10 +121,10 @@ describe('the start page and a state without AOIs', () => {
     expect(html.match(/<path d="M/g)).toHaveLength(STATES.length);
     expect(html).toContain('Last used');
   });
-  it('All AOIs in a state without AOIs (New South Wales): a plain note, no Create AOI', () => {
-    setCurrentState('nsw');
+  it('All AOIs in a state without AOIs (South Australia): a plain note, no Create AOI', () => {
+    setCurrentState('sa');
     const html = renderToStaticMarkup(createElement(AllAois));
-    expect(html).toContain('AOIs for New South Wales are coming');
+    expect(html).toContain('AOIs for South Australia are coming');
     expect(html).not.toContain('Create AOI');
   });
   it('All AOIs in Victoria still offers Create AOI', () => {

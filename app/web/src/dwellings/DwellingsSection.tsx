@@ -102,7 +102,7 @@ function SetbacksLine({ dv }: { dv: DwellingView }): ReactElement {
       {!isVictoria() && (
         <span className="field__hint dwellings__provisional">
           {' '}
-          Victorian setbacks used for {currentState().name} for now (owner OK, 7 Dec 2026).
+          Victorian setbacks used for {currentState().name} for now ({currentState().victorianValuesOk ? `owner OK, ${currentState().victorianValuesOk}` : 'owner to confirm'}).
         </span>
       )}
     </p>
