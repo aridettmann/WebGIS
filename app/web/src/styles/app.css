@@ -3043,6 +3043,7 @@ summary.local-files__heading {
 .team-activity__scroll { overflow-x: auto; margin-top: var(--space-3); }
 .team-activity__table { width: 100%; border-collapse: collapse; font-size: 13px; }
 .team-activity__table th { text-align: left; font-weight: 600; color: var(--text-muted); padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; vertical-align: bottom; }
+.team-activity__table td:first-child { white-space: nowrap; }
 .team-activity__table td { padding: 6px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
 .team-activity__row { cursor: pointer; }
 .team-activity__row:hover td { background: var(--surface-hover, rgb(0 0 0 / 4%)); }

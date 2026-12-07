@@ -89,7 +89,7 @@ describe('"What\'s your name?" and AOI owners (server)', { timeout: 20000 }, () 
   });
 
   it('asks for a name until one is given; it is kept on this computer and in the People folder', async () => {
-    expect((await json('GET', '/api/me')).body).toEqual({ user: 'tester', name: null, readable: 'Tester' });
+    expect((await json('GET', '/api/me')).body).toEqual({ user: 'tester', name: null, readable: 'Tester', teamActivity: false });
     expect((await json('PUT', '/api/me', { name: '' })).status).toBe(400);
     expect(existsSync(join(store.localDataDir, 'me.json'))).toBe(false);
     const saved = await json('PUT', '/api/me', { name: '  Terry  Tester ' });

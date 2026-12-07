@@ -26,7 +26,7 @@ const aoiFile = (id: string) => JSON.parse(readFileSync(join(store.sharedDataDir
 
 describe('AOI read endpoints', () => {
   it('/api/me returns the signed-in user', async () => {
-    expect((await json('GET', '/api/me')).body).toEqual({ user: 'tester', name: null, readable: 'Tester' });
+    expect((await json('GET', '/api/me')).body).toEqual({ user: 'tester', name: null, readable: 'Tester', teamActivity: false });
   });
 
   it('lists readable AOIs with the active variation’s derived result, and reports broken folders', async () => {
