@@ -29,6 +29,19 @@ writeFileSync(
     ],
   }),
 );
+// Another state (catalog/states.json beside the catalogue): its own catalogue and tiles folder, one cell of 0.1°.
+mkdirSync(join(tilesDir, 'nsw'), { recursive: true });
+mkdirSync(join(store.sharedDataDir, 'nsw'), { recursive: true });
+writeFileSync(join(tilesDir, 'nsw', 'gwa-test.values'), gridFile([[8.89]], 2, [150.0, 0.1, 0, -33.0, 0, -0.1]));
+writeFileSync(join(tilesDir, 'nsw', 'gwa-test.pmtiles'), 'x');
+writeFileSync(
+  join(store.sharedDataDir, 'states.json'),
+  JSON.stringify({ states: [{ id: 'nsw', name: 'New South Wales', catalog: 'nsw/layers.json', glossary: 'nsw/glossary.json', tiles: 'nsw' }] }),
+);
+writeFileSync(
+  join(store.sharedDataDir, 'nsw', 'layers.json'),
+  JSON.stringify({ layers: [{ id: 'gwa-test', kind: 'raster', source: { file: 'gwa-test.pmtiles' }, values: { file: 'gwa-test.values', measure: 'Mean wind speed at 150 m (Global Wind Atlas)', units: 'm/s' } }] }),
+);
 const config: Config = { port: 0, host: '127.0.0.1', tilesDir, catalogPath, webDistDir: join(store.sharedDataDir, 'no-dist'), ...store };
 const app = await buildApp(config, 'tester');
 afterAll(() => app.close());
@@ -58,6 +71,22 @@ describe('raster values', () => {
     expect(body.min).toBe(f32(7.1));
     const none = await app.inject({ method: 'POST', url: '/api/raster-values/wind-test/average', payload: { geometry: { type: 'Polygon', coordinates: [[[150, -30], [150.1, -30], [150.1, -30.1], [150, -30]]] } } });
     expect(none.json().mean).toBeNull();
+  });
+
+  it("reads another state's map from that state's catalogue and tiles folder (?state=)", async () => {
+    const res = await app.inject('/api/raster-values/gwa-test?lon=150.05&lat=-33.05&state=nsw');
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ layerId: 'gwa-test', value: f32(8.89), measure: 'Mean wind speed at 150 m (Global Wind Atlas)', units: 'm/s' });
+    // Not Victoria's: without the state the layer is unknown, and a Victorian map is not in the NSW catalogue.
+    expect((await app.inject('/api/raster-values/gwa-test?lon=150.05&lat=-33.05')).statusCode).toBe(404);
+    expect((await app.inject('/api/raster-values/wind-test?lon=142.05&lat=-38.05&state=nsw')).statusCode).toBe(404);
+    expect((await app.inject('/api/raster-values/gwa-test?lon=150.05&lat=-33.05&state=zz')).statusCode).toBe(400);
+    const avg = await app.inject({
+      method: 'POST',
+      url: '/api/raster-values/gwa-test/average?state=nsw',
+      payload: { geometry: { type: 'Polygon', coordinates: [[[150.0, -33.0], [150.1, -33.0], [150.1, -33.1], [150.0, -33.1], [150.0, -33.0]]] } },
+    });
+    expect(avg.json().mean).toBeCloseTo(f32(8.89), 5);
   });
 
   it('refuses bad input and maps without values', async () => {

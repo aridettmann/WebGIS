@@ -112,7 +112,11 @@ class NswBlock(unittest.TestCase):
                 self.assertTrue(l["clip_polygon"]["file"].endswith("0-ste.gpkg"), lid)
 
     def test_no_wind_atlas_and_no_personal_fields(self):
-        text = json.dumps(self.cfg["states"]["nsw"]).lower()
+        # The one exception (owner, 7 Dec 2026): the Global Wind Atlas speed map from the file downloaded by hand,
+        # copied from Victoria's raster entry; nothing else of the atlas, and never fetched (test_gwa_speed.py).
+        block = dict(self.cfg["states"]["nsw"])
+        self.assertEqual([r["from"] for r in block.pop("rasters", [])], ["wind-speed-gwa-150m"])
+        text = json.dumps(block).lower()
         self.assertNotIn("globalwindatlas", text.replace(" ", ""))
         self.assertNotIn("gwa", re.findall(r"[a-z]+", text))
         for word in ("grantee", "applicant", "representative", "owner", "holder", "contact"):

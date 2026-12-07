@@ -40,7 +40,7 @@ Section details: `docs/aoi-model.md` ("… (as built)" chapters); layers and the
 | Native vegetation by community (legend, card, section answer) | Live | Names from zoom 10. |
 | Dwellings | Live, checked | Export through the Export dialog. |
 | Brolga & wetlands (with the handbook rules) | Live | Wetlands and records within 5 km (the handbook's assessment area) since Group B. |
-| Wind | Live | Global Wind Atlas stays off for good (its terms forbid automatic access); roses also come from "Import a wind rose file". |
+| Wind | Live | Roses from the Bureau of Meteorology (or "Import a wind rose file"); the Global Wind Atlas rose route stays off. Global Wind Atlas 150 m mean speed map (`wind-speed-gwa-150m`, owner 7 Dec 2026) on every state map from the file the owner downloaded by hand; the app never fetches from the atlas (its terms forbid automatic access). Built on branch `gwa-speed`, not live yet. |
 | Phase 2: section template (headline, figures, More), one Undo in the AOI header with Ctrl+Z, teal colour pass, step-through removed | Built 22 Nov, not live | Checked on a scratch copy: Ctrl+Z with a real key press took back a species tick; screenshots in the report. |
 | Phase 2 finish: template in every section, Turbines main area to one free-land line, Redo (Ctrl+Shift+Z / Ctrl+Y), undo for slides, research notes and the Bureau rose | Built 22 Nov, not live | Scratch copy: a saved wind direction taken back (new version) and redone with real keys. |
 | Birds & bats by concern level, species picks; layout at the back; fixed home selection; offshore corridor layer; Share / More menus; A S D F keys; reload keeps the place | Built 22 Nov, not live | Checked on a scratch copy (8801): legend, two picked species on the map and in a slide picture, reload back to the AOI. |
@@ -69,7 +69,8 @@ Section details: `docs/aoi-model.md` ("… (as built)" chapters); layers and the
 - Nothing new. The elevation download (Geoscience Australia's DEM-H, 1 second) was approved on 21 Nov 2026; the
   manager runs `node tools/download_dem.ts --probe`, then the download.
 - Global Wind Atlas, the bird and bat records and Vicmap Address were approved on 21 Nov 2026 (docs/decisions.md).
-  Global Wind Atlas refuses honestly labelled requests, so it stays switched off; the bird and bat download is run by
+  Global Wind Atlas refuses honestly labelled requests, so its live route stays switched off (its speed map is read
+  from a file downloaded by hand, 7 Dec 2026); the bird and bat download is run by
   the manager; the Vicmap Address download has not been needed (the 21 Oct copy is used).
 
 ## Known gaps

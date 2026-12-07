@@ -357,7 +357,15 @@ def describe_origin(rec, src_path, root, old, number, ov, cfg):
                   "rap-boundaries-2026-12-03": "the request in this folder's README.md again into a new dated folder, point tools/tiles.config.json at it, then rebuild the tiles and the reference copy"}.get(folder, "its download script again and rebuild the tiles")
         approved = "3 Dec 2026" if folder.startswith("rap-boundaries") else "7 Dec 2026" if folder == "vba-fauna-solar" else "21 Nov 2026"
         refresh = f"Run {script} (the owner approved these downloads on {approved})."
-        if dj.exists():
+        sj = Path(src_path).parent / "source.json" if src_path else None
+        if sj is not None and sj.exists() and not dj.exists():
+            # A file downloaded by hand with its own record beside it (e.g. the Global Wind Atlas map, 7 Dec 2026).
+            d = json.loads(sj.read_text(encoding="utf-8"))
+            obtained = day(d.get("date"))
+            dataset = d.get("dataset") or dataset
+            how = d.get("obtained") or how
+            refresh = d.get("refresh") or refresh
+        elif dj.exists():
             d = json.loads(dj.read_text(encoding="utf-8"))
             obtained = day(d.get("downloaded"))
             names = d.get("typenames") or [d.get("typename") or ""]

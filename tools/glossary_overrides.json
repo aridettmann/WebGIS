@@ -453,6 +453,17 @@
       "rely": "Modelled; units not stated.",
       "coverage": "Victoria"
     },
+    "wind-speed-gwa-150m": {
+      "what": "Global Wind Atlas mean wind speed at 150 m above ground (m/s), on the same colour scale as Victoria's other 150 m speed maps so the colours compare. Off by default. In Victoria it sits beside the older 150 m map, whose source is not recorded, for comparison.",
+      "nature": "model",
+      "rely": "Modelled long-term mean (Global Wind Atlas 4.0: ERA5 reanalysis 2008-2017, WRF at 3 km, WAsP at about 250 m; no obstacle effects). Values rounded to within 0.004 m/s; the Australia-wide map averages the cells to about 1 km. Not a measurement or an energy yield; use it to compare places, then check with site data. Preliminary prospecting information only.",
+      "coverage": "Australia (clipped to Victoria and nearby)",
+      "publisher": "Technical University of Denmark (DTU), with the World Bank Group, Vortex and ESMAP (Global Wind Atlas 4.0)",
+      "dataset": "Global Wind Atlas 4.0, mean wind speed at 150 m, Australia (AUS_wind-speed_150m.tif)",
+      "licence": "Creative Commons Attribution 4.0 International (CC BY 4.0), per the Global Wind Atlas Terms of Use (read 7 Dec 2026)",
+      "dataDate": "2026-12-07",
+      "dataDateNote": "the day the owner downloaded it by hand; the modelled period is 2008-2017"
+    },
     "birds-bats-concern": {
       "what": "Victorian Biodiversity Atlas records (Fauna 25 and Fauna 100) of the 46 Probable and 12 Precautionary Gipps 2024 concern species, Brolga removed, 1980 onwards; one colour per species.",
       "nature": "observations",

@@ -1,4 +1,5 @@
 """Wind map raster helpers (tools/wind_rasters.py): scales, PNG, PMTiles ids and directories, value grid."""
+import math
 import os
 import struct
 import sys
@@ -198,3 +199,40 @@ class ValueGrid(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class PartOfASource(unittest.TestCase):
+    """Clip box, block means and rounded values (the Global Wind Atlas maps, 7 Dec 2026)."""
+
+    GT = (109.21125, 0.0025, 0.0, -8.86125, 0.0, -0.0025)  # the atlas's Australia file
+
+    def test_clip_window_covers_the_box_and_stays_inside_the_raster(self):
+        c0, r0, cols, rows = wr.clip_window(self.GT, 21601, 18374, [140.9, -37.6, 153.7, -28.0])
+        self.assertEqual((c0, r0), (math.floor((140.9 - 109.21125) / 0.0025), math.floor((-28.0 + 8.86125) / -0.0025)))
+        self.assertLessEqual(self.GT[0] + c0 * 0.0025, 140.9)
+        self.assertGreaterEqual(self.GT[0] + (c0 + cols) * 0.0025, 153.7)
+        self.assertLessEqual(self.GT[3] - (r0 + rows) * 0.0025, -37.6)
+        self.assertEqual(wr.clip_window(self.GT, 21601, 18374, None), (0, 0, 21601, 18374))
+        self.assertEqual(wr.clip_window(self.GT, 21601, 18374, [100, -60, 200, 0]), (0, 0, 21601, 18374))  # clamped
+        with self.assertRaises(SystemExit):
+            wr.clip_window(self.GT, 21601, 18374, [0, 10, 5, 20])
+
+    @unittest.skipIf(np is None, "numpy not available")
+    def test_block_mean_ignores_empty_cells_and_keeps_partial_edges(self):
+        a = np.array([[1, 3, 5], [np.nan, 5, 7], [9, np.nan, np.nan]], dtype=np.float32)
+        m = wr.block_mean(a, 2)
+        self.assertEqual(m.shape, (2, 2))
+        self.assertAlmostEqual(float(m[0, 0]), 3.0)  # (1 + 3 + 5) / 3
+        self.assertAlmostEqual(float(m[0, 1]), 6.0)
+        self.assertAlmostEqual(float(m[1, 0]), 9.0)
+        self.assertTrue(np.isnan(m[1, 1]))
+        self.assertIs(wr.block_mean(a, 1), a)
+
+    @unittest.skipIf(np is None, "numpy not available")
+    def test_keep_bits_rounds_within_the_stated_error_and_leaves_no_data(self):
+        a = np.array([3.1833324, 8.89304733, 10.988275, 15.999, wr.NODATA], dtype=np.float32)
+        r = wr.keep_bits(a, 10)
+        self.assertEqual(float(r[-1]), wr.NODATA)
+        self.assertTrue(np.all(np.abs(r[:-1] - a[:-1]) <= 0.0039063))  # below 16 m/s: within 0.004
+        self.assertTrue(np.all((r[:-1].view(np.uint32) & np.uint32((1 << 13) - 1)) == 0))
+        self.assertIs(wr.keep_bits(a, None), a)

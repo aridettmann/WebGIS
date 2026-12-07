@@ -155,6 +155,69 @@ class StateOnlyLayers(unittest.TestCase):
                 bt.state_config(cfg, "qld", out / "none.json")
 
 
+
+class StateRasters(unittest.TestCase):
+    """A state's raster maps (tools/build_wind_rasters.py --state): copies of a Victorian raster entry with the state's
+    box, and catalogue entries added without rewriting the rest of the catalogue (Global Wind Atlas, 7 Dec 2026)."""
+
+    def cfg(self, out):
+        return {"settings": {"out_dir": str(out), "work_dir": str(out / "work")}, "groups": [], "layers": [],
+                "rasters": [{"id": "gwa", "scale": "speed", "clip_bbox": [140.9, -39.3, 150.1, -33.9],
+                             "values": {"units": "m/s"},
+                             "catalog": {"name": "GWA", "group": "wind-maps", "order": 6, "kind": "raster", "defaultVisible": False,
+                                         "values": {"file": "gwa.values", "measure": "Mean", "units": "m/s"}}}],
+                "states": {"aus": {"rasters": [{"from": "gwa", "values_step": 4, "catalog": {"name": "GWA overview"}}]},
+                           "nsw": {"rasters": [{"from": "gwa"}]}, "sa": {"rasters": [{"from": "nothing"}]}}}
+
+    def states(self, out):
+        f = out / "states.json"
+        f.write_text(json.dumps({"states": [{"id": "aus", "clip": [112.0, -44.5, 159.5, -9.0], "tiles": "aus"},
+                                            {"id": "nsw", "clip": [140.9, -37.6, 153.7, -28.0], "tiles": "nsw"},
+                                            {"id": "sa", "clip": [128.9, -38.2, 141.1, -25.9]}]}), encoding="utf-8")
+        return f
+
+    def test_copied_with_the_states_box_and_its_changes(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            cfg = self.cfg(out)
+            before = json.dumps(cfg, sort_keys=True)
+            aus = bt.state_config(cfg, "aus", self.states(out))["rasters"]
+            nsw = bt.state_config(cfg, "nsw", self.states(out))["rasters"]
+            self.assertEqual(json.dumps(cfg, sort_keys=True), before)
+            self.assertEqual(aus[0]["clip_bbox"], [112.0, -44.5, 159.5, -9.0])
+            self.assertEqual((aus[0]["values_step"], aus[0]["catalog"]["name"], aus[0]["catalog"]["group"]), (4, "GWA overview", "wind-maps"))
+            self.assertEqual(nsw[0]["clip_bbox"], [140.9, -37.6, 153.7, -28.0])
+            self.assertNotIn("values_step", nsw[0])
+            self.assertEqual(nsw[0]["catalog"], cfg["rasters"][0]["catalog"])
+            with self.assertRaises(SystemExit):
+                bt.state_config(cfg, "sa", self.states(out))
+
+    def test_merge_adds_only_the_raster_entry(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = Path(d)
+            q = bt.state_config(self.cfg(out), "nsw", self.states(out))
+            tiles = Path(q["settings"]["out_dir"])
+            tiles.mkdir(parents=True)
+            (tiles / "gwa.pmtiles").write_bytes(b"x")
+            (tiles / "gwa.values").write_bytes(b"x")
+            (tiles / "gwa.build.json").write_text(json.dumps({"stats": {"minzoom": 5, "maxzoom": 10, "bounds": [140.9, -37.6, 153.7, -28.0]}}), encoding="utf-8")
+            path = out / "layers.json"
+            other = {"id": "roads", "name": "Roads", "group": "infrastructure", "order": 2, "built": True, "source": {"file": "roads.pmtiles"}}
+            path.write_text(json.dumps({"version": 2, "tilesDir": "E:/elsewhere", "groups": [{"id": "wind-maps"}], "layers": [other]}, indent=2) + "\n", encoding="utf-8")
+            bt.merge_raster_entries(q, ["gwa"], path)
+            text = path.read_text(encoding="utf-8")
+            cat = json.loads(text)
+            self.assertTrue(text.endswith("\n"))
+            self.assertEqual(cat["tilesDir"], "E:/elsewhere")
+            self.assertEqual(cat["layers"][0], other)  # untouched
+            gwa = cat["layers"][1]
+            self.assertEqual((gwa["id"], gwa["built"], gwa["maxzoom"], gwa["defaultVisible"]), ("gwa", True, 10, False))
+            self.assertEqual(gwa["values"]["file"], "gwa.values")
+            bt.merge_raster_entries(q, ["gwa"], path)  # again: replaced, not added twice
+            self.assertEqual([l["id"] for l in json.loads(path.read_text(encoding="utf-8"))["layers"]], ["roads", "gwa"])
+            with self.assertRaises(SystemExit):
+                bt.merge_raster_entries(q, ["unknown"], path)
+
 try:
     import pyogrio  # noqa: F401
     HAVE_PYOGRIO = "PMTiles" in pyogrio.list_drivers()
