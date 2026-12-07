@@ -9,14 +9,14 @@ type State = ReturnType<typeof useStore.getState>;
 
 /**
  * The projection for the store's open AOI. While a new AOI is being made outside Victoria (Queensland), the zone the
- * server will give it: the middle of the land chosen so far, or of the map until something is chosen.
+ * server will give it: the middle of the land chosen so far (7855 until something is chosen: nothing is measured then).
  */
-export function openAoiEpsg(s: Pick<State, 'openAoi' | 'aois'> & Partial<Pick<State, 'editor' | 'view'>>, state = currentState().id): MgaEpsg {
+export function openAoiEpsg(s: Pick<State, 'openAoi' | 'aois'> & Partial<Pick<State, 'editor'>>, state = currentState().id): MgaEpsg {
   const open = s.openAoi;
   if (!open) {
     const draft = s.editor?.draft;
     if (!draft || draft.aoiId || state === 'vic') return DEFAULT_EPSG;
-    const centre = centreOf(s.editor?.derived?.boundary?.coordinates) ?? s.view?.center ?? null;
+    const centre = centreOf(s.editor?.derived?.boundary?.coordinates);
     return epsgForNewAoi(state, centre?.[0]);
   }
   return aoiEpsg(open.detail ?? s.aois?.find((a) => a.id === open.id) ?? null);
