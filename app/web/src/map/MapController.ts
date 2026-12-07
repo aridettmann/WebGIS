@@ -1911,7 +1911,7 @@ export class MapController {
       }
       // The property (or, in Parcel mode, the parcel) a click would add or remove lights up.
       const choosing = editor.tool === 'select';
-      if (this.map.getLayer(EDIT_PROPERTY_HOVER)) this.map.setFilter(EDIT_PROPERTY_HOVER, pfiFilter(choosing && editor.selectBy === 'property' && pfi ? [pfi] : []));
+      if (this.map.getLayer(EDIT_PROPERTY_HOVER)) this.map.setFilter(EDIT_PROPERTY_HOVER, pfiFilter(choosing && editor.selectBy === 'property' && pfi && !reserve ? [pfi] : []));
       if (this.map.getLayer(EDIT_PARCEL_HOVER)) {
         const parcel = choosing && editor.selectBy === 'parcel' && this.hoverPoint && this.map.getLayer(EDIT_PARCEL_TILES_FILL)
           ? this.map.queryRenderedFeatures(this.hoverPoint, { layers: [EDIT_PARCEL_TILES_FILL] })[0]?.properties[PARCEL_FIELD]

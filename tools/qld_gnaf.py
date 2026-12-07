@@ -10,8 +10,9 @@ Owner, 7 Dec 2026: "fix the house gaps": the building points miss some houses an
    railway, road, water...). Where the address's point is placed matters (G-NAF's geocode type):
      - on a building (building centroid, front door, building access, unit centroid): added where it is;
      - only near the lot (property centroid, frontage, access point, gap geocode, unknown...): added only when its
-       lot (G-NAF's legal parcel id = the DCDB lot on plan) has no building point at all, as the point is then a
-       guess of where the house is;
+       lot (G-NAF's legal parcel id = the DCDB lot on plan) is at most APPROX_MAX_LOT_HA and has no building point
+       at all, as the point is then a fair guess of where the house is (in Queensland nearly every address is
+       placed at its lot's middle, and nearly every address type is "unknown", so these two carry the rule);
      - only a street or a locality: never added.
    Addresses within `NEAR_M` of each other become one candidate (the most precise one's point).
 2. **Possible sheds.** A building group with no address within `NEAR_M` (plus its own spread), standing on a lot
@@ -25,6 +26,9 @@ import math
 import re
 
 NEAR_M = 150.0
+# An address placed only at its lot's middle (G-NAF's usual Queensland geocode, the property centroid) is used only
+# on lots up to this size: on a bigger lot the middle can be far from the house, and a setback there would be wrong.
+APPROX_MAX_LOT_HA = 40.0
 R = 6378137.0
 
 # G-NAF geocode types (Authority_Code_GEOCODE_TYPE_AUT).

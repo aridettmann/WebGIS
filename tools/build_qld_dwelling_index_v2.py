@@ -225,8 +225,8 @@ class LotShapes:
     def shape(self, rowid):
         g = self.cache.get(rowid)
         if g is None:
-            row = self.src.execute("SELECT wkb, pfi FROM properties WHERE rowid = ?", (int(rowid),)).fetchone()
-            g = (self.ogr.CreateGeometryFromWkb(bytes(row[0])), row[1]) if row else (None, None)
+            row = self.src.execute("SELECT wkb, pfi, area_ha FROM properties WHERE rowid = ?", (int(rowid),)).fetchone()
+            g = (self.ogr.CreateGeometryFromWkb(bytes(row[0])), row[1], row[2]) if row else (None, None, None)
             if len(self.cache) > 20000:
                 self.cache.clear()
             self.cache[rowid] = g
@@ -241,7 +241,7 @@ class LotShapes:
         """(rowid, lot on plan) of the lot containing the point, or (None, None)."""
         p = None
         for (rowid,) in self.rt.execute("SELECT id FROM boxes WHERE minx <= ? AND maxx >= ? AND miny <= ? AND maxy >= ?", (lon, lon, lat, lat)):
-            g, pfi = self.shape(rowid)
+            g, pfi, _ = self.shape(rowid)
             if g is None:
                 continue
             p = p or self.point(lon, lat)
@@ -249,12 +249,12 @@ class LotShapes:
                 return rowid, pfi
         return None, None
 
-    def has_point(self, rowid, lon, lat, tree, xy_of):
+    def has_point(self, rowid, lon, lat, tree, xy_of, max_ha=None):
         """Whether any of the points in `tree` (cKDTree on local metres) lies inside lot `rowid`."""
         import numpy as np
-        g, _ = self.shape(rowid)
-        if g is None:
-            return None
+        g, _, area_ha = self.shape(rowid)
+        if g is None or (max_ha is not None and (area_ha or 0) > max_ha):
+            return None  # unknown, or too big for its middle to stand for the house: not added
         minx, maxx, miny, maxy = g.GetEnvelope()
         corners = xy_of([minx, maxx], [miny, maxy])
         centre = corners.mean(axis=0)
@@ -319,7 +319,7 @@ def build(a):
         if rowid < 0:
             continue
         if rowid not in lot_building:
-            lot_building[rowid] = shapes.has_point(rowid, b_lon, b_lat, b_tree, xy_of)
+            lot_building[rowid] = shapes.has_point(rowid, b_lon, b_lat, b_tree, xy_of, a.approx_max_lot_ha)
         has_building[i] = lot_building[rowid]
         if k and k % 20000 == 0:
             say(f"    {k:,} / {len(approx):,}")
@@ -396,8 +396,9 @@ def build(a):
         "addresses_by_reason": json.dumps(why_counts),
         "picked_by_geocode_type": json.dumps(by_gtype),
         "picked_by_address_type": json.dumps(by_atype),
+        "approx_max_lot_ha": f"{a.approx_max_lot_ha:g}",
         "rule": ("v1 building groups kept with their ids; a G-NAF address with no building point within 150 m is added "
-                 "when it is placed on a building, or placed near its lot and the lot has no building point; current "
+                 "when it is placed on a building, or placed near its lot and the lot (at most " + f"{a.approx_max_lot_ha:g}" + " ha) has no building point; current "
                  "principal, not secondary, not a non-dwelling flat type or building name, not on a reserve, park, "
                  "forest, railway, road or water lot, not unconfirmed (confidence -1), not a street or locality point; "
                  "picked addresses within 150 m are one candidate. A building group with no address within 150 m "
@@ -426,7 +427,11 @@ def main(argv=None):
         p.add_argument("--" + k.replace("_", "-"), dest=k, default=str(v))
     p.add_argument("--zoom", type=int, default=13, help="the most detailed zoom of the building points file")
     p.add_argument("--fresh", action="store_true", help="rebuild the cached working arrays")
+    p.add_argument("--approx-max-lot-ha", type=float, default=None, help="largest lot (ha) whose middle may stand for a house (default qld_gnaf.APPROX_MAX_LOT_HA)")
     a = p.parse_args(sys.argv[1:] if argv is None else argv)
+    if a.approx_max_lot_ha is None:
+        from qld_gnaf import APPROX_MAX_LOT_HA
+        a.approx_max_lot_ha = APPROX_MAX_LOT_HA
     if Path(a.out).exists():
         raise SystemExit(f"{a.out} exists; it is never replaced. Give another --out.")
     for k in ("v1", "tiles", "gnaf_dir", "gnaf_zip", "land"):
