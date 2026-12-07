@@ -44,6 +44,13 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+
+# The install file's name has an arrow (owner, 7 Dec 2026); a cp1252 console must not crash printing it.
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(errors="replace")
+    except (AttributeError, ValueError):
+        pass
 import time
 import zipfile
 from pathlib import Path
@@ -574,10 +581,10 @@ def unique_dest(out, name):
 
 #: What the coworker double-clicks in Install (opens the setup window), and its copy one folder up in the team folder.
 INSTALL_STARTER = "Install or update Web GIS.vbs"
-TEAM_STARTER = "INSTALL Web GIS.vbs"
+TEAM_STARTER = "READ INSTRUCTIONS ⬇ then double-click to INSTALL Web GIS.vbs"
 # Earlier names of the team-folder starter (owner, 7 Dec 2026: "there should just be an install button"); removed when
 # the new one is written so the folder shows one install file.
-OLD_TEAM_STARTERS = ("Set up Web GIS.vbs",)
+OLD_TEAM_STARTERS = ("Set up Web GIS.vbs", "INSTALL Web GIS.vbs", "INSTALL Web GIS - read START HERE below first ⬇.vbs")
 ICON = REPO / "tools" / "coworker" / "icon" / "webgis.ico"
 
 README = """WEB GIS - READ ME FIRST

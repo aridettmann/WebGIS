@@ -75,7 +75,7 @@ Icon will show up on the home screen ... press windows and type webGIS", "make t
   documented fallbacks need no link format at all: open the `3 Web GIS` folder in SharePoint and click **Sync** (or
   **Add shortcut to My files**). The rest works the same whichever way the folder arrives. The IDs and the exact link
   are in the report of 3 Dec 2026 (`code\web-gis-setup-link-report.md`), read from this laptop's OneDrive settings.
-- **One more double-click**: `INSTALL Web GIS` at the top of the team folder (`make_coworker_package.py` keeps it there,
+- **One more double-click**: `READ INSTRUCTIONS ⬇ then double-click to INSTALL Web GIS` at the top of the team folder (`make_coworker_package.py` keeps it there,
   next to `Install` and `Shared store`, when it updates a set whose parent has `Shared store`) or `Install or update
   Web GIS` in `Install`: the same `setup.vbs`. It runs `setup-window.ps1` hidden; if OneDrive has not brought that file
   yet it waits a minute, then says to try again in a message box.
@@ -103,7 +103,7 @@ Icon will show up on the home screen ... press windows and type webGIS", "make t
 ## On the coworker's laptop
 
 1. The team folder is synced (the setup link, or **Sync** / **Add shortcut to My files** on the folder in SharePoint).
-2. They double-click **INSTALL Web GIS** (team folder) or **Install or update Web GIS** (in `Install`). The setup window:
+2. They double-click **READ INSTRUCTIONS ⬇ then double-click to INSTALL Web GIS** (team folder) or **Install or update Web GIS** (in `Install`). The setup window:
    - waits until OneDrive has brought `manifest.json` (it says so, and keeps waiting while the window is open);
    - says it installs into their own folder `%USERPROFILE%\WebGIS` (no administrator rights);
    - stops a running Web GIS, unpacks `node.zip` with Windows' own `tar.exe` (first time; retried while it is still
