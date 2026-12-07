@@ -13,11 +13,10 @@ afterEach(() => {
 });
 
 describe('New South Wales', () => {
-  it('is in the states list with its box, a metre-based default zone and no AOIs yet (its sections are set, ready for when AOIs are switched on)', () => {
+  it('is in the states list with its box, a metre-based default zone and AOIs (switched on 8 Dec 2026)', () => {
     const nsw = stateById('nsw')!;
     expect(nsw.name).toBe('New South Wales');
-    expect(nsw.aois).toBe(false);
-    // Ready for NSW AOIs (7 Dec 2026, nswAois.test.ts); offered only once `aois` is true.
+    expect(nsw.aois).toBe(true);
     expect(nsw.sections).toEqual(['layout', 'dwellings', 'wind', 'turbines', 'land', 'nextsteps']);
     expect(nsw.addressSearch).toBe(false);
     expect(nsw.tiles).toBe('nsw');
@@ -47,12 +46,11 @@ describe('New South Wales', () => {
     expect(basemapById('vicmap-aerial').id).toBe('google-hybrid');
   });
 
-  it('has a card on the start page, and All AOIs says AOIs are coming', () => {
+  it('has a card on the start page, and All AOIs offers Create AOI', () => {
     const html = renderToStaticMarkup(createElement(StatePicker, { current: 'nsw', onChoose: () => undefined }));
     expect(html).toContain('New South Wales');
     setCurrentState('nsw');
     const all = renderToStaticMarkup(createElement(AllAois));
-    expect(all).toContain('AOIs for New South Wales are coming');
-    expect(all).not.toContain('Create AOI');
+    expect(all).not.toContain('are coming');
   });
 });

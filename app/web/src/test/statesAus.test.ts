@@ -46,7 +46,7 @@ describe('Australia', () => {
     expect(all).toContain('has no AOIs');
     expect(all).not.toContain('are coming');
     expect(all).not.toContain('Create AOI');
-    setCurrentState('nsw');
-    expect(renderToStaticMarkup(createElement(AllAois))).toContain('AOIs for New South Wales are coming');
+    setCurrentState('sa');
+    expect(renderToStaticMarkup(createElement(AllAois))).toContain('AOIs for South Australia are coming');
   });
 });

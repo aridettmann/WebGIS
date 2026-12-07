@@ -21,7 +21,7 @@ describe('NSW AOIs (ready, not yet on)', () => {
   const nsw = stateById('nsw')!;
 
   it('keeps AOIs off until the owner switches them on, with everything else set as for Queensland', () => {
-    expect(nsw.aois).toBe(false);
+    expect(nsw.aois).toBe(true); // owner switched NSW AOIs on, 8 Dec 2026
     expect(usesVictorianRules(nsw)).toBe(false);
     expect(nsw.sections).toEqual(stateById('qld')!.sections);
     const raw = (statesFile as { states: { id: string; reservesNotSelectable?: boolean; provisionalNote?: string }[] }).states.find((s) => s.id === 'nsw')!;
