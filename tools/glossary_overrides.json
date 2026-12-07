@@ -677,6 +677,45 @@
         "Wind section: the rose and the turbine rows' direction (automatic)",
         "Turbines: spacing ellipse direction"
       ]
+    },
+    "index-wind-roses-states": {
+      "name": "Wind roses and speeds at 150 m, other states (Bureau of Meteorology BARRA-R2)",
+      "group": "Indexes (not on the map)",
+      "what": "For New South Wales, Queensland, South Australia, Western Australia and Tasmania: for each grid square of about 12 km, the share of hours the wind at 150 m came from each of 12 directions, the share of wind power, and the mean, daytime and night-time speed, 2008-2017. One file per state (index/wind-roses-<state>.json); the Wind section uses the first file whose grid holds an AOI, Victoria's first.",
+      "nature": "model",
+      "rely": "A regional reanalysis (model) at about 12 km: it does not resolve hills, ridges, valleys or forest edges at a site, and squares over the sea or a neighbouring state are included. Screening only.",
+      "coverage": "each state's box plus one square all round (Tasmania: main island, King Island and the Furneaux Group)",
+      "publisher": "Bureau of Meteorology",
+      "dataset": "BARRA-R2 (AUS-11, hourly ua150m and va150m), via the NCI THREDDS server",
+      "obtained": "downloaded month by month from NCI's public THREDDS server (OPeNDAP, no account) by tools/download_barra_wind.ts --state <state>, tallied by direction and by day and night (the hourly values are not kept) and built with --state <state> --build",
+      "dayNight": "Day: 07:00 to 18:59 local standard time of the state (no daylight saving; UTC+10 NSW, Queensland and Tasmania, UTC+9.5 South Australia, UTC+8 Western Australia; Broken Hill counted on NSW time). Night: 19:00 to 06:59. BARRA-R2's hourly winds are instantaneous values on the hour (UTC).",
+      "dataDate": "2017",
+      "dataDateNote": "hourly winds 2008-2017 (the Global Wind Atlas period); the last year is given as the date",
+      "refresh": "Rarely needed: node tools/download_barra_wind.ts --state <state> (resumable), then the same with --build; or tools/run_barra_states.ps1 for several states in a row.",
+      "licence": "CC BY 4.0 (Bureau of Meteorology)",
+      "uses": [
+        "Wind section: the rose and the turbine rows' direction (automatic), when AOIs come to these states"
+      ]
+    },
+    "barra-wind-maps": {
+      "name": "Mean, daytime and night-time wind speed at 150 m (BARRA-R2, 12 km), other states",
+      "group": "Wind Maps",
+      "what": "Mean wind speed at 150 m above ground for each BARRA-R2 grid square of about 12 km, over all hours, daytime hours and night-time hours, 2008-2017, in the same colours as Victoria's speed maps. Much coarser than Victoria's 100 m maps: one value per 12 km square.",
+      "nature": "model",
+      "rely": "A regional reanalysis (model) at about 12 km: it shows broad regional differences only and does not resolve ridges, hills, valleys or forest edges, where a site's wind can differ by a metre a second or more. Not comparable square for square with Victoria's 100 m maps (different model and method). Screening only.",
+      "coverage": "each state's box plus one square all round, sea and neighbouring states included",
+      "publisher": "Bureau of Meteorology",
+      "dataset": "BARRA-R2 (AUS-11, hourly ua150m and va150m), via the NCI THREDDS server",
+      "obtained": "the state's roses file (index/wind-roses-<state>.json) drawn as map tiles plus value grids by tools/build_barra_maps.py --state <state> into <tiles>/<state>/",
+      "dayNight": "Day: 07:00 to 18:59 local standard time (no daylight saving); night: 19:00 to 06:59.",
+      "dataDate": "2017",
+      "dataDateNote": "hourly winds 2008-2017; the last year is given as the date",
+      "refresh": "python tools/build_barra_maps.py --state <state> into a new folder after rebuilding the roses.",
+      "licence": "CC BY 4.0 (Bureau of Meteorology)",
+      "credit": "CC BY 4.0, Bureau of Meteorology (BARRA-R2)",
+      "uses": [
+        "Wind Maps group of the state's map (when the state has one)"
+      ]
     }
   }
 }

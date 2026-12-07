@@ -24,7 +24,7 @@ import { stateFiles, stateParam, statesForPicker } from './states.ts';
 import { PRIVATE_TILES_PREFIX, isLocalRequest, privateAoiRoots, privateTarget, readPrivateStates, requestScope, scopeOf } from './privateStates.ts';
 import { ELEVATION_FILE, registerTerrainRoutes } from './terrainRoutes.ts';
 import { registerDemTileRoutes } from './topography/demTiles.ts';
-import { windRosesAt, windRosesPath } from './wind/bomRoutes.ts';
+import { roseProducts, windRosesPath } from './wind/bomRoutes.ts';
 import { registerStreetPhotoRoutes } from './streetPhotoRoutes.ts';
 import { registerRasterRoutes } from './rasterRoutes.ts';
 import { registerReferenceRoutes } from './referenceRoutes.ts';
@@ -93,7 +93,7 @@ export async function buildApp(config: Config, user?: string, options: { referen
     addresses: !!config.addressIndexPath && existsSync(config.addressIndexPath),
     fauna: !!config.faunaIndexPath && existsSync(config.faunaIndexPath),
     terrain: existsSync(join(config.tilesDir, ELEVATION_FILE)),
-    windRoses: (await windRosesAt(windRosesPath(config)).product()) !== null,
+    windRoses: (await roseProducts(windRosesPath(config))).length > 0,
     ...(appUpdate ? { appUpdate: appUpdate() } : {}),
   }));
 
