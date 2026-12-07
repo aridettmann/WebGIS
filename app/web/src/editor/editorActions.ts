@@ -2,6 +2,7 @@
 // from the land index; the outline and numbers come from @webgis/geometry in the browser; the draft is
 // saved locally as the person works; Finish sends the chosen pieces to the server, which computes the result.
 // Drawing an area and splitting a property also happen here (the heavy cut runs in the preview worker).
+import type { AoiType } from '@webgis/geometry/aoiType';
 import { sendsEpsg } from '../projection';
 import type { MultiPolygon, Polygon } from 'geojson';
 import { approxAreaM2, checkDrawnArea, checkSplitLine, drawnPolygon } from '@webgis/geometry/drawing';
@@ -401,8 +402,8 @@ export const editorActions = {
 
   /** Create AOI: an empty draft with the given name; the map enters selection mode where it is
    * (drawing straight away for "Draw an area"). */
-  startCreate(name: string, method: 'properties' | 'draw' = 'properties'): void {
-    void begin(newDraft('create', name.trim()), null, { tool: method === 'draw' ? 'draw' : 'select' });
+  startCreate(name: string, method: 'properties' | 'draw' = 'properties', aoiType?: AoiType): void {
+    void begin(newDraft('create', name.trim(), aoiType ? { aoiType } : {}), null, { tool: method === 'draw' ? 'draw' : 'select' });
   },
 
   /** Edit layout: selection mode starting from the open AOI's current pieces. */
@@ -747,7 +748,7 @@ export const editorActions = {
     save(async (e) => {
       const body = await api<unknown>('/api/aois', {
         method: 'POST',
-        body: { name: name.trim(), pieces: e.draft.pieces, settings: settingsFor(e) },
+        body: { name: name.trim(), pieces: e.draft.pieces, settings: settingsFor(e), ...(e.draft.aoiType ? { type: e.draft.aoiType } : {}) },
       });
       const id = idOf(body, 'id');
       // A new AOI gets its Bureau of Meteorology rose once, in the background, when this computer has the roses file.

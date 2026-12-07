@@ -1,4 +1,5 @@
 // Application state. `view` is the saved per-user part; everything else lasts one session.
+import { readAoiType, sectionsForType } from '@webgis/geometry/aoiType';
 import { useEffect, useMemo, useRef } from 'react';
 import { create } from 'zustand';
 import {
@@ -62,7 +63,9 @@ export interface OpenAoi {
 const GONE = 'forestry' as string;
 export const sectionsOf = (open: OpenAoi | null): AoiSection[] => {
   const on = open ? (open.sections ?? ['layout']) : [];
-  return on.some((x) => x === GONE) ? on.filter((x) => x !== GONE) : on;
+  // Only the sections of the AOI's type (owner, 7 Dec 2026: a Solar AOI has no Turbines); Wind until its details load.
+  const allowed: readonly string[] = sectionsForType(readAoiType(open?.detail?.type));
+  return on.filter((x) => x !== GONE && allowed.includes(x));
 };
 
 /** The section shown in full in the panel. */
@@ -106,6 +109,13 @@ interface AppState {
 
   /** Signed-in Windows account, from the server. */
   me: string | null;
+  /** The name this computer's person gave ("What's your name?"); null until then. `meLoaded`: the answer is in. */
+  myName: string | null;
+  meLoaded: boolean;
+  /** Everyone who has given their name (owners; GET /api/people). */
+  people: { login: string; name: string }[];
+  /** Every state's AOIs for the AOIs list (GET /api/aois?all=1); null until loaded or on an older server. */
+  allAois: (AoiSummary & { state?: string })[] | null;
   /** All AOIs, abandoned included, in list order. */
   aois: AoiSummary[] | null;
   aoisError: string | null;
@@ -167,6 +177,10 @@ export const useStore = create<AppState>()(() => ({
   loadingLayers: [],
   categoryUndo: {},
   me: null,
+  myName: null,
+  meLoaded: false,
+  people: [],
+  allAois: null,
   aois: null,
   aoisError: null,
   openAoi: null,

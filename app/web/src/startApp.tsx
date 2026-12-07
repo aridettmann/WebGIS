@@ -18,6 +18,7 @@ export function startApp(root: Root): void {
   void actions.loadCatalog();
   void aoiActions.loadAois();
   void aoiActions.loadMe();
+  void aoiActions.loadPeople();
   // An unfinished Create AOI / Edit layout draft opens straight back into selection mode (only where AOIs are made).
   if (currentState().aois) void editorActions.resume();
   // Areas, buffers and distances work in the open AOI's own MGA zone (EPSG:7855 for Victoria; aoi/aoiProjection.ts).

@@ -6,6 +6,8 @@ import { ApiError, badRequest, checkId, notFound } from './errors.ts';
 import { isMissing, isSyncTrouble, listDir, readJson, versionConflictCopies, writeJsonAtomic } from './files.ts';
 import { cleanName } from './layoutInput.ts';
 import { stateOf } from './states.ts';
+import { checkAoiType, readAoiType, sameAoiType } from '@webgis/geometry/aoiType';
+import { cleanPersonName, nameForLogin, personLogin, resolveOwner, type MigratedOwner, type PeopleMap } from './people.ts';
 
 type Json = Record<string, unknown>;
 type Stamp = { at: string; by: string } | null;
@@ -24,6 +26,16 @@ export interface AoiFile extends Json {
   /** The AOI's metre-based projection, "EPSG:7854" / "EPSG:7855" / "EPSG:7856"; absent = EPSG:7855 (AOIs made before
    *  per-AOI zones, Dec 2026). Set when the AOI is made and never changed (@webgis/geometry/crs, aoiCrs.ts). */
   crs?: string;
+  /** Windows login of whoever made it ("migrated" for the old app's AOIs). */
+  createdBy?: unknown;
+  /** The owner someone chose: { name, login, at, by, byName? } (people.ts); absent = the creator. */
+  owner?: unknown;
+  /** Every owner change, oldest first: { at, by, byName?, from, to }. */
+  ownerChanges?: unknown;
+  /** Wind, Solar or Battery and what it is a hybrid with (@webgis/geometry/aoiType); absent = Wind. */
+  type?: unknown;
+  /** Every type change, oldest first: { at, by, byName?, from, to }. */
+  typeChanges?: unknown;
 }
 
 export interface VariationFile extends Json {
@@ -61,22 +73,80 @@ const now = (): string => new Date().toISOString();
 const stillSyncing = (what: string): ApiError =>
   new ApiError(503, 'syncing', `${what} is still arriving from the shared folder (it is being synced, or was saved on another computer a moment ago). Try again in a moment.`);
 
+const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+
+/** A version entry's `savedByName`: the name stored with the save, else the saver's name if they have given it since. */
+function savedByName(file: VersionFile, people: PeopleMap): { savedByName?: string } {
+  if (typeof file.savedByName === 'string' && file.savedByName) return { savedByName: file.savedByName };
+  const login = personLogin(file.savedBy);
+  const name = login ? people.get(login.toLowerCase()) : undefined;
+  return name ? { savedByName: name } : {};
+}
+
+/** PATCH `owner`: null (back to the creator) or { name, login? }. */
+function checkOwner(value: unknown): { name: string; login: string | null } | null {
+  if (value === null) return null;
+  if (!isRecord(value)) throw badRequest('The owner must be { name, login } or null.');
+  const name = cleanPersonName(value.name);
+  const raw = value.login;
+  if (raw !== undefined && raw !== null && (typeof raw !== 'string' || !/^[^\s\\/:*?"<>|]{1,64}$/.test(raw))) throw badRequest('That Windows login cannot be read.');
+  return { name, login: personLogin(raw) };
+}
+
 const describe = (error: unknown): string =>
   isMissing(error) ? 'missing' : error instanceof SyntaxError ? 'not valid JSON' : String((error as Error).message ?? error);
 
 /** A private state's own AOI folders for this request: state id -> <store>/aois (privateStates.ts). */
 export type PrivateAoiRoots = () => Map<string, string>;
 
+/** Who is saving (people.ts): this install's person's name, and everyone's names for showing owners. */
+export interface StorePeople {
+  /** The name this computer's person gave ("What's your name?"), or null. */
+  myName?: () => string | null;
+  /** Login -> name of everyone who has given theirs. */
+  people?: () => Promise<PeopleMap>;
+  /** Who the old app's migrated AOIs belong to (config `migratedAoiOwner`), or null/absent for "No owner yet". */
+  migratedOwner?: MigratedOwner | null;
+}
+
+/** At most this many owner changes are kept in aoi.json (the oldest drop off). */
+export const MAX_OWNER_CHANGES = 200;
+
 export class AoiStore {
   /** The shared store's aois folder (every public state's AOIs). */
   readonly root: string;
   readonly user: string;
   private readonly privateRoots: PrivateAoiRoots;
+  private readonly who: StorePeople;
 
-  constructor(sharedDataDir: string, user: string, privateRoots: PrivateAoiRoots = () => new Map()) {
+  constructor(sharedDataDir: string, user: string, privateRoots: PrivateAoiRoots = () => new Map(), who: StorePeople = {}) {
     this.root = join(sharedDataDir, 'aois');
     this.user = user;
     this.privateRoots = privateRoots;
+    this.who = who;
+  }
+
+  /** The name of the person saving on this computer, or null until they have given it. */
+  myName = (): string | null => this.who.myName?.() ?? null;
+
+  private async peopleNow(): Promise<PeopleMap> {
+    try {
+      return (await this.who.people?.()) ?? new Map();
+    } catch {
+      return new Map();
+    }
+  }
+
+  /** The creator's login from the first version (only for an aoi.json without `createdBy`). */
+  private async firstSavedBy(root: string, aoi: AoiFile): Promise<unknown> {
+    if (aoi.createdBy !== undefined) return undefined;
+    const vid = aoi.variationOrder?.[0] ?? aoi.activeVariationId;
+    if (typeof vid !== 'string' || !/^[a-z0-9-]+$/.test(vid)) return undefined;
+    try {
+      return (await readJson<VersionFile>(join(root, aoi.id, 'variations', vid, 'versions', '0001.json'))).savedBy;
+    } catch {
+      return undefined;
+    }
   }
 
   /**
@@ -144,9 +214,10 @@ export class AoiStore {
 
   /** Every AOI, abandoned ones included, with its active variation's latest derived result; only one state's when
    *  `state` is given (an AOI without a state is Victorian). */
-  async list(state: string | null = null): Promise<{ aois: Json[]; problems: Problem[] }> {
+  async list(state: string | null = null, people?: PeopleMap): Promise<{ aois: Json[]; problems: Problem[] }> {
     const problems: Problem[] = [];
     const aois: Json[] = [];
+    const names = people ?? (await this.peopleNow());
     // A private state's AOIs come from its own store only; every other list from the shared store, as before.
     const root = this.privateRoot(state) ?? this.root;
     for (const id of await listDir(root)) {
@@ -175,8 +246,13 @@ export class AoiStore {
           problems.push({ path: join('aois', id, 'variations', active.id, 'versions'), message: describe(error) });
         }
       }
+      const { ownerChanges: _changes, typeChanges: _typeChanges, ...identity } = aoi;
       aois.push({
-        ...aoi,
+        ...identity,
+        // Wind when the AOI has no type (made before 7 Dec 2026); worked out here, never written back.
+        type: readAoiType(aoi.type),
+        // The owner to show: the one chosen, else the creator (people.ts); nothing is written for older AOIs.
+        owner: resolveOwner(aoi, names, await this.firstSavedBy(root, aoi), this.who.migratedOwner ?? null),
         variations,
         active: active ? { variationId: active.id, version: active.latestVersion, derived } : null,
       });
@@ -184,9 +260,27 @@ export class AoiStore {
     return { aois, problems };
   }
 
+  /**
+   * Every AOI in every state this request may see, for the AOIs list grouped by state: the shared store's (each with
+   * its `state`, Victoria when absent) and each private state's own store (privateStates.ts; this computer only).
+   */
+  async listAll(): Promise<{ aois: Json[]; problems: Problem[] }> {
+    const names = await this.peopleNow();
+    const shared = await this.list(null, names);
+    const aois = shared.aois.map((a) => ({ ...a, state: stateOf(a) }));
+    const problems = [...shared.problems];
+    for (const id of this.privateRoots().keys()) {
+      const mine = await this.list(id, names);
+      aois.push(...mine.aois.map((a) => ({ ...a, state: id })));
+      problems.push(...mine.problems);
+    }
+    return { aois, problems };
+  }
+
   /** One AOI with every readable variation and its version list. */
   async get(id: string): Promise<Json> {
     const aoi = await this.readAoi(id);
+    const names = await this.peopleNow();
     const problems: Problem[] = [];
     const variations = [];
     for (const v of await this.variations(aoi, problems)) {
@@ -195,7 +289,7 @@ export class AoiStore {
       for (const n of await this.versionNumbers(id, v.id)) {
         try {
           const file = await readJson<VersionFile>(this.versionPath(id, v.id, n));
-          versions.push({ version: n, savedAt: file.savedAt, savedBy: file.savedBy, label: file.label });
+          versions.push({ version: n, savedAt: file.savedAt, savedBy: file.savedBy, ...savedByName(file, names), label: file.label });
           mergedSetAside = (file as Record<string, unknown>).mergedSetAside ?? [];
         } catch (error) {
           problems.push({ path: join('aois', id, 'variations', v.id, 'versions', `${n}`), message: describe(error) });
@@ -214,7 +308,17 @@ export class AoiStore {
       }
       variations.push({ ...v, versions });
     }
-    return { ...aoi, variations, problems };
+    const owner = resolveOwner(aoi, names, await this.firstSavedBy(this.rootOf(id), aoi), this.who.migratedOwner ?? null);
+    // Owner changes, oldest first, with readable names for who made them (shown in the version history).
+    const ownerChanges = (Array.isArray(aoi.ownerChanges) ? aoi.ownerChanges : []).filter(isRecord).map((c) => ({
+      ...c,
+      byName: nameForLogin(c.by, names) ?? (typeof c.byName === 'string' ? c.byName : String(c.by ?? '')),
+    }));
+    const typeChanges = (Array.isArray(aoi.typeChanges) ? aoi.typeChanges : []).filter(isRecord).map((c) => ({
+      ...c,
+      byName: nameForLogin(c.by, names) ?? (typeof c.byName === 'string' ? c.byName : String(c.by ?? '')),
+    }));
+    return { ...aoi, type: readAoiType(aoi.type), owner, ownerChanges, typeChanges, variations, problems };
   }
 
   async version(id: string, vid: string, n: string): Promise<VersionFile> {
@@ -248,6 +352,29 @@ export class AoiStore {
         if (value === null) delete next.group;
         else if (typeof value === 'string' && value.trim() && value.trim().length <= 80) next.group = value.trim();
         else throw badRequest('The group must be a short text (80 characters at most) or null.');
+      } else if (key === 'owner') {
+        // Hand the AOI to someone (owner, 7 Dec 2026). Recorded with who and when, and the change kept in
+        // `ownerChanges`; null goes back to the creator. Undo in the browser sends the previous owner back.
+        const to = checkOwner(value);
+        const before = resolveOwner(aoi, await this.peopleNow(), undefined, this.who.migratedOwner ?? null);
+        const at = now();
+        const byName = this.myName();
+        if (to) next.owner = { name: to.name, login: to.login, at, by: this.user, ...(byName ? { byName } : {}) };
+        else delete next.owner;
+        const change = { at, by: this.user, ...(byName ? { byName } : {}), from: before.name || before.login ? { name: before.name, login: before.login } : null, to };
+        next.ownerChanges = [...(Array.isArray(aoi.ownerChanges) ? aoi.ownerChanges : []), change].slice(-MAX_OWNER_CHANGES);
+      } else if (key === 'type') {
+        // Wind / Solar / Battery and hybrids (owner, 7 Dec 2026): recorded like an owner change.
+        const to = checkAoiType(value);
+        if (!to) throw badRequest('The type must be { primary: "wind" | "solar" | "battery", hybridWith: [...] }.');
+        const from = readAoiType(aoi.type);
+        const at = now();
+        const byName = this.myName();
+        next.type = to;
+        if (!sameAoiType(from, to)) {
+          const change = { at, by: this.user, ...(byName ? { byName } : {}), from, to };
+          next.typeChanges = [...(Array.isArray(aoi.typeChanges) ? aoi.typeChanges : []), change].slice(-MAX_OWNER_CHANGES);
+        }
       } else if (key === 'groupOrder') {
         if (value === null) delete next.groupOrder;
         else if (typeof value === 'number' && Number.isFinite(value)) next.groupOrder = value;

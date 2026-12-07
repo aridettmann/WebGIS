@@ -2,7 +2,7 @@
 import { api, errorText } from '../api';
 import { AOI_GROUP_ID } from '../catalog/tree';
 import { actions, useStore, type OpenAoi, type Tab } from '../state/store';
-import { withState } from '../state/states';
+import { rememberState, withState } from '../state/states';
 import { compareAois, type AoiDetail, type AoiSummary, type LandCollection, type VersionFile } from './types';
 
 const set = useStore.setState;
@@ -46,9 +46,62 @@ async function loadOpenAoi(id: string): Promise<void> {
 export const aoiActions = {
   async loadMe(): Promise<void> {
     try {
-      set({ me: (await api<{ user: string }>('/api/me')).user });
+      const me = await api<{ user: string; name?: string | null }>('/api/me');
+      set({ me: me.user, myName: me.name ?? null, meLoaded: true });
     } catch {
-      // Not essential: the name is only shown as a quiet note.
+      // Not essential: the name is only shown as a quiet note (and no name box is shown without an answer).
+    }
+  },
+
+  /** "What's your name?": saved for this computer and the team's People folder (server people.ts). */
+  async saveMyName(name: string): Promise<string | null> {
+    try {
+      const me = await api<{ user: string; name: string; warning?: string }>('/api/me', { method: 'PUT', body: { name } });
+      set({ me: me.user, myName: me.name, meLoaded: true });
+      void aoiActions.loadPeople();
+      void aoiActions.loadAois();
+      if (get().allAois) void aoiActions.loadAllAois();
+      return me.warning ?? null;
+    } catch (error) {
+      throw new Error(errorText(error));
+    }
+  },
+
+  async loadPeople(): Promise<void> {
+    try {
+      set({ people: (await api<{ people: { login: string; name: string }[] }>('/api/people')).people });
+    } catch {
+      // Older server or no People folder: the owner choices come from the AOIs alone.
+    }
+  },
+
+  /** Every state's AOIs for the AOIs list (grouped by state). */
+  async loadAllAois(): Promise<void> {
+    try {
+      const { aois } = await api<{ aois: (AoiSummary & { state?: string })[] }>('/api/aois?all=1');
+      set({ allAois: aois });
+    } catch {
+      // The list still shows this state's AOIs.
+    }
+  },
+
+  /** An AOI in another state: open that state's map with the AOI (the page reloads into it, as a link would). */
+  openInState(state: string, id: string): void {
+    rememberState(state);
+    history.replaceState(null, '', `${window.location.pathname}${window.location.search}#state=${encodeURIComponent(state)}&aoi=${encodeURIComponent(id)}`);
+    window.location.reload();
+  },
+
+  /** Hands the AOI to someone (null: back to its creator). The caller records the undo step (aoi/ownerActions.ts). */
+  async setOwner(id: string, owner: { name: string; login: string | null } | null): Promise<boolean> {
+    try {
+      await api(`/api/aois/${id}`, { method: 'PATCH', body: { owner } });
+      await aoiActions.refresh(id);
+      if (get().allAois) void aoiActions.loadAllAois();
+      return true;
+    } catch (error) {
+      fail(error);
+      return false;
     }
   },
 
@@ -120,6 +173,7 @@ export const aoiActions = {
       await api(`/api/aois/${id}/${abandoned ? 'abandon' : 'restore'}`, { method: 'POST' });
       if (abandoned && get().openAoi?.id === id) aoiActions.close('aois');
       await aoiActions.loadAois();
+      if (get().allAois) void aoiActions.loadAllAois();
     } catch (error) {
       fail(error);
     }

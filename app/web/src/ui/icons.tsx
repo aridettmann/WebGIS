@@ -19,6 +19,10 @@ const paths = {
   plus: 'M12 5v14M5 12h14',
   arrowLeft: 'M19 12H5M11 6l-6 6 6 6',
   split: 'M4 4h16v16H4zM8 22L16 2',
+  // AOI types (7 Dec 2026): a wind turbine (tower, hub, three blades), a sun, a battery.
+  turbine: 'M12 10v11M9 21h6M12 10a1 1 0 100-.01M12 9V3M12 10l-5.2 3M12 10l5.2 3',
+  sun: 'M12 16a4 4 0 100-8 4 4 0 000 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+  battery: 'M3 8h15v8H3zM21 11v2M6 11v2M9 11v2M12 11v2',
 } as const;
 
 export type IconName = keyof typeof paths;

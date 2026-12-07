@@ -12,6 +12,8 @@ import type { Update } from './entries';
 
 export const UPDATES: readonly Update[] = [
   // ---- 7 December 2026 ----
+  { date: '2026-12-07', title: 'AOIs have a type: Wind, Solar or Battery, or a hybrid', details: 'Choose the type when you create an AOI, or change it later next to Owner (Undo takes it back). Existing AOIs are Wind. A small icon shows the type in the AOIs list, where you can also show one type only. Solar and Battery AOIs hide the turbine and wind-only sections and get an "Available land" section, which uses the wind land rules until solar rules are added. The name question now has a "Not now" button.' },
+  { date: '2026-12-07', title: 'Every AOI has an owner, and the AOIs list is sorted by state', details: 'Web GIS asks your name once, so your saves and your AOIs show it. The "AOIs" tab (was "All AOIs") lists AOIs under each state with the owner on the right; choose Owner: Me to see just yours. Open an AOI and use Owner to hand it to someone else (Undo takes it back). Change your name under AOIs > More.' },
   { date: '2026-12-07', title: 'Queensland: state aerial and topographic backgrounds, click a property for its live lot details, and a search box', details: 'Choose "Aerial (Qld)" or "Topo (Qld)" at the bottom left. Click the map (zoomed in) to see the lot on plan, tenure, area, locality and council from the state parcel service, with links to SmartMap and the State planning map. Search for a place, an address or a lot on plan at the top right. These need an internet connection; the rest of the map does not.' },
 
   // ---- 3 December 2026 ----

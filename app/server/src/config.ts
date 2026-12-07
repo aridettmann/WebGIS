@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
+import { checkMigratedOwner, type MigratedOwner } from './people.ts';
 
 export interface Config {
   port: number;
@@ -33,6 +34,13 @@ export interface Config {
    * <localDataDir>/change-requests when no shared folder is in use.
    */
   changeRequestsDir?: string;
+  /** The People folder (people.ts): default "People" beside the shared store, as changeRequestsDir. Tests override it. */
+  peopleDir?: string;
+  /**
+   * Who the old app's migrated AOIs (createdBy "migrated") belong to: `{ name, login }`. Set only in this computer's
+   * git-ignored webgis.config.json (no personal details in git); without it they show "No owner yet".
+   */
+  migratedAoiOwner?: MigratedOwner;
   /** Where raw answers of outside services are kept (default: <sharedDataDir>/../cache). */
   cacheDir?: string;
   /**
@@ -116,6 +124,7 @@ export function loadConfig(path = resolve(repoRoot, 'webgis.config.json')): Conf
     ...(raw.cacheDir ? { cacheDir: fromRoot(raw.cacheDir) } : {}),
     ...(raw.changeRequestsDir ? { changeRequestsDir: fromRoot(raw.changeRequestsDir) } : {}),
     ...(raw.windRosesPath ? { windRosesPath: fromRoot(raw.windRosesPath) } : {}),
+    ...(checkMigratedOwner(raw.migratedAoiOwner) ? { migratedAoiOwner: checkMigratedOwner(raw.migratedAoiOwner)! } : {}),
     outside: { globalWindAtlas: raw.outside?.globalWindAtlas === true },
     ...(raw.installedPath ? { installedPath: fromRoot(raw.installedPath) } : {}),
     ...(raw.updateSourceFile ? { updateSourceFile: fromRoot(raw.updateSourceFile) } : {}),

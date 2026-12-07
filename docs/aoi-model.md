@@ -47,6 +47,43 @@ Ids are lowercase `[a-z0-9-]`, generated once, never derived from names (AOI 7 m
 `number` orders the list (numeric, then name); `null` sorts after numbered AOIs.
 `abandoned` is `null` or `{ "at", "by" }`. Nothing is ever hard-deleted.
 
+### Owners and people (as built, 7 Dec 2026)
+
+- `aoi.json` may carry `owner: { name, login, at?, by?, byName? }` (set when the AOI is made, and by
+  `PATCH /api/aois/:id { owner: { name, login? } | null }`) and `ownerChanges: [{ at, by, byName?, from, to }]`
+  (oldest first, at most 200; `to: null` = back to the creator). Older AOIs have neither and load as before: their
+  owner is worked out when read, never written back: `createdBy` (the same login as the first version's `savedBy`), or
+  the first version's `savedBy` when `createdBy` is missing; `"migrated"` (the old app's AOIs) is the app owner
+  (owner, 7 Dec 2026), named by `migratedAoiOwner: { name, login }` in this computer's git-ignored
+  `webgis.config.json` (no personal details in git; "No owner yet" without it), changeable like any owner, and `"unknown"`
+  is nobody ("No owner yet").
+- Lists and `GET /api/aois/:id` return the resolved `owner: { name, login, set, … }` (`set` false = the creator);
+  a login shows as the name its person gave (People folder), else readably ("jane.citizen_abc" -> "Jane Citizen").
+- Version files get `savedByName` right after `savedBy` when this computer's person has given their name; a name
+  from the base version is never carried into someone else's save. Version lists return it (or the saver's name from
+  the People folder for older saves).
+- People: `<localDataDir>/me.json` `{ schema, name, savedAt }` for this install, and one file per person,
+  `<People>/<login>.json` `{ schema, login, name, updatedAt }`, written only by that person's own copy (no two
+  computers write the same file). `<People>` is "People" beside the shared store, as "Change requests"
+  (`app/server/src/people.ts`, `peopleDir`); `<localDataDir>/people` without a shared folder. Never inside an AOI.
+- The name box has "Not now": it closes for 12 hours in that browser (`webgis.namePrompt.notNow.v1`), then asks again.
+
+### AOI types (as built, 7 Dec 2026)
+
+- `aoi.json` may carry `type: { primary: "wind" | "solar" | "battery", hybridWith: [...] }` (`hybridWith` = the other
+  kinds, in the order wind, solar, battery; never the primary, no repeats) and `typeChanges: [{ at, by, byName?, from,
+  to }]` (oldest first, at most 200). `POST /api/aois` takes an optional `type` (Wind when missing; 400 and nothing
+  written when it cannot be read). `PATCH /api/aois/:id { type }` changes it (400 when unreadable; a change to the
+  same type records nothing). Lists and `GET /api/aois/:id` always return `type`; an AOI without one reads as Wind,
+  worked out when read and never written back.
+- Rules in one pure module, `@webgis/geometry/aoiType` (`checkAoiType`, `readAoiType`, `sectionsForType`): Wind shows
+  every section as before. Solar and Battery show Layout, Dwellings, Native vegetation, Cultural heritage, Available
+  land, Grid, Topography, Regional context, Planning, Landowners, Next steps; they hide Wind, Brolga & wetlands,
+  Birds & bats, Airports, Telecom and Turbines, and Topography drops its turbine views. A hybrid shows the sections
+  of each of its kinds (with wind, the free land stays in Turbines). "Available land" uses the wind land rules with
+  the note "Solar rules coming — currently using wind rules." Placeholders for later solar-only sections (sunshine,
+  solar land rules) are comments in `SECTIONS_BY_KIND`.
+
 ### Version file
 
 ```json
@@ -92,7 +129,10 @@ Built first from the interim ≥10 ha source; rebuilt from the full Vicmap Prope
 
 | Method and path | Purpose |
 |---|---|
-| `GET /api/me` | `{ user }` from the operating-system account name |
+| `GET /api/me` | `{ user, name, readable }`: the operating-system account name, the name this computer's person gave (null until "What's your name?" is answered) and the login in readable form (7 Dec 2026) |
+| `PUT /api/me` | `{ name }`: saves the name in `<localDataDir>/me.json` and `<People>/<login>.json` (see "Owners and people") |
+| `GET /api/people` | `{ people: [{ login, name }] }`: everyone who has given their name |
+| `GET /api/aois?all=1` | every state's AOIs, each with `state` (private states' only for requests from this computer) |
 | `GET /api/aois` | every AOI (abandoned included, flagged): identity, variations (id, name, latest version number, binned), and for the active variation its latest `derived` (boundary, areaHa, propertyCount, hasOtherLand) |
 | `GET /api/aois/:id` | identity + variations + each variation's version list (version, savedAt, savedBy, label) |
 | `GET /api/aois/:id/variations/:vid/versions/:n` | one version file (`latest` allowed for `:n`) |

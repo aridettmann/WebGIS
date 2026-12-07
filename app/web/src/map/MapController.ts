@@ -250,7 +250,8 @@ type State = ReturnType<typeof get>;
 const dwellingsInFront = (s: State): boolean => !s.editor && !!s.dwellings && sectionsOf(s.openAoi).includes('dwellings') && focusOf(s.openAoi) === 'dwellings';
 
 function turbineDisplay(s: State, u: TurbineUi): TurbineDisplay {
-  const on = !s.editor && !!s.turbines && sectionsOf(s.openAoi).includes('turbines');
+  // Available land (Solar / Battery AOIs) shows the same free land and limits, without turbines to edit.
+  const on = !s.editor && !!s.turbines && (sectionsOf(s.openAoi).includes('turbines') || sectionsOf(s.openAoi).includes('land'));
   return { on, hidden: u.hidden, limitsHidden: u.limitsHidden, dragging: on && u.edit, drawing: on && u.edit && !!u.drawing };
 }
 

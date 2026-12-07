@@ -1,5 +1,6 @@
 // The layout draft (docs/aoi-model.md, "Draft") and the pure rules for clicking and undoing.
 // No React, no map, no server: every function returns a new draft.
+import { checkAoiType, type AoiType } from '@webgis/geometry/aoiType';
 import { splitPieceKey } from '@webgis/geometry/drawing';
 import type { Piece } from '../aoi/types';
 
@@ -25,6 +26,8 @@ export interface Draft {
   pieces: Piece[];
   undo: UndoStep[];
   updatedAt: string;
+  /** Create only: Wind, Solar or Battery and hybrids, chosen in the Create AOI box (absent = Wind). */
+  aoiType?: AoiType;
 }
 
 export const DEFAULT_GAP_JOIN_M = 50;
@@ -32,9 +35,10 @@ export const DEFAULT_GAP_JOIN_M = 50;
 export function newDraft(
   mode: DraftMode,
   name: string,
-  from: { aoiId?: string; variationId?: string; basedOn?: number; gapJoinM?: number; pieces?: Piece[] } = {},
+  from: { aoiId?: string; variationId?: string; basedOn?: number; gapJoinM?: number; pieces?: Piece[]; aoiType?: AoiType } = {},
 ): Draft {
   return {
+    ...(from.aoiType ? { aoiType: from.aoiType } : {}),
     schema: 1,
     mode,
     name,
@@ -287,6 +291,7 @@ export function parseDraft(value: unknown): Draft | null {
     pieces: d.pieces,
     undo: Array.isArray(d.undo) ? d.undo.filter((s) => s && Array.isArray(s.added) && Array.isArray(s.removed)) : [],
     updatedAt: typeof d.updatedAt === 'string' ? d.updatedAt : new Date().toISOString(),
+    ...(d.mode === 'create' && checkAoiType(d.aoiType) ? { aoiType: checkAoiType(d.aoiType)! } : {}),
   };
 }
 

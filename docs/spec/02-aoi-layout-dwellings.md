@@ -137,6 +137,26 @@ In plain words, an AOI saves **what you chose**, not a heavy copy of the map. Ev
 - **Do not carry over:** typed-name confirmation; an "Abandoned" folder in the main layer tree.
 - **Sources:** REQ052, 053, 109, 314; 00-main 2026-11-04T03:35, 04:18, 04:19, 05:44.
 
+### 8a. Owners, "What's your name?" and the AOIs list by state (added 7 Dec 2026)
+- **What the owner wants:** see who looks after each AOI, find your own quickly, and keep the list tidy as AOIs appear in more states. Keep it simple and uncluttered for business-development users.
+- **Agreed behaviour:**
+  - **Name once:** the first time Web GIS opens on a computer, a small box asks "What's your name?" (one field, Save). It is kept by that computer's copy of the app, so saves record the name beside the Windows login. It can be changed under AOIs > More > "Your name".
+  - **Owner per AOI:** a new AOI belongs to the person who made it. Older AOIs belong to their creator (shown by the name that person gave, or by their Windows login in a readable form until they do); the old app's migrated AOIs belong to the app owner (owner, 7 Dec 2026), named in the local, git-ignored config (`migratedAoiOwner`); without it they say "No owner yet". In the AOI, a small **Owner** dropdown hands it to someone else (people who gave their name, every owner already used, or "Someone else…" typed in). It saves at once, is recorded with who and when, shows in the version history, and the AOI's Undo takes it back.
+  - **AOIs tab** (was "All AOIs"; the back button says "← AOIs"): AOIs under a heading per state that has any (Victoria, New South Wales, South Australia, …), each heading foldable with a count; the owner's name in small grey text on the right of each row. Clicking an AOI of another state opens that state's map and the AOI. Private states (the Automated Siting Study) appear only on the computer that holds them and are labelled "(private)". A state without AOIs still shows its note, with the other states' AOIs listed underneath.
+  - **One filter** at the top: Owner (Everyone / Me / each name, and "No owner yet" while any AOI has none). No state filter. The choice and the folded headings are remembered in the browser.
+- **Do not carry over:** owners stored inside AOI geometry; a separate login system.
+- **"Not now"** on the name box closes it; it asks again the next time the app is opened after 12 hours.
+
+### 8b. AOI types: Wind, Solar, Battery and hybrids (added 7 Dec 2026)
+- **What the owner wants:** AOIs for solar and battery projects as well as wind, without wind-only tools getting in the way.
+- **Agreed behaviour:**
+  - **Create:** the New AOI box asks for a type: Wind, Solar or Battery (Wind preselected), and "Hybrid with" ticks for the other two.
+  - **Change later:** "Type" under Owner in the AOI; saves at once, recorded with who and when, shown in the version history, one step on the AOI's Undo.
+  - **Existing AOIs** are Wind (worked out when read; old files are never rewritten).
+  - **Icons:** a turbine, sun or battery beside each AOI in the AOIs list (a hybrid adds a small second icon) and the type next to the AOI name.
+  - **Sections:** Wind exactly as before. Solar and Battery hide Wind, Brolga & wetlands, Birds & bats, Airports, Telecom and Turbines (and turbine views in Topography), keep the general sections, and get **Available land** (today's land rules, with the note "Solar rules coming — currently using wind rules"). Hybrids show the sections of each kind. Solar-only sections (sunshine, solar land rules) come later.
+  - **Type filter** beside Owner in the AOIs list: All / Wind / Solar / Battery (a hybrid counts for each kind).
+
 ### 9. Sending an AOI to another computer
 - **What the owner wants:** "just sending a small layout file and then all the processing will be done on their computer" (12 Nov).
 - **Agreed behaviour:**

@@ -1,5 +1,6 @@
-// The "All AOIs" tab: every AOI with its area and property count, and the abandoned ones with Restore.
-import type { ReactElement } from 'react';
+// The "AOIs" tab (was "All AOIs"; owner, 7 Dec 2026): every state's AOIs under a foldable heading per state, the
+// owner's name on each row, one Owner filter at the top, and the abandoned ones with Restore.
+import { useEffect, useState, type ReactElement } from 'react';
 import { useStore } from '../state/store';
 import { Icon } from '../ui/icons';
 import { Swatch } from '../ui/Swatch';
@@ -8,41 +9,129 @@ import { aoiActions } from './aoiActions';
 import { AoiRow } from './AoiRow';
 import { OpenAoiFile } from '../export/ExportDialog';
 import { TeamMore } from '../team/Team';
-import { currentState } from '../state/states';
-import { groupAois } from './types';
+import { STATES, currentState } from '../state/states';
+import { compareAois, groupAois, type AoiSummary } from './types';
+import {
+  FOLDED_STATES_KEY,
+  NO_OWNER,
+  OWNER_FILTER_KEY,
+  effectiveFilter,
+  filterFromText,
+  filterToText,
+  groupByState,
+  listForAllStates,
+  matchesOwner,
+  ownerNames,
+  stateHeading,
+  TYPE_FILTER_KEY,
+  matchesType,
+  typeFilterFromText,
+  type OwnerFilter,
+  type TypeFilter,
+} from './aoiOwners';
+import { AOI_KINDS, KIND_LABEL } from '@webgis/geometry/aoiType';
 
+const storage = (): Storage | null => {
+  try {
+    return typeof localStorage === 'undefined' ? null : localStorage;
+  } catch {
+    return null;
+  }
+};
+const readKey = (key: string): string | null => {
+  try {
+    return storage()?.getItem(key) ?? null;
+  } catch {
+    return null;
+  }
+};
+const writeKey = (key: string, value: string): void => {
+  try {
+    storage()?.setItem(key, value);
+  } catch {
+    // storage blocked: the choice lasts until the page closes
+  }
+};
+const readFolded = (): string[] => {
+  try {
+    const v = JSON.parse(readKey(FOLDED_STATES_KEY) ?? '[]') as unknown;
+    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+  } catch {
+    return [];
+  }
+};
 
+/**
+ * In a state without AOIs (owner, 3 Dec 2026: Queensland starts with the home map) its plain note shows as before, with
+ * no Create AOI; the other states' AOIs are listed underneath.
+ */
 export function AllAois(): ReactElement {
-  // A state without AOIs yet (owner, 3 Dec 2026: Queensland starts with the home map): a plain note, no Create AOI.
-  if (!currentState().aois) return <ComingAois />;
   return <AoiList />;
 }
 
 function ComingAois(): ReactElement {
   const state = currentState();
   return (
-    <div className="aoi-list">
-      {/* Australia (5 Dec 2026) holds national layers only and says so in its own words (catalog/states.json "aoisNote"). */}
-      <p className="notice">{state.aoisNote ?? `AOIs for ${state.name} are coming. For now this is the ${state.name} home map with the layers we already hold; AOIs and their sections are in Victoria.`}</p>
-    </div>
+    /* Australia (5 Dec 2026) holds national layers only and says so in its own words (catalog/states.json "aoisNote"). */
+    <p className="notice">{state.aoisNote ?? `AOIs for ${state.name} are coming. For now this is the ${state.name} home map with the layers we already hold; AOIs and their sections are in Victoria.`}</p>
   );
 }
 
 function AoiList(): ReactElement {
   const aois = useStore((s) => s.aois);
+  const all = useStore((s) => s.allAois);
   const error = useStore((s) => s.aoisError);
   const showAbandoned = useStore((s) => s.showAbandoned);
+  const me = useStore((s) => s.me);
+  const myName = useStore((s) => s.myName);
+  return <AoisTab aois={aois} all={all} error={error} showAbandoned={showAbandoned} me={me} myName={myName} />;
+}
 
-  if (error) return <p className="notice">{error}</p>;
-  if (!aois) return <p className="notice">Loading AOIs…</p>;
-  const live = aois.filter((a) => !a.abandoned);
-  const abandoned = aois.filter((a) => a.abandoned);
+export interface AoisTabProps {
+  aois: AoiSummary[] | null;
+  all: (AoiSummary & { state?: string })[] | null;
+  error: string | null;
+  showAbandoned: boolean;
+  me: string | null;
+  myName: string | null;
+}
+
+/** The tab itself, from what the store holds (kept apart so it can be drawn in a test). */
+export function AoisTab({ aois, all, error, showAbandoned, me, myName }: AoisTabProps): ReactElement {
+  const hasAois = currentState().aois;
+  const [filter, setFilterState] = useState<OwnerFilter>(() => filterFromText(readKey(OWNER_FILTER_KEY)));
+  const [folded, setFolded] = useState<string[]>(readFolded);
+  const [typeFilter, setTypeFilterState] = useState<TypeFilter>(() => typeFilterFromText(readKey(TYPE_FILTER_KEY)));
+  const setTypeFilter = (f: TypeFilter): void => {
+    setTypeFilterState(f);
+    writeKey(TYPE_FILTER_KEY, f);
+  };
+  useEffect(() => {
+    void aoiActions.loadAllAois();
+  }, []);
+
+  const setFilter = (f: OwnerFilter): void => {
+    setFilterState(f);
+    writeKey(OWNER_FILTER_KEY, filterToText(f));
+  };
+  const toggleFold = (id: string): void => {
+    const next = folded.includes(id) ? folded.filter((x) => x !== id) : [...folded, id];
+    setFolded(next);
+    writeKey(FOLDED_STATES_KEY, JSON.stringify(next));
+  };
+
+  if (error && hasAois) return <p className="notice">{error}</p>;
+  if (!aois && hasAois) return <p className="notice">Loading AOIs…</p>;
+  // The open state's own list when it has AOIs; a state without them lists the other states' only.
+  const own = hasAois ? (aois ?? []) : [];
+  const live = own.filter((a) => !a.abandoned);
+  const abandoned = own.filter((a) => a.abandoned);
 
   if (showAbandoned) {
     return (
       <div className="aoi-list">
         <button className="back-button" onClick={() => aoiActions.showAbandoned(false)}>
-          <Icon name="arrowLeft" /> All AOIs
+          <Icon name="arrowLeft" /> AOIs
         </button>
         <h2 className="section-title">Abandoned AOIs</h2>
         {abandoned.length === 0 && <p className="notice">No abandoned AOIs.</p>}
@@ -64,36 +153,105 @@ function AoiList(): ReactElement {
     );
   }
 
+  const here = currentState().id;
+  const rows = listForAllStates(live, all, here).filter((a) => !a.abandoned);
+  const shownFilter = effectiveFilter(filter, rows);
+  const groups = groupByState(
+    rows.filter((a) => matchesOwner(a, shownFilter, { login: me, name: myName }) && matchesType(a, typeFilter)),
+    STATES.map((s) => ({ id: s.id, name: s.name, ...(s.private ? { private: true } : {}) })),
+    compareAois,
+  );
+
   return (
     <div className="aoi-list">
-      <div className="aoi-list__actions">
-        <button className="button button--primary" onClick={editorActions.openCreate}>
-          Create AOI
-        </button>
-      </div>
-      {live.length === 0 && <p className="notice">No AOIs yet.</p>}
-      {groupAois(live).map(({ group, aois: list }) =>
+      {!hasAois && <ComingAois />}
+      {(hasAois || rows.length > 0) && (
+        <div className="aoi-list__actions">
+          {hasAois && (
+            <button className="button button--primary" onClick={editorActions.openCreate}>
+              Create AOI
+            </button>
+          )}
+          {rows.length > 0 && <OwnerFilterSelect filter={shownFilter} names={ownerNames(rows)} anyUnowned={rows.some((a) => !a.owner?.name)} onChange={setFilter} />}
+          {rows.length > 0 && (
+            <label className="aoi-list__filter aoi-list__filter--type">
+              <span className="field__label">Type</span>
+              <select className="input aoi-list__filter-select" value={typeFilter} onChange={(e) => setTypeFilter(typeFilterFromText(e.target.value))} aria-label="Show AOIs of the type">
+                <option value="all">All</option>
+                {AOI_KINDS.map((k) => (
+                  <option key={k} value={k}>
+                    {KIND_LABEL[k]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+      )}
+      {hasAois && rows.length === 0 && <p className="notice">No AOIs yet.</p>}
+      {rows.length > 0 && groups.length === 0 && <p className="notice">No AOIs for this choice.</p>}
+      {groups.map(({ state, aois: list }) => {
+        const isFolded = folded.includes(state.id);
+        return (
+          <section key={state.id} className="aoi-list__state" aria-label={stateHeading(state)}>
+            <button className="aoi-list__state-title" aria-expanded={!isFolded} onClick={() => toggleFold(state.id)} title={isFolded ? 'Show these AOIs' : 'Fold these AOIs'}>
+              <Icon name={isFolded ? 'chevronRight' : 'chevronDown'} size={14} />
+              <span>{stateHeading(state)}</span>
+              <span className="aoi-list__group-count">({list.length})</span>
+            </button>
+            {!isFolded && <StateRows aois={list} elsewhere={state.id !== here ? state.id : null} />}
+          </section>
+        );
+      })}
+      {hasAois && (
+        <div className="layer-tree__footer">
+          <button className="link-button" onClick={() => aoiActions.showAbandoned(true)}>
+            Abandoned AOIs ({abandoned.length})
+          </button>
+        </div>
+      )}
+      {hasAois && <OpenAoiFile />}
+      {hasAois && <TeamMore />}
+    </div>
+  );
+}
+
+/** One state's rows; the Automated Siting Study's sets keep their own small headings (`group`). */
+function StateRows({ aois, elsewhere }: { aois: AoiSummary[]; elsewhere: string | null }): ReactElement {
+  return (
+    <>
+      {groupAois(aois).map(({ group, aois: list }) =>
         group === null ? (
-          list.map((aoi) => <AoiRow key={aoi.id} aoi={aoi} details />)
+          list.map((aoi) => <AoiRow key={aoi.id} aoi={aoi} details owner elsewhere={elsewhere} />)
         ) : (
-          // Headed lists (the Automated Siting Study's sets, 5 Dec 2026): each AOI's `group`.
           <section key={group} className="aoi-list__group" aria-label={group}>
-            <h3 className="aoi-list__group-title">
+            <h4 className="aoi-list__group-title">
               {group} <span className="aoi-list__group-count">({list.length})</span>
-            </h3>
+            </h4>
             {list.map((aoi) => (
-              <AoiRow key={aoi.id} aoi={aoi} details />
+              <AoiRow key={aoi.id} aoi={aoi} details owner elsewhere={elsewhere} />
             ))}
           </section>
         ),
       )}
-      <div className="layer-tree__footer">
-        <button className="link-button" onClick={() => aoiActions.showAbandoned(true)}>
-          Abandoned AOIs ({abandoned.length})
-        </button>
-      </div>
-      <OpenAoiFile />
-      <TeamMore />
-    </div>
+    </>
+  );
+}
+
+function OwnerFilterSelect({ filter, names, anyUnowned, onChange }: { filter: OwnerFilter; names: string[]; anyUnowned: boolean; onChange: (f: OwnerFilter) => void }): ReactElement {
+  return (
+    <label className="aoi-list__filter">
+      <span className="field__label">Owner</span>
+      <select className="input aoi-list__filter-select" value={filterToText(filter)} onChange={(e) => onChange(filterFromText(e.target.value))} aria-label="Show the AOIs of">
+        <option value="everyone">Everyone</option>
+        <option value="me">Me</option>
+        {names.map((n) => (
+          <option key={n} value={`name:${n}`}>
+            {n}
+          </option>
+        ))}
+        {anyUnowned && <option value="none">{NO_OWNER}</option>}
+      </select>
+    </label>
   );
 }

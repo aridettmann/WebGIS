@@ -171,7 +171,7 @@ function RenameBox({ id, name, others, onDone }: { id: string; name: string; oth
 }
 
 /** "Show available land constraints" (owner, 24 Nov 2026): every constraint that takes land, each in its own colour. */
-function LandLimits({ tv }: { tv: TurbineView }): ReactElement | null {
+export function LandLimits({ tv }: { tv: TurbineView }): ReactElement | null {
   const on = useTurbineUi((u) => !u.hidden.includes('limits'));
   const off = useTurbineUi((u) => u.limitsHidden);
   useLegendHoverCleanup((h) => h.layerId.startsWith('aoi-row:limit-'));
@@ -223,7 +223,7 @@ function LandLimits({ tv }: { tv: TurbineView }): ReactElement | null {
 }
 
 /** One line: "Free land: 2,163 of 7,071 ha. Biggest limits: houses, transmission lines." (the list is under More). */
-function FreeLand({ tv, showLimits }: { tv: TurbineView; showLimits: () => void }): ReactElement {
+export function FreeLand({ tv, showLimits }: { tv: TurbineView; showLimits: () => void }): ReactElement {
   const s = tv.land.summary;
   const busy = tv.land.status === 'loading' || tv.land.status === 'updating';
   if (!s) return <p className="dwellings__muted">{tv.land.status === 'unavailable' ? 'Free land cannot be worked out here.' : 'Working out the free land…'}</p>;

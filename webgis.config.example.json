@@ -13,5 +13,9 @@
   "outside": {
     "globalWindAtlas": false
   },
-  "faunaIndexPath": "../web-gis-data/index/fauna.sqlite"
+  "faunaIndexPath": "../web-gis-data/index/fauna.sqlite",
+  "migratedAoiOwner": {
+    "name": "Jane Citizen",
+    "login": "jane.citizen"
+  }
 }

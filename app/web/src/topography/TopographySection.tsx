@@ -3,6 +3,7 @@
 // heat map, contours: owner, 26 Nov 2026), then More (contour
 // interval, turbine size, Google Earth KMZ, where the heights come from). Nothing to save. Ground only, so the view
 // is a worst case. Preliminary prospecting information only.
+import { readAoiType, showsTurbineTools } from '@webgis/geometry/aoiType';
 import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { EYE_HEIGHT_M, SIGHT_WORDS, sightHeadline, type Sight } from '@webgis/geometry/viewshed';
 import { CONTOUR_STEPS } from '@webgis/geometry/topography';
@@ -33,7 +34,9 @@ export function TopographySection({ aoiName }: { aoiName: string }): ReactElemen
   useEffect(() => followAoi(open), [open]);
   useEffect(() => void streetPhotoActions.load(), []);
   const photoToken = useStreetPhotos((p) => p.token);
-  const tb = aoiTurbines();
+  // Solar and Battery AOIs: the ground only, no turbine tools (owner, 7 Dec 2026; @webgis/geometry/aoiType).
+  const turbineTools = showsTurbineTools(readAoiType(open?.detail?.type));
+  const tb = turbineTools ? aoiTurbines() : null;
   if (t.status === 'none') return <p className="aoi-section__note">Ground heights are not on this computer yet (tools/download_dem.ts, then python tools/build_terrain.py).</p>;
   const relief = t.range ? t.range.max - t.range.min : null;
   return (
@@ -98,9 +101,9 @@ export function TopographySection({ aoiName }: { aoiName: string }): ReactElemen
       </div>
       {t.view3d && <StreetLensControls />}
       {t.view3d && <Detail3dControls />}
-      <ViewFromHere hasTurbines={!!tb?.turbines.length} />
+      {turbineTools && <ViewFromHere hasTurbines={!!tb?.turbines.length} />}
       <Legend hidden={t.hidden} interval={t.interval} hasView={!!t.viewpoint} range={t.range} steepest={t.steepest} photos={!!photoToken} turbines={!!tb?.turbines.length} />
-      <More aoiName={aoiName} />
+      <More aoiName={aoiName} turbineTools={turbineTools} />
       <StreetPhotoViewer />
     </div>
   );
@@ -226,9 +229,9 @@ function Legend({
   );
 }
 
-function More({ aoiName }: { aoiName: string }): ReactElement {
+function More({ aoiName, turbineTools }: { aoiName: string; turbineTools: boolean }): ReactElement {
   const intervalSet = useTopo((t) => t.intervalSet);
-  const tb = aoiTurbines();
+  const tb = turbineTools ? aoiTurbines() : null;
   const [note, setNote] = useState<string | null>(null);
   return (
     <MoreFold>
@@ -250,7 +253,7 @@ function More({ aoiName }: { aoiName: string }): ReactElement {
           {tb.defaultSize ? ' — the app’s default size; set the AOI’s own in Turbines > More.' : ' (this AOI’s turbine).'} Rotors face the dominant wind.
         </p>
       )}
-      <p>
+      {turbineTools && <p>
         <button
           className="button"
           disabled={!tb?.turbines.length}
@@ -260,7 +263,7 @@ function More({ aoiName }: { aoiName: string }): ReactElement {
           Open in Google Earth (KMZ)
         </button>
         {note && <span className="field__hint"> {note}</span>}
-      </p>
+      </p>}
       <p className="dwellings__muted">
         Ground heights: Geoscience Australia’s DEM-H 1 second (radar of February 2000; cells about 30 m; heights within a few metres on open ground). The
         ground only: trees, buildings and haze are not included, so the view from a point is a worst case. The sight line allows for the curve of the earth

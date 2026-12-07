@@ -2983,3 +2983,46 @@ summary.local-files__heading {
 .aoi-list__group { margin-top: var(--space-3); }
 .aoi-list__group-title { margin: 0 0 var(--space-1); padding: 0 var(--space-2); font-size: var(--text-xs); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
 .aoi-list__group-count { font-weight: 400; }
+
+/* ---------- AOI owners and the AOIs list by state (7 Dec 2026) ---------- */
+.aoi-list__filter { display: inline-flex; align-items: center; gap: var(--space-2); margin-left: auto; }
+.aoi-list__filter .field__label { margin: 0; }
+.aoi-list__filter-select { width: auto; max-width: 160px; padding: 2px 6px; font-size: var(--text-sm); }
+.aoi-list__state { margin-top: var(--space-2); }
+.aoi-list__state-title { display: flex; align-items: center; gap: var(--space-1); width: 100%; padding: var(--space-1) var(--space-3); border: 0; border-bottom: 1px solid var(--border); background: none; color: var(--text); font: 600 var(--text-sm) / 1.4 var(--font); text-align: left; cursor: pointer; }
+.aoi-list__state-title:hover { background: var(--accent-soft); }
+.aoi-list__state-title .aoi-list__group-count { color: var(--text-muted); font-weight: 400; }
+.aoi-list__state .aoi-list__group-title { margin-top: var(--space-2); padding-left: var(--space-4); }
+.aoi-row__owner { flex: none; max-width: 40%; overflow: hidden; color: var(--text-muted); font-size: var(--text-xs); white-space: nowrap; text-overflow: ellipsis; }
+.aoi-row__owner.is-none { font-style: italic; }
+.aoi-owner { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-1) 0 var(--space-2); padding: 0 var(--space-4); }
+.aoi-owner__label { display: inline-flex; align-items: center; gap: var(--space-2); }
+.aoi-owner__label .field__label { margin: 0; }
+.aoi-owner__select { width: auto; max-width: 220px; padding: 2px 6px; font-size: var(--text-sm); }
+.aoi-owner__form { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.aoi-owner__input { width: 180px; }
+.name-prompt__backdrop { z-index: 80; }
+.name-form { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.name-form__input { flex: 1 1 180px; min-width: 0; }
+.name-form .notice, .name-form .field__hint { flex-basis: 100%; margin: 0; }
+.history__owner .history__label { font-style: italic; }
+
+/* ---------- AOI types (7 Dec 2026) ---------- */
+.aoi-type-icon { position: relative; display: inline-flex; flex: none; align-items: center; color: var(--text-muted); }
+.aoi-type-icon--wind { color: #2c7da0; }
+.aoi-type-icon--solar { color: #d08700; }
+.aoi-type-icon--battery { color: #2f9e44; }
+.aoi-type-icon__second { position: absolute; right: -6px; bottom: -4px; display: inline-flex; padding: 0 1px; border-radius: 3px; background: var(--surface, #fff); }
+.aoi-row .aoi-type-icon { margin-right: 2px; }
+.aoi-type { margin-top: 0; }
+.aoi-type__label { font-size: var(--text-sm); }
+.aoi-type--editing { display: flex; flex-direction: column; gap: var(--space-2); margin: var(--space-1) 0 var(--space-2); padding: 0 var(--space-4); }
+.aoi-type__buttons { display: flex; gap: var(--space-2); }
+.aoi-type-fields { display: flex; flex-direction: column; gap: var(--space-2); }
+.aoi-type-fields__kinds { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.aoi-type-fields__kind { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+.aoi-type-fields__hybrid { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
+.aoi-type-fields__check { display: inline-flex; align-items: center; gap: 4px; }
+.aoi-name__type { display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; background: rgb(255 255 255 / 85%); font-size: var(--text-xs); color: var(--text); }
+.aoi-list__actions { flex-wrap: wrap; }
+.aoi-list__filter--type { margin-left: 0; }

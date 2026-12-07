@@ -11,6 +11,7 @@ import { currentState, stateHash } from '../state/states';
 import { resolveLayer } from '../state/view';
 import { cameraNow } from '../map/cameraNow';
 import { Icon } from '../ui/icons';
+import { NameForm } from './NamePrompt';
 
 // ---- links ---------------------------------------------------------------------------------------
 /** "#aoi=<id>&v=<variation>&s=<section>": the same AOI and section on any computer using the same shared folder. */
@@ -179,7 +180,30 @@ export function SuggestBox(): ReactElement {
   );
 }
 
-// ---- All AOIs: More ----------------------------------------------------------------------------------
+// ---- AOIs: More ----------------------------------------------------------------------------------------
+
+/** "Your name" (owner, 7 Dec 2026): the name given in "What's your name?", changed here (server people.ts). */
+function YourName(): ReactElement {
+  const me = useStore((s) => s.me);
+  const myName = useStore((s) => s.myName);
+  const [changing, setChanging] = useState(false);
+  return (
+    <>
+      <h3 className="local-files__heading">Your name</h3>
+      {changing ? (
+        <NameForm saveLabel="Save" autoFocus initial={myName ?? ''} onDone={() => setChanging(false)} onCancel={() => setChanging(false)} />
+      ) : (
+        <p className="field__hint team-more__name">
+          {myName ?? 'Not given yet'}
+          {me ? ` (Windows: ${me})` : ''}{' '}
+          <button className="link-button" onClick={() => setChanging(true)}>
+            Change
+          </button>
+        </p>
+      )}
+    </>
+  );
+}
 interface Suggestion {
   id: string;
   text: string;
@@ -236,6 +260,7 @@ export function TeamMore(): ReactElement {
       </button>
       {open && (
         <div className="team-more__body">
+          <YourName />
           <h3 className="local-files__heading">Suggested changes{list ? ` (${openCount} to review)` : ''}</h3>
           {error && <p className="notice notice--warning">{error}</p>}
           {list && shown.length === 0 && <p className="field__hint">{showDone ? 'No suggestions yet.' : 'Nothing to review.'}</p>}

@@ -22,6 +22,14 @@ import { normaliseDwellings, type Candidate } from '@webgis/geometry/dwellings';
 import type { MultiPolygon, Polygon } from 'geojson';
 import { stateParam } from './states.ts';
 import { privateAoiRoots } from './privateStates.ts';
+import { meAnswer, myNameSync, peopleDir, peopleMap, readPeople, registerPeopleRoutes } from './people.ts';
+
+/** The AOI store's view of people (people.ts): this install's person's name, and everyone's for owners. */
+export const storePeople = (config: Config) => ({
+  myName: () => myNameSync(config.localDataDir),
+  people: async () => peopleMap(await readPeople(peopleDir(config))),
+  migratedOwner: config.migratedAoiOwner ?? null,
+});
 
 function checkLine(c: unknown): [number, number][] {
   if (!Array.isArray(c) || c.length < 2 || c.length > 2000 || !c.every((p) => Array.isArray(p) && Number.isFinite(p[0]) && Number.isFinite(p[1]))) {
@@ -67,7 +75,7 @@ function objectBody(body: unknown): Body {
 
 export function registerAoiRoutes(app: FastifyInstance, config: Config, user = currentUser(), fetcher?: Fetcher): void {
   // A private state's AOIs live in its own store (privateStates.ts), for this computer's requests only.
-  const store = new AoiStore(config.sharedDataDir, user, () => privateAoiRoots(config));
+  const store = new AoiStore(config.sharedDataDir, user, () => privateAoiRoots(config), storePeople(config));
   const land = new LandIndex(config.landIndexPath);
   const dwellings = new DwellingIndex(config.dwellingIndexPath);
   const landRules = new LandRulesIndex(config.landRulesIndexPath);
@@ -98,7 +106,9 @@ export function registerAoiRoutes(app: FastifyInstance, config: Config, user = c
   registerAtlasRoutes(app, { enabled: config.outside?.globalWindAtlas === true, store, saver, cacheDir: config.cacheDir ?? join(dirname(config.sharedDataDir), 'cache'), ...(fetcher ? { fetcher } : {}) });
   const draftPath = join(config.localDataDir, 'draft.json');
 
-  app.get('/api/me', async () => ({ user }));
+  // The Windows login, and the name this computer's person gave ("What's your name?"; null until then).
+  app.get('/api/me', async () => meAnswer(config, user));
+  registerPeopleRoutes(app, config, user);
 
   // The Victorian renewable energy handbook, a copy kept in the shared store (reference/), opened from the Wetlands section.
   app.get('/api/reference/handbook.pdf', async (_req, reply) => {
@@ -112,7 +122,8 @@ export function registerAoiRoutes(app: FastifyInstance, config: Config, user = c
   });
 
   // ?state=qld: only that state's AOIs (an AOI without a state is Victorian); no state: every AOI, as before.
-  app.get('/api/aois', async (req) => store.list(stateParam(req.query)));
+  // ?all=1: every state's AOIs, each with its state (the AOIs list grouped by state; private ones for this computer only).
+  app.get('/api/aois', async (req) => ((req.query as { all?: unknown } | undefined)?.all === '1' ? store.listAll() : store.list(stateParam(req.query))));
 
   app.get<{ Params: { id: string } }>('/api/aois/:id', async (req) => store.get(checkId(req.params.id, 'AOI')));
 

@@ -979,6 +979,49 @@ reference reads that block the server briefly, 3D turbines' shapes (1.1 s for 12
   browser); data centres (RenewMap) only on the work laptop; no statewide 1% AEP flood extent exists.
   Preliminary prospecting information only.
 
+## 2026-12-07 — AOI owners, "What's your name?", and the AOIs list by state
+
+- Owner (approved design): "name once", an owner per AOI with a small Owner dropdown, "All AOIs" renamed "AOIs", the
+  list grouped under foldable state headings with the owner on each row, one Owner filter (Everyone / Me / each name),
+  and a What's new line. Keep it simple and uncluttered.
+- **Name:** asked once per install ("What's your name?", one field, Save); kept server-side in
+  `<localDataDir>/me.json` and in the team's People folder (one file per person, beside the shared store like
+  "Change requests"), so saves record it (`savedByName` beside `savedBy`) and other copies can show it. Changed under
+  AOIs > More > "Your name". A new install of someone who already gave their name finds it in the People folder.
+- **Owner:** new AOIs store `owner` (the creator). Older AOIs are not rewritten: their owner is worked out when read
+  from `createdBy` (or the first version's `savedBy`), shown by the person's given name or readable login. The old
+  app's migrated AOIs (`createdBy: "migrated"`) show "No owner yet" until someone picks one. Changing the owner
+  saves at once, stores who and when, keeps every change in `ownerChanges`, shows in the version history and is one
+  step on the AOI's Undo / Redo (Undo sends the previous owner back as a new recorded change).
+- **List:** `GET /api/aois?all=1` gives every state's AOIs with their state; the open state's rows still come from
+  its own list (fresh after saves). An AOI of another state opens that state's map and the AOI (`#state=…&aoi=…`,
+  the page reloads). Private states only on the computer holding them, labelled "(private)". A state without AOIs
+  keeps its note, with the other states' AOIs underneath. Filter and folded headings remembered per browser
+  (`webgis.aois.owner.v1`, `webgis.aois.foldedStates.v1`).
+- Details: `docs/aoi-model.md` "Owners and people (as built)"; spec `docs/spec/02-aoi-layout-dwellings.md` 8a.
+  Tests: `app/server/test/owners.test.ts`, `app/web/src/test/aoiOwners.test.ts`. Built on branch `aoi-owners`; not
+  live until merged, built and restarted.
+- **For the owner to decide:** whether migrated AOIs should default to the owner (they have no creator recorded);
+  whether the readable-login rule (drop a short "_xxx" suffix from dotted logins) suits everyone's logins.
+  **Answered 7 Dec:** migrated AOIs default to the app owner (computed when read, changeable), named by
+  `migratedAoiOwner` in the git-ignored webgis.config.json so no personal details are in git; the login rule stays.
+  The name box gets "Not now" (asks again after 12 hours, remembered in the browser).
+
+## 2026-12-07 — AOI types (Wind, Solar, Battery, hybrids)
+
+- Owner: choose a type when creating an AOI (Wind, Solar or Battery plus "Hybrid with" the others), change it later
+  near Owner (recorded, undoable like the owner), existing AOIs read as Wind, icons in the AOIs list and the type in
+  the AOI header, sections per type, optional Type filter, What's new line.
+- Stored as `type: { primary, hybridWith }` in `aoi.json`, changes in `typeChanges`; never written into old files.
+- Sections per type live in one pure module, `@webgis/geometry/aoiType` (tested), so solar-only sections can be added
+  there later. **Decided while building (owner may overrule):** Solar and Battery also hide Airports and Telecom (both
+  are about turbine height) and Birds & bats (collision risk), and keep Native vegetation, Cultural heritage and
+  Regional context. Their free land moves to a new "Available land" section (same land rules as wind, with a note),
+  because the Turbines section is hidden. A hybrid that includes wind shows everything as Wind.
+- The Type filter (All / Wind / Solar / Battery) fitted beside Owner without clutter, so it was added.
+- Details: `docs/aoi-model.md` "AOI types (as built)"; spec `docs/spec/02-aoi-layout-dwellings.md` 8b. Tests:
+  `app/geometry/test/aoiType.test.ts`, `app/server/test/aoiTypes.test.ts`, `app/web/src/test/aoiTypes.test.ts`.
+
 ## 2026-12-07 — Queensland live services: aerial, topo, property click, search, planning link-outs
 
 - Owner, 7 Dec 2026: "build 1-5" of the research report `web-gis-qld-services-report.md` (kept beside the repo).

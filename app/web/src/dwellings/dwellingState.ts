@@ -21,7 +21,7 @@ import {
   type Setbacks,
 } from '@webgis/geometry/dwellings';
 
-export type AoiSection = 'layout' | 'dwellings' | 'turbines' | 'wetlands' | 'wind' | 'grid' | 'airports' | 'birds' | 'vegetation' | 'telecom' | 'heritage' | 'planning' | 'regional' | 'landowners' | 'nextsteps' | 'topography';
+export type AoiSection = 'layout' | 'dwellings' | 'turbines' | 'wetlands' | 'wind' | 'grid' | 'airports' | 'birds' | 'vegetation' | 'telecom' | 'heritage' | 'planning' | 'regional' | 'landowners' | 'nextsteps' | 'topography' | 'land';
 
 /** Legend rows of the open AOI that can be switched off (the legend is the only show/hide control). */
 export type DwellingRow = 'inside' | 'inside-checked' | 'nearby' | 'nearby-checked' | 'other-buildings' | 'nothing' | 'circles-inside' | 'circles-nearby';

@@ -33,6 +33,7 @@ import { api } from './api';
 import { aoiActions } from './aoi/aoiActions';
 import { UpdateNotice } from './update/UpdateNotice';
 import { WhatsNewButton } from './whatsNew/WhatsNew';
+import { NamePrompt } from './team/NamePrompt';
 import { StateSwitch } from './states/StateSwitch';
 import { DEFAULT_STATE, PICK_STATE, currentState, goToState, hashState, withState } from './state/states';
 
@@ -90,6 +91,8 @@ export function App(): ReactElement {
         <SidePanel />
       </ErrorBoundary>
       <StateSwitch />
+      {/* "What's your name?" the first time Web GIS is opened on a computer (team/NamePrompt.tsx). */}
+      <NamePrompt />
       <div className="top-right">
         <ErrorBoundary what="The map tools">
           {(currentState().addressSearch || currentState().locator) && <AddressSearch />}
@@ -97,7 +100,7 @@ export function App(): ReactElement {
           <IdentifyPanel />
         </ErrorBoundary>
       </div>
-      {/* No legend on the All AOIs list (spec 01, feature 1). */}
+      {/* No legend on the AOIs list (spec 01, feature 1). */}
       <ErrorBoundary what="The legend" className="error-box--legend">
         {editing ? <EditorHint /> : (tab === 'layers' || aoiOpen) && <Legend />}
       </ErrorBoundary>
@@ -138,6 +141,7 @@ function SidePanel(): ReactElement {
   const tab = useStore((s) => s.tab);
   const openAoi = useStore((s) => s.openAoi);
   const me = useStore((s) => s.me);
+  const myName = useStore((s) => s.myName);
   const editor = useStore((s) => s.editor);
 
   if (!open) {
@@ -162,7 +166,7 @@ function SidePanel(): ReactElement {
               Layers
             </button>
             <button role="tab" aria-selected={tab === 'aois'} className="tabs__tab" onClick={() => actions.setTab('aois')}>
-              All AOIs
+              AOIs
             </button>
           </div>
         )}
@@ -181,7 +185,7 @@ function SidePanel(): ReactElement {
           <AllAois />
         )}
       </div>
-      {me && <p className="panel__user">Signed in as {me}</p>}
+      {me && <p className="panel__user">Signed in as {myName ? `${myName} (${me})` : me}</p>}
     </aside>
   );
 }

@@ -27,7 +27,8 @@
     "./viewshed": "./src/viewshed.ts",
     "./turbine3d": "./src/turbine3d.ts",
     "./runways": "./src/runways.ts",
-    "./photoOverlay": "./src/photoOverlay.ts"
+    "./photoOverlay": "./src/photoOverlay.ts",
+    "./aoiType": "./src/aoiType.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

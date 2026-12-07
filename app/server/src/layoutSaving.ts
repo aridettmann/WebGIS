@@ -1,6 +1,7 @@
 // Create / save endpoints' logic (docs/aoi-model.md, "Saving"): the browser sends the chosen pieces and
 // settings; the server resolves property pieces from the land index, computes `derived` with
 // @webgis/geometry and writes a new, never-modified version file with exclusive create.
+import { DEFAULT_AOI_TYPE, checkAoiType } from '@webgis/geometry/aoiType';
 import { randomBytes } from 'node:crypto';
 import { mkdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -121,7 +122,7 @@ export function aoiColour(name: string, key: string): string {
 // Saving.
 // ---------------------------------------------------------------------------------------------
 const KNOWN_VERSION_KEYS = [
-  'schema', 'aoiId', 'variationId', 'version', 'basedOn', 'from', 'savedAt', 'savedBy', 'label',
+  'schema', 'aoiId', 'variationId', 'version', 'basedOn', 'from', 'savedAt', 'savedBy', 'savedByName', 'label',
   'dataVersions', 'settings', 'pieces', 'dwellings', 'turbines', 'keepOuts', 'turbineLayouts', 'wetlands', 'substations', 'routes', 'notes', 'nextSteps', 'constraints', 'derived', 'carried',
 ];
 
@@ -227,9 +228,25 @@ export class LayoutSaver {
     return ordered;
   }
 
+  /**
+   * The person's name beside the Windows login (owner, 7 Dec 2026: "saves then record the person's name as well"):
+   * `savedByName` right after `savedBy` when this computer's person has given their name; a name carried over from the
+   * base version is never kept for someone else's save.
+   */
+  private withSaverName(file: Json): Json {
+    const name = this.store.myName();
+    const out: Json = {};
+    for (const [key, value] of Object.entries(file)) {
+      if (key === 'savedByName') continue;
+      out[key] = value;
+      if (key === 'savedBy' && name && value === this.store.user) out.savedByName = name;
+    }
+    return out;
+  }
+
   private async writeVersionExclusive(path: string, file: Json): Promise<boolean> {
     try {
-      await writeFile(path, JSON.stringify(file, null, 2) + '\n', { encoding: 'utf8', flag: 'wx' });
+      await writeFile(path, JSON.stringify(this.withSaverName(file), null, 2) + '\n', { encoding: 'utf8', flag: 'wx' });
       return true;
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'EEXIST') return false;
@@ -260,6 +277,8 @@ export class LayoutSaver {
     (settings as Json).rules ??= newAoiRules();
     const pieces = checkPieces(body.pieces);
     if (pieces.length === 0) throw badRequest('Choose at least one piece of land before creating the AOI.');
+    const newType = body.type === undefined || body.type === null ? { ...DEFAULT_AOI_TYPE, hybridWith: [] } : checkAoiType(body.type);
+    if (!newType) throw badRequest('The type must be Wind, Solar or Battery, with any hybrids.');
     const epsg = this.newAoiEpsg(privateRoot ? 'vic' : body.state, pieces);
     const { derived, propertiesVersion } = withEpsg(epsg, () => this.derive(pieces, settings));
     const user = this.store.user;
@@ -288,6 +307,10 @@ export class LayoutSaver {
           color: aoiColour(name, id),
           createdAt: at,
           createdBy: user,
+          // The owner is the person who made it (people.ts); anyone can hand it to someone else later.
+          owner: { name: this.store.myName(), login: user },
+          // Wind, Solar or Battery (and hybrids); Wind when the create box sent none (@webgis/geometry/aoiType).
+          type: newType,
           abandoned: null,
           activeVariationId: vid,
           variationOrder: [vid],

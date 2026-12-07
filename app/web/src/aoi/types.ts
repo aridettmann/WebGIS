@@ -1,6 +1,7 @@
 // Shapes returned by the AOI endpoints (docs/aoi-model.md, "API").
 import type { FeatureCollection, Geometry, MultiPolygon, Polygon } from 'geojson';
 import type { DwellingRecord, Setbacks } from '@webgis/geometry/dwellings';
+import type { AoiType } from '@webgis/geometry/aoiType';
 
 export type Stamp = { at: string; by: string } | null;
 
@@ -40,17 +41,56 @@ export interface AoiSummary {
   group?: string;
   /** Where that heading comes in the list (lower first). */
   groupOrder?: number;
+  /**
+   * Who owns it (server people.ts): the person chosen, else its creator; `name` null when nobody is known (the old
+   * app's migrated AOIs). `set`: someone chose it. Absent from an older server.
+   */
+  owner?: AoiOwner;
+  /** Wind, Solar or Battery and its hybrids (@webgis/geometry/aoiType); absent from an older server = Wind. */
+  type?: AoiType;
+}
+
+export interface AoiOwner {
+  name: string | null;
+  login: string | null;
+  set: boolean;
+  at?: string;
+  by?: string;
+  byName?: string;
+}
+
+/** One recorded type change (aoi.json `typeChanges`). */
+export interface TypeChange {
+  at: string;
+  by: string;
+  byName?: string;
+  from: AoiType;
+  to: AoiType;
+}
+
+/** One recorded owner change (aoi.json `ownerChanges`). */
+export interface OwnerChange {
+  at: string;
+  by: string;
+  byName?: string;
+  from: { name: string | null; login: string | null } | null;
+  /** null: back to the creator. */
+  to: { name: string; login: string | null } | null;
 }
 
 export interface VersionEntry {
   version: number;
   savedAt: string;
   savedBy: string;
+  /** The saver's own name (given in "What's your name?"), when known. */
+  savedByName?: string;
   label: string;
 }
 
 export interface AoiDetail extends Omit<AoiSummary, 'variations' | 'active'> {
   variations: (VariationSummary & { versions: VersionEntry[] })[];
+  ownerChanges?: OwnerChange[];
+  typeChanges?: TypeChange[];
 }
 
 /** A land piece; kinds this build does not draw are kept as they are. */

@@ -2,6 +2,8 @@
 import { useEffect, useState, type ReactElement } from 'react';
 import { useStore } from '../state/store';
 import { editorActions } from './editorActions';
+import { DEFAULT_AOI_TYPE, type AoiType } from '@webgis/geometry/aoiType';
+import { AoiTypeFields } from '../aoi/AoiTypeUi';
 
 const METHODS = [
   { id: 'properties', label: 'Select properties', hint: 'Click whole properties on the map.', ready: true },
@@ -20,11 +22,13 @@ export function CreateAoiDialog(): ReactElement | null {
   const open = useStore((s) => s.createOpen);
   const [name, setName] = useState('');
   const [method, setMethod] = useState<Method>('properties');
+  const [aoiType, setAoiType] = useState<AoiType>(DEFAULT_AOI_TYPE);
 
   useEffect(() => {
     if (open) {
       setName(suggestedName((useStore.getState().aois ?? []).flatMap((a) => (a.number == null ? [] : [a.number]))));
       setMethod('properties');
+      setAoiType(DEFAULT_AOI_TYPE);
     }
   }, [open]);
 
@@ -48,7 +52,7 @@ export function CreateAoiDialog(): ReactElement | null {
         onPointerDown={(e) => e.stopPropagation()}
         onSubmit={(e) => {
           e.preventDefault();
-          if (ok) editorActions.startCreate(name, method);
+          if (ok) editorActions.startCreate(name, method, aoiType);
         }}
       >
         <h2 id="create-title" className="dialog__title">
@@ -58,6 +62,11 @@ export function CreateAoiDialog(): ReactElement | null {
           <span className="field__label">Name</span>
           <input className="input" value={name} autoFocus maxLength={120} onChange={(e) => setName(e.target.value)} />
         </label>
+        {/* Wind, Solar or Battery (owner, 7 Dec 2026): decides which sections the AOI shows; can be changed later. */}
+        <div className="field modal__field">
+          <span className="field__label">Type</span>
+          <AoiTypeFields value={aoiType} onChange={setAoiType} />
+        </div>
         <fieldset className="methods">
           <legend className="field__label">Start by</legend>
           {METHODS.map((m) => (

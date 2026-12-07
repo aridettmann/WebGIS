@@ -32,6 +32,10 @@ import { clearUndo, nextUndo, redoLast, undoLast, useUndo } from '../state/undo'
 import { SlidesPanel } from '../slides/SlidesPanel';
 import { useSlides } from '../slides/slides';
 import { TopographySection } from '../topography/TopographySection';
+import { OwnerPicker } from './OwnerPicker';
+import { AoiTypeIcon, TypeControl } from './AoiTypeUi';
+import { LandSection } from './LandSection';
+import { aoiTypeLabel, readAoiType, sectionsForType } from '@webgis/geometry/aoiType';
 
 /** Every section in the owner's order (30 Nov 2026); this list drives everywhere sections are listed. Only those with an id are built (the rest show greyed). */
 export const SECTION_TILES: { title: string; id?: AoiSection; why?: string; needs?: 'fauna' }[] = [
@@ -45,6 +49,8 @@ export const SECTION_TILES: { title: string; id?: AoiSection; why?: string; need
   { title: 'Telecom', id: 'telecom' },
   { title: 'Cultural heritage', id: 'heritage' },
   { title: 'Turbines', id: 'turbines' },
+  // Solar and Battery AOIs (7 Dec 2026): the free land on its own; with wind it is part of Turbines.
+  { title: 'Available land', id: 'land' },
   { title: 'Grid', id: 'grid' }, // shown as "Connection" for part of 30 Nov 2026, then Grid again (owner); the id is 'grid'
   { title: 'Topography', id: 'topography' },
   { title: 'Regional context', id: 'regional' },
@@ -77,7 +83,7 @@ export function AoiView({ open }: { open: OpenAoi }): ReactElement {
     <div className="aoi-view">
       <nav className="aoi-view__back">
         <button className="back-button" onClick={() => aoiActions.close('aois')}>
-          <Icon name="arrowLeft" /> All AOIs
+          <Icon name="arrowLeft" /> AOIs
         </button>
         <button className="back-button" onClick={() => aoiActions.close('layers')}>
           <Icon name="arrowLeft" /> Layers
@@ -85,15 +91,17 @@ export function AoiView({ open }: { open: OpenAoi }): ReactElement {
       </nav>
 
       <div className="aoi-header">
-        <AoiName id={open.id} name={name} />
+        <AoiName id={open.id} name={name} type={open.detail?.type ?? summary?.type} />
         <AoiUndo aoiId={open.id} />
       </div>
       {open.error && <p className="notice notice--warning">{open.error}</p>}
       {!open.detail && !open.error && <p className="notice">Loading…</p>}
       {open.detail && <VariationPicker detail={open.detail} current={open.variationId} />}
       <Facts open={open} />
+      <OwnerPicker owner={open.detail?.owner ?? summary?.owner} />
+      <TypeControl type={open.detail?.type ?? summary?.type} />
 
-      <SectionGrid on={on} focus={focus} expanded={gridOpen} setExpanded={setGridOpen} />
+      <SectionGrid on={on} focus={focus} expanded={gridOpen} setExpanded={setGridOpen} tiles={tilesFor(open.detail?.type ?? summary?.type)} />
       {/* Big buttons under the sections (owner, 24 Nov 2026: the small Share menu was easy to miss, and was cut off). */}
       <div className="aoi-actions">
         <button className={`aoi-tile aoi-actions__main${slidesOpen ? ' is-open' : ''}`} aria-expanded={slidesOpen} title="Pictures of the map for a presentation, PowerPoint or report" onClick={() => setSlidesOpen(!slidesOpen)}>
@@ -197,6 +205,12 @@ export function AoiView({ open }: { open: OpenAoi }): ReactElement {
         </SectionBody>
       )}
 
+      {focus === 'land' && (
+        <SectionBody title="Available land">
+          <LandSection />
+        </SectionBody>
+      )}
+
       {focus === 'topography' && (
         <SectionBody title="Topography">
           <TopographySection aoiName={name} />
@@ -220,7 +234,13 @@ export function AoiView({ open }: { open: OpenAoi }): ReactElement {
  * Section buttons, 3 per row (spec 02 feature 10): each switches on and stays on until clicked again; several
  * can be on together; a section that is on has a tick. Switching never moves the map.
  */
-function SectionGrid({ on, focus, expanded, setExpanded }: { on: AoiSection[]; focus: AoiSection | null; expanded: boolean; setExpanded: (v: boolean) => void }): ReactElement {
+/** The section tiles of this AOI's type (@webgis/geometry/aoiType): Wind exactly as before. */
+export function tilesFor(type: unknown): typeof SECTION_TILES {
+  const allowed: readonly string[] = sectionsForType(readAoiType(type));
+  return SECTION_TILES.filter((t) => !t.id || allowed.includes(t.id));
+}
+
+function SectionGrid({ on, focus, expanded, setExpanded, tiles }: { on: AoiSection[]; focus: AoiSection | null; expanded: boolean; setExpanded: (v: boolean) => void; tiles: typeof SECTION_TILES }): ReactElement {
   const caps = useCapabilities((c) => c.caps);
   useEffect(() => {
     void loadCapabilities();
@@ -232,7 +252,7 @@ function SectionGrid({ on, focus, expanded, setExpanded }: { on: AoiSection[]; f
         <button className="link-button aoi-sections__toggle" aria-expanded={false} onClick={() => setExpanded(true)} title="Show every section">
           <Icon name="chevronRight" size={12} /> Sections
         </button>
-        {SECTION_TILES.filter((t) => t.id && on.includes(t.id)).map((t) => (
+        {tiles.filter((t) => t.id && on.includes(t.id)).map((t) => (
           <button key={t.id} className={`chip aoi-sections__chip${t.id === focus ? ' is-active' : ''}`} onClick={() => dwellingActions.focusSection(t.id!)} title={t.id === focus ? 'In front' : 'Bring to the front'}>
             {t.title}
           </button>
@@ -251,7 +271,7 @@ function SectionGrid({ on, focus, expanded, setExpanded }: { on: AoiSection[]; f
         )}
       </h3>
       <div className="aoi-sections__grid">
-        {SECTION_TILES.map(({ title, id, why, needs }) => {
+        {tiles.map(({ title, id, why, needs }) => {
           if (!id || (needs && !caps?.[needs] && !on.includes(id))) {
             return (
               <button key={title} className="aoi-tile is-disabled" disabled title={why ?? 'Not built yet'}>
@@ -307,7 +327,7 @@ function AoiUndo({ aoiId }: { aoiId: string }): ReactElement {
   );
 }
 
-function AoiName({ id, name }: { id: string; name: string }): ReactElement {
+function AoiName({ id, name, type }: { id: string; name: string; type?: unknown }): ReactElement {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(name);
   const save = async (): Promise<void> => {
@@ -343,6 +363,11 @@ function AoiName({ id, name }: { id: string; name: string }): ReactElement {
   return (
     <div className="aoi-name">
       <h2 className="aoi-name__text">{name}</h2>
+      {type !== undefined && (
+        <span className="aoi-name__type" title={`Type: ${aoiTypeLabel(readAoiType(type))}`}>
+          <AoiTypeIcon type={readAoiType(type)} size={14} /> {aoiTypeLabel(readAoiType(type))}
+        </span>
+      )}
       <button
         className="icon-button"
         aria-label="Rename this AOI"

@@ -4,6 +4,8 @@ import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/icons';
 import { Swatch } from '../ui/Swatch';
 import { aoiActions } from './aoiActions';
+import { ownerText } from './aoiOwners';
+import { AoiTypeIcon } from './AoiTypeUi';
 import type { AoiSummary } from './types';
 
 export const formatHa = (ha: number | null | undefined): string =>
@@ -25,9 +27,13 @@ interface Props {
   details?: boolean;
   /** Dimmed because the AOI group is switched off. */
   dimmed?: boolean;
+  /** Show the owner's name in small grey text on the right (the AOIs list). */
+  owner?: boolean;
+  /** The AOI is in another state (its id): clicking opens that state's map with the AOI; no map highlight here. */
+  elsewhere?: string | null;
 }
 
-export function AoiRow({ aoi, indent, visible, details, dimmed }: Props): ReactElement {
+export function AoiRow({ aoi, indent, visible, details, dimmed, owner, elsewhere }: Props): ReactElement {
   const [confirming, setConfirming] = useState(false);
   const derived = aoi.active?.derived;
   const facts = [formatHa(derived?.areaHa), propertyText(derived?.propertyCount, derived?.hasOtherLand)].filter(Boolean).join(' · ');
@@ -37,8 +43,8 @@ export function AoiRow({ aoi, indent, visible, details, dimmed }: Props): ReactE
       <div
         className={`layer-row aoi-row${dimmed ? ' is-group-hidden' : ''}`}
         style={indent !== undefined ? { paddingLeft: indent } : undefined}
-        onMouseEnter={() => aoiActions.setHover(aoi.id)}
-        onMouseLeave={() => aoiActions.setHover(null)}
+        onMouseEnter={elsewhere ? undefined : () => aoiActions.setHover(aoi.id)}
+        onMouseLeave={elsewhere ? undefined : () => aoiActions.setHover(null)}
       >
         {visible !== undefined && (
           <input
@@ -50,12 +56,22 @@ export function AoiRow({ aoi, indent, visible, details, dimmed }: Props): ReactE
           />
         )}
         <Swatch kind="area" color={aoi.color} />
+        {owner && aoi.type !== undefined && <AoiTypeIcon type={aoi.type} />}
         <span className="aoi-row__text">
-          <button className="aoi-row__name" title="Open this AOI" onClick={() => aoiActions.open(aoi.id)}>
+          <button
+            className="aoi-row__name"
+            title={elsewhere ? 'Open this AOI (opens its state’s map)' : 'Open this AOI'}
+            onClick={() => (elsewhere ? aoiActions.openInState(elsewhere, aoi.id) : void aoiActions.open(aoi.id))}
+          >
             {aoi.name}
           </button>
           {details && facts && <span className="aoi-row__facts">{facts}</span>}
         </span>
+        {owner && aoi.owner !== undefined && (
+          <span className={`aoi-row__owner${aoi.owner.name ? '' : ' is-none'}`} title="Owner">
+            {ownerText(aoi.owner)}
+          </span>
+        )}
         <button
           className="icon-button aoi-row__bin"
           aria-label={`Abandon ${aoi.name}`}
