@@ -444,7 +444,8 @@ function More({ tv, open, onToggle }: { tv: TurbineView; open: boolean; onToggle
           <p>
             Minimum distance between turbines: <NumberBox label="Minimum distance, metres" value={model.minM} min={L.minM[0]} max={L.minM[1]} onCommit={(minM) => turbineActions.setTurbineModel({ ...model, minM })} /> m
           </p>
-          <TerrainOption tv={tv} />
+          {/* The terrain rule needs Victoria's elevations: offered only where it can be on (owner, 7 Dec 2026). */}
+          {usesVictorianRules() && <TerrainOption tv={tv} />}
           <p>
             Rows face wind from {Math.round(tv.settings.wind.fromDeg)}° —{' '}
             <button className="link-button" onClick={() => dwellingActions.showSection('wind')}>
@@ -597,7 +598,7 @@ function RollUp({ tv }: { tv: TurbineView }): ReactElement {
 
 /**
  * In a state without Victoria's rule data (Queensland, 7 Dec 2026): which rules are off and why, and that the distances
- * and setbacks in use are Victoria's, provisional until the owner confirms them.
+ * and setbacks in use are Victoria's (catalog/states.json `provisionalNote`; for Queensland the owner OK'd them for now, 7 Dec 2026).
  */
 export function StateRulesNote(): ReactElement | null {
   const state = currentState();
@@ -606,7 +607,7 @@ export function StateRulesNote(): ReactElement | null {
   return (
     <p className="field__hint turbines__state-note">
       Not in {state.name} yet (no {state.name} data in the app, so these cut nothing and are off): {names.join(', ')}.{' '}
-      {state.provisionalNote ?? `Houses, keep-out areas, the edge of the site and existing turbines' spacing use Victoria's values, provisional for ${state.name}.`}
+      {state.provisionalNote ?? `Houses, keep-out areas, the edge of the site and existing turbines' spacing use Victoria's values: Victorian values used for ${state.name} for now.`}
     </p>
   );
 }

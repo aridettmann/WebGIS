@@ -24,7 +24,7 @@ import { editorActions } from '../editor/editorActions';
 import { aoiActions } from './aoiActions';
 import { History } from './History';
 import { formatHa, propertyText } from './AoiRow';
-import type { AoiDetail } from './types';
+import type { AoiDetail, Derived } from './types';
 import { openExport } from '../export/ExportDialog';
 import { loadCapabilities, useCapabilities } from '../state/capabilities';
 import { copyAoiLink, useLinkNote } from '../team/Team';
@@ -415,18 +415,31 @@ function Facts({ open }: { open: OpenAoi }): ReactElement | null {
   // "Landowners: N" (spec 04 feature 4): distinct known owner names; properties with no known owner apart.
   const counts = useLandowners((s) => (s.aoiId === open.id ? s.data?.counts : undefined));
   if (!derived) return null;
+  return <FactsLine derived={derived} counts={counts} />;
+}
+
+/**
+ * One line: "5 properties* · 11,061 ha · Landowners: 0 (+3 unknown)", wrapping only if it must. The landowner count
+ * shows only in a state whose AOIs have the Landowners section (owner, 7 Dec 2026: Queensland has no landowner data,
+ * so "Landowners: 0 (+3 unknown)" there said nothing true).
+ */
+export function FactsLine({ derived, counts, state = currentState() }: {
+  derived: Pick<Derived, 'propertyCount' | 'hasOtherLand' | 'areaHa'>;
+  counts: { ownersKnown: number; unknownProperties: number } | undefined;
+  state?: StateInfo;
+}): ReactElement {
+  const owners = counts && sectionOffered('landowners', state) ? counts : undefined;
   return (
-    // One line: "5 properties* · 11,061 ha · Landowners: 0 (+3 unknown)", wrapping only if it must.
     <p className="aoi-facts aoi-facts--line">
       <strong>{propertyText(derived.propertyCount, derived.hasOtherLand)}</strong>
       {' · '}
       <span>{formatHa(derived.areaHa)}</span>
-      {counts && (
+      {owners && (
         <>
           {' · '}
           <span title="Distinct owner names known from titles or confirmations">
-            Landowners: {counts.ownersKnown.toLocaleString('en-AU')}
-            {counts.unknownProperties > 0 && ` (+${counts.unknownProperties.toLocaleString('en-AU')} unknown)`}
+            Landowners: {owners.ownersKnown.toLocaleString('en-AU')}
+            {owners.unknownProperties > 0 && ` (+${owners.unknownProperties.toLocaleString('en-AU')} unknown)`}
           </span>
         </>
       )}
