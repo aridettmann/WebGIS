@@ -12,3 +12,9 @@ Scratch server on port 8872 with an empty store (`web-gis-data/work/qld-rules/sc
 Results: watercourses 48 ha, transmission 39 ha, roads 0 ha (nearest state-controlled road 6.4 km), airports 0 ha
 (nearest: Kingaroy airport runway 11.7 km, beyond 5.6 km), wetlands 0 ha, native vegetation 225 ha, cultural
 heritage 0 ha.
+
+Follow-up (8 Dec 2026, owner's answers):
+- `03-old-qld-aoi-rules-switched-on.jpg`: a Queensland AOI made old-style on the scratch store (its version file edited
+  to have wetlands, watercourses, transmission, roads and airports off and no `stateRulesVersion`) opens with those
+  five on. The automatic Bureau wind-rose save (version 2) did not stamp it, so it still reads them as on.
+- Airports now include landing grounds (`qld-lg`, 1,301 points); the note under the rule says so.
