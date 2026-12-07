@@ -17,13 +17,100 @@
 // // OneDrive is still bringing to this laptop are waited for instead of being left for next time.
 // Exit codes: 0 fine; 1 cannot start; 2 started, but something needs attention (message shown).
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
+import { constants as cryptoConstants, createCipheriv, createHash, createPublicKey, publicEncrypt, randomBytes } from 'node:crypto';
+import { hostname, userInfo } from 'node:os';
 import { appendFileSync, copyFileSync, createReadStream, createWriteStream, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { pipeline } from 'node:stream/promises';
 import { fileURLToPath } from 'node:url';
 
 const say = (line) => console.log(line);
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Team activity (owner, 7 Dec 2026; app/server/src/activity.ts): when this person's install started and finished, so
+// the owner can see installs that never finished. Written ENCRYPTED for the owner (the install set's activity-key.pem,
+// the owner's public key) as "<team folder>\Activity\<login>.install.json"; this person's own file only. Without
+// that key, or without a team folder ("Shared store" beside the install set), nothing is written there. Never stops
+// an install. The times are also kept in installed.json, where the app reads them.
+// ---------------------------------------------------------------------------------------------------------------------
+export const ACTIVITY_KEY_FILE = 'activity-key.pem';
+
+/** A person's file name, as the app's (people.ts personFile): the login in lower case, anything unusual replaced. */
+export const activityFileName = (login, install = false) => `${String(login).toLowerCase().replace(/[^a-z0-9._-]/g, '_')}${install ? '.install' : ''}.json`;
+
+/** Same as app/server/src/activityCrypto.ts encryptActivity (kept in step by app/server/test/activity.test.ts). */
+export function encryptActivity(publicKeyPem, fileName, value) {
+  const key = randomBytes(32);
+  const iv = randomBytes(12);
+  const cipher = createCipheriv('aes-256-gcm', key, iv);
+  cipher.setAAD(Buffer.from(`webgis-activity|${fileName.toLowerCase()}`, 'utf8'));
+  const data = Buffer.concat([cipher.update(JSON.stringify(value), 'utf8'), cipher.final()]);
+  const wrapped = publicEncrypt({ key: publicKeyPem, padding: cryptoConstants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256' }, key);
+  const keyId = createHash('sha256').update(createPublicKey(publicKeyPem).export({ type: 'spki', format: 'der' })).digest('hex').slice(0, 16);
+  return {
+    schema: 1,
+    kind: 'webgis-activity-encrypted',
+    alg: 'RSA-OAEP-256+A256GCM',
+    keyId,
+    key: wrapped.toString('base64'),
+    iv: iv.toString('base64'),
+    tag: cipher.getAuthTag().toString('base64'),
+    data: data.toString('base64'),
+  };
+}
+
+/** The team's Activity folder for an install set, or null when the set is not in a team folder. */
+export function activityFolderFor(src) {
+  const team = resolve(src, '..');
+  return existsSync(join(team, 'Shared store')) ? join(team, 'Activity') : null;
+}
+
+/**
+ * Writes this person's install record (encrypted) to the team's Activity folder. Returns the path written, or null
+ * (no key in the install set, no team folder, or it could not be written).
+ */
+export function recordInstallActivity(src, installed, { login = loginNow(), computer = hostNow(), version = null } = {}) {
+  try {
+    const folder = activityFolderFor(src);
+    const keyPath = join(src, ACTIVITY_KEY_FILE);
+    if (!folder || !login || !existsSync(keyPath)) return null;
+    const pem = readFileSync(keyPath, 'utf8');
+    if (!/-----BEGIN PUBLIC KEY-----/.test(pem)) return null;
+    const name = activityFileName(login, true);
+    const value = {
+      schema: 1,
+      login,
+      computer,
+      appVersion: version || installed.version || null,
+      installStartedAt: installed.installStartedAt ?? null,
+      installFinishedAt: installed.installFinishedAt ?? null,
+      updatedAt: new Date().toISOString(),
+    };
+    mkdirSync(folder, { recursive: true });
+    const path = join(folder, name);
+    writeJson(path, encryptActivity(pem, name, value));
+    return path;
+  } catch {
+    return null; // the install carries on either way
+  }
+}
+
+function loginNow() {
+  try {
+    const u = userInfo().username;
+    return u && !['unknown', 'migrated'].includes(u.toLowerCase()) ? u : null;
+  } catch {
+    return null;
+  }
+}
+
+function hostNow() {
+  try {
+    return hostname() || null;
+  } catch {
+    return null;
+  }
+}
 const gb = (b) => `${(b / 1e9).toLocaleString('en-AU', { maximumFractionDigits: 1, minimumFractionDigits: 1 })} GB`;
 const mb = (b) => `${Math.max(0.1, b / 1e6).toLocaleString('en-AU', { maximumFractionDigits: b < 10e6 ? 1 : 0 })} MB`;
 
@@ -383,6 +470,17 @@ export async function runInstall({
   }
   const installedPath = join(dest, 'installed.json');
   const installed = readJson(installedPath) ?? { version: '', files: {} };
+  // Team activity: the first time an install starts is kept (an install that never finishes still shows). An install
+  // made before this was recorded (it has a version already) gets only its finish time, at its next update.
+  if (!installed.installFinishedAt && !installed.version) {
+    installed.installStartedAt ??= new Date().toISOString();
+    try {
+      writeJson(installedPath, installed);
+    } catch {
+      // recorded next time
+    }
+    recordInstallActivity(src, installed, { version: manifest?.version ?? null });
+  }
   let attention = false;
   /** Brings one file of the set in; null when it is in place, else why not (still syncing, busy, ...). */
   const bringIn = async (rel, want) => {
@@ -472,9 +570,13 @@ export async function runInstall({
       for (const w of waiting.slice(0, 8)) log(`  ${w.rel}: ${w.why}`);
       log('The app starts with what is here. Double-click "Install or update Web GIS" again later to finish.');
     } else {
+      const firstFinish = !installed.installFinishedAt;
+      const newVersion = installed.version !== manifest.version;
       installed.version = manifest.version;
       installed.app = manifest.app;
+      installed.installFinishedAt ??= new Date().toISOString();
       writeJson(installedPath, installed);
+      if (firstFinish || newVersion) recordInstallActivity(src, installed);
       log(plan.todo.length ? `Web GIS ${manifest.version} is installed.` : `Web GIS is up to date (${manifest.version}).`);
     }
   }

@@ -68,6 +68,10 @@ ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 INDEX_FILES = ["land.sqlite", "dwellings.sqlite", "land-rules.sqlite", "addresses.sqlite", "fauna.sqlite", "wind-roses.json"]
 TILE_EXTRAS = ["ground-elevation.values", "ground-elevation-overview.values", "ground-elevation.json"]
 NODE_FILES = ["node.exe", "LICENSE", "README.md"]
+#: Team activity (docs/dev/team-activity.md): the owner's PUBLIC key, made once by tools/make-activity-key.mjs in
+#: <data>/keys, travels in the set as activity-key.pem. Each copy encrypts its own Activity file with it.
+ACTIVITY_KEY = "activity-key.pem"
+ACTIVITY_PUBLIC_KEY = Path("keys") / "activity-public.pem"
 SKIP_SRC_DIRS = {"test", "scripts", "__pycache__"}
 #: Not needed at run time inside node_modules (types, docs, source maps): smaller zip, shorter paths.
 SKIP_MODULE_SUFFIXES = (".d.ts", ".d.mts", ".d.cts", ".md", ".markdown", ".map")
@@ -300,6 +304,9 @@ def config_json(index_present):
         "outside": {"globalWindAtlas": False},
         "installedPath": "../installed.json",
         "updateSourceFile": "../install-source.txt",
+        # Team activity (app/server/src/activity.ts): the owner's public key, copied from the set into the install
+        # folder. Without the file nothing is written to the team's Activity folder.
+        "activityPublicKeyPath": "../" + ACTIVITY_KEY,
     }
     if "fauna.sqlite" in index_present:
         cfg["faunaIndexPath"] = "../data/index/fauna.sqlite"
@@ -421,9 +428,18 @@ def data_items(data, catalog):
     return items, missing
 
 
-def top_items():
+def activity_key_item(data):
+    """The owner's public key for the set, or None when it has not been made (tools/make-activity-key.mjs)."""
+    src = Path(data) / ACTIVITY_PUBLIC_KEY if data else None
+    if not src or not src.is_file() or b"-----BEGIN PUBLIC KEY-----" not in src.read_bytes():
+        return None
+    return Item(ACTIVITY_KEY, "file", src=src)
+
+
+def top_items(data=None):
     coworker = REPO / "tools" / "coworker"
-    return [
+    key = activity_key_item(data)
+    return ([key] if key else []) + [
         Item("installer.mjs", "file", src=coworker / "installer.mjs"),
         Item(INSTALL_STARTER, "file", src=coworker / "setup.vbs"),
         Item("setup-window.ps1", "file", src=coworker / "setup-window.ps1"),
@@ -512,7 +528,10 @@ def update_set(dest, data, cache_dir, dry_run=False):
     app, catalog = app_items(present)
     nodes = node_items()
     datas, missing = data_items(data, catalog)
-    tops = top_items()
+    tops = top_items(data)
+    if not any(i.rel == ACTIVITY_KEY for i in tops):
+        print(f"  No Team activity key in {data / ACTIVITY_PUBLIC_KEY}: copies record activity on their own computer only"
+              " (node tools/make-activity-key.mjs makes it).")
     print("Checking what changed ...")
     current = {"app.zip": combined_key(app, cache), "node.zip": combined_key(nodes, cache)}
     by_rel = {}
@@ -634,6 +653,8 @@ Things to know
 - "Preliminary prospecting information only": everything the app shows (available land, turbine layouts, setbacks,
   wind, buffers) is an early screening aid. It is not planning-approved, not engineered, not wake-optimised and not a
   substitute for proper surveys, advice or approvals.
+- Web GIS records when it is used and how many things are saved (counts only, never what is in them), so the owner
+  of the app can help. Only the owner can read it.
 - Your name in the app is your Windows sign-in name. Changes save by themselves into the Shared store. If someone else
   saved the same AOI a moment before you, the app says so and reloads; make your change again.
 - The Shared store syncs every few seconds to a minute: when two people work on the same AOI, take turns. If a save made

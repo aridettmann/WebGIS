@@ -16,6 +16,7 @@ import { registerRunwayRoutes } from './runwayRoutes.ts';
 import { registerSavedViewRoutes } from './savedViews.ts';
 import { registerTeamRoutes } from './teamRoutes.ts';
 import { registerChangeRequestRoutes } from './changeRequests.ts';
+import { registerActivityRoutes } from './activity.ts';
 import { DwellingIndex } from './dwellingIndex.ts';
 import { LandRulesIndex } from './landRulesIndex.ts';
 import type { ReferenceSources } from './referenceSources.ts';
@@ -70,6 +71,10 @@ export async function buildApp(config: Config, user?: string, options: { referen
     console.error(error);
     return reply.code(500).send({ error: { code: 'server-error', message: 'Something went wrong on this computer’s server.' } });
   });
+
+  // Team activity (activity.ts): this copy's own record (counts only), and the owner's screen on the owner's computer.
+  // Registered before the other routes so its onResponse hook sees every one of them.
+  registerActivityRoutes(app, config, user ?? currentUser());
 
   app.get('/api/health', async () => ({
     ok: true,

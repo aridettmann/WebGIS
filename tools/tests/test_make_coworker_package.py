@@ -63,6 +63,38 @@ class ConfigTests(unittest.TestCase):
         self.assertEqual(cfg["updateSourceFile"], "../install-source.txt")
         self.assertTrue(all(not str(v).startswith(("C:", "/")) for v in cfg.values() if isinstance(v, str)))
         self.assertNotIn("faunaIndexPath", cfg)
+        self.assertEqual(cfg["activityPublicKeyPath"], "../activity-key.pem")
+
+
+PUB = "\n".join(["-----BEGIN PUBLIC KEY-----", "AAAA", "-----END PUBLIC KEY-----", ""])
+PRIV = "\n".join(["-----BEGIN PRIVATE KEY-----", "BBBB", "-----END PRIVATE KEY-----", ""])
+
+
+class ActivityKeyTests(unittest.TestCase):
+    """7 Dec 2026: the owner's public key travels in the set; without it nothing is added (and nothing private ever)."""
+
+    def test_public_key_goes_in_the_set_when_made(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            self.assertNotIn(pkg.ACTIVITY_KEY, [i.rel for i in pkg.top_items(data)])
+            (data / "keys").mkdir()
+            (data / "keys" / "activity-public.pem").write_text(PUB)
+            (data / "keys" / "activity-private.pem").write_text(PRIV)
+            items = pkg.top_items(data)
+            key = next(i for i in items if i.rel == pkg.ACTIVITY_KEY)
+            self.assertEqual(key.src.name, "activity-public.pem")
+            self.assertFalse(any("private" in str(getattr(i, "src", "") or "").lower() for i in items))
+
+    def test_a_file_that_is_not_a_public_key_is_left_out(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data = Path(tmp)
+            (data / "keys").mkdir()
+            (data / "keys" / "activity-public.pem").write_text(PRIV)
+            self.assertNotIn(pkg.ACTIVITY_KEY, [i.rel for i in pkg.top_items(data)])
+
+    def test_readme_says_what_is_recorded(self):
+        readme = next(i for i in pkg.top_items() if i.rel == "READ ME FIRST.txt").content
+        self.assertIn("records when it is used", readme)
 
 
 class WhatsNewReminderTests(unittest.TestCase):

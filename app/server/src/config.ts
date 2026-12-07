@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import { checkMigratedOwner, type MigratedOwner } from './people.ts';
+import { checkViewerSetting, type ViewerSetting } from './activity.ts';
 
 export interface Config {
   port: number;
@@ -41,6 +42,19 @@ export interface Config {
    * git-ignored webgis.config.json (no personal details in git); without it they show "No owner yet".
    */
   migratedAoiOwner?: MigratedOwner;
+  /** The Activity folder (activity.ts): default "Activity" beside the shared store. Tests override it. */
+  activityDir?: string;
+  /**
+   * The owner's PUBLIC key that each copy encrypts its Activity file with (tools/make-activity-key.mjs; a coworker's
+   * install has it as ../activity-key.pem). Without it nothing is written to the team's Activity folder.
+   */
+  activityPublicKeyPath?: string;
+  /**
+   * The owner's "Team activity" screen, set only in the owner's own git-ignored webgis.config.json:
+   * `{ "enabled": true, "login": "<owner's Windows login>", "privateKeyPath": "<outside OneDrive and the repo>" }`.
+   * Shown only when the server runs as that login; every other copy has no screen and its route says not found.
+   */
+  teamActivityViewer?: ViewerSetting;
   /** Where raw answers of outside services are kept (default: <sharedDataDir>/../cache). */
   cacheDir?: string;
   /**
@@ -125,11 +139,19 @@ export function loadConfig(path = resolve(repoRoot, 'webgis.config.json')): Conf
     ...(raw.changeRequestsDir ? { changeRequestsDir: fromRoot(raw.changeRequestsDir) } : {}),
     ...(raw.windRosesPath ? { windRosesPath: fromRoot(raw.windRosesPath) } : {}),
     ...(checkMigratedOwner(raw.migratedAoiOwner) ? { migratedAoiOwner: checkMigratedOwner(raw.migratedAoiOwner)! } : {}),
+    ...(raw.activityDir ? { activityDir: fromRoot(raw.activityDir) } : {}),
+    ...(raw.activityPublicKeyPath ? { activityPublicKeyPath: fromRoot(raw.activityPublicKeyPath) } : {}),
+    ...viewerFrom(raw.teamActivityViewer, fromRoot),
     outside: { globalWindAtlas: raw.outside?.globalWindAtlas === true },
     ...(raw.installedPath ? { installedPath: fromRoot(raw.installedPath) } : {}),
     ...(raw.updateSourceFile ? { updateSourceFile: fromRoot(raw.updateSourceFile) } : {}),
     ...sharedFrom(raw.sharedDataDirFile ? fromRoot(raw.sharedDataDirFile) : null, fromRoot(raw.sharedDataDir)),
   };
+}
+
+function viewerFrom(raw: unknown, fromRoot: (p: string) => string): Pick<Config, 'teamActivityViewer'> {
+  const v = checkViewerSetting(raw);
+  return v ? { teamActivityViewer: { login: v.login, privateKeyPath: fromRoot(v.privateKeyPath) } } : {};
 }
 
 function sharedFrom(file: string | null, fallback: string): Pick<Config, 'sharedDataDir'> & Partial<Pick<Config, 'sharedDataDirFile' | 'sharedFolder'>> {

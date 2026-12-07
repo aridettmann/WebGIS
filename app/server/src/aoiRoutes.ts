@@ -22,6 +22,7 @@ import { normaliseDwellings, type Candidate } from '@webgis/geometry/dwellings';
 import type { MultiPolygon, Polygon } from 'geojson';
 import { stateParam } from './states.ts';
 import { privateAoiRoots } from './privateStates.ts';
+import { viewerAllowed } from './activity.ts';
 import { meAnswer, myNameSync, peopleDir, peopleMap, readPeople, registerPeopleRoutes } from './people.ts';
 
 /** The AOI store's view of people (people.ts): this install's person's name, and everyone's for owners. */
@@ -107,7 +108,8 @@ export function registerAoiRoutes(app: FastifyInstance, config: Config, user = c
   const draftPath = join(config.localDataDir, 'draft.json');
 
   // The Windows login, and the name this computer's person gave ("What's your name?"; null until then).
-  app.get('/api/me', async () => meAnswer(config, user));
+  // `teamActivity`: whether this computer shows the owner's "Team activity" screen (activity.ts viewerAllowed).
+  app.get('/api/me', async () => ({ ...(await meAnswer(config, user)), teamActivity: viewerAllowed(config, user) }));
   registerPeopleRoutes(app, config, user);
 
   // The Victorian renewable energy handbook, a copy kept in the shared store (reference/), opened from the Wetlands section.
