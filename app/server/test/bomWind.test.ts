@@ -2,12 +2,12 @@
 // hand is kept; a rose from another source is kept unless switching is asked for; outside the grid is refused in
 // words; the capability follows the file. A tiny invented roses file stands in for the real one; no request leaves.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../src/app.ts';
 import type { Config } from '../src/config.ts';
 import type { Fetcher } from '../src/wind/atlasRoutes.ts';
-import { checkProduct, nearestSquare, type RoseProduct } from '../src/wind/bomRoutes.ts';
+import { checkProduct, nearestSquare, roseFrom, roseProducts, stateRoseFiles, type RoseProduct } from '../src/wind/bomRoutes.ts';
 import { buildFixtureStore } from './fixtureStore.ts';
 
 const SECTORS = [0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
@@ -34,10 +34,18 @@ const fetcher: Fetcher = async (url) => {
 const none = await buildApp({ ...base, windRosesPath: join(dir, 'missing.json') }, 'tester', { fetcher });
 const app = await buildApp({ ...base, windRosesPath: join(dir, 'roses.json'), outside: { globalWindAtlas: true } }, 'tester', { fetcher });
 const far = await buildApp({ ...base, windRosesPath: join(dir, 'far.json') }, 'tester', { fetcher });
+// Another state's roses beside the main file (wind-roses-<state>.json): Victoria's grid misses the AOI, the other holds it.
+const multiDir = join(store.sharedDataDir, '..', 'roses-multi');
+mkdirSync(multiDir, { recursive: true });
+writeFileSync(join(multiDir, 'wind-roses.json'), JSON.stringify(product(147, 3, -36, 3)));
+writeFileSync(join(multiDir, 'wind-roses-tas.json'), JSON.stringify(covering));
+writeFileSync(join(multiDir, 'wind-roses-tas.json.2026-12-07T00-00-00-000Z.bak'), 'not read');
+const multi = await buildApp({ ...base, windRosesPath: join(multiDir, 'wind-roses.json') }, 'tester', { fetcher });
 afterAll(async () => {
   await none.close();
   await app.close();
   await far.close();
+  await multi.close();
 });
 const URL = '/api/aois/aoi-10-c3d4/variations/v2-bb/wind/bom';
 const latest = () => {
@@ -105,5 +113,17 @@ describe('POST …/wind/bom', () => {
     expect(r.statusCode).toBe(422);
     expect(r.json().error.code).toBe('outside-grid');
     expect(r.json().error.message).toMatch(/outside the area/);
+  });
+
+  it("uses another state's grid beside the main file when the main grid does not hold the AOI", async () => {
+    expect(stateRoseFiles(join(multiDir, 'wind-roses.json')).map((f) => basename(f))).toEqual(['wind-roses-tas.json']);
+    const r = await multi.inject({ method: 'POST', url: URL, payload: { replace: true } });
+    expect(r.statusCode).toBe(200);
+    expect(r.json().rose.source).toBe('bom');
+    // The main grid comes first where both hold a point.
+    const both = await roseProducts(join(multiDir, 'wind-roses.json'));
+    expect(both).toHaveLength(2);
+    expect(roseFrom(both, [147.05, -35.95])).toMatchObject({ square: { lon: 147, lat: -36 } });
+    expect(roseFrom(both, [100, 0])).toBe('outside');
   });
 });

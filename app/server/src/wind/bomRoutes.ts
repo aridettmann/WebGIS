@@ -6,9 +6,11 @@
 //     hand is kept; otherwise the direction becomes the rose's top sector (a tie keeps the direction). An AOI that
 //     already holds a rose from another source keeps it unless `replace` is true (409 "has-rose"). A point outside the
 //     grid: 422. No outside request anywhere here. Preliminary prospecting information only.
+// Other states' roses (tools/download_barra_wind.ts --state <s> --build) sit beside that file as
+// wind-roses-<state>.json; the first grid (Victoria's file first, then the others by name) holding the point is used.
 import { readFile, stat } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { existsSync, readdirSync } from 'node:fs';
+import { basename, dirname, join } from 'node:path';
 import type { FastifyInstance } from 'fastify';
 import { normaliseWind } from '@webgis/geometry/turbines';
 import { dominantFrom, type WindRose } from '@webgis/geometry/wind';
@@ -112,6 +114,40 @@ export const windRosesAt = (path: string): WindRoses => {
   return r;
 };
 
+/** The other states' roses files beside the main one (wind-roses-<state>.json), by name. */
+export function stateRoseFiles(path: string): string[] {
+  if (!path) return [];
+  try {
+    return readdirSync(dirname(path))
+      .filter((f) => /^wind-roses-[a-z]+\.json$/.test(f) && f !== basename(path))
+      .sort()
+      .map((f) => join(dirname(path), f));
+  } catch {
+    return [];
+  }
+}
+/** Every roses product on this computer: the main file first, then the other states' files. */
+export async function roseProducts(path: string): Promise<RoseProduct[]> {
+  const out: RoseProduct[] = [];
+  for (const p of [path, ...stateRoseFiles(path)]) {
+    const product = await windRosesAt(p).product();
+    if (product) out.push(product);
+  }
+  return out;
+}
+/** The rose of the square nearest a point in the first grid holding it (a grid whose square there has no data is passed over). */
+export function roseFrom(products: RoseProduct[], point: [number, number]): { rose: WindRose; square: { lon: number; lat: number } } | 'outside' | 'no-data' {
+  let inside = false;
+  for (const p of products) {
+    const square = nearestSquare(p.grid, point[0], point[1]);
+    if (!square) continue;
+    inside = true;
+    const rose = roseOf(p, square.index, point);
+    if (rose) return { rose, square: { lon: square.lon, lat: square.lat } };
+  }
+  return inside ? 'no-data' : 'outside';
+}
+
 /** The file the config names, else <data>/index/wind-roses.json beside the land index. */
 export const windRosesPath = (config: { windRosesPath?: string; landIndexPath: string }): string => config.windRosesPath || join(dirname(config.landIndexPath), 'wind-roses.json');
 
@@ -119,21 +155,21 @@ export function registerBomRoutes(app: FastifyInstance, deps: { roses: WindRoses
   app.post<{ Params: { id: string; vid: string }; Body: { replace?: unknown } | undefined }>('/api/aois/:id/variations/:vid/wind/bom', async (req) => {
     const id = checkId(req.params.id, 'AOI');
     const vid = checkId(req.params.vid, 'variation');
-    const product = await deps.roses.product();
-    if (!product) throw new ApiError(503, 'no-wind-roses', 'The Bureau of Meteorology wind roses are not on this computer (windRosesPath in webgis.config.json).');
+    const products = await roseProducts(deps.roses.path);
+    if (!products.length) throw new ApiError(503, 'no-wind-roses', 'The Bureau of Meteorology wind roses are not on this computer (windRosesPath in webgis.config.json).');
     const version = (await deps.store.version(id, vid, 'latest')) as unknown as { derived?: { boundary?: Polygon | MultiPolygon }; settings?: { wind?: unknown } };
     const wind = normaliseWind(version.settings?.wind);
     if (wind.rose && wind.rose.source !== 'bom' && req.body?.replace !== true)
       throw new ApiError(409, 'has-rose', `This AOI already has a wind rose (${wind.rose.sourceName}); it is kept unless you choose to switch.`);
     const point = atlasPoint(version.derived?.boundary, wind.rose?.samplePoint ?? null);
     if (!point) throw new ApiError(422, 'no-boundary', 'This AOI has no outline yet, so there is no point to take the wind rose for.');
-    const square = nearestSquare(product.grid, point[0], point[1]);
-    if (!square) throw new ApiError(422, 'outside-grid', 'This AOI is outside the area the Bureau of Meteorology wind roses cover (Victoria), so no rose was saved.');
-    const rose = roseOf(product, square.index, point);
-    if (!rose) throw new ApiError(422, 'no-rose-here', 'The wind roses have no data for the square nearest this AOI (for example over the sea), so no rose was saved.');
+    const found = roseFrom(products, point);
+    if (found === 'outside') throw new ApiError(422, 'outside-grid', 'This AOI is outside the areas the Bureau of Meteorology wind roses on this computer cover, so no rose was saved.');
+    if (found === 'no-data') throw new ApiError(422, 'no-rose-here', 'The wind roses have no data for the square nearest this AOI (for example over the sea), so no rose was saved.');
+    const { rose, square } = found;
     const top = dominantFrom(rose.sectors);
     const next = wind.source === 'manual' ? { fromDeg: wind.fromDeg, source: 'manual', rose } : { fromDeg: top ?? wind.fromDeg, source: top === null ? wind.source : 'bom', rose };
     const saved = await deps.saver.saveWind(id, vid, next, BOM_LABEL);
-    return { ...saved, rose, dominant: top, kept: wind.source === 'manual', square: { lon: square.lon, lat: square.lat } };
+    return { ...saved, rose, dominant: top, kept: wind.source === 'manual', square };
   });
 }

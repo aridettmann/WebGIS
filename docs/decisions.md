@@ -1082,3 +1082,35 @@ reference reads that block the server briefly, 3D turbines' shapes (1.1 s for 12
   © State of Victoria (DEECA), CC BY 4.0; preliminary prospecting information only.
 - **Not done (ask first):** an AOI section listing these species within a distance (solar profile), and flagging them as a
   Score in solar screening, are separate decisions.
+
+## BARRA-R2 150 m wind for the other states (owner, 7 Dec 2026)
+
+- The owner approved downloading the Bureau of Meteorology's BARRA-R2 hourly 150 m wind, 2008-2017, for New South
+  Wales, Queensland, South Australia, Western Australia and Tasmania (about 57 GB of transfer, about 7 GB kept, about
+  10 hours). Victoria is not downloaded again; its folder (`downloads/barra-wind`) and file (`index/wind-roses.json`)
+  are unchanged, and the downloader without `--state` behaves exactly as before.
+- `node tools/download_barra_wind.ts --state nsw|qld|sa|wa|tas`: each state's box is its bounds in `catalog/states.json`
+  (Tasmania: 143.8-148.5 E, 43.7-39.4 S, main island, King Island and the Furneaux Group; Macquarie Island left out)
+  plus one grid square; folder `downloads/barra-wind-<state>`; the same rules as Victoria's run (generic client name,
+  certificates verified, one request at a time with pauses, stop on 401/403/429 or a web page, `.part` then rename,
+  SHA-256 per answer in `download.json`, resumable). Probes and dry runs on 7 Dec 2026 matched the estimate (56.4 GB).
+- Each month also tallies, per square, the daytime hours, speed sum and speed-cubed sum. **Day = 07:00 to 18:59 local
+  standard time, night = 19:00 to 06:59** (no daylight saving: UTC+10 NSW, Qld, Tas; UTC+9.5 SA; UTC+8 WA; Broken
+  Hill on NSW time). BARRA-R2's hourly winds are instantaneous values on the hour (UTC); the probe checks the first
+  value is 00:00 UTC on the 1st. State tallies are byte-shuffled and gzipped (`tally_YYYYMM.bin.gz`).
+- `--state <s> --build` writes `index/wind-roses-<s>.json`: the roses as Victoria's plus `meanSpeed`, `daySpeed`,
+  `nightSpeed` (m/s, 0.01) and the day/night definition. The server reads every `wind-roses-<state>.json` beside the
+  main roses file and takes the rose from the first grid holding the AOI (Victoria's first).
+- `python tools/build_barra_maps.py --state <s>` draws three maps (mean, daytime, night-time speed at 150 m) as
+  `.pmtiles` + `.values` + `.build.json` in `<tiles>/<s>/`, Victoria's speed colours, zooms 4-8, plus ready catalogue
+  entries (`barra-wind-maps.catalog.json`, group "Wind Maps"). Named "(BARRA-R2, 12 km)": one value per 12 km square,
+  far coarser than Victoria's 100 m maps, and not comparable with them square for square. Credit: CC BY 4.0, Bureau of
+  Meteorology. Tasmania has no state map in the app yet, so its maps are built but not catalogued.
+- `tools/run_barra_states.ps1` runs several states one after another, detached, with a log
+  (`downloads/barra-wind-states.log`); start it again to resume.
+- BARRA-R2 also publishes 50 m, 100 m, 200 m and 250 m winds (`ua50m`/`va50m`, `ua100m`/`va100m` ...) on the same
+  server, enough for a future shear map; not downloaded (ask first).
+- Preliminary prospecting information only.
+- Tasmania done 7 Dec 2026: 45 x 41 squares, 120 months (87,672 hours), tallies 108 MB, roses file 221 kB, three maps
+  of about 20 kB tiles + 6 kB values each (`<tiles>/tas/`). Mean 150 m speed 3.7-11.3 m/s; sample points: Hobart
+  5.3 m/s, north-west tip (144.8 E, 40.7 S) 10.3 m/s with W/WSW top sectors, Central Highlands 9.0 m/s.
