@@ -437,7 +437,7 @@
       ],
       "attribution": "NSW Land Parcel and Property Theme, Property layer, © State of New South Wales (Spatial Services, DCS), CC BY 4.0 (copy of 3 Dec 2026)",
       "notes": "One feature per Valuer General property: its lots grouped as one property, as in Victoria (rows of one propid joined, a superlot's repeated rows kept once). Street addresses removed. National parks, state forests and unvalued Crown land are not in the NSW Property layer, so they are not properties and cannot be chosen; anything flagged reserve cannot be chosen either (tools/nsw_land.py). The AOI editor clicks these (the same ids as index/land-nsw.sqlite). Areas in each property's own MGA zone. Built by tools/build_nsw_property_tiles.py, not build_tiles.py.",
-      "built": false
+      "built": true
     },
     {
       "id": "building-buffers-1km",
