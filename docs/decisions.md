@@ -1002,3 +1002,40 @@ reference reads that block the server briefly, 3D turbines' shapes (1.1 s for 12
   the team until checked on the QSpatial record. The tile servers' fair-use limits at scale are not stated: browser
   caching only, no bulk pulls.
 - Preliminary prospecting information only. Tests: `app/web/src/test/qldServices.test.ts`.
+
+## 2026-12-07 — Solar species (VBA) layer: threatened fauna for solar farms
+
+- **Approval.** Owner, 7 Dec 2026: "get the fauna data from the Vic data server". Same host and rules as the bird and bat
+  records (opendata.maps.vic.gov.au, layers `vba_fauna25` and `vba_fauna100`; only layer names, paging and a species-name
+  filter and the generic client name are sent; 403, CAPTCHA or a terms page stops the run; people's names and free
+  text are dropped before a page is written). Run as `python tools/download_vba_fauna.py --set solar` into
+  `web-gis-data/downloads/vba-fauna-solar/`; the default bird and bat run is unchanged.
+- **Approach: a named species list, not the service's EPBC/FFG fields.** Filtering on `epbc`/`ffg` for the reptile,
+  frog, insect and mammal groups would pull every listed species (forest, alpine, coastal, marine and fish ones too;
+  the service counts 3,000-70,000 listed records per group in Fauna 25 alone) and would not say which matter for solar.
+  Solar's issues are habitat loss and fencing on grassland, grassy woodland, wetland edges and creek lines
+  (`web-gis-solar-setbacks-research.md`, section 4), so the list (`tools/fauna_solar.py`, 41 species) is ground-dwelling
+  and grassland/woodland fauna. Result: 118,204 records (88,636 in Fauna 25, 29,568 in Fauna 100), about 138 MB
+  received, 3.4 MB of saved pages; far under the 500 MB check.
+- **Every name checked against the VBA's own taxon names** (a count query per name in both layers on 7 Dec 2026, plus a
+  sample record for its common name, taxon type and EPBC/FFG status). The VBA's spelling is used, including subspecies
+  where the VBA holds only the subspecies (Southern Brown Bandicoot `Isoodon obesulus obesulus`, Common Dunnart
+  `Sminthopsis murina murina`, Eltham Copper `Paralucia pyrodiscus lucida`). Matching in the build is exact (spaces and
+  case ignored), so another subspecies of the same species is not picked up by accident. Speckled Warbler is
+  `Pyrrholaemus sagittatus` (not the old `Chthonicola`). Fat-tailed Dunnart is not EPBC-listed but is FFG Vulnerable
+  (the owner named it). Painted Honeyeater and Eltham Copper are in; bats and wind-collision raptors are out.
+- **Not in the VBA open layers (zero records under the exact name, the genus or the common name):** Plains-wanderer
+  (`Pedionomus torquatus`), Pink-tailed Worm-lizard (`Aprasia parapulchella`), Rosenberg's Goanna (`Varanus rosenbergi`)
+  and Kultarr (`Antechinomys laniger`); the service withholds records of some sensitive species. They are kept in
+  `NOT_IN_VBA_OPEN_DATA`, never requested, and the layer's notes and glossary say "no record does not mean absence".
+  Koala, Brown/Scarlet/Flame Robin, Dusky Woodswallow and other common or not-listed species were left out.
+- **Layer.** "Solar species (VBA)" (`solar-species-vba`, group Constraints / Environmental / Solar species), off by default,
+  coloured by taxon group (reptiles, frogs, insects, ground mammals, grassland and woodland birds); each legend row can
+  be switched off. All years are kept; records from before 1990 (or with no year) are drawn at 35% of the layer
+  opacity (new catalogue style key `dim`: `{ field, before, opacity, label }`), 22,575 of the 118,057 built records
+  (147 had no usable point in Victoria's box and were left out). Built by `python tools/build_fauna.py --set solar`
+  (writes `fauna-solar.gpkg` and `fauna-solar.build.json`; no AOI index and no AOI section yet), tiles with
+  `python tools/build_tiles.py solar-species-vba`. Licence line (map credit and glossary): Victorian Biodiversity Atlas
+  © State of Victoria (DEECA), CC BY 4.0; preliminary prospecting information only.
+- **Not done (ask first):** an AOI section listing these species within a distance (solar profile), and flagging them as a
+  Score in solar screening, are separate decisions.

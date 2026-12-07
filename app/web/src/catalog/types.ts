@@ -47,6 +47,8 @@ export interface LayerStyle {
   dash?: number[];
   /** Points whose `field` equals `value` get this ring instead (bats among the bird and bat records). */
   ring?: { field: string; value: string | number; color: string; width: number; label?: string };
+  /** Points whose number `field` is under `before` (or missing) are drawn at `opacity` times the layer's opacity (old records of the solar species). */
+  dim?: { field: string; before: number; opacity: number; label?: string };
   /** White (or given colour) ring around points. */
   halo?: string;
   haloWidth?: number;

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-12-07T11:26:15",
+  "generated": "2026-12-07T12:58:05",
   "tilesDir": "C:\\Users\\ari.dettmann_bec\\code\\web-gis-data\\tiles",
   "groups": [
     {
@@ -128,6 +128,12 @@
       "name": "Brolga sighting",
       "parent": "constraints-environmental-bird-and-bat-sightings-brolga",
       "order": 2
+    },
+    {
+      "id": "constraints-environmental-solar-species",
+      "name": "Solar species",
+      "parent": "constraints-environmental",
+      "order": 3
     },
     {
       "id": "constraints-other-mining",
@@ -1643,6 +1649,125 @@
       ],
       "attribution": "DEECA / project data",
       "colorSource": "old-v6.12",
+      "built": true
+    },
+    {
+      "id": "solar-species-vba",
+      "oldId": null,
+      "name": "Solar species (VBA)",
+      "group": "constraints-environmental-solar-species",
+      "order": null,
+      "kind": "circle",
+      "source": {
+        "type": "pmtiles",
+        "file": "solar-species-vba.pmtiles",
+        "sourceLayer": "solar-species-vba"
+      },
+      "minzoom": 5,
+      "maxzoom": 14,
+      "bounds": [
+        140.04304,
+        -39.7568,
+        150.99284,
+        -33.00152
+      ],
+      "fileBytes": 28681005,
+      "defaultVisible": false,
+      "defaultOpacity": 1.0,
+      "style": {
+        "color": "#1f78b4",
+        "halo": "#ffffff",
+        "haloWidth": 1.5,
+        "radius": 5,
+        "categories": {
+          "field": "taxon_group",
+          "values": [
+            {
+              "value": "Reptiles",
+              "label": "Reptiles - 3 species",
+              "color": "#8c510a"
+            },
+            {
+              "value": "Frogs",
+              "label": "Frogs - 4 species",
+              "color": "#1a9850"
+            },
+            {
+              "value": "Insects",
+              "label": "Insects - 4 species",
+              "color": "#c79a00"
+            },
+            {
+              "value": "Ground mammals",
+              "label": "Ground mammals - 8 species",
+              "color": "#6a3d9a"
+            },
+            {
+              "value": "Grassland and woodland birds",
+              "label": "Grassland and woodland birds - 22 species",
+              "color": "#1f78b4"
+            }
+          ]
+        },
+        "dim": {
+          "field": "start_year",
+          "before": 1990,
+          "opacity": 0.35,
+          "label": "Dimmed: record from before 1990 (or no year)"
+        }
+      },
+      "identify": [
+        {
+          "field": "comm_name",
+          "label": "Species"
+        },
+        {
+          "field": "sci_name",
+          "label": "Scientific name"
+        },
+        {
+          "field": "taxon_group",
+          "label": "Group"
+        },
+        {
+          "field": "record_date",
+          "label": "Date"
+        },
+        {
+          "field": "totalcount",
+          "label": "Count"
+        },
+        {
+          "field": "max_acc_km",
+          "label": "Position accurate to (km)"
+        },
+        {
+          "field": "reliability",
+          "label": "Reliability"
+        },
+        {
+          "field": "recordtype",
+          "label": "Record type"
+        },
+        {
+          "field": "ffg_desc",
+          "label": "FFG status"
+        },
+        {
+          "field": "epbc_desc",
+          "label": "EPBC status"
+        },
+        {
+          "field": "source",
+          "label": "VBA layer"
+        },
+        {
+          "field": "record_id",
+          "label": "VBA record id"
+        }
+      ],
+      "attribution": "Victorian Biodiversity Atlas © State of Victoria (DEECA), CC BY 4.0",
+      "notes": "Records of 41 EPBC- or FFG-listed Victorian species that matter for solar farms (reptiles, frogs, insects, ground mammals, grassland and woodland birds). No record does not mean absence; the service withholds some sensitive species (e.g. Plains-wanderer, Pink-tailed Worm-lizard). Preliminary prospecting information only.",
       "built": true
     },
     {

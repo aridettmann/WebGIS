@@ -18,6 +18,12 @@ are not kept (the download already drops them; this checks again).
                                                                                    # Fauna input cache (read only)
     python tools/build_fauna.py --tiles-config        # (re)write the birds-bats-concern entry of tiles.config.json
 
+    # the solar species set (tools/fauna_solar.py; download: tools/download_vba_fauna.py --set solar)
+    python tools/build_fauna.py --set solar [--force]   # -> <downloads>/vba-fauna-solar/fauna-solar.gpkg (+ fauna-solar.build.json);
+                                                        #    no AOI index; all years kept (the map dims records before 1990)
+    python tools/build_fauna.py --set solar --tiles-config   # (re)write the solar-species-vba entry of tiles.config.json
+                                                              # then: python tools/build_tiles.py solar-species-vba
+
 Never replaces an output unless --force. No network. Runs under QGIS's Python (osgeo writes the GeoPackage).
 """
 import argparse
@@ -31,11 +37,14 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fauna_solar  # noqa: E402
 from fauna_concern import GROUP_LABEL, concern_of, is_brolga, species  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[1]
 DATA = Path(r"C:\Users\ari.dettmann_bec\code\web-gis-data")
 DL = DATA / "downloads" / "vba-fauna"
+DL_SOLAR = DATA / "downloads" / "vba-fauna-solar"
+DIM_BEFORE = 1990  # solar layer: records from before this year are drawn dimmed (not removed)
 SOURCES = {"fauna25": "Fauna 25", "fauna100": "Fauna 100", 6025: "Fauna 25", 6100: "Fauna 100"}
 FIRST_YEAR = 1980
 NEVER = {"collector", "extra_info", "locn_desc", "ref_etc", "site_id", "survey_id", "project_id"}
@@ -90,6 +99,42 @@ def year_of(p):
     return None
 
 
+def collect_solar(rows):
+    """The solar set: every year kept (the map dims old records), a record with no year kept; the same exact-name rule,
+    the same 25 m / 100 m merge by record id, the same repeat counts."""
+    kept, stats = {}, {"records_read": 0, "other_species_left_out": 0, "bad_point_left_out": 0, "repeated_left_out": 0, "in_both_layers": 0, "before_dim_year": 0, "no_year": 0}
+    for source, feat in rows:
+        stats["records_read"] += 1
+        p = feat.get("properties") or {}
+        sp = fauna_solar.concern_of(p)
+        if not sp:
+            stats["other_species_left_out"] += 1
+            continue
+        xy = point(feat)
+        if not xy:
+            stats["bad_point_left_out"] += 1
+            continue
+        rid = str(p.get("record_id") or feat.get("id"))
+        if rid in kept:
+            if kept[rid]["source"] != source and "+" not in kept[rid]["source"]:
+                kept[rid]["source"] = "Fauna 25 + 100"
+                stats["in_both_layers"] += 1
+            else:
+                stats["repeated_left_out"] += 1
+            continue
+        a = {k: v for k, v in p.items() if k not in NEVER}
+        year = year_of(a)
+        stats["no_year"] += year is None
+        stats["before_dim_year"] += year is not None and year < DIM_BEFORE
+        kept[rid] = {"record_id": rid, "source": source, "species": sp["sci"], "rank": sp["rank"], "taxon_group": sp["label"],
+                     "species_label": f"{sp['common']} ({sp['sci']})", "comm_name": a.get("comm_name"), "sci_name": a.get("sci_name"),
+                     "record_date": str(a.get("startdate") or "")[:10] or None, "start_year": year, "max_acc_km": a.get("max_acc_km"),
+                     "totalcount": a.get("totalcount"), "reliability": a.get("reliability"), "recordtype": a.get("recordtype"),
+                     "ffg_desc": a.get("ffg_desc"), "epbc_desc": a.get("epbc_desc"), "taxon_type": a.get("taxon_type"),
+                     "lon": round(xy[0], 6), "lat": round(xy[1], 6)}
+    return list(kept.values()), stats
+
+
 def collect(rows):
     kept, stats = {}, {"records_read": 0, "brolga_removed": 0, "other_species_left_out": 0, "before_first_year_left_out": 0, "bad_point_left_out": 0, "repeated_left_out": 0, "in_both_layers": 0}
     for source, feat in rows:
@@ -134,7 +179,13 @@ GPKG_FIELDS = [("record_id", "str"), ("source", "str"), ("species", "str"), ("ra
                ("totalcount", "int"), ("reliability", "str"), ("recordtype", "str"), ("ffg_desc", "str"), ("epbc_desc", "str"), ("taxon_type", "str")]
 
 
-def write_gpkg(records, path):
+GPKG_FIELDS_SOLAR = [("record_id", "str"), ("source", "str"), ("species", "str"), ("rank", "int"), ("taxon_group", "str"), ("species_label", "str"),
+                     ("comm_name", "str"), ("sci_name", "str"), ("record_date", "str"), ("start_year", "int"), ("max_acc_km", "real"),
+                     ("totalcount", "int"), ("reliability", "str"), ("recordtype", "str"), ("ffg_desc", "str"), ("epbc_desc", "str"), ("taxon_type", "str")]
+
+
+def write_gpkg(records, path, fields=None):
+    fields = fields or GPKG_FIELDS
     import qgis_python
     qgis_python.ensure_osgeo()
     from osgeo import ogr, osr
@@ -147,13 +198,13 @@ def write_gpkg(records, path):
     srs.ImportFromEPSG(4326)
     lyr = ds.CreateLayer("records", srs, ogr.wkbPoint, ["GEOMETRY_NAME=geom", "FID=fid"])
     types = {"str": ogr.OFTString, "int": ogr.OFTInteger, "real": ogr.OFTReal}
-    for name, t in GPKG_FIELDS:
+    for name, t in fields:
         lyr.CreateField(ogr.FieldDefn(name, types[t]))
     lyr.StartTransaction()
     defn = lyr.GetLayerDefn()
     for r in sorted(records, key=lambda r: (-r["rank"], r["species"])):  # Probable drawn last (on top)
         f = ogr.Feature(defn)
-        for name, t in GPKG_FIELDS:
+        for name, t in fields:
             v = r.get(name)
             if v is None or v == "":
                 continue
@@ -249,6 +300,99 @@ def tiles_entry():
     }
 
 
+SOLAR_ID = "solar-species-vba"
+SOLAR_GROUP = "constraints-environmental-solar-species"
+
+
+def solar_counts():
+    """[(group label, colour, number of listed species)] in legend order."""
+    out = {}
+    for s in fauna_solar.species():
+        out[s["group"]] = out.get(s["group"], 0) + 1
+    return [(fauna_solar.GROUP_LABEL[k], fauna_solar.GROUP_COLOR[k], out.get(k, 0)) for k, _, _ in fauna_solar.GROUPS]
+
+
+def solar_tiles_entry():
+    n = len(fauna_solar.SPECIES)
+    return {
+        "id": SOLAR_ID,
+        "source": {"root": "downloads", "path": "vba-fauna-solar/fauna-solar.gpkg", "layer": "records"},
+        "sql": "SELECT record_id, source, species, rank, taxon_group, comm_name, sci_name, record_date, start_year, max_acc_km, totalcount, "
+               "reliability, recordtype, ffg_desc, epbc_desc, taxon_type, geom FROM {table}",
+        "geometry_type": "POINT",
+        "minzoom": 5,
+        "maxzoom": 14,
+        "catalog": {
+            "name": "Solar species (VBA)",
+            "group": SOLAR_GROUP,
+            "kind": "circle",
+            "defaultVisible": False,
+            "defaultOpacity": 1.0,
+            # Coloured by taxon group (the legend rows can be switched off one by one); records from before 1990 are
+            # drawn dimmed, not removed (their date is on the card).
+            "style": {"color": fauna_solar.GROUP_COLOR["birds"], "halo": "#ffffff", "haloWidth": 1.5, "radius": 5,
+                      "categories": {"field": "taxon_group", "values": [
+                          {"value": label, "label": f"{label} - {k} species", "color": color} for label, color, k in solar_counts()]},
+                      "dim": {"field": "start_year", "before": DIM_BEFORE, "opacity": 0.35, "label": f"Dimmed: record from before {DIM_BEFORE} (or no year)"}},
+            "identify": [{"field": "comm_name", "label": "Species"}, {"field": "sci_name", "label": "Scientific name"},
+                         {"field": "taxon_group", "label": "Group"}, {"field": "record_date", "label": "Date"},
+                         {"field": "totalcount", "label": "Count"}, {"field": "max_acc_km", "label": "Position accurate to (km)"},
+                         {"field": "reliability", "label": "Reliability"}, {"field": "recordtype", "label": "Record type"},
+                         {"field": "ffg_desc", "label": "FFG status"}, {"field": "epbc_desc", "label": "EPBC status"},
+                         {"field": "source", "label": "VBA layer"}, {"field": "record_id", "label": "VBA record id"}],
+            "attribution": "Victorian Biodiversity Atlas © State of Victoria (DEECA), CC BY 4.0",
+            "notes": f"Records of {n} EPBC- or FFG-listed Victorian species that matter for solar farms (reptiles, frogs, insects, "
+                     "ground mammals, grassland and woodland birds). No record does not mean absence; the service withholds some "
+                     "sensitive species (e.g. Plains-wanderer, Pink-tailed Worm-lizard). Preliminary prospecting information only.",
+        },
+    }
+
+
+def write_solar_tiles_config():
+    p = REPO / "tools" / "tiles.config.json"
+    cfg = json.loads(p.read_text(encoding="utf-8"))
+    if not any(g["id"] == SOLAR_GROUP for g in cfg["groups"]):
+        after = next(i for i, g in enumerate(cfg["groups"]) if g["id"] == "constraints-environmental-bird-and-bat-sightings-brolga-sighting")
+        cfg["groups"].insert(after + 1, {"id": SOLAR_GROUP, "name": "Solar species", "parent": "constraints-environmental", "order": 3})
+    entry = solar_tiles_entry()
+    old = next((i for i, l in enumerate(cfg["layers"]) if l["id"] == entry["id"]), None)
+    if old is None:
+        after = next(i for i, l in enumerate(cfg["layers"]) if l["id"] == "birds-bats-concern")
+        cfg["layers"].insert(after + 1, entry)
+    else:
+        cfg["layers"][old] = entry
+    p.write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(f"wrote the {entry['id']} entry in {p}")
+
+
+def build_solar(a):
+    gpkg = Path(a.out_dir) / "fauna-solar.gpkg" if a.out_dir else DL_SOLAR / "fauna-solar.gpkg"
+    stamp = gpkg.with_name("fauna-solar.build.json")
+    if gpkg.exists() and not a.force:
+        sys.exit(f"{gpkg} already exists; nothing was written (use --force to replace it).")
+    meta_file = DL_SOLAR / "download.json"
+    if not meta_file.exists():
+        sys.exit("No solar download yet: run python tools/download_vba_fauna.py --set solar first.")
+    dl = json.loads(meta_file.read_text(encoding="utf-8"))
+    if not dl.get("complete") and not a.partial:
+        sys.exit("The download is not complete (download.json); run tools/download_vba_fauna.py --set solar again, or use --partial.")
+    t0 = time.time()
+    records, stats = collect_solar(read_download(DL_SOLAR / "pages"))
+    gpkg.parent.mkdir(parents=True, exist_ok=True)
+    write_gpkg(records, gpkg, GPKG_FIELDS_SOLAR)
+    by_species, by_group = {}, {}
+    for r in records:
+        by_species[r["species"]] = by_species.get(r["species"], 0) + 1
+        by_group[r["taxon_group"]] = by_group.get(r["taxon_group"], 0) + 1
+    dates = [r["record_date"] for r in records if r["record_date"]]
+    meta = {"records": len(records), "by_group": by_group, "by_species": by_species, "species_in_list": len(fauna_solar.SPECIES),
+            "species_with_records": len(by_species), "not_in_vba_open_data": [s for s, _ in fauna_solar.NOT_IN_VBA_OPEN_DATA],
+            "newest_record": max(dates, default=None), "oldest_record": min(dates, default=None), "source_date": dl.get("downloaded"), **stats,
+            "built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "built_by": "tools/build_fauna.py --set solar"}
+    stamp.write_text(json.dumps(meta, indent=1), encoding="utf-8")
+    print(json.dumps({**meta, "gpkg": str(gpkg), "gpkg_bytes": gpkg.stat().st_size, "seconds": round(time.time() - t0, 1)}, indent=1))
+
+
 def write_tiles_config():
     p = REPO / "tools" / "tiles.config.json"
     cfg = json.loads(p.read_text(encoding="utf-8"))
@@ -268,12 +412,19 @@ def write_tiles_config():
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--set", dest="which", choices=["concern", "solar"], default="concern", help="concern = the 57 bird and bat species (default); solar = the solar species set")
     ap.add_argument("--old-cache", help="read the old app's Fauna input cache folder instead of the download (a sample)")
     ap.add_argument("--out-dir", help="write fauna-concern.gpkg and fauna.sqlite here instead of the defaults")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--partial", action="store_true", help="allow a download that is not complete (testing)")
     ap.add_argument("--tiles-config", action="store_true", help="only (re)write the tiles.config.json entry")
     a = ap.parse_args(argv)
+    if a.which == "solar":
+        if a.tiles_config:
+            write_solar_tiles_config()
+        else:
+            build_solar(a)
+        return
     if a.tiles_config:
         write_tiles_config()
         return

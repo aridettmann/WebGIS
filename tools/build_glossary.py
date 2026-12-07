@@ -353,8 +353,9 @@ def describe_origin(rec, src_path, root, old, number, ov, cfg):
         dj = Path(cfg["settings"]["roots"]["downloads"]) / folder / "download.json"
         script = {"vicmap-property": "tools/download_vicmap_property.py again, then rebuild the land index and tiles",
                   "vba-fauna": "tools/download_vba_fauna.py again, then tools/build_fauna.py --force and rebuild the tiles",
+                  "vba-fauna-solar": "tools/download_vba_fauna.py --set solar again, then tools/build_fauna.py --set solar --force and rebuild the tiles",
                   "rap-boundaries-2026-12-03": "the request in this folder's README.md again into a new dated folder, point tools/tiles.config.json at it, then rebuild the tiles and the reference copy"}.get(folder, "its download script again and rebuild the tiles")
-        approved = "3 Dec 2026" if folder.startswith("rap-boundaries") else "21 Nov 2026"
+        approved = "3 Dec 2026" if folder.startswith("rap-boundaries") else "7 Dec 2026" if folder == "vba-fauna-solar" else "21 Nov 2026"
         refresh = f"Run {script} (the owner approved these downloads on {approved})."
         if dj.exists():
             d = json.loads(dj.read_text(encoding="utf-8"))

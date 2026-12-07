@@ -87,6 +87,8 @@ function categoryRows(r: ResolvedLayer, present: CategoryValue[], communities?: 
   }
   const ring = r.layer.style?.ring;
   if (ring && rows.length) rows.push({ key: `${id}|ring`, layerId: id, label: ring.label ?? 'Ringed points', color: ring.color });
+  const dim = r.layer.style?.dim;
+  if (dim && rows.length) rows.push({ key: `${id}|dim`, layerId: id, label: dim.label ?? `Dimmed: before ${dim.before}`, color: '#b0b0b0' });
   return rows;
 }
 
