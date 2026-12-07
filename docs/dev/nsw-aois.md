@@ -41,6 +41,12 @@ superlot's whole outline once per lot) and were kept once; no property needed pa
 80.1 million ha; national parks, state forests and unvalued Crown land are the difference). By zone: 54: 21,505
 properties, 55: 448,667, 56: 2,327,918 (Sydney and the coast).
 
+Some NSW properties gather parcels far apart (one propid has 76 lots from 141.8 E to 153.1 E). A property wider or
+taller than 0.25 degrees is split into local groups of parcels (parts within about 2 km of each other stay together),
+each its own property `nsw-p<propid>-<n>` (shown as "propid (part n of m)"), so a click never pulls land from across the
+state into an AOI: 904 properties became 3,602, giving **2,800,788 properties** in the index. Large single stations in
+the west (up to about 270,000 ha) are unchanged. `--split-existing <index>` applies this to an index built before it.
+
 Each property is measured in the GDA2020 MGA zone of its middle (54 west of 144 E, 55 to 150 E, 56 east of that), and
 each NSW AOI takes the zone of its own centre, stored as `crs` (as Queensland).
 

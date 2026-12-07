@@ -20,6 +20,7 @@ Ids in the app (they must never clash with Victoria's digit-only PFIs or Queensl
 the server's id pattern [0-9A-Za-z_-]):
   - a Property: `nsw-p<propid>` (e.g. nsw-p4123456);
   - a Lot: `nsw-` + the lotidstring with "/" turned into "_" (1//DP123456 -> nsw-1__DP123456).
+  - a property whose parcels lie far apart is split into local groups, `<id>-<n>` (see SPLIT_ABOVE_DEG below).
 The plain NSW text (propid, or 1//DP123456) is kept as `propnum`, which the panels show.
 
 Flags (`flag`; '' = ordinary private land):
