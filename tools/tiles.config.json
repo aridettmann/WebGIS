@@ -4989,6 +4989,172 @@
       }
     },
     {
+      "id": "wind-speed-gwa-150m",
+      "_note": "Global Wind Atlas 150 m mean speed (owner, 7 Dec 2026: the atlas switched back on for wind speed, by-hand download only; the app never fetches; docs/decisions.md). Victoria's copy is cut to Victoria's box; each state's block copies this entry (\"rasters\": [{\"from\": ...}]) with its own box.",
+      "source": {
+        "root": "downloads",
+        "path": "gwa/2026-12-07/AUS_wind-speed_150m.tif"
+      },
+      "scale": "speed",
+      "minzoom": 5,
+      "clip_bbox": [
+        140.9,
+        -39.3,
+        150.1,
+        -33.9
+      ],
+      "values_keep_bits": 10,
+      "values": {
+        "measure": "Mean wind speed at 150 m (Global Wind Atlas)",
+        "units": "m/s"
+      },
+      "catalog": {
+        "name": "Wind speed 150 m — Global Wind Atlas (250 m)",
+        "group": "wind-maps",
+        "order": 6,
+        "kind": "raster",
+        "defaultVisible": false,
+        "defaultOpacity": 0.7,
+        "legend": {
+          "scale": "speed",
+          "stops": [
+            [
+              3.0,
+              "#3b2c4d"
+            ],
+            [
+              3.25,
+              "#4b3460"
+            ],
+            [
+              3.5,
+              "#614484"
+            ],
+            [
+              3.75,
+              "#736dbd"
+            ],
+            [
+              4.0,
+              "#9589dd"
+            ],
+            [
+              4.25,
+              "#a3b1ea"
+            ],
+            [
+              4.5,
+              "#a1d6df"
+            ],
+            [
+              4.75,
+              "#83bce6"
+            ],
+            [
+              5.0,
+              "#679fce"
+            ],
+            [
+              5.25,
+              "#4586a9"
+            ],
+            [
+              5.5,
+              "#23967f"
+            ],
+            [
+              5.75,
+              "#3eb78c"
+            ],
+            [
+              6.0,
+              "#81c784"
+            ],
+            [
+              6.25,
+              "#9cb546"
+            ],
+            [
+              6.5,
+              "#cdcc42"
+            ],
+            [
+              6.75,
+              "#f8e474"
+            ],
+            [
+              7.0,
+              "#f4b93e"
+            ],
+            [
+              7.25,
+              "#ee9a35"
+            ],
+            [
+              7.5,
+              "#ee7d31"
+            ],
+            [
+              7.75,
+              "#e8552e"
+            ],
+            [
+              8.0,
+              "#d03a2d"
+            ],
+            [
+              8.25,
+              "#9d3d3d"
+            ],
+            [
+              8.5,
+              "#d56665"
+            ],
+            [
+              8.75,
+              "#fd9c7d"
+            ],
+            [
+              9.0,
+              "#fdcac6"
+            ],
+            [
+              9.5,
+              "#f8e7e8"
+            ],
+            [
+              10.0,
+              "#fbf3df"
+            ]
+          ],
+          "ticks": [
+            3.5,
+            4.0,
+            4.5,
+            5.0,
+            5.5,
+            6.0,
+            6.5,
+            7.0,
+            7.5,
+            8.0,
+            8.5,
+            9.0,
+            10.0
+          ],
+          "note": "m/s. The same fixed 3 to 10+ scale as Victoria's other 150 m speed maps, so the colours compare; values are the Global Wind Atlas cells, unchanged. Values rounded to within 0.004 m/s to keep the files small.",
+          "stepped": true
+        },
+        "values": {
+          "file": "wind-speed-gwa-150m.values",
+          "measure": "Mean wind speed at 150 m (Global Wind Atlas)",
+          "units": "m/s"
+        },
+        "attribution": "Global Wind Atlas 4.0 (DTU, with the World Bank Group, Vortex and ESMAP), CC BY 4.0",
+        "notes": "Global Wind Atlas version 4.0 mean wind speed at 150 m above ground, m/s. Modelled: ERA5 reanalysis 2008-2017, WRF at 3 km, WAsP at 0.0025 degrees (about 250 m); no obstacle effects. Downloaded by hand from globalwindatlas.info by the owner on 7 Dec 2026 (the app never fetches from the atlas). Cut to the map's box, not the border. Licence CC BY 4.0: Data obtained from the Global Wind Atlas version 4.0, a free, web-based application developed, owned and operated by the Technical University of Denmark (DTU), released in partnership with the World Bank Group, utilizing data provided by Vortex, using funding provided by ESMAP. Preliminary prospecting information only. Built by tools/build_wind_rasters.py (display tiles + value grid)."
+      }
+    },
+    {
       "id": "wind-shear-alpha",
       "old_id": 458,
       "source": {
@@ -8436,6 +8602,12 @@
             "notes": "Queensland's own outline: the coast and the land borders with NSW, SA and the NT, from the ABS 2021 state boundaries (tools/state_clip.py outlines; islands of 1 km2 or more kept, e.g. K'gari and the Moreton Bay islands). The same look in every state. Every other Queensland layer is cut at its land border."
           }
         }
+      ],
+      "rasters": [
+        {
+          "from": "wind-speed-gwa-150m",
+          "minzoom": 4
+        }
       ]
     },
     "nsw": {
@@ -9861,6 +10033,12 @@
             "notes": "1 km circles (EPSG:8058) around every dwelling candidate; Victoria's colours."
           }
         }
+      ],
+      "rasters": [
+        {
+          "from": "wind-speed-gwa-150m",
+          "minzoom": 4
+        }
       ]
     },
     "aus": {
@@ -10451,6 +10629,17 @@
             "notes": "NNTT's national schedule of native title applications (192, registered and unregistered; copy of 3 Dec 2026; representative field not copied). New South Wales's claim colours."
           },
           "_note": "National polygons of up to 250,000 vertices (the Great Barrier Reef, the largest determinations) made the tiling crawl; the source is simplified to about 50 m (0.0005 degrees, SpatiaLite) as it is read. Fine for a national view; check the publisher's map for exact boundaries."
+        }
+      ],
+      "rasters": [
+        {
+          "from": "wind-speed-gwa-150m",
+          "minzoom": 3,
+          "values_step": 4,
+          "catalog": {
+            "name": "Wind speed 150 m — Global Wind Atlas (1 km overview)",
+            "notes": "Global Wind Atlas version 4.0 mean wind speed at 150 m above ground, m/s. Modelled: ERA5 reanalysis 2008-2017, WRF at 3 km, WAsP at 0.0025 degrees (about 250 m); no obstacle effects. Downloaded by hand from globalwindatlas.info by the owner on 7 Dec 2026 (the app never fetches from the atlas). Australia-wide overview: the 250 m cells averaged 4 x 4 into about 1 km cells (empty cells ignored), for both the colours and the clicked value; the state maps keep the 250 m cells. Licence CC BY 4.0: Data obtained from the Global Wind Atlas version 4.0, a free, web-based application developed, owned and operated by the Technical University of Denmark (DTU), released in partnership with the World Bank Group, utilizing data provided by Vortex, using funding provided by ESMAP. Preliminary prospecting information only. Built by tools/build_wind_rasters.py (display tiles + value grid)."
+          }
         }
       ]
     },
@@ -11051,6 +11240,12 @@
           },
           "_note": "National polygons of up to 250,000 vertices (the Great Barrier Reef, the largest determinations) made the tiling crawl; the source is simplified to about 50 m (0.0005 degrees, SpatiaLite) as it is read. Fine for a national view; check the publisher's map for exact boundaries."
         }
+      ],
+      "rasters": [
+        {
+          "from": "wind-speed-gwa-150m",
+          "minzoom": 4
+        }
       ]
     },
     "wa": {
@@ -11616,6 +11811,12 @@
             "notes": "NNTT's national schedule of native title applications (192, registered and unregistered; copy of 3 Dec 2026; representative field not copied). New South Wales's claim colours."
           },
           "_note": "National polygons of up to 250,000 vertices (the Great Barrier Reef, the largest determinations) made the tiling crawl; the source is simplified to about 50 m (0.0005 degrees, SpatiaLite) as it is read. Fine for a national view; check the publisher's map for exact boundaries."
+        }
+      ],
+      "rasters": [
+        {
+          "from": "wind-speed-gwa-150m",
+          "minzoom": 4
         }
       ]
     }

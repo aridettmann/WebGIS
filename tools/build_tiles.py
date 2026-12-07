@@ -140,7 +140,10 @@ def state_config(cfg, state, states_file=None):
     border = block.get("clip_polygon")  # cut every layer at the real state border (tools/state_clip.py)
     for layer in layers:
         if border and layer.get("clip_polygon") is not False:
-            layer["clip_polygon"] = {**border, "file": str(source_path(cfg, border))}
+            # The state's own roots are defaults here too (as for its settings below), so a computer without them can
+            # still read the block (e.g. for its raster maps, which are not cut at the border).
+            roots = {**block.get("roots", {}), **cfg["settings"].get("roots", {})}
+            layer["clip_polygon"] = {**border, "file": str(source_path({"settings": {"roots": roots}}, border))}
         else:
             layer.pop("clip_polygon", None)
         if block.get("file_suffix"):  # a rebuild under new names: the old tiles stay until the catalogue moves on
@@ -160,7 +163,25 @@ def state_config(cfg, state, states_file=None):
         raise SystemExit(f"{state}: a layer id is used twice: " + ", ".join(sorted({i for i in ids if ids.count(i) > 1})))
     groups = [g for g in cfg["groups"] if g["id"] not in drop] + list(block.get("extra_groups", []))
     return {"settings": settings, "groups": groups, "layers": layers,
-            "rasters": [], "planned": planned, "catalog_path": str(REPO / catalog), "state": state}
+            "rasters": state_rasters(cfg, block, state, clip), "planned": planned, "catalog_path": str(REPO / catalog),
+            "state": state}
+
+
+def state_rasters(cfg, block, state, clip):
+    """A state's raster maps (tools/build_wind_rasters.py --state): each entry of the block's "rasters" copies a
+    Victorian raster entry ("from") with the state's clip box, plus any changes it names (e.g. a coarser "values_step"
+    or another catalogue name). Raster maps are cut to the box only, not at the border."""
+    by_id = {r["id"]: r for r in cfg.get("rasters", [])}
+    out = []
+    for entry in block.get("rasters", []):
+        base = by_id.get(entry.get("from"))
+        if base is None:
+            raise SystemExit(f'{state}: raster "{entry.get("from")}" is not in the "rasters" of the config')
+        r = _merged(base, {k: v for k, v in entry.items() if k != "from"})
+        r["clip_bbox"] = entry.get("clip_bbox", clip)
+        r.pop("enabled", None)
+        out.append(r)
+    return out
 
 
 def resolve_clip_polygons(cfg):
@@ -599,6 +620,57 @@ def build_layer(cfg, layer, bbox=None, suffix="", force=False):
 # Catalogue (catalog/layers.json, contract in docs/architecture.md)
 # ---------------------------------------------------------------------------
 
+def raster_catalog_entry(r, out_dir):
+    """The catalogue entry of one raster map (tools/build_wind_rasters.py): built when its .pmtiles and .build.json
+    are in `out_dir`; `values` only when its value grid is there too."""
+    c = r["catalog"]
+    f = Path(out_dir) / (r["id"] + ".pmtiles")
+    built = f.exists() and r.get("enabled", True)
+    entry = {"id": r["id"], "oldId": r.get("old_id"), "name": c["name"], "group": c.get("group"),
+             "order": c.get("order"), "kind": "raster",
+             "source": {"type": "pmtiles", "file": r["id"] + ".pmtiles", "sourceLayer": r["id"]}}
+    if built:
+        try:
+            stamp = f.with_suffix(".build.json")
+            st = json.loads(stamp.read_text(encoding="utf-8"))["stats"]
+            entry["minzoom"], entry["maxzoom"], entry["bounds"] = st["minzoom"], st["maxzoom"], st["bounds"]
+            entry["fileBytes"] = f.stat().st_size
+        except (OSError, ValueError, KeyError):
+            built = False
+    values = c.get("values")
+    if values and not (Path(out_dir) / values["file"]).exists():
+        values = None  # no value grid: the map shows, but values cannot be read on click
+    for key, value in c.items():
+        if key not in entry and key != "values":
+            entry[key] = value
+    if values:
+        entry["values"] = values
+    entry["built"] = built
+    return entry
+
+
+def merge_raster_entries(cfg, ids, path=None):
+    """Add or replace only these raster maps' entries in an existing catalogue, leaving every other entry, the groups
+    and `tilesDir` exactly as they are (a computer that has the raster maps but not all of a state's other tiles).
+    Returns the catalogue path."""
+    path = Path(path) if path else Path(cfg["catalog_path"]) if cfg.get("catalog_path") else REPO / "catalog" / "layers.json"
+    text = path.read_text(encoding="utf-8")
+    catalog = json.loads(text)
+    out_dir = Path(cfg["settings"]["out_dir"])
+    by_id = {r["id"]: r for r in cfg.get("rasters", [])}
+    unknown = [i for i in ids if i not in by_id]
+    if unknown:
+        raise SystemExit("not a raster map of this catalogue: " + ", ".join(unknown))
+    layers = [l for l in catalog["layers"] if l.get("id") not in ids]
+    layers += [raster_catalog_entry(by_id[i], out_dir) for i in ids]
+    layers.sort(key=lambda l: (str(l.get("group")), l.get("order") or 0))  # the order write_catalog uses
+    catalog["layers"] = layers
+    end = "\n" if text.endswith("\n") else ""
+    path.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + end, encoding="utf-8")
+    print(f"catalog updated: {path} ({', '.join(ids)})")
+    return path
+
+
 def write_catalog(cfg, path=None):
     """Write catalog/layers.json (contract: docs/architecture.md).
 
@@ -645,30 +717,7 @@ def write_catalog(cfg, path=None):
         entry["built"] = built
         layers.append(entry)
     for r in cfg.get("rasters", []):  # wind maps etc. (tools/build_wind_rasters.py): PNG tiles + value grid
-        c = r["catalog"]
-        f = out_dir / (r["id"] + ".pmtiles")
-        built = f.exists() and r.get("enabled", True)
-        entry = {"id": r["id"], "oldId": r.get("old_id"), "name": c["name"], "group": c.get("group"),
-                 "order": c.get("order"), "kind": "raster",
-                 "source": {"type": "pmtiles", "file": r["id"] + ".pmtiles", "sourceLayer": r["id"]}}
-        if built:
-            try:
-                stamp = f.with_suffix(".build.json")
-                st = json.loads(stamp.read_text(encoding="utf-8"))["stats"]
-                entry["minzoom"], entry["maxzoom"], entry["bounds"] = st["minzoom"], st["maxzoom"], st["bounds"]
-                entry["fileBytes"] = f.stat().st_size
-            except (OSError, ValueError, KeyError):
-                built = False
-        values = c.get("values")
-        if values and not (out_dir / values["file"]).exists():
-            values = None  # no value grid: the map shows, but values cannot be read on click
-        for key, value in c.items():
-            if key not in entry and key != "values":
-                entry[key] = value
-        if values:
-            entry["values"] = values
-        entry["built"] = built
-        layers.append(entry)
+        layers.append(raster_catalog_entry(r, out_dir))
     for p in cfg.get("planned", []):  # layers with no build entry yet
         layers.append({**p, "built": False})
     layers.sort(key=lambda l: (str(l.get("group")), l.get("order") or 0))

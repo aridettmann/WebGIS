@@ -1162,6 +1162,168 @@
       "notes": "13 voltage colours as in Victoria. Geoscience Australia's national Electricity Infrastructure service (copy of 3 Dec 2026, 3,147 lines), cut at Western Australia's border.",
       "colorSource": "old-v6.12",
       "built": true
+    },
+    {
+      "id": "wind-speed-gwa-150m",
+      "oldId": null,
+      "name": "Wind speed 150 m — Global Wind Atlas (250 m)",
+      "group": "wind-maps",
+      "order": 6,
+      "kind": "raster",
+      "source": {
+        "type": "pmtiles",
+        "file": "wind-speed-gwa-150m.pmtiles",
+        "sourceLayer": "wind-speed-gwa-150m"
+      },
+      "minzoom": 4,
+      "maxzoom": 10,
+      "bounds": [
+        111.99875,
+        -35.60125,
+        129.10125,
+        -13.39875
+      ],
+      "fileBytes": 11488289,
+      "defaultVisible": false,
+      "defaultOpacity": 0.7,
+      "legend": {
+        "scale": "speed",
+        "stops": [
+          [
+            3.0,
+            "#3b2c4d"
+          ],
+          [
+            3.25,
+            "#4b3460"
+          ],
+          [
+            3.5,
+            "#614484"
+          ],
+          [
+            3.75,
+            "#736dbd"
+          ],
+          [
+            4.0,
+            "#9589dd"
+          ],
+          [
+            4.25,
+            "#a3b1ea"
+          ],
+          [
+            4.5,
+            "#a1d6df"
+          ],
+          [
+            4.75,
+            "#83bce6"
+          ],
+          [
+            5.0,
+            "#679fce"
+          ],
+          [
+            5.25,
+            "#4586a9"
+          ],
+          [
+            5.5,
+            "#23967f"
+          ],
+          [
+            5.75,
+            "#3eb78c"
+          ],
+          [
+            6.0,
+            "#81c784"
+          ],
+          [
+            6.25,
+            "#9cb546"
+          ],
+          [
+            6.5,
+            "#cdcc42"
+          ],
+          [
+            6.75,
+            "#f8e474"
+          ],
+          [
+            7.0,
+            "#f4b93e"
+          ],
+          [
+            7.25,
+            "#ee9a35"
+          ],
+          [
+            7.5,
+            "#ee7d31"
+          ],
+          [
+            7.75,
+            "#e8552e"
+          ],
+          [
+            8.0,
+            "#d03a2d"
+          ],
+          [
+            8.25,
+            "#9d3d3d"
+          ],
+          [
+            8.5,
+            "#d56665"
+          ],
+          [
+            8.75,
+            "#fd9c7d"
+          ],
+          [
+            9.0,
+            "#fdcac6"
+          ],
+          [
+            9.5,
+            "#f8e7e8"
+          ],
+          [
+            10.0,
+            "#fbf3df"
+          ]
+        ],
+        "ticks": [
+          3.5,
+          4.0,
+          4.5,
+          5.0,
+          5.5,
+          6.0,
+          6.5,
+          7.0,
+          7.5,
+          8.0,
+          8.5,
+          9.0,
+          10.0
+        ],
+        "note": "m/s. The same fixed 3 to 10+ scale as Victoria's other 150 m speed maps, so the colours compare; values are the Global Wind Atlas cells, unchanged. Values rounded to within 0.004 m/s to keep the files small.",
+        "stepped": true
+      },
+      "attribution": "Global Wind Atlas 4.0 (DTU, with the World Bank Group, Vortex and ESMAP), CC BY 4.0",
+      "notes": "Global Wind Atlas version 4.0 mean wind speed at 150 m above ground, m/s. Modelled: ERA5 reanalysis 2008-2017, WRF at 3 km, WAsP at 0.0025 degrees (about 250 m); no obstacle effects. Downloaded by hand from globalwindatlas.info by the owner on 7 Dec 2026 (the app never fetches from the atlas). Cut to the map's box, not the border. Licence CC BY 4.0: Data obtained from the Global Wind Atlas version 4.0, a free, web-based application developed, owned and operated by the Technical University of Denmark (DTU), released in partnership with the World Bank Group, utilizing data provided by Vortex, using funding provided by ESMAP. Preliminary prospecting information only. Built by tools/build_wind_rasters.py (display tiles + value grid).",
+      "values": {
+        "file": "wind-speed-gwa-150m.values",
+        "measure": "Mean wind speed at 150 m (Global Wind Atlas)",
+        "units": "m/s"
+      },
+      "built": true
     }
   ]
 }

@@ -147,6 +147,55 @@ def colourise(values, scale, nodata=NODATA):
     return out
 
 
+# Reading part of a source (tools/build_wind_rasters.py): a clip box, block means and rounded values.
+
+def clip_window(gt, width, height, bbox):
+    """(col0, row0, cols, rows) of the source cells that touch bbox [west, south, east, north]; the whole raster
+    without a box. Raises when the box misses the raster."""
+    if not bbox:
+        return 0, 0, width, height
+    x0, dx, _, y0, _, dy = gt
+    w, s, e, n = bbox
+    c0 = max(0, math.floor((w - x0) / dx))
+    c1 = min(width, math.ceil((e - x0) / dx))
+    r0 = max(0, math.floor((n - y0) / dy))  # dy < 0: north is the top row
+    r1 = min(height, math.ceil((s - y0) / dy))
+    if c1 <= c0 or r1 <= r0:
+        raise SystemExit(f"the clip box {bbox} does not touch the raster")
+    return c0, r0, c1 - c0, r1 - r0
+
+
+def block_mean(arr, step):
+    """n x n block means of a float array with NaN for empty cells (empty cells ignored; an all-empty block stays NaN).
+    The last row/column of blocks may be partial. numpy."""
+    import numpy as np
+    if step <= 1:
+        return arr
+    h, w = arr.shape
+    H, W = math.ceil(h / step), math.ceil(w / step)
+    pad = np.full((H * step, W * step), np.nan, dtype=np.float32)
+    pad[:h, :w] = arr
+    blocks = pad.reshape(H, step, W, step)
+    valid = np.isfinite(blocks)
+    total = np.where(valid, blocks, 0).sum(axis=(1, 3), dtype=np.float64)
+    count = valid.sum(axis=(1, 3))
+    out = np.full((H, W), np.nan, dtype=np.float32)
+    np.divide(total, count, out=out, where=count > 0, casting="unsafe")
+    return out
+
+
+def keep_bits(arr, bits):
+    """float32 values rounded to the nearest value with `bits` mantissa bits (of 23); NODATA cells untouched. numpy."""
+    import numpy as np
+    if not bits or bits >= 23:
+        return arr
+    drop = 23 - int(bits)
+    u = arr.astype(np.float32).view(np.uint32)
+    r = ((u + np.uint32(1 << (drop - 1))) & ~np.uint32((1 << drop) - 1)).view(np.float32)
+    return np.where(arr == np.float32(NODATA), arr, r).astype(np.float32)
+
+
+
 # Tiles use an indexed (palette) PNG: index 0 is transparent (no-data), 1..254 run along the scale's stops, so the
 # colour of a cell is its interpolated scale colour to within 1/253 of the scale (display only; the values stay in
 # the value grid). About four times smaller than full RGBA.

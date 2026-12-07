@@ -1082,3 +1082,30 @@ reference reads that block the server briefly, 3D turbines' shapes (1.1 s for 12
   © State of Victoria (DEECA), CC BY 4.0; preliminary prospecting information only.
 - **Not done (ask first):** an AOI section listing these species within a distance (solar profile), and flagging them as a
   Score in solar screening, are separate decisions.
+
+## 2026-12-07 — Global Wind Atlas switched back on for wind speed (by-hand download only)
+
+- **Owner, 7 Dec 2026:** use the Global Wind Atlas 150 m mean wind speed map on every state map. This reverses
+  "Global Wind Atlas stays off for good" (21 Nov 2026) for the **speed map only**: the owner downloaded the file
+  **by hand** from globalwindatlas.info (`AUS_wind-speed_150m.tif`, 610 MB, SHA-256 `ce168ef7…c3494f`). The app and
+  the tools **never fetch from the atlas** (its Terms of Use forbid robots and other automatic access); they only read
+  the local copy in `<data>/downloads/gwa/2026-12-07/` (with `source.json`). Wind roses still come from the Bureau of
+  Meteorology; the atlas's rose route stays off.
+- **Licence and credit (Terms of Use, read 7 Dec 2026, last amended 1 May 2025):** the Works are CC BY 4.0. Credit:
+  "Data obtained from the Global Wind Atlas version 4.0, a free, web-based application developed, owned and operated by
+  the Technical University of Denmark (DTU)", released with the World Bank Group, data from Vortex, funding from ESMAP;
+  reference Davis et al. (2023), BAMS 104(8), doi:10.1175/BAMS-D-21-0075.1. Method page: ERA5 2008-2017, WRF at 3 km,
+  WAsP at 0.0025° (about 250 m), no obstacle effects. Not RenewMap data; still never committed to git.
+- **Layer** `wind-speed-gwa-150m`, "Wind speed 150 m — Global Wind Atlas (250 m)", in each state's Wind Maps, off by
+  default, the same 3 to 10+ colour scale as Victoria's 150 m maps (so colours compare), click shows the m/s value.
+  Victoria has it too, beside the older 150 m map whose source is not recorded, for comparison. Each map is cut to its
+  state's box (not the border: the border file is not on the work laptop). Values are rounded to within 0.004 m/s
+  (`values_keep_bits` 10) to keep the value files about 2.5 times smaller. The Australia-wide map is a 1 km overview
+  (cells averaged 4 x 4, zooms 3-8); the state maps keep 250 m (zooms 4-10, so the whole state shows at once;
+  Victoria zooms 5-10 like its other wind maps).
+- **Built on the work laptop, 7 Dec 2026** (tiles + value grid): Victoria 3.7 + 6.8 MB, NSW 7.9 + 16.2 MB,
+  Queensland 10.6 + 27.8 MB, SA 4.4 + 13.2 MB, WA 11.5 + 34.2 MB, Australia 3.9 + 8.8 MB. No Tasmania map exists yet.
+  Build: `python tools/build_wind_rasters.py [--state <id>] --only wind-speed-gwa-150m`, then
+  `python tools/build_wind_rasters.py --catalog [--state <id>] --only wind-speed-gwa-150m` (adds only this entry to
+  the catalogue, so a computer without a state's other tiles leaves them alone). The raster-values route now takes
+  `?state=` like the catalogue. Preliminary prospecting information only.
