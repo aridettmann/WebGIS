@@ -47,6 +47,29 @@ export const CATEGORY_RULE_LAYERS: Record<CategoryRuleKey, readonly { layerId: s
   heritage: [{ layerId: 'heritage-register' }, { layerId: 'heritage-inventory' }, { layerId: 'cultural-heritage-sensitivity' }],
 };
 
+/**
+ * Other states' category layers (Queensland, 7 Dec 2026). Their shapes come from the state's own land rules index
+ * (land-rules-qld.sqlite, GET /api/land-rules/:key), each row naming its layer in `a.layer`, not from the reference
+ * layers above, which are Victorian. Used to name a feature's category; Victoria's list above is what is fetched.
+ */
+export const STATE_CATEGORY_RULE_LAYERS: Record<string, Partial<Record<CategoryRuleKey, readonly { layerId: string; field?: string }[]>>> = {
+  qld: {
+    // Remnant regional ecosystems by biodiversity status (Endangered, Of concern, No concern at present).
+    vegetation: [{ layerId: 'qld-regional-ecosystems', field: 'status' }],
+    heritage: [{ layerId: 'qld-heritage-register' }],
+  },
+};
+
+/** A category layer's definition, Victorian or another state's. */
+function categoryLayer(key: CategoryRuleKey, layerId: string): { layerId: string; field?: string } | undefined {
+  return (
+    CATEGORY_RULE_LAYERS[key].find((l) => l.layerId === layerId) ??
+    Object.values(STATE_CATEGORY_RULE_LAYERS)
+      .flatMap((s) => s[key] ?? [])
+      .find((l) => l.layerId === layerId)
+  );
+}
+
 /** At most this many categories are kept on a rule; each at most MAX_CATEGORY_CHARS long. */
 export const MAX_RULE_CATEGORIES = 500;
 export const MAX_CATEGORY_CHARS = 160;
@@ -58,7 +81,7 @@ export const MAX_CATEGORY_CHARS = 160;
  */
 export function categoryKey(key: CategoryRuleKey, feature: { id: string; a?: Record<string, unknown> }): string | null {
   const layerId = typeof feature.a?.layer === 'string' ? feature.a.layer : feature.id.split(':')[0]!;
-  const spec = CATEGORY_RULE_LAYERS[key].find((l) => l.layerId === layerId);
+  const spec = categoryLayer(key, layerId);
   if (!spec) return null;
   if (!spec.field) return layerId;
   const v = feature.a?.[spec.field];
@@ -234,7 +257,9 @@ export function defaultRules(): RuleSettings {
  * airports, Brolga areas), the Victorian reference layers (planning, vegetation, telecom, heritage) and the Victorian
  * elevations (terrain). In a state whose entry in catalog/states.json has `"victorianRules": false` (Queensland, 7 Dec
  * 2026) they are off and cannot be switched on, because there they would cut nothing and the free land would look
- * bigger than it is. Houses, keep-out areas, the edge of the site and existing turbines' spacing work everywhere.
+ * bigger than it is, except the ones the state lists in `"stateRules"`: those it has its own data for
+ * (land-rules-qld.sqlite), which work as in Victoria. Houses, keep-out areas, the edge of the site and existing
+ * turbines' spacing work everywhere.
  */
 export const VICTORIA_ONLY_RULES: readonly LandRuleKey[] = [
   'wetlands',
@@ -253,12 +278,24 @@ export const VICTORIA_ONLY_RULES: readonly LandRuleKey[] = [
 ];
 export const isVictoriaOnlyRule = (key: string): boolean => (VICTORIA_ONLY_RULES as readonly string[]).includes(key);
 
-/** `rules` with every Victoria-only rule off (distances kept), for an AOI in a state without that data. */
-export function withoutVictorianRules(rules: RuleSettings): RuleSettings {
+/** The Victoria-only rules a state has no data for (`withData`: its `"stateRules"` in catalog/states.json). */
+export const rulesWithoutData = (withData: readonly string[] = []): LandRuleKey[] => VICTORIA_ONLY_RULES.filter((k) => !withData.includes(k));
+
+/**
+ * `rules` with every Victoria-only rule off (distances kept), for an AOI in a state without that data, except the
+ * rules in `withData`, which the state has its own data for (kept as they are).
+ */
+export function withoutVictorianRules(rules: RuleSettings, withData: readonly string[] = []): RuleSettings {
   const out = { ...rules };
-  for (const key of VICTORIA_ONLY_RULES) out[key] = { ...rules[key], on: false };
+  for (const key of rulesWithoutData(withData)) out[key] = { ...rules[key], on: false };
   return out;
 }
+
+/**
+ * What a state's AOIs may use of the Victoria-only rules: `true` (Victoria, every rule) or the list of rules the state
+ * has its own data for (an empty list: none of them).
+ */
+export type RuleData = true | readonly string[];
 
 /** The rules a brand-new AOI starts with: the defaults, with turbines kept 100 m from the edge (owner, 24 Nov 2026). */
 export const newAoiRules = (): RuleSettings => ({ ...defaultRules(), edge: { on: true, m: RULE_INFO.edge.defaultM } });
