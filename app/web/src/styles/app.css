@@ -3054,3 +3054,8 @@ summary.local-files__heading {
 .team-activity__status--muted { background: #e5e7eb; color: #374151; }
 .team-activity__facts { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0; padding: 0; list-style: none; font-size: 13px; }
 .team-activity__aois { margin: var(--space-2) 0; padding-left: var(--space-4); font-size: 13px; }
+
+/* A Queensland reserve under the mouse in the AOI editor: it cannot be part of an AOI (editor/reserves.ts). */
+.maplibregl-canvas.is-reserve {
+  cursor: not-allowed !important;
+}

@@ -4,7 +4,7 @@
 // the "This AOI" legend rows, each with its own show/hide switch (the legend is the only show/hide control).
 import type { Feature, FeatureCollection } from 'geojson';
 import type { ExpressionSpecification, FilterSpecification } from 'maplibre-gl';
-import { circleRing, type EffectiveDwelling } from '@webgis/geometry/dwellings';
+import { circleRing, isChecked, type EffectiveDwelling } from '@webgis/geometry/dwellings';
 import type { SyncEntry } from '../map/layerSync';
 import { pointRow, type DwellingDisplay, type DwellingRow } from './dwellingState';
 
@@ -39,7 +39,7 @@ const ROW_COLORS: Record<Exclude<DwellingRow, 'circles-inside' | 'circles-nearby
 };
 
 const empty = (): FeatureCollection => ({ type: 'FeatureCollection', features: [] });
-const checked = (d: EffectiveDwelling): boolean => d.class !== 'unverified';
+const checked = (d: EffectiveDwelling): boolean => isChecked(d);
 
 /** The dwelling points; `selected` keys get a yellow ring, `current` (the open card) a blue one. */
 export function pointCollection(effective: readonly EffectiveDwelling[], selected: readonly string[] = [], current: string | null = null): FeatureCollection {

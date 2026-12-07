@@ -27,6 +27,11 @@ export interface StateInfo {
    * state that has AOIs but not that data (Queensland): those rules are off there. Default true.
    */
   victorianRules?: boolean;
+  /**
+   * Lots flagged 'reserve' in the property tiles cannot be chosen for AOIs (Queensland, owner 7 Dec 2026); the editor
+   * says so in an About line. The rule itself follows the flag in any state (editor/reserves.ts, server layoutPieces.ts).
+   */
+  reservesNotSelectable?: boolean;
   /** Plain words shown where a state's AOIs use values copied from Victoria (setbacks, wind, turbine). */
   provisionalNote?: string;
   /** AOIs can be listed, opened and created. */

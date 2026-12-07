@@ -2,6 +2,7 @@
 // from the land index; the outline and numbers come from @webgis/geometry in the browser; the draft is
 // saved locally as the person works; Finish sends the chosen pieces to the server, which computes the result.
 // Drawing an area and splitting a property also happen here (the heavy cut runs in the preview worker).
+import { RESERVE_REFUSED, isReserveFlag, mayAdd } from './reserves';
 import type { AoiType } from '@webgis/geometry/aoiType';
 import { sendsEpsg } from '../projection';
 import type { MultiPolygon, Polygon } from 'geojson';
@@ -451,9 +452,11 @@ export const editorActions = {
     }
   },
 
-  clickProperty(pfi: string): void {
+  /** `flag`: the lot's flag in the property tiles (Queensland); a reserve is not added (reserves.ts). */
+  clickProperty(pfi: string, flag?: unknown): void {
     const editor = get().editor;
     if (!editor || editor.dialog || editor.saving || editor.tool !== 'select') return;
+    if (!mayAdd(flag, !!pieceOfProperty(editor.draft, pfi))) return patch({ message: RESERVE_REFUSED });
     setDraft(toggleProperty(editor.draft, pfi).draft);
     if (editor.message) patch({ message: null });
   },
@@ -508,10 +511,11 @@ export const editorActions = {
   },
 
   /** First step: the property whose parcels are listed (it need not be in the layout yet). */
-  async pickParcelsProperty(pfi: string | null): Promise<void> {
+  async pickParcelsProperty(pfi: string | null, flag?: unknown): Promise<void> {
     const editor = get().editor;
     if (!editor || editor.parcels?.stage !== 'pick') return;
     if (!pfi) return patch({ toolMessage: 'Click a property on the map.' });
+    if (isReserveFlag(flag)) return patch({ toolMessage: RESERVE_REFUSED });
     patch({ parcels: { stage: 'loading', pfi }, toolMessage: null });
     try {
       const r = await api<{ parcels: ParcelView[] }>(`/api/land/parcels/${encodeURIComponent(pfi)}`);
@@ -680,10 +684,11 @@ export const editorActions = {
   setColourBySize: (colourBySize: boolean) => patch({ colourBySize }),
 
   /** Parcel mode: a click on a parcel of property `pfi` adds it to the layout or takes it out. */
-  async clickParcel(pfi: string | null, parcelPfi: string | null): Promise<void> {
+  async clickParcel(pfi: string | null, parcelPfi: string | null, flag?: unknown): Promise<void> {
     const editor = get().editor;
     if (!editor || editor.dialog) return;
     if (!pfi || !parcelPfi) return patch({ toolMessage: 'Click inside a parcel (zoom in until the parcel outlines show).' });
+    if (!mayAdd(flag, !!pieceOfProperty(editor.draft, pfi))) return patch({ toolMessage: RESERVE_REFUSED });
     let list = parcelCache.get(pfi);
     try {
       if (!list) {
