@@ -166,7 +166,7 @@ describe('history, the name box and the AOIs tab', () => {
     expect(html).toContain('Victoria');
     expect(html).toContain('>Terry Tester<');
     expect(html).toContain('No owner yet');
-    expect(html).toContain('<option value="me">Me</option>');
+    expect(html).toContain('<option value="me">My AOIs</option>');
     expect(html).toContain('<option value="name:Pat Example">Pat Example</option>');
     expect(html).not.toContain('All AOIs');
   });

@@ -172,20 +172,19 @@ export function AoisTab({ aois, all, error, showAbandoned, me, myName }: AoisTab
               Create AOI
             </button>
           )}
-          {rows.length > 0 && <OwnerFilterSelect filter={shownFilter} names={ownerNames(rows)} anyUnowned={rows.some((a) => !a.owner?.name)} onChange={setFilter} />}
-          {rows.length > 0 && (
-            <label className="aoi-list__filter aoi-list__filter--type">
-              <span className="field__label">Type</span>
-              <select className="input aoi-list__filter-select" value={typeFilter} onChange={(e) => setTypeFilter(typeFilterFromText(e.target.value))} aria-label="Show AOIs of the type">
-                <option value="all">All</option>
-                {AOI_KINDS.map((k) => (
-                  <option key={k} value={k}>
-                    {KIND_LABEL[k]}
-                  </option>
-                ))}
-              </select>
-            </label>
-          )}
+        </div>
+      )}
+      {rows.length > 0 && (
+        <div className="aoi-list__filters">
+          <OwnerFilterSelect filter={shownFilter} names={ownerNames(rows)} anyUnowned={rows.some((a) => !a.owner?.name)} onChange={setFilter} />
+          <select className="input aoi-list__filter-select" value={typeFilter} onChange={(e) => setTypeFilter(typeFilterFromText(e.target.value))} aria-label="Show AOIs of the type">
+            <option value="all">All types</option>
+            {AOI_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {KIND_LABEL[k]}
+              </option>
+            ))}
+          </select>
         </div>
       )}
       {hasAois && rows.length === 0 && <p className="notice">No AOIs yet.</p>}
@@ -240,18 +239,15 @@ function StateRows({ aois, elsewhere }: { aois: AoiSummary[]; elsewhere: string 
 
 function OwnerFilterSelect({ filter, names, anyUnowned, onChange }: { filter: OwnerFilter; names: string[]; anyUnowned: boolean; onChange: (f: OwnerFilter) => void }): ReactElement {
   return (
-    <label className="aoi-list__filter">
-      <span className="field__label">Owner</span>
-      <select className="input aoi-list__filter-select" value={filterToText(filter)} onChange={(e) => onChange(filterFromText(e.target.value))} aria-label="Show the AOIs of">
-        <option value="everyone">Everyone</option>
-        <option value="me">Me</option>
+    <select className="input aoi-list__filter-select" value={filterToText(filter)} onChange={(e) => onChange(filterFromText(e.target.value))} aria-label="Show the AOIs of">
+        <option value="everyone">All owners</option>
+        <option value="me">My AOIs</option>
         {names.map((n) => (
           <option key={n} value={`name:${n}`}>
             {n}
           </option>
         ))}
         {anyUnowned && <option value="none">{NO_OWNER}</option>}
-      </select>
-    </label>
+    </select>
   );
 }

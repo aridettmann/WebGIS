@@ -2985,9 +2985,8 @@ summary.local-files__heading {
 .aoi-list__group-count { font-weight: 400; }
 
 /* ---------- AOI owners and the AOIs list by state (7 Dec 2026) ---------- */
-.aoi-list__filter { display: inline-flex; align-items: center; gap: var(--space-2); margin-left: auto; }
-.aoi-list__filter .field__label { margin: 0; }
-.aoi-list__filter-select { width: auto; max-width: 160px; padding: 2px 6px; font-size: var(--text-sm); }
+.aoi-list__filters { display: flex; gap: var(--space-2); padding: 0 var(--space-4) var(--space-3); }
+.aoi-list__filter-select { flex: 1 1 0; min-width: 0; width: auto; padding: 4px 6px; font: var(--text-sm) / 1.4 var(--font); }
 .aoi-list__state { margin-top: var(--space-2); }
 .aoi-list__state-title { display: flex; align-items: center; gap: var(--space-1); width: 100%; padding: var(--space-1) var(--space-3); border: 0; border-bottom: 1px solid var(--border); background: none; color: var(--text); font: 600 var(--text-sm) / 1.4 var(--font); text-align: left; cursor: pointer; }
 .aoi-list__state-title:hover { background: var(--accent-soft); }
@@ -3024,5 +3023,3 @@ summary.local-files__heading {
 .aoi-type-fields__hybrid { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); }
 .aoi-type-fields__check { display: inline-flex; align-items: center; gap: 4px; }
 .aoi-name__type { display: inline-flex; flex: none; align-items: center; gap: 4px; padding: 1px 8px; border-radius: 999px; background: rgb(255 255 255 / 85%); font-size: var(--text-xs); color: var(--text); }
-.aoi-list__actions { flex-wrap: wrap; }
-.aoi-list__filter--type { margin-left: 0; }
