@@ -80,6 +80,9 @@ class ActivityKeyTests(unittest.TestCase):
             (data / "keys").mkdir()
             (data / "keys" / "activity-public.pem").write_text(PUB)
             (data / "keys" / "activity-private.pem").write_text(PRIV)
+            # Owner, 7 Dec 2026: only shared once the owner turns it on.
+            self.assertNotIn(pkg.ACTIVITY_KEY, [i.rel for i in pkg.top_items(data)])
+            (data / pkg.ACTIVITY_SHARE_SWITCH).write_text("on")
             items = pkg.top_items(data)
             key = next(i for i in items if i.rel == pkg.ACTIVITY_KEY)
             self.assertEqual(key.src.name, "activity-public.pem")
@@ -90,6 +93,7 @@ class ActivityKeyTests(unittest.TestCase):
             data = Path(tmp)
             (data / "keys").mkdir()
             (data / "keys" / "activity-public.pem").write_text(PRIV)
+            (data / pkg.ACTIVITY_SHARE_SWITCH).write_text("on")
             self.assertNotIn(pkg.ACTIVITY_KEY, [i.rel for i in pkg.top_items(data)])
 
     def test_readme_says_what_is_recorded(self):
