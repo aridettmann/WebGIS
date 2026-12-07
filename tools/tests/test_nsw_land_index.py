@@ -85,6 +85,12 @@ class ClassifyTest(unittest.TestCase):
         self.assertEqual(nsw_land.reserve_flag("crown", None, False), "reserve")
         self.assertEqual(nsw_land.reserve_flag("", None, False), "")
 
+    def test_far_apart_parts_are_grouped_locally(self):
+        boxes = [(149.0, -34.8, 149.01, -34.79), (149.015, -34.8, 149.02, -34.79), (152.0, -30.0, 152.01, -29.99), (141.5, -32.0, 141.51, -31.99)]
+        self.assertEqual(nsw_land.group_boxes(boxes), [[3], [0, 1], [2]])
+        self.assertTrue(nsw_land.needs_split((141.5, -34.8, 152.01, -29.99)))
+        self.assertFalse(nsw_land.needs_split((149.0, -34.8, 149.2, -34.6)))
+
     def test_mga_zone_and_size_band(self):
         self.assertEqual(nsw_land.mga_epsg(141.5), 7854)   # Broken Hill
         self.assertEqual(nsw_land.mga_epsg(144.0), 7855)   # a boundary goes east, like the app
@@ -108,7 +114,9 @@ class BuildTest(unittest.TestCase):
                 [prop(1001, 149.00, -34.80), prop(1002, 149.05, -34.80, ptype=2), prop(1003, 149.10, -34.80, ptype=2),
                  prop(1004, 149.20, -34.80, d=0.05, ptype=3)],
                 [prop(1001, 149.01, -34.80), prop(1001, 149.00, -34.80), prop(1001, 149.01, -34.80), prop(1005, 149.30, -34.80, enddate=PAST), prop(None, 149.4, -34.8),
-                 prop(2001, 141.50, -31.95), prop(3001, 151.80, -32.30)],
+                 prop(2001, 141.50, -31.95), prop(3001, 151.80, -32.30),
+                 # One propid with parcels 300 km apart (Yass and the Hunter): two local properties.
+                 {**prop(4001, 0, 0), "geometry": {"type": "MultiPolygon", "coordinates": [square(149.5, -34.8), square(149.512, -34.8), square(151.9, -32.4)]}}],
             ])
             reserves = Path(tmp) / "crown-reserves.geojson"
             reserves.write_text(json.dumps({"type": "FeatureCollection", "features": [
@@ -117,17 +125,22 @@ class BuildTest(unittest.TestCase):
             meta = b.build(b.parse_args(["--input", str(raw), "--reserves", str(reserves), "--out", str(out), "--version", "nsw-property-test"]))
             self.assertEqual(meta["properties_version"], "nsw-property-test")
             self.assertEqual(meta["state"], "nsw")
-            self.assertEqual(meta["properties_count"], "6")
+            self.assertEqual(meta["properties_count"], "8")
+            self.assertEqual((meta["far_apart_properties_split"], meta["far_apart_groups"]), ("1", "2"))
             self.assertEqual(json.loads(meta["source_rows_left_out"]), {"ended": 1, "no-property-id": 1})
             self.assertEqual(meta["multi_part_properties"], "1")
             self.assertEqual(meta["repeated_rows_skipped"], "2")  # a superlot's shape repeated row by row
-            self.assertEqual(json.loads(meta["properties_by_flag"]), {"crown": 1, "private": 3, "protected": 1, "reserve": 1})
+            self.assertEqual(json.loads(meta["properties_by_flag"]), {"crown": 1, "private": 5, "protected": 1, "reserve": 1})
             db = sqlite3.connect(out)
             db.row_factory = sqlite3.Row
             rows = {r["pfi"]: r for r in db.execute("SELECT * FROM properties")}
             cols = [r[1] for r in db.execute("PRAGMA table_info(properties)")]
             db.close()
-            self.assertEqual(sorted(rows), ["nsw-p1001", "nsw-p1002", "nsw-p1003", "nsw-p1004", "nsw-p2001", "nsw-p3001"])
+            self.assertEqual(sorted(rows), ["nsw-p1001", "nsw-p1002", "nsw-p1003", "nsw-p1004", "nsw-p2001", "nsw-p3001", "nsw-p4001-1", "nsw-p4001-2"])
+            west, east = rows["nsw-p4001-1"], rows["nsw-p4001-2"]
+            self.assertEqual((west["epsg"], west["parts"], west["propnum"]), (7855, 2, "4001 (part 1 of 2)"))
+            self.assertEqual((east["epsg"], east["parts"], east["propnum"]), (7856, 1, "4001 (part 2 of 2)"))
+            self.assertLess(east["maxx"] - east["minx"], 0.02)
             two = rows["nsw-p1001"]
             self.assertEqual((two["parts"], two["epsg"], two["propnum"], two["tenure"], two["lots"], two["flag"]), (2, 7855, "1001", "Property", 2, ""))
             self.assertAlmostEqual(two["minx"], 149.00)
@@ -143,6 +156,9 @@ class BuildTest(unittest.TestCase):
             self.assertEqual(rows["nsw-p2001"]["epsg"], 7854)
             self.assertEqual(rows["nsw-p3001"]["epsg"], 7856)
             self.assertIsNone(two["lga"])
+            # The split can be run again on a built index (--split-existing): nothing left to split, nothing lost.
+            again = b.split_existing(str(out))
+            self.assertEqual((again["far_apart_properties_split"], again["properties_count"]), ("0", "8"))
             # No street address is copied.
             self.assertNotIn("address", cols)
             # Never replaced without --force.

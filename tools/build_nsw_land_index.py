@@ -74,6 +74,8 @@ def parse_args(argv):
     p.add_argument("--version", default=None, help="properties_version (default nsw-<source>-<date of the input file>)")
     p.add_argument("--force", action="store_true", help="replace an existing index")
     p.add_argument("--limit", type=int, default=0, help="only the first N source rows (testing)")
+    p.add_argument("--split-existing", default=None, metavar="INDEX",
+                   help="only split far-apart properties in an index built before that rule (no other change)")
     return p.parse_args(argv)
 
 
@@ -225,6 +227,110 @@ def lot_area_ha(props):
     return None
 
 
+def lonlat_srs():
+    from osgeo import osr
+    srs = osr.SpatialReference()
+    srs.ImportFromEPSG(7844)
+    srs.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
+    return srs
+
+
+def make_measure():
+    """measure(g) -> (area_ha, epsg, box) of a lon/lat geometry, the area in the MGA zone of its middle."""
+    from osgeo import osr
+    lonlat = lonlat_srs()
+    to_mga = {}
+    for epsg in (7854, 7855, 7856):
+        mga = osr.SpatialReference()
+        mga.ImportFromEPSG(epsg)
+        mga.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
+        to_mga[epsg] = osr.CoordinateTransformation(lonlat, mga)
+
+    def measure(g):
+        minx, maxx, miny, maxy = g.GetEnvelope()
+        epsg = nsw_land.mga_epsg((minx + maxx) / 2)
+        m = g.Clone()
+        m.Transform(to_mga[epsg])
+        return m.GetArea() / 10000.0, epsg, (minx, miny, maxx, maxy)
+    return measure
+
+
+INSERT = "INSERT INTO properties VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+
+
+def split_far_apart(db, make_row):
+    """Splits each property whose parts lie far apart into local groups (tools/nsw_land.py): the row is replaced by
+    one row per group, `<id>-<n>`. make_row(new_id, shape, label, old_row_dict, n_parts) gives the new row.
+    Returns (properties split, groups written)."""
+    from osgeo import ogr
+    split_props = split_groups = 0
+    lim = nsw_land.SPLIT_ABOVE_DEG
+    db.row_factory = sqlite3.Row
+    wide = db.execute(f"SELECT * FROM properties WHERE maxx - minx > {lim} OR maxy - miny > {lim}").fetchall()
+    db.row_factory = None
+    for old in wide:
+        old = dict(old)
+        shape = ogr.CreateGeometryFromWkb(bytes(old["wkb"]))
+        polys = ([shape.GetGeometryRef(k).Clone() for k in range(shape.GetGeometryCount())]
+                 if shape.GetGeometryType() == ogr.wkbMultiPolygon else [shape])
+        boxes = []
+        for poly in polys:
+            x0, x1, y0, y1 = poly.GetEnvelope()
+            boxes.append((x0, y0, x1, y1))
+        groups = nsw_land.group_boxes(boxes)
+        if len(groups) < 2:
+            continue
+        db.execute("DELETE FROM properties WHERE pfi=?", (old["pfi"],))
+        for k, group in enumerate(groups, 1):
+            part = ogr.Geometry(ogr.wkbMultiPolygon)
+            for i in group:
+                part.AddGeometry(polys[i])
+            label = f"{old['propnum']} (part {k} of {len(groups)})"
+            db.execute(INSERT, make_row(f"{old['pfi']}-{k}", part, label, old, len(group)))
+        split_props += 1
+        split_groups += len(groups)
+    return split_props, split_groups
+
+
+def split_existing(path):
+    """Applies the far-apart split to an index built before it existed (a copy is changed, then renamed in)."""
+    import shutil
+    from osgeo import ogr
+    ogr.UseExceptions()
+    out = Path(path)
+    tmp = out.with_name(out.name + ".building")
+    shutil.copyfile(out, tmp)
+    measure = make_measure()
+    db = sqlite3.connect(tmp)
+    db.execute("PRAGMA journal_mode=OFF")
+
+    def make_row(pid, shape, label, old, n_parts):
+        area_ha, epsg, (minx, miny, maxx, maxy) = measure(shape)
+        return (pid, bytes(shape.ExportToIsoWkb()), area_ha, label, old["lga"], minx, miny, maxx, maxy, old["tenure"],
+                old["flag"], old["locality"], n_parts, old["lot_area_ha"], epsg, old["lots"], old["reserve_share"])
+    props, groups = split_far_apart(db, make_row)
+    meta = split_meta(props, groups)
+    count, = db.execute("SELECT count(*) FROM properties").fetchone()
+    meta["properties_count"] = str(count)
+    meta["properties_by_flag"] = json.dumps({k or "private": v for k, v in sorted(db.execute("SELECT flag, count(*) FROM properties GROUP BY flag").fetchall())})
+    meta["split_applied_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    db.executemany("INSERT OR REPLACE INTO meta VALUES(?,?)", meta.items())
+    db.commit()
+    db.close()
+    os.replace(tmp, out)
+    print(f"Split {props:,} properties with far-apart parts into {groups:,} local groups in {out}; {count:,} properties now", flush=True)
+    return meta
+
+
+def split_meta(props, groups):
+    return {
+        "far_apart_properties_split": str(props),
+        "far_apart_groups": str(groups),
+        "split_rule": f"a property wider or taller than {nsw_land.SPLIT_ABOVE_DEG} degrees is split into groups of parts "
+                      f"within {nsw_land.GROUP_GAP_DEG} degrees of each other, ids <id>-<n> west to east",
+    }
+
+
 def build(args):
     from osgeo import ogr, osr
     ogr.UseExceptions()
@@ -238,23 +344,8 @@ def build(args):
     for extra in ("", "-journal", "-wal", "-shm"):
         Path(str(tmp) + extra).unlink(missing_ok=True)
 
-    lonlat = osr.SpatialReference()
-    lonlat.ImportFromEPSG(7844)
-    lonlat.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
-    to_mga = {}
-    for epsg in (7854, 7855, 7856):
-        mga = osr.SpatialReference()
-        mga.ImportFromEPSG(epsg)
-        mga.SetAxisMappingStrategy(osr.OAMS_TRADITIONAL_GIS_ORDER)
-        to_mga[epsg] = osr.CoordinateTransformation(lonlat, mga)
-
-    def measure(g):
-        """(area_ha, epsg, box) of a lon/lat geometry, the area in the MGA zone of its middle."""
-        minx, maxx, miny, maxy = g.GetEnvelope()
-        epsg = nsw_land.mga_epsg((minx + maxx) / 2)
-        m = g.Clone()
-        m.Transform(to_mga[epsg])
-        return m.GetArea() / 10000.0, epsg, (minx, miny, maxx, maxy)
+    lonlat = lonlat_srs()
+    measure = make_measure()
 
     started = time.time()
     reserves = None
@@ -268,7 +359,7 @@ def build(args):
     # drawn in several parts) are kept aside and joined at the end, as Queensland's build does.
     db = sqlite3.connect(tmp)
     db.executescript("PRAGMA journal_mode=OFF; PRAGMA synchronous=OFF;" + SCHEMA)
-    insert = "INSERT INTO properties VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)"
+    insert = INSERT
     rows = 0
     skipped = Counter()
     base_flags = {}  # id -> flag before the reserve check
@@ -363,6 +454,12 @@ def build(args):
         db.execute(insert, row)
         merged_rows += len(extras)
 
+    # Properties whose parts lie far apart: one property per local group of parts (tools/nsw_land.py).
+    split_props, split_groups = split_far_apart(db, lambda pid, part, label, old, n: row_for(
+        pid, part, label, base_flags[old["pfi"]], old["tenure"], n, old["lot_area_ha"], old["lots"]))
+    if split_props:
+        print(f"  split {split_props:,} properties with far-apart parts into {split_groups:,} local groups", flush=True)
+
     flags = Counter(dict(db.execute("SELECT flag, count(*) FROM properties GROUP BY flag").fetchall()))
     multi = len(extra_parts)
     count, = db.execute("SELECT count(*) FROM properties").fetchone()
@@ -391,6 +488,7 @@ def build(args):
         "multi_part_properties": str(multi),
         "multi_part_union_failed": str(union_failed),
         "repeated_rows_skipped": str(repeats),
+        **split_meta(split_props, split_groups),
         "bounds": f"{w},{s},{e},{n_}",
         "geometry": "ISO WKB, lon/lat GDA2020 (EPSG:7844, x=longitude)",
         "area": "area_ha in the GDA2020 MGA zone of each property's middle (EPSG:7854/7855/7856; column epsg)",
@@ -412,7 +510,11 @@ def build(args):
 
 def main(argv=None):
     ensure_osgeo()
-    build(parse_args(sys.argv[1:] if argv is None else argv))
+    args = parse_args(sys.argv[1:] if argv is None else argv)
+    if args.split_existing:
+        split_existing(args.split_existing)
+    else:
+        build(args)
 
 
 if __name__ == "__main__":

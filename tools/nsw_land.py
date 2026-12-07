@@ -157,6 +157,46 @@ def reserve_flag(flag, reserve_share, have_reserves):
     return RESERVE if flag == "crown" else flag
 
 
+# A property whose parts lie far apart (some NSW propids gather parcels hundreds of km apart, e.g. one with 76 lots
+# from 141.8 E to 153.1 E) is split into local groups: parts whose boxes come within GROUP_GAP_DEG (about 2 km) of
+# each other stay together. Each group is its own property in the app, `<id>-<n>` (west to east), measured in its own
+# MGA zone, so a click never pulls land from across the state into an AOI. Only properties wider or taller than
+# SPLIT_ABOVE_DEG (about 25 km) are looked at.
+SPLIT_ABOVE_DEG = 0.25
+GROUP_GAP_DEG = 0.02
+
+
+def needs_split(box):
+    minx, miny, maxx, maxy = box
+    return (maxx - minx) > SPLIT_ABOVE_DEG or (maxy - miny) > SPLIT_ABOVE_DEG
+
+
+def group_boxes(boxes, gap=GROUP_GAP_DEG):
+    """Groups of part indexes whose boxes (minx, miny, maxx, maxy) touch within `gap`, chained; ordered west to east."""
+    n = len(boxes)
+    parent = list(range(n))
+
+    def find(i):
+        while parent[i] != i:
+            parent[i] = parent[parent[i]]
+            i = parent[i]
+        return i
+
+    order = sorted(range(n), key=lambda i: boxes[i][0])
+    for a_pos, a in enumerate(order):
+        ax0, ay0, ax1, ay1 = boxes[a]
+        for b in order[a_pos + 1:]:
+            bx0, by0, bx1, by1 = boxes[b]
+            if bx0 > ax1 + gap:
+                break
+            if by0 <= ay1 + gap and by1 >= ay0 - gap:
+                parent[find(a)] = find(b)
+    groups = {}
+    for i in range(n):
+        groups.setdefault(find(i), []).append(i)
+    return sorted(groups.values(), key=lambda g: (min(boxes[i][0] for i in g), min(boxes[i][1] for i in g)))
+
+
 def mga_epsg(lon):
     """GDA2020 MGA zone of a longitude, as an EPSG code, limited to zones 54-56 (NSW; the same rule as the app's
     app/geometry/src/crs.ts epsgForLon: a boundary goes east)."""
