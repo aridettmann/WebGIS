@@ -1141,3 +1141,17 @@ reference reads that block the server briefly, 3D turbines' shapes (1.1 s for 12
 - Tasmania done 7 Dec 2026: 45 x 41 squares, 120 months (87,672 hours), tallies 108 MB, roses file 221 kB, three maps
   of about 20 kB tiles + 6 kB values each (`<tiles>/tas/`). Mean 150 m speed 3.7-11.3 m/s; sample points: Hobart
   5.3 m/s, north-west tip (144.8 E, 40.7 S) 10.3 m/s with W/WSW top sectors, Central Highlands 9.0 m/s.
+
+## 2026-12-07 — Team activity, owner only (branch `team-activity`)
+
+- Owner: a screen showing who has installed Web GIS, what they did and how long they were active; "like if they made a
+  new AOI or not", "or just checked out the map"; "make it so that only I can see the team activity".
+- Each copy writes only its own record, counts only, to `<team folder>/Activity/<login>.json`, encrypted for the
+  owner's public key (RSA-OAEP wrapping AES-256-GCM); the installer writes `<login>.install.json` the same way. No
+  public key: nothing goes to the team folder. Heartbeat about every 2 minutes while the page is in front, gaps under
+  5 minutes joined, 90 days kept plus totals, team-folder writes at most every 10 minutes.
+- The screen needs the config setting `teamActivityViewer` (enabled, the owner's login, the private key path), the
+  server running as that login, and the private key; everyone else gets no menu item and a 404.
+- AOI names on the screen come from the shared store when it opens, never from the Activity files.
+- A short notice where people type their name, in "Your name", in the coworker READ ME and in What's new.
+- Details and the one-off key setup: docs/dev/team-activity.md. Not live until merged, keys made, built and published.

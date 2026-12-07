@@ -123,6 +123,9 @@ npm run typecheck
 | `referenceDir` | Optional. Local copies of the reference layers (`tools/build_reference_copies.py`); default `web-gis-data/reference`. With them the reference sections, category rules, parcel listings and the export do not need the OneDrive data folders. |
 | `cacheDir` | Optional. Raw answers from outside services (Global Wind Atlas), default `<sharedDataDir>/../cache`. |
 | `windRosesPath` | Optional. 150 m wind roses built by `node tools/download_barra_wind.ts --build`; default `<folder of landIndexPath>/wind-roses.json`. Without it the Wind section works as before (no automatic rose). |
+| `activityPublicKeyPath` | Optional. The owner's public key for Team activity; without it nothing is written to the team's Activity folder (docs/dev/team-activity.md). |
+| `teamActivityViewer` | Owner's computer only: `{ "enabled": true, "login": "<Windows login>", "privateKeyPath": "<outside OneDrive and the repo>" }` shows "Team activity" in the initials menu. Never in git. |
+| `activityDir` | Optional (tests): the Activity folder; default `Activity` beside the shared store. |
 | `outside.globalWindAtlas` | `true` lets the server ask Global Wind Atlas for wind roses (owner approved 21 Nov 2026). Off when missing. |
 
 ## Endpoints

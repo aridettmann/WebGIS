@@ -28,6 +28,7 @@ Made by `tools/make_coworker_package.py` (standard library Python, on the owner'
 | `READ ME FIRST.txt` | plain words for the coworker |
 | `app.zip` | server source, the built web app (`app/web/dist` as it is: what is live; it is not rebuilt), geometry, catalogue, the server's run-time node_modules (types, docs and source maps left out), `webgis.config.json` with paths relative to the app folder, `launch.mjs`, `installer.mjs`, `geometry-hooks.mjs`, `watchdog.mjs`, `run-hidden.vbs`, `starting.html`, `webgis.ico` |
 | `node.zip` | the portable `node.exe` |
+| `activity-key.pem` | the owner's PUBLIC key for Team activity (from `<data>/keys/activity-public.pem`, made once by `tools/make-activity-key.mjs`); copied into the install folder; left out when not made (docs/dev/team-activity.md) |
 | `data\tiles\…`, `data\index\…`, `data\reference\…`, `data\derived\…` | map data, one plain file each, so an update replaces single files |
 
 Never in a set: the shared store, `local\`, `downloads\`, `backups\`, `work\`, older tile builds, `land-interim.sqlite`.
