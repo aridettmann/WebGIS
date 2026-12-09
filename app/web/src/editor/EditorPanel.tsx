@@ -6,7 +6,7 @@ import { mayBeHouse } from '@webgis/geometry/dwellings';
 import type { MultiPolygon, Polygon } from 'geojson';
 import { formatHa, propertyText } from '../aoi/AoiRow';
 import { BASEMAP_LAYER_ID } from '../catalog/tree';
-import type { Catalog, CategoryValue } from '../catalog/types';
+import type { Catalog, Category } from '../catalog/types';
 import { actions, useResolvedLayers, useStore } from '../state/store';
 import { editorLayersOf } from '../state/view';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
@@ -260,12 +260,12 @@ function AddedLayers({ aoiId }: { aoiId: string | null | undefined }): ReactElem
   );
 }
 
-const NO_BANDS: CategoryValue[] = [];
+const NO_BANDS: Category[] = [];
 /**
  * The property size bands. Always the same empty list when there are none: an unfinished draft reopens the editor at
  * start-up, sometimes before the catalogue is in, and a new list on each read makes React re-render until the panel fails.
  */
-export const sizeBandsOf = (catalog: Catalog | null): CategoryValue[] =>
+export const sizeBandsOf = (catalog: Catalog | null): Category[] =>
   catalog?.layers.find((l) => l.id === PROPERTY_LAYER_ID)?.style?.categories?.values ?? NO_BANDS;
 
 export function EditorPanel({ editor }: { editor: EditorState }): ReactElement {
