@@ -284,7 +284,23 @@ export function EditorPanel({ editor }: { editor: EditorState }): ReactElement {
 
   return (
     <div className="editor">
-      <p className="editor__name">{draft.name || 'Unnamed AOI'}</p>
+      {creating ? (
+        <label className="field">
+          <span className="field__label">Name</span>
+          <input
+            className="input editor__name-input"
+            value={draft.name}
+            placeholder="Unnamed AOI"
+            maxLength={120}
+            onChange={(e) => editorActions.setName(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur();
+            }}
+          />
+        </label>
+      ) : (
+        <p className="editor__name">{draft.name || 'Unnamed AOI'}</p>
+      )}
       {!creating && editor.base && <p className="editor__variation">Variation: {editor.base.variationName}</p>}
       <p className="editor__tag">Preliminary layout</p>
 

@@ -66,7 +66,16 @@ export function FinishDialog({ editor }: { editor: EditorState }): ReactElement 
         {creating ? (
           <label className="field modal__field">
             <span className="field__label">Name</span>
-            <input className="input" value={name} autoFocus maxLength={120} onChange={(e) => setName(e.target.value)} />
+            <input
+              className="input"
+              value={name}
+              autoFocus
+              maxLength={120}
+              onChange={(e) => {
+                setName(e.target.value);
+                editorActions.setName(e.target.value); // the panel shows the same name after "Keep editing"
+              }}
+            />
           </label>
         ) : (
           <fieldset className="methods">
