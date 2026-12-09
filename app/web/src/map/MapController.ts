@@ -81,7 +81,6 @@ import {
   TB_ELLIPSES,
   TB_KEEPOUTS,
   TB_LAND,
-  TB_LIMIT_FILL,
   TB_LIMIT_LINE,
   TB_POINTS,
   ellipseCollection,
@@ -1200,14 +1199,13 @@ export class MapController {
     if (h.source) {
       if (!map.getSource(h.source)) return;
       const feature = h.filter ?? ALL;
-      // A land constraint is a big patchy area: the other constraints fade back, this one gets a yellow wash (just above
+      // A land constraint is a big patchy area: it gets a yellow wash (just above
       // the constraints, under houses and turbines) and a white-cased outline on top, so it stands out over satellite.
       if (h.area) {
         const order = map.getLayersOrder();
         const at = order.indexOf(TB_LIMIT_LINE);
         const before = at >= 0 ? order[at + 1] : undefined;
-        const shown = h.source === TB_LAND && map.getLayer(TB_LIMIT_FILL) && map.getLayoutProperty(TB_LIMIT_FILL, 'visibility') !== 'none' ? (map.getFilter(TB_LIMIT_FILL) ?? null) : null;
-        constraintHoverLayers(LEGEND_HOVER, HOVER_COLOR, h.source, feature, shown).forEach((spec) => map.addLayer(spec, before));
+        constraintHoverLayers(LEGEND_HOVER, HOVER_COLOR, h.source, feature).forEach((spec) => map.addLayer(spec, before));
       }
       highlightLayers(LEGEND_HOVER, HOVER_COLOR, h.area ?? false, h.source, undefined, feature).forEach((spec) => map.addLayer(spec));
       return;

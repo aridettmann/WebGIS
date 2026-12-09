@@ -38,14 +38,11 @@ export function highlightLayers(
 }
 
 /**
- * A hovered land constraint (Houses, Airports, ...): the other constraints shown fade back under a pale veil and this
- * one gets a yellow wash ("hover over these ... highlight"; owner, 30 Nov 2026). `shown` is the constraints layer's own
- * filter while it is drawn (null when it is off: nothing to fade). Drawn just above the constraints, under the houses
- * and turbines; the white-cased outline from highlightLayers goes on top of everything.
+ * A hovered land constraint (Houses, Airports, ...) gets a yellow wash ("hover over these ... highlight"; owner, 30 Nov
+ * 2026); the others stay as they are. They once faded under a pale film each, which stacked up to solid white where
+ * constraints overlap (owner, 10 Dec 2026: "not all white ... just highlight the selected area"). Drawn just above the
+ * constraints, under the houses and turbines; the white-cased outline from highlightLayers goes on top of everything.
  */
-export function constraintHoverLayers(kind: string, color: string, source: string, feature: FilterSpecification, shown: FilterSpecification | null): LayerSpecification[] {
-  const layers: LayerSpecification[] = [];
-  if (shown) layers.push({ id: `${kind}-dim`, type: 'fill', source, filter: ['all', shown, ['!', feature]] as FilterSpecification, paint: { 'fill-color': '#ffffff', 'fill-opacity': 0.6 } });
-  layers.push({ id: `${kind}-fill`, type: 'fill', source, filter: ['all', notPoint, feature] as FilterSpecification, paint: { 'fill-color': color, 'fill-opacity': 0.45 } });
-  return layers;
+export function constraintHoverLayers(kind: string, color: string, source: string, feature: FilterSpecification): LayerSpecification[] {
+  return [{ id: `${kind}-fill`, type: 'fill', source, filter: ['all', notPoint, feature] as FilterSpecification, paint: { 'fill-color': color, 'fill-opacity': 0.55 } }];
 }

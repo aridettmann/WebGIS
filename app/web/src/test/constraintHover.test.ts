@@ -2,7 +2,6 @@
 // "tb-limit-<rule>", as LegendPanel prefixes the Turbines rows) and the Turbines section's list share one hovered
 // constraint (store.legendHover); it lights that rule's land on the map, fades the others, and marks the legend row.
 import { afterEach, describe, expect, it } from 'vitest';
-import type { FilterSpecification } from 'maplibre-gl';
 import type { LandRuleKey } from '@webgis/geometry/rules';
 import { aoiRowHighlight, aoiRowHighlightOf, hoveredAoiRow, limitHighlight, limitRuleOf } from '../legend/aoiHighlight';
 import { constraintHoverLayers } from '../map/highlightLayers';
@@ -80,16 +79,11 @@ describe('one hovered constraint', () => {
 
 describe('map layers for a hovered constraint', () => {
   const feature = limitHighlight('dwellings').filter!;
-  const shown: FilterSpecification = ['all', ['==', ['get', 'kind'], 'excluded'], ['!', ['in', ['get', 'rule'], ['literal', ['roads']]]]];
 
-  it('fades the other shown constraints and washes this one yellow', () => {
-    const [dim, fill] = constraintHoverLayers('overlay:legendhover', '#ffd400', TB_LAND, feature, shown);
-    expect(dim).toMatchObject({ id: 'overlay:legendhover-dim', type: 'fill', source: TB_LAND, filter: ['all', shown, ['!', feature]] });
-    expect(fill).toMatchObject({ id: 'overlay:legendhover-fill', type: 'fill', source: TB_LAND, paint: { 'fill-color': '#ffd400' } });
-    expect(JSON.stringify(fill)).toContain(JSON.stringify(feature));
-  });
-
-  it('nothing to fade while the constraints layer is off', () => {
-    expect(constraintHoverLayers('overlay:legendhover', '#ffd400', TB_LAND, feature, null).map((l) => l.id)).toEqual(['overlay:legendhover-fill']);
+  it('washes this one yellow and puts nothing over the others', () => {
+    const layers = constraintHoverLayers('overlay:legendhover', '#ffd400', TB_LAND, feature);
+    expect(layers.map((l) => l.id)).toEqual(['overlay:legendhover-fill']);
+    expect(layers[0]).toMatchObject({ type: 'fill', source: TB_LAND, paint: { 'fill-color': '#ffd400' } });
+    expect(JSON.stringify(layers[0])).toContain(JSON.stringify(feature));
   });
 });
