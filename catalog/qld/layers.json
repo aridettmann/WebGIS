@@ -887,6 +887,102 @@
       "built": true
     },
     {
+      "id": "airports",
+      "oldId": null,
+      "name": "Airport locations",
+      "group": "constraints-airports",
+      "order": 5,
+      "kind": "circle",
+      "source": {
+        "type": "pmtiles",
+        "file": "airports.pmtiles",
+        "sourceLayer": "airports"
+      },
+      "minzoom": 5,
+      "maxzoom": 14,
+      "bounds": [
+        138.0,
+        -29.0,
+        153.56,
+        -9.2
+      ],
+      "fileBytes": 1416927,
+      "defaultVisible": false,
+      "defaultOpacity": 1.0,
+      "style": {
+        "color": "#39ff14",
+        "outline": "#0c5e25",
+        "outlineWidth": 1.2,
+        "radius": 6
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "Airport"
+        },
+        {
+          "field": "class",
+          "label": "Class"
+        },
+        {
+          "field": "surface",
+          "label": "Surface"
+        },
+        {
+          "field": "status",
+          "label": "Status"
+        }
+      ],
+      "attribution": "Queensland topographic data (airports, runways and landing grounds), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+      "colorSource": "old-v6.12",
+      "built": true,
+      "notes": "A point in the middle of each airport, station airstrip and runway, made from Queensland's outlines (tools/build_qld_reference.py)."
+    },
+    {
+      "id": "airport-buffers-5km",
+      "oldId": null,
+      "name": "Airports (5 km circles)",
+      "group": "constraints-airports",
+      "order": 6,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "airport-buffers-5km.pmtiles",
+        "sourceLayer": "airport-buffers-5km"
+      },
+      "minzoom": 6,
+      "maxzoom": 13,
+      "bounds": [
+        138.0,
+        -29.0,
+        153.56,
+        -9.2
+      ],
+      "fileBytes": 6089010,
+      "defaultVisible": false,
+      "defaultOpacity": 0.7,
+      "style": {
+        "color": "#22d3ee",
+        "outline": "#00d9ff",
+        "outlineWidth": 3,
+        "fillOpacity": 0.12
+      },
+      "identify": [
+        {
+          "field": "name",
+          "label": "Airport"
+        },
+        {
+          "field": "class",
+          "label": "Class"
+        }
+      ],
+      "attribution": "Queensland topographic data (airports, runways and landing grounds), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+      "notes": "5 km round each airport point (tools/build_qld_reference.py).",
+      "colorSource": "old-v6.12",
+      "built": true
+    },
+    {
       "id": "qld-heritage-register",
       "oldId": null,
       "name": "Queensland Heritage Register places",
@@ -3252,7 +3348,7 @@
       "built": true
     },
     {
-      "id": "qld-substations",
+      "id": "terminal-stations",
       "oldId": null,
       "name": "Substations (Geoscience Australia)",
       "group": "infrastructure-substaions",

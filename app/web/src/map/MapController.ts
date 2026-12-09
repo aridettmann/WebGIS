@@ -111,7 +111,7 @@ import { actions, focusOf, resolveAll, sectionsOf, useStore } from '../state/sto
 import { editorLayersOf, editorLayersOn, type ResolvedLayer } from '../state/view';
 import { googleEarthUrl } from '../tools/googleEarth';
 import { rasterValuesAt, valueLine } from './rasterValues';
-import { currentWind, useWindUi, visibleWindLayers, windEntries, windOn } from '../wind/windActions';
+import { WIND_SAMPLE, currentWind, sampleCollection, useWindUi, visibleWindLayers, windEntries, windOn } from '../wind/windActions';
 import { sectionShown, useSectionLayerUi } from '../sections/sectionLayers';
 import { useGrid } from '../grid/gridActions';
 import { useLandowners } from '../landowners/landownerActions';
@@ -935,6 +935,7 @@ export class MapController {
     if (!prev || tv?.land.summary !== was?.land.summary) this.setData(TB_LAND, turbineLandCollection(tv?.land.summary ?? null));
     if (!prev || tv?.keepOuts !== was?.keepOuts) this.setData(TB_KEEPOUTS, keepOutCollection(tv?.keepOuts ?? []));
     this.setData(AP_BUFFER, airportBufferCollection(airportBuffer(s)));
+    if (!prev || tv?.settings !== was?.settings) this.setData(WIND_SAMPLE, sampleCollection(currentWind(s)?.rose?.samplePoint ?? null));
     if (!prev || tv?.turbines !== was?.turbines || tv?.settings !== was?.settings || tv?.existing !== was?.existing) {
       this.setData(TB_ELLIPSES, tv ? ellipseCollection(tv.turbines, tv.settings.turbine, tv.settings.wind, tv.existing?.list, tv.settings.rules) : { type: 'FeatureCollection', features: [] });
     }

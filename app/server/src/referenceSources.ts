@@ -4,7 +4,7 @@
 // built on them. The same SQL the tile builder uses (tools/tiles.config.json) picks and names the attributes, so a
 // feature's category here is the category the map and legend show. No GDAL: node:sqlite with the GeoPackage's
 // R-tree, GeoPackage geometry decoded here, coordinates reprojected with proj4.
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { isAbsolute, join, resolve } from 'node:path';
 import proj4 from 'proj4';
@@ -48,8 +48,11 @@ export class ReferenceSources {
 
   /** Layers read from a local copy (tools/build_reference_copies.py) instead of their source folder. */
   readonly local = new Set<string>();
+  /** Other states' copies, <localDir>/<state>/<layer id>.gpkg (tools/build_qld_reference.py): layer id -> their keys in `defs`. */
+  private readonly others = new Map<string, string[]>();
 
   constructor(tilesConfigPath: string, roots?: Record<string, string>, localDir?: string) {
+    this.readOtherStates(localDir);
     if (!existsSync(tilesConfigPath)) return;
     const cfg = JSON.parse(readFileSync(tilesConfigPath, 'utf8')) as { settings?: { roots?: Record<string, string> }; layers?: Json[] };
     const r = { ...(cfg.settings?.roots ?? {}), ...(roots ?? {}) };
@@ -83,7 +86,21 @@ export class ReferenceSources {
   }
 
   has(layerId: string): boolean {
-    return this.defs.has(layerId);
+    return this.defs.has(layerId) || this.others.has(layerId);
+  }
+
+  private readOtherStates(localDir?: string): void {
+    if (!localDir || !existsSync(localDir)) return;
+    for (const d of readdirSync(localDir, { withFileTypes: true })) {
+      if (!d.isDirectory() || !/^[a-z]{2,4}$/.test(d.name)) continue;
+      for (const f of readdirSync(join(localDir, d.name))) {
+        const id = /^([a-z0-9-]+)\.gpkg$/.exec(f)?.[1];
+        if (!id) continue;
+        const key = `${d.name}/${id}`;
+        this.defs.set(key, { path: join(localDir, d.name, f), sql: 'SELECT * FROM {table}', table: 'features' });
+        this.others.set(id, [...(this.others.get(id) ?? []), key]);
+      }
+    }
   }
 
   private open(layerId: string) {
@@ -105,8 +122,24 @@ export class ReferenceSources {
     return { ...o, sql: def.sql };
   }
 
-  /** Features whose box meets the lon/lat box, with the tile SQL's attributes; geometry in lon/lat. */
+  /**
+   * Features whose box meets the lon/lat box, with the tile SQL's attributes; geometry in lon/lat. Another state's copy
+   * of the layer is read as well (the states do not overlap, so the box picks the state).
+   */
   inBox(layerId: string, bbox: [number, number, number, number]): ReferenceFeature[] {
+    const keys = this.others.get(layerId);
+    if (!keys) return this.readBox(layerId, bbox);
+    const out = keys.flatMap((k) => this.readBox(k, bbox));
+    try {
+      return [...this.readBox(layerId, bbox), ...out];
+    } catch (error) {
+      // Victoria's source is not on this computer: the other state's answer still stands.
+      if (out.length && error instanceof ApiError && error.status !== 400) return out;
+      throw error;
+    }
+  }
+
+  private readBox(layerId: string, bbox: [number, number, number, number]): ReferenceFeature[] {
     const [w, s, e, n] = bbox;
     if (!(w < e && s < n) || e - w > MAX_REFERENCE_DEG || n - s > MAX_REFERENCE_DEG) throw badRequest(`Ask for an area of at most ${MAX_REFERENCE_DEG}° × ${MAX_REFERENCE_DEG}°.`);
     const o = this.open(layerId);

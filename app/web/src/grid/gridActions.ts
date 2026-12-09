@@ -4,6 +4,7 @@
 // up to date by themselves. Changes apply at once, save in the background (label "Grid"), Undo takes them back.
 // The transmission rule's distance and switch live in the Turbines working copy and change through it.
 import { noteChange, registerUndo } from '../state/undo';
+import { stationWord } from '../sections/sectionLayers';
 import { create } from 'zustand';
 import type { MultiPolygon, Polygon } from 'geojson';
 import {
@@ -152,10 +153,10 @@ async function loadHeadline(open: OpenAoi): Promise<void> {
       api<{ features: { id: string; g: { type: string; coordinates: unknown }; a: { name?: string } }[] }>(`/api/reference/terminal-stations?bbox=${grownBox(b, SEARCH_DEG, 1.99)}`),
     ]);
     if (seq !== headlineSeq || view()?.aoiId !== open.id) return;
-    stationsNear = stations.features.flatMap((f) => (f.g?.type === 'Point' ? [{ name: `${(f.a?.name ?? '').trim() || 'Terminal'} terminal station`, lon: (f.g.coordinates as number[])[0]!, lat: (f.g.coordinates as number[])[1]! }] : []));
+    stationsNear = stations.features.flatMap((f) => (f.g?.type === 'Point' ? [{ name: `${(f.a?.name ?? '').trim() || (stationWord() === 'substation' ? 'Unnamed' : 'Terminal')} ${stationWord()}`, lon: (f.g.coordinates as number[])[0]!, lat: (f.g.coordinates as number[])[1]! }] : []));
     const line = nearestLine(boundary, lines.features);
     const station = nearestPoint(boundary, stations.features);
-    patch({ headline: { status: 'ready', text: gridHeadline(line, station ? { name: station.item.a.name ?? null, m: station.m } : null, SEARCH_KM) } });
+    patch({ headline: { status: 'ready', text: gridHeadline(line, station ? { name: station.item.a.name ?? null, m: station.m } : null, SEARCH_KM, stationWord()) } });
   } catch (error) {
     if (seq === headlineSeq) patch({ headline: { status: 'error', text: `The nearest line could not be worked out: ${errorText(error)}` } });
   }

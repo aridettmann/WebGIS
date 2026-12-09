@@ -8,7 +8,8 @@ import { CategoryList } from '../layers/CategoryList';
 import { actions, useResolvedLayers, useStore } from '../state/store';
 import { LayerSwatch } from '../ui/Swatch';
 import { AboutButton } from '../glossary/GlossaryPage';
-import { SECTION_LAYERS, categoriesToOpen, isLayerOn, noteCategoriesToggled, toggleSectionLayer, useSectionLayerUi, zoomInHint } from './sectionLayers';
+import { DEFAULT_STATE, currentState } from '../state/states';
+import { SECTION_LAYERS, categoriesToOpen, isLayerOn, noteCategoriesToggled, specLabel, toggleSectionLayer, useSectionLayerUi, zoomInHint } from './sectionLayers';
 import { AIRPORT_BUFFER_LAYER, airportBufferLabel } from '../reference/airportBuffer';
 import { RULE_INFO } from '@webgis/geometry/rules';
 import { isCommunityLayer } from '../legend/communities';
@@ -35,9 +36,11 @@ export function SectionLayerList({ section }: { section: AoiSection }): ReactEle
       {specs.map((spec) => {
         const r = byId.get(spec.layerId);
         const on = isLayerOn(section, spec, switched);
+        // A layer another state's catalogue does not have at all is not listed there (Queensland: runway lines).
+        if (!r && currentState().id !== DEFAULT_STATE) return null;
         const built = !!r?.layer.built;
         const cats = r?.layer.style?.categories?.values.length ?? 0;
-        const label = spec.layerId === AIRPORT_BUFFER_LAYER && airportM !== null ? airportBufferLabel(airportM) : (spec.label ?? r?.layer.name ?? spec.layerId);
+        const label = spec.layerId === AIRPORT_BUFFER_LAYER && airportM !== null ? airportBufferLabel(airportM) : (specLabel(spec) ?? r?.layer.name ?? spec.layerId);
         return (
           <div key={spec.layerId} className={`section-layers__row${on ? '' : ' is-off'}`}>
             <span className="editor__check" title={built ? undefined : 'Not built on this computer yet'}>

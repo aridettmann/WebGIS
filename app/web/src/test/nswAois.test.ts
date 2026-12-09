@@ -23,7 +23,8 @@ describe('NSW AOIs (ready, not yet on)', () => {
   it('keeps AOIs off until the owner switches them on, with everything else set as for Queensland', () => {
     expect(nsw.aois).toBe(true); // owner switched NSW AOIs on, 8 Dec 2026
     expect(usesVictorianRules(nsw)).toBe(false);
-    expect(nsw.sections).toEqual(stateById('qld')!.sections);
+    // Airports and Grid are on in Queensland only (10 Dec 2026).
+    expect(nsw.sections).toEqual((stateById('qld')!.sections as string[]).filter((s) => s !== 'airports' && s !== 'grid'));
     const raw = (statesFile as { states: { id: string; reservesNotSelectable?: boolean; provisionalNote?: string }[] }).states.find((s) => s.id === 'nsw')!;
     expect(raw.reservesNotSelectable).toBe(true);
     expect(raw.provisionalNote).toContain('New South Wales');

@@ -10,6 +10,7 @@ import { fromMga, runwayZoneShape, toMga } from '@webgis/geometry/land';
 import { preparedRunways, surfaceAt, surfaceOutlines, zoneRects, type PreparedRunway, type RunwayChoices } from '@webgis/geometry/runways';
 import type { TerrainGrid } from '@webgis/geometry/terrain';
 import { api } from '../api';
+import type { Catalog } from '../catalog/types';
 import type { SyncEntry } from '../map/layerSync';
 import { focusOf, useStore } from '../state/store';
 import { currentTerrain } from '../turbines/turbineActions';
@@ -30,9 +31,11 @@ const empty = (): FeatureCollection => ({ type: 'FeatureCollection', features: [
 const vis = (on: boolean): 'visible' | 'none' => (on ? 'visible' : 'none');
 
 /** Airports in front, outside the layout editor. */
+/** Runway lines and sizes exist where the state's layers have runway lines (Queensland has airport points only, 10 Dec 2026). */
+export const hasRunwayLines = (catalog: Catalog | null): boolean => !catalog || catalog.layers.some((l) => l.id === 'airport-runways');
 export const runwaysOn = (): boolean => {
   const s = useStore.getState();
-  return !s.editor && !!s.openAoi?.version && focusOf(s.openAoi) === 'airports';
+  return hasRunwayLines(s.catalog) && !s.editor && !!s.openAoi?.version && focusOf(s.openAoi) === 'airports';
 };
 
 /** One legend row of the Airports map (the section's list and the map legend share them). */

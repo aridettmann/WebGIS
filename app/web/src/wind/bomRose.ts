@@ -1,6 +1,7 @@
 // The Bureau of Meteorology 150 m wind rose, automatic (owner, 21 Nov 2026): when this computer has the local roses
 // file and the open AOI variation has NO rose, its rose is fetched from our own server and saved, without a button,
-// as soon as Wind or Turbines is in front. Tried once per variation per session. A rose from another source (Global
+// as soon as Wind or Turbines is in front; a Bureau rose
+// that is not for the layout's centre is taken again (owner, 10 Dec 2026), unless the AOI has turbines (a button then). Tried once per variation per session. A rose from another source (Global
 // Wind Atlas, an imported file) is kept; "Use the Bureau of Meteorology rose instead" (Wind > More) switches.
 // No outside request: the server reads a local file. Preliminary prospecting information only.
 import type { WindSetting } from '@webgis/geometry/turbines';
@@ -17,11 +18,15 @@ export interface AutoState {
   editing: boolean;
   /** An abandoned AOI or a variation in the bin: nothing is saved by itself. */
   readOnly?: boolean;
+  /** The layout's centre when the Bureau rose held is for another point (the layout changed, or an older rose); else null. */
+  moved?: [number, number] | null;
+  /** The variation has turbines: its rose, and so its spacing direction, is not changed by itself. */
+  hasTurbines?: boolean;
 }
 
 /** Whether the rose should be fetched now. */
 export function wantsBomRose(s: AutoState): boolean {
-  return s.capability === true && !!s.aoiId && !!s.variationId && !!s.wind && !s.wind.rose && !s.editing && !s.readOnly && (s.sections.includes('wind') || s.sections.includes('turbines'));
+  return s.capability === true && !!s.aoiId && !!s.variationId && !!s.wind && (!s.wind.rose || (s.wind.rose.source === 'bom' && !!s.moved && !s.hasTurbines)) && !s.editing && !s.readOnly && (s.sections.includes('wind') || s.sections.includes('turbines'));
 }
 
 export interface BomDeps {
@@ -54,7 +59,7 @@ export function createBomAuto(deps: BomDeps): { check(s: AutoState): Promise<voi
   return {
     async check(s) {
       if (running || !wantsBomRose(s)) return;
-      const key = `${s.aoiId}/${s.variationId}`;
+      const key = `${s.aoiId}/${s.variationId}${s.wind?.rose ? `@${s.moved}` : ''}`;
       if (tried.has(key)) return;
       tried.add(key);
       await run(s.aoiId!, s.variationId!, false);

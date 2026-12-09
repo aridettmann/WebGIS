@@ -33,7 +33,7 @@
       "catalog": "qld/layers.json",
       "glossary": "qld/glossary.json",
       "tiles": "qld",
-      "sections": ["layout", "dwellings", "wind", "turbines", "land", "nextsteps"],
+      "sections": ["layout", "dwellings", "wind", "airports", "turbines", "land", "grid", "nextsteps"],
       "aois": true,
       "victorianRules": false,
       "stateRules": ["wetlands", "watercourses", "transmission", "roads", "airports", "vegetation", "heritage"],

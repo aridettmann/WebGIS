@@ -28,6 +28,15 @@ describe('legend rows', () => {
     ]);
     expect(windRows(layers, ['mean', 'day', 'night', 'shear', 'value']).every((r) => !r.scale)).toBe(true);
   });
+  it('a state without the blended map (Queensland, New South Wales) shows the Global Wind Atlas map as the mean speed', () => {
+    const gwa = layer('wind-speed-gwa-150m');
+    expect(windRows([gwa], ['day']).map((r) => [r.key, r.layerId])).toEqual([['mean', 'wind-speed-gwa-150m']]);
+    const e = windEntries(true, [], [gwa], 'http://x').find((x) => x.id === 'aoi-wind-mean');
+    expect(e?.shown).toBe(true);
+    expect(JSON.stringify(e?.source)).toContain('wind-speed-gwa-150m.pmtiles');
+    // Victoria has both: its blended map stays the mean speed.
+    expect(windRows([...layers, gwa], [])[0]!.layerId).toBe('wind-speed-blended-150m');
+  });
   it('scale labels: half units with one decimal, ends marked; gradient by stop position', () => {
     expect(speedLegend.ticks.map((t, i) => tickText(t, speedLegend.ticks, i))).toEqual(['≤ 3.0', '3.5', '4.0', '9.5', '10.0+']);
     expect(tickText(-0.15, [-0.2, -0.15, 0.5], 1)).toBe('-0.15');

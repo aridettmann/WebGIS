@@ -11,7 +11,7 @@ import { dwellingLegend } from '../dwellings/dwellingMap';
 import { dwellingActions } from '../dwellings/dwellingActions';
 import { focusOf, sectionsOf } from '../state/store';
 import { turbineLegend } from '../turbines/turbineMap';
-import { runwayLegendRows } from '../airports/runwayMap';
+import { hasRunwayLines, runwayLegendRows } from '../airports/runwayMap';
 import { turbineScreens } from '../turbines/turbineScreens';
 import { landLimits, problemTurbines } from '../turbines/turbineState';
 import { useTurbineUi } from '../turbines/turbineUi';
@@ -21,7 +21,7 @@ import { wetlandLegend } from '../wetlands/wetlandMap';
 import { countWetlands } from '../wetlands/wetlandState';
 import { useWindUi, windActions, windOn } from '../wind/windActions';
 import { windRows } from '../wind/windState';
-import { SECTION_LAYERS, isLayerOn, toggleSectionLayer, useSectionLayerUi } from '../sections/sectionLayers';
+import { SECTION_LAYERS, isLayerOn, specLabel, toggleSectionLayer, useSectionLayerUi } from '../sections/sectionLayers';
 import { AIRPORT_BUFFER_LAYER, airportBufferLabel } from '../reference/airportBuffer';
 import { RULE_INFO } from '@webgis/geometry/rules';
 import { AboutButton } from '../glossary/GlossaryPage';
@@ -106,14 +106,14 @@ export function Legend(): ReactElement | null {
         const layer = catalogLayers?.find((l) => l.id === spec.layerId);
         // A front-only layer (the airport buffer) is not drawn with its section behind, so it is not listed either.
         if (!layer?.built || (spec.frontOnly && section !== frontSection)) continue;
-        const label = spec.layerId === AIRPORT_BUFFER_LAYER && airportM !== null ? airportBufferLabel(airportM) : (spec.label ?? layer.name);
+        const label = spec.layerId === AIRPORT_BUFFER_LAYER && airportM !== null ? airportBufferLabel(airportM) : (specLabel(spec) ?? layer.name);
         out.push({ key: `sec-${section}-${spec.layerId}`, label, color: layer.style?.color ?? '#5b6878', swatch: 'line', switchable: true, hidden: !isLayerOn(section, spec, switchedLayers), toggle: () => toggleSectionLayer(section, spec), about: spec.layerId });
       }
     }
     return out;
   }, [openSections, frontSection, switchedLayers, catalogLayers, airportM]);
   // The Airports map's own rows while Airports is in front (runways, their protected airspace, the red zone).
-  const airportsInFront = useStore((s) => !s.editor && !!s.openAoi?.version && focusOf(s.openAoi) === 'airports');
+  const airportsInFront = useStore((s) => hasRunwayLines(s.catalog) && !s.editor && !!s.openAoi?.version && focusOf(s.openAoi) === 'airports');
   const tipM = useStore((s) => (s.turbines ? s.turbines.settings.turbine.hubM + s.turbines.settings.turbine.rotorM / 2 : null));
   const runwayRows = useMemo(
     () => (airportsInFront ? runwayLegendRows(tipM).map((r) => ({ ...r, key: `rw-${r.key}`, switchable: false, hidden: false, toggle: null })) : []),

@@ -11,6 +11,10 @@
 import type { Update } from './entries';
 
 export const UPDATES: readonly Update[] = [
+  // ---- 10 December 2026 ----
+  { date: '2026-12-10', title: 'Queensland AOIs: wind speed colours, Airports and Grid', details: 'Wind shows the 150 m wind speed map and the average for the AOI (New South Wales too). Airports shows every airport and airstrip as a point with the buffer round it; runway sizes are Victoria only for now. Grid shows the nearest power line and substation, and you can add substations and connection routes.' },
+  { date: '2026-12-10', section: 'Wind', title: 'The wind rose is taken at the centre of the whole layout, not one property', details: 'An AOI with turbines keeps its rose until you press "Use the layout’s centre", because the direction sets the turbine spacing.' },
+
   // ---- 7 December 2026 ----
   { date: '2026-12-07', section: 'Dwellings', title: 'Queensland AOIs: reserves cannot be chosen, and houses use the national address file too', details: 'Queensland reserves (state land set aside for a community purpose, such as recreation, stock routes, water or cemeteries) show grey with a dashed edge in Edit layout and cannot be added to an AOI. Freehold, lease, state land and protected land can. Address points now add houses the building map missed, and buildings with no address near them or on their lot show grey as possible sheds (click one and say House if it is a home).' },
   { date: '2026-12-07', title: 'Web GIS now notes when it is used and how many things are saved', details: 'Counts only (time the app was open, and how many AOIs, changes, exports and requests were saved), never what is in them, so the owner of the app can help people who are stuck. Only the owner can read it.' },

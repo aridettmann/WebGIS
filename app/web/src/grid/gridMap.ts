@@ -8,6 +8,7 @@ import { BoundaryDistance, kmWords, linesOf, voltageWords, type ProposedSubstati
 import { layoutShapes, type BlockKind } from '@webgis/geometry/substationLayout';
 import { isTyping } from '../dwellings/verifyInteraction';
 import type { SyncEntry } from '../map/layerSync';
+import { stationWord } from '../sections/sectionLayers';
 import { focusOf, sectionsOf, useStore } from '../state/store';
 import { sketchCollection } from '../turbines/turbineMap';
 import { gridActions, useGrid, type GridView } from './gridActions';
@@ -308,7 +309,7 @@ export class GridMapPart {
     const station = this.hit(e.point, ['terminal-stations'])[0];
     if (station) {
       const p = station.properties as Record<string, unknown>;
-      gridActions.openCard({ kind: 'info', lon: e.lngLat.lng, lat: e.lngLat.lat, title: `Terminal station: ${String(p.name ?? '').trim() || 'unnamed'}`, rows: [p.voltage_kv ? `${p.voltage_kv} kV` : '', String(p.operator ?? '').trim(), String(p.status ?? '').trim()].filter(Boolean) });
+      gridActions.openCard({ kind: 'info', lon: e.lngLat.lng, lat: e.lngLat.lat, title: `${stationWord() === 'substation' ? 'Substation' : 'Terminal station'}: ${String(p.name ?? '').trim() || 'unnamed'}`, rows: [p.voltage_kv ? `${p.voltage_kv} kV` : '', String(p.operator ?? '').trim(), String(p.status ?? '').trim()].filter(Boolean) });
       return true;
     }
     const line = this.hit(e.point, ['transmission-lines'], 4)[0];

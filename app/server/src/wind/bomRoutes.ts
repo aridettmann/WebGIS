@@ -1,7 +1,7 @@
 // 150 m wind roses from a LOCAL statewide file (Bureau of Meteorology BARRA-R2; owner approved the download,
 // 21 Nov 2026; built by tools/download_barra_wind.ts --build into `windRosesPath`, default <data>/index/wind-roses.json).
 //   POST /api/aois/:id/variations/:vid/wind/bom { replace?: boolean }
-//     The rose of the grid square (about 12 km) NEAREST the AOI's saved sample point, else a point well inside the AOI,
+//     The rose of the grid square (about 12 km) NEAREST the centre of the whole layout (owner, 10 Dec 2026),
 //     saved as `settings.wind.rose` in a new version labelled "Wind rose (Bureau of Meteorology)". A direction set by
 //     hand is kept; otherwise the direction becomes the rose's top sector (a tie keeps the direction). An AOI that
 //     already holds a rose from another source keeps it unless `replace` is true (409 "has-rose"). A point outside the
@@ -13,12 +13,11 @@ import { existsSync, readdirSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import type { FastifyInstance } from 'fastify';
 import { normaliseWind } from '@webgis/geometry/turbines';
-import { dominantFrom, type WindRose } from '@webgis/geometry/wind';
+import { dominantFrom, layoutCentre, type WindRose } from '@webgis/geometry/wind';
 import type { MultiPolygon, Polygon } from '@webgis/geometry/dwellings';
 import type { AoiStore } from '../aoiStore.ts';
 import { ApiError, checkId } from '../errors.ts';
 import type { LayoutSaver } from '../layoutSaving.ts';
-import { atlasPoint } from './atlasRoutes.ts';
 
 export const BOM_LABEL = 'Wind rose (Bureau of Meteorology)';
 
@@ -161,7 +160,7 @@ export function registerBomRoutes(app: FastifyInstance, deps: { roses: WindRoses
     const wind = normaliseWind(version.settings?.wind);
     if (wind.rose && wind.rose.source !== 'bom' && req.body?.replace !== true)
       throw new ApiError(409, 'has-rose', `This AOI already has a wind rose (${wind.rose.sourceName}); it is kept unless you choose to switch.`);
-    const point = atlasPoint(version.derived?.boundary, wind.rose?.samplePoint ?? null);
+    const point = layoutCentre(version.derived?.boundary);
     if (!point) throw new ApiError(422, 'no-boundary', 'This AOI has no outline yet, so there is no point to take the wind rose for.');
     const found = roseFrom(products, point);
     if (found === 'outside') throw new ApiError(422, 'outside-grid', 'This AOI is outside the areas the Bureau of Meteorology wind roses on this computer cover, so no rose was saved.');

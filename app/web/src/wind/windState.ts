@@ -1,6 +1,6 @@
 // The Wind section (docs/spec/05-section-rethink.md "Wind"): its maps, legend rows, rose drawing maths and words.
 // Pure (no store, no map, no fetch). Preliminary prospecting information only.
-import { dominantFrom, distanceM, normDeg, type RoseSector, type WindRose } from '@webgis/geometry/wind';
+import { CENTRE_TOLERANCE_M, dominantFrom, distanceM, layoutCentre, normDeg, type RoseSector, type WindRose } from '@webgis/geometry/wind';
 import type { MultiPolygon, Polygon } from 'geojson';
 import type { CatalogLayer, RasterLegend } from '../catalog/types';
 
@@ -13,6 +13,17 @@ export const WIND_MAPS = [
   { key: 'value', layerId: 'wind-value-power-price', label: 'Wind value (power price)' },
 ] as const;
 export type WindMapKey = (typeof WIND_MAPS)[number]['key'];
+
+/** The mean speed map of the states without Victoria's blended one (Queensland, New South Wales). */
+export const GWA_MEAN_ID = 'wind-speed-gwa-150m';
+
+/** This state's wind maps: the mean row is Victoria's blended map where it is built, otherwise the Global Wind Atlas map. */
+export function windMaps(layers: readonly CatalogLayer[]): { key: WindMapKey; layerId: string; label: string }[] {
+  const built = (id: string): boolean => layers.some((l) => l.id === id && l.built);
+  return WIND_MAPS.map((m) =>
+    m.key === 'mean' && !built(m.layerId) && built(GWA_MEAN_ID) ? { key: m.key, layerId: GWA_MEAN_ID, label: 'Mean wind speed at 150 m (Global Wind Atlas)' } : m,
+  );
+}
 
 /** Mean speed on when the section opens; the other four are legend rows, off. */
 export const DEFAULT_WIND_HIDDEN: readonly WindMapKey[] = ['day', 'night', 'shear', 'value'];
@@ -31,7 +42,7 @@ export interface WindMapRow {
 /** Legend rows of the section: every built map, with its switch, and one colour scale per visible scale. */
 export function windRows(layers: readonly CatalogLayer[], hidden: readonly WindMapKey[]): WindMapRow[] {
   const byId = new Map(layers.map((l) => [l.id, l]));
-  const rows = WIND_MAPS.map((m) => {
+  const rows = windMaps(layers).map((m) => {
     const layer = byId.get(m.layerId);
     return { key: m.key, layerId: m.layerId, label: m.label, hidden: hidden.includes(m.key), layer: layer && layer.built ? layer : null, scale: null as RasterLegend | null };
   }).filter((r) => r.layer);
@@ -142,10 +153,19 @@ export function distanceToBoundary(pt: [number, number], g: Polygon | MultiPolyg
   return best;
 }
 
+/** The layout's centre when a Bureau rose is for another point, else null. */
+export function movedCentre(rose: WindRose | null | undefined, boundary: Polygon | MultiPolygon | null | undefined): [number, number] | null {
+  const c = layoutCentre(boundary);
+  if (!c || rose?.source !== 'bom' || !rose.samplePoint) return null;
+  return distanceM(rose.samplePoint, c) > CENTRE_TOLERANCE_M ? c : null;
+}
+
 /** A small note when the rose was sampled outside the AOI (null when inside or unknown). */
 export function sampleNote(rose: WindRose | null, boundary: Polygon | MultiPolygon | null | undefined): string | null {
   if (!rose?.samplePoint || !boundary) return null;
   if (insideBoundary(rose.samplePoint, boundary)) return null;
+  // The centre of a layout in several parts can fall between them: that is the right point.
+  if (rose.source === 'bom' && !movedCentre(rose, boundary)) return null;
   const d = distanceToBoundary(rose.samplePoint, boundary);
   if (d < 25) return null; // on the boundary line
   const km = d >= 1000 ? `${(d / 1000).toLocaleString('en-AU', { maximumFractionDigits: 1 })} km` : `${Math.round(d)} m`;

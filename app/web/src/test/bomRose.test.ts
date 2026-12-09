@@ -5,7 +5,8 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_WIND, type WindSetting } from '@webgis/geometry/turbines';
 import type { WindRose } from '@webgis/geometry/wind';
 import { createBomAuto, wantsBomRose, type AutoState } from '../wind/bomRose';
-import { roseCaption, sampleWords } from '../wind/windState';
+import { movedCentre, roseCaption, sampleWords } from '../wind/windState';
+import { layoutCentre } from '@webgis/geometry/wind';
 
 const rose = (source: WindRose['source']): WindRose => ({ kind: 'frequency', source, sourceName: source === 'bom' ? 'Bureau of Meteorology BARRA-R2' : 'Global Wind Atlas', heightM: 150, period: '2008–2017', samplePoint: [142.0928, -38.139], capturedAt: '2026-11-21T10:00:00.000Z', sectors: [{ deg: 0, pct: 40 }, { deg: 180, pct: 60 }] });
 const wind = (r: WindRose | null = null): WindSetting => ({ ...DEFAULT_WIND, ...(r ? { rose: r } : {}) });
@@ -33,6 +34,23 @@ function fakes(fail?: { code: string; message: string }) {
   return { auto, calls, messages, refreshed, flushed: () => flushed };
 }
 
+describe('the centre of the whole layout', () => {
+  const box = (x: number, y: number, w: number, h: number): number[][] => [[x, y], [x + w, y], [x + w, y + h], [x, y + h], [x, y]];
+  it('weighs every part by its area; holes count against; either winding', () => {
+    expect(layoutCentre({ type: 'Polygon', coordinates: [box(142, -38, 0.2, 0.2)] })).toEqual([142.1, -37.9]);
+    // Two equal parts: the middle of both, in the gap between them.
+    const two = { type: 'MultiPolygon' as const, coordinates: [[box(142, -38, 0.2, 0.2)], [box(142.4, -38, 0.2, 0.2).reverse()]] };
+    expect(layoutCentre(two)).toEqual([142.3, -37.9]);
+    const holed = layoutCentre({ type: 'Polygon', coordinates: [box(0, 0, 4, 4), box(2, 1, 2, 2)] })!;
+    expect(holed[0]).toBeCloseTo((16 * 2 - 4 * 3) / 12, 5);
+    expect(holed[1]).toBeCloseTo(2, 5);
+    expect(layoutCentre(null)).toBeNull();
+    expect(movedCentre({ ...rose('bom'), samplePoint: [142.1, -37.9] }, two)).toEqual([142.3, -37.9]);
+    expect(movedCentre({ ...rose('bom'), samplePoint: [142.3, -37.9] }, two)).toBeNull();
+    expect(movedCentre(rose('gwa'), two)).toBeNull();
+  });
+});
+
 describe('automatic Bureau of Meteorology rose', () => {
   it('is wanted only with the file on this computer, a variation without a rose, and Wind or Turbines in front', () => {
     expect(wantsBomRose(state())).toBe(true);
@@ -44,6 +62,11 @@ describe('automatic Bureau of Meteorology rose', () => {
     expect(wantsBomRose(state({ wind: null }))).toBe(false);
     expect(wantsBomRose(state({ editing: true }))).toBe(false);
     expect(wantsBomRose(state({ readOnly: true }))).toBe(false); // abandoned AOI or binned variation
+    // A Bureau rose for another point than the layout's centre is taken again, unless there are turbines.
+    expect(wantsBomRose(state({ wind: wind(rose('bom')) }))).toBe(false);
+    expect(wantsBomRose(state({ wind: wind(rose('bom')), moved: [142, -38] }))).toBe(true);
+    expect(wantsBomRose(state({ wind: wind(rose('bom')), moved: [142, -38], hasTurbines: true }))).toBe(false);
+    expect(wantsBomRose(state({ wind: wind(rose('gwa')), moved: [142, -38] }))).toBe(false);
   });
 
   it('fetches and saves once per variation, after unsaved turbine changes, then reloads the AOI', async () => {

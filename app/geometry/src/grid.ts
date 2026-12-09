@@ -292,9 +292,9 @@ export function kmWords(m: number): string {
 }
 
 /** "Nearest line: 220 kV, 4.2 km · nearest terminal station: Moorabool, 18 km". */
-export function gridHeadline(line: NearestLine | null, station: { name: string | null; m: number } | null, searchedKm: number): string {
+export function gridHeadline(line: NearestLine | null, station: { name: string | null; m: number } | null, searchedKm: number, word = 'terminal station'): string {
   const l = line ? `Nearest line: ${voltageWords(line.kv)}, ${line.m <= 0.5 ? 'crosses the AOI' : kmWords(line.m)}` : `No transmission line within ${searchedKm} km`;
-  const s = station ? `nearest terminal station: ${station.name ? `${station.name.trim()}, ` : ''}${station.m <= 0.5 ? 'inside the AOI' : kmWords(station.m)}` : `no terminal station within ${searchedKm} km`;
+  const s = station ? `nearest ${word}: ${station.name ? `${station.name.trim()}, ` : ''}${station.m <= 0.5 ? 'inside the AOI' : kmWords(station.m)}` : `no ${word} within ${searchedKm} km`;
   return `${l} · ${s}`;
 }
 

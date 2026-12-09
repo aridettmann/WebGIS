@@ -324,6 +324,47 @@ export function roseFromGwa(json: unknown, samplePoint: [number, number], captur
 }
 
 /** Rough distance in metres between two lon/lat points (fine for "how far is the sample from the AOI"). */
+/**
+ * The centre of a whole layout: the area-weighted middle of every part together (not of its largest part), so the wind
+ * rose stands for the layout rather than one property. It can fall in a gap between parts. Null without an area.
+ */
+export function layoutCentre(g: { type: string; coordinates: unknown } | null | undefined): [number, number] | null {
+  if (!g) return null;
+  const polys = (g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []) as number[][][][];
+  const o = polys[0]?.[0]?.[0];
+  if (!o) return null;
+  let area = 0;
+  let sx = 0;
+  let sy = 0;
+  for (const rings of polys)
+    rings.forEach((ring, i) => {
+      let a = 0;
+      let x = 0;
+      let y = 0;
+      for (let k = 1; k < ring.length; k++) {
+        const ax = ring[k - 1]![0]! - o[0]!;
+        const ay = ring[k - 1]![1]! - o[1]!;
+        const bx = ring[k]![0]! - o[0]!;
+        const by = ring[k]![1]! - o[1]!;
+        const c = ax * by - bx * ay;
+        a += c;
+        x += (ax + bx) * c;
+        y += (ay + by) * c;
+      }
+      // The outer ring counts for, holes against, whichever way round they were drawn.
+      const s = (a < 0 ? -1 : 1) * (i === 0 ? 1 : -1);
+      area += s * a;
+      sx += s * x;
+      sy += s * y;
+    });
+  if (!(area > 0)) return null;
+  const r6 = (v: number): number => Math.round(v * 1e6) / 1e6;
+  return [r6(o[0]! + sx / (3 * area)), r6(o[1]! + sy / (3 * area))];
+}
+
+/** How far a Bureau rose's point may be from the layout's centre before the rose is taken again. */
+export const CENTRE_TOLERANCE_M = 100;
+
 export function distanceM(a: [number, number], b: [number, number]): number {
   const k = Math.PI / 180;
   const x = (b[0] - a[0]) * k * Math.cos(((a[1] + b[1]) / 2) * k);

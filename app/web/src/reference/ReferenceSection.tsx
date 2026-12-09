@@ -13,6 +13,7 @@ import { useResolvedLayers, useStore } from '../state/store';
 import { turbineActions } from '../turbines/turbineActions';
 import { FaunaSpecies, useHighlightSentence } from './FaunaSpecies';
 import { RunwaysMore, RunwaysPart } from '../airports/RunwayCard';
+import { hasRunwayLines } from '../airports/runwayMap';
 import { REGIONAL_KM, airportHeadline, answerKey, ensureAnswer, referenceActions, useReference, type RefSection } from './referenceActions';
 
 /** The land rule each section sets (spec 05 rule 7: a rule lives in the section it is about). */
@@ -38,6 +39,7 @@ export function ReferenceSection({ section }: { section: RefSection }): ReactEle
   const highlight = useHighlightSentence();
   const airportRule = useStore((s) => (section === 'airports' && s.turbines && s.openAoi && s.turbines.aoiId === s.openAoi.id ? s.turbines.settings.rules.airports : null));
   const airportM = airportRule ? (airportRule.m ?? RULE_INFO.airports.defaultM) : null;
+  const runways = useStore((s) => hasRunwayLines(s.catalog));
   const headline = answer && airportM !== null ? airportHeadline(answer, airportM) : null;
   return (
     <div className="dwellings reference">
@@ -50,7 +52,7 @@ export function ReferenceSection({ section }: { section: RefSection }): ReactEle
               {answer?.status === 'ready' || i > 0 ? (i === 0 && headline) || line : <span className="dwellings__muted">{line}</span>}
             </p>
           ))}
-          {section === 'airports' && <RunwaysPart />}
+          {section === 'airports' && runways && <RunwaysPart />}
           {answer?.stats && <Stats items={answer.stats} />}
           {answer?.status === 'error' && (
             <button className="button button--small" onClick={() => referenceActions.retry(section)}>
@@ -65,7 +67,7 @@ export function ReferenceSection({ section }: { section: RefSection }): ReactEle
       <SectionLayerList section={section} />
       <MoreFold>
         {airportRule && airportM !== null && <AirportDistance on={airportRule.on} m={airportM} />}
-        {section === 'airports' && <RunwaysMore />}
+        {section === 'airports' && runways && <RunwaysMore />}
         {rule && rule !== 'airports' && <RuleLine section={section} ruleKey={rule} />}
         {answer?.note && <p className="field__hint">Where the numbers come from: {answer.note}</p>}
         <HowToEdit>Click a feature on the map for its details.</HowToEdit>

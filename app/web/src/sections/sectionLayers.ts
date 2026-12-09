@@ -4,6 +4,7 @@
 // controls and the legend's hover work the same everywhere.
 import { create } from 'zustand';
 import type { AoiSection } from '../dwellings/dwellingState';
+import { DEFAULT_STATE, currentState } from '../state/states';
 
 export interface SectionLayerSpec {
   layerId: string;
@@ -60,6 +61,11 @@ export const SECTION_LAYERS: Partial<Record<AoiSection, SectionLayerSpec[]>> = {
     { layerId: 'data-centres', on: false, label: 'Data centres' },
   ],
 };
+
+/** What the grid's stations are called here: Victoria's data holds terminal stations, the other states' every substation. */
+export const stationWord = (): string => (currentState().id === DEFAULT_STATE ? 'terminal station' : 'substation');
+/** A row's own words, if it has any. */
+export const specLabel = (spec: SectionLayerSpec): string | undefined => (spec.layerId === 'terminal-stations' && currentState().id !== DEFAULT_STATE ? 'Substations' : spec.label);
 
 interface SectionLayerUi {
   /** `${section}:${layerId}` -> shown, when switched from its default. */

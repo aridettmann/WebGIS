@@ -297,6 +297,92 @@
    "notRecorded": []
   },
   {
+   "id": "airport-buffers-5km",
+   "name": "Airports (5 km circles)",
+   "group": "Constraints / Airports",
+   "what": "5 km circles round each airport point.",
+   "kind": "Areas",
+   "coverage": "Queensland (clipped)",
+   "count": 161,
+   "cells": null,
+   "bytes": 249856,
+   "crs": "EPSG:4326",
+   "publisher": "State of Queensland (Queensland Spatial Catalogue, spatial-gis.information.qld.gov.au)",
+   "dataset": "Airport areas",
+   "obtained": "downloaded from https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Transportation/OtherTransport/MapServer/175",
+   "obtainedDate": "2026-12-03",
+   "sourceFile": "E:\\WebGIS-data\\downloads\\qld\\airports-qld-2026-12-03\\175-airport-areas.gpkg",
+   "sourceFileDate": "2026-12-03",
+   "dataDate": "2026-12-03",
+   "dataDateFrom": "our copy of the publisher's live service, taken that day",
+   "newestInData": null,
+   "builtDate": "2026-12-03",
+   "nature": "derived",
+   "rely": "Official published data, copied on the date shown; check the publisher's current version before relying on it. Preliminary prospecting information only.",
+   "landRules": [],
+   "sections": [],
+   "display": "built",
+   "updates": "No",
+   "refresh": "Run python tools/build_qld_reference.py after a new copy of the airport data (a download needs the owner's approval).",
+   "licence": "Creative Commons Attribution 4.0 (State of Queensland); check service copyright text",
+   "credit": "Queensland topographic data (airports), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+   "sourceUrls": [
+    "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Transportation/OtherTransport/MapServer/175"
+   ],
+   "sha256": [
+    "5db9d5942e450e0574741db57e6b22d52ca0ffa9930b2cf8f82acd74d4b8f363"
+   ],
+   "serviceCopyright": [
+    "© State of Queensland (Department of Natural Resources and Mines, Manufacturing, and Regional and Rural Development)"
+   ],
+   "rating": "Current",
+   "ratingReason": "data dated 2026-12-03 (our copy of the publisher's live service, taken that day)",
+   "notRecorded": []
+  },
+  {
+   "id": "airports",
+   "name": "Airport locations",
+   "group": "Constraints / Airports",
+   "what": "One point in the middle of each Queensland airport, station airstrip and runway.",
+   "kind": "Points",
+   "coverage": "Queensland (clipped)",
+   "count": 161,
+   "cells": null,
+   "bytes": 249856,
+   "crs": "EPSG:4326",
+   "publisher": "State of Queensland (Queensland Spatial Catalogue, spatial-gis.information.qld.gov.au)",
+   "dataset": "Airport areas",
+   "obtained": "downloaded from https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Transportation/OtherTransport/MapServer/175",
+   "obtainedDate": "2026-12-03",
+   "sourceFile": "E:\\WebGIS-data\\downloads\\qld\\airports-qld-2026-12-03\\175-airport-areas.gpkg",
+   "sourceFileDate": "2026-12-03",
+   "dataDate": "2026-12-03",
+   "dataDateFrom": "our copy of the publisher's live service, taken that day",
+   "newestInData": null,
+   "builtDate": "2026-12-03",
+   "nature": "derived",
+   "rely": "Official published data, copied on the date shown; check the publisher's current version before relying on it. Preliminary prospecting information only.",
+   "landRules": [],
+   "sections": [],
+   "display": "built",
+   "updates": "No",
+   "refresh": "Run python tools/build_qld_reference.py after a new copy of the airport data (a download needs the owner's approval).",
+   "licence": "Creative Commons Attribution 4.0 (State of Queensland); check service copyright text",
+   "credit": "Queensland topographic data (airports), © State of Queensland, CC BY 4.0 (Queensland Spatial Catalogue, copy of 3 Dec 2026)",
+   "sourceUrls": [
+    "https://spatial-gis.information.qld.gov.au/arcgis/rest/services/Transportation/OtherTransport/MapServer/175"
+   ],
+   "sha256": [
+    "5db9d5942e450e0574741db57e6b22d52ca0ffa9930b2cf8f82acd74d4b8f363"
+   ],
+   "serviceCopyright": [
+    "© State of Queensland (Department of Natural Resources and Mines, Manufacturing, and Regional and Rural Development)"
+   ],
+   "rating": "Current",
+   "ratingReason": "data dated 2026-12-03 (our copy of the publisher's live service, taken that day)",
+   "notRecorded": []
+  },
+  {
    "id": "qld-landing-grounds",
    "name": "Landing grounds (airstrips)",
    "group": "Constraints / Airports",
@@ -2137,7 +2223,7 @@
    "notRecorded": []
   },
   {
-   "id": "qld-substations",
+   "id": "terminal-stations",
    "name": "Substations (Geoscience Australia)",
    "group": "Infrastructure / Substaions",
    "what": "Substations (Geoscience Australia). National file, clipped to Queensland plus border regions. Same symbol as Victoria's terminal stations.",

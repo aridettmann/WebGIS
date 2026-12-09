@@ -27,16 +27,16 @@ describe('Queensland AOIs', () => {
     expect(SECTION_TILES.every((t) => !t.id || sectionOffered(t.id, vic))).toBe(true);
   });
 
-  it('offers Layout, Dwellings, Wind, Turbines and Next steps; the rest are greyed with the reason', () => {
+  it('offers Layout, Dwellings, Wind, Airports, Turbines, Grid and Next steps; the rest are greyed with the reason', () => {
     const tiles = tilesFor(undefined, qld);
     const open = tiles.filter((t) => t.id).map((t) => t.title);
-    expect(open).toEqual(['Layout', 'Dwellings', 'Wind', 'Turbines', 'Next steps']);
+    expect(open).toEqual(['Layout', 'Dwellings', 'Wind', 'Airports', 'Turbines', 'Grid', 'Next steps']);
     const greyed = tiles.filter((t) => !t.id);
     expect(greyed.map((t) => t.title)).toContain('Landowners');
     expect(greyed.map((t) => t.title)).toContain('Brolga & wetlands');
     expect(greyed.every((t) => t.why === 'Not available for Queensland yet: this section needs data the app only has for Victoria.')).toBe(true);
     // A Solar AOI in Queensland: Available land is offered.
-    expect(tilesFor({ primary: 'solar', hybridWith: [] }, qld).filter((t) => t.id).map((t) => t.title)).toEqual(['Layout', 'Dwellings', 'Available land', 'Next steps']);
+    expect(tilesFor({ primary: 'solar', hybridWith: [] }, qld).filter((t) => t.id).map((t) => t.title)).toEqual(['Layout', 'Dwellings', 'Available land', 'Grid', 'Next steps']);
     // Victoria: exactly the tiles of before.
     expect(tilesFor(undefined, stateById('vic')!)).toEqual(SECTION_TILES.filter((x) => x.id !== 'land'));
   });

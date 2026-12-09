@@ -3,7 +3,7 @@
 // saved by it with the version label "Wind direction". This file keeps the legend switches, the average over the
 // AOI, the CSV preview and the map entries for the five wind maps.
 import { create } from 'zustand';
-import type { MultiPolygon, Polygon } from 'geojson';
+import type { FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import type { LayerSpecification } from 'maplibre-gl';
 import type { WindSetting } from '@webgis/geometry/turbines';
 import { roseFromFile, type RoseSector, type WindRose } from '@webgis/geometry/wind';
@@ -13,7 +13,8 @@ import type { SyncEntry } from '../map/layerSync';
 import { sectionsOf, useStore } from '../state/store';
 import { turbineActions } from '../turbines/turbineActions';
 import { aoiActions } from '../aoi/aoiActions';
-import { DEFAULT_WIND_HIDDEN, WIND_MAPS, roseDirection, type WindMapKey } from './windState';
+import { DEFAULT_WIND_HIDDEN, movedCentre, roseDirection, windMaps, type WindMapKey } from './windState';
+import { withState } from '../state/states';
 import { createBomAuto, type AutoState } from './bomRose';
 import { loadCapabilities, useCapabilities } from '../state/capabilities';
 import { noteChange, registerUndo } from '../state/undo';
@@ -56,11 +57,14 @@ export const bomAuto = createBomAuto({
 
 function autoState(): AutoState {
   const s = get();
+  const wind = currentWind(s);
   return {
+    moved: movedCentre(wind?.rose, s.openAoi?.version?.derived?.boundary),
+    hasTurbines: (s.turbines?.turbines.length ?? 0) > 0,
     capability: useCapabilities.getState().caps?.windRoses ?? (useCapabilities.getState().caps ? false : null),
     aoiId: s.openAoi?.id ?? null,
     variationId: s.openAoi?.variationId ?? null,
-    wind: currentWind(s),
+    wind,
     sections: sectionsOf(s.openAoi),
     editing: !!s.editor,
     readOnly: !!s.openAoi?.detail?.abandoned || !!s.openAoi?.detail?.variations.find((v) => v.id === s.openAoi?.variationId)?.binned,
@@ -92,6 +96,11 @@ export const windOn = (s = get()): boolean => !s.editor && sectionsOf(s.openAoi)
 export const windSourceId = (key: WindMapKey): string => `aoi-wind-${key}`;
 
 export const WIND_SAMPLE = 'aoi-wind-sample';
+/** The rose's point. The map also sets it when the rose changes: a source already on the map keeps its first data. */
+export const sampleCollection = (sample: [number, number] | null): FeatureCollection => ({
+  type: 'FeatureCollection',
+  features: sample ? [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: sample } }] : [],
+});
 
 export function windEntries(on: boolean, hidden: readonly WindMapKey[], layers: readonly CatalogLayer[], origin: string, sample: [number, number] | null = null): SyncEntry[] {
   const byId = new Map(layers.map((l) => [l.id, l]));
@@ -101,10 +110,10 @@ export function windEntries(on: boolean, hidden: readonly WindMapKey[], layers: 
   out.push({
     id: WIND_SAMPLE,
     shown: showSample,
-    source: { id: WIND_SAMPLE, spec: { type: 'geojson', data: { type: 'FeatureCollection', features: sample ? [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: sample } }] : [] } } },
+    source: { id: WIND_SAMPLE, spec: { type: 'geojson', data: sampleCollection(sample) } },
     specs: [{ id: `${WIND_SAMPLE}::point`, type: 'circle', source: WIND_SAMPLE, layout: { visibility: showSample ? 'visible' : 'none' }, paint: { 'circle-radius': 6, 'circle-color': '#ffffff', 'circle-stroke-color': '#c2255c', 'circle-stroke-width': 3 } }],
   });
-  for (const m of WIND_MAPS) {
+  for (const m of windMaps(layers)) {
     const layer = byId.get(m.layerId);
     if (!layer?.built) continue;
     const shown = on && !hidden.includes(m.key);
@@ -128,20 +137,20 @@ export function visibleWindLayers(): CatalogLayer[] {
   if (!windOn(s)) return [];
   const hidden = useWindUi.getState().hidden;
   const byId = new Map((s.catalog?.layers ?? []).map((l) => [l.id, l]));
-  return WIND_MAPS.filter((m) => !hidden.includes(m.key)).map((m) => byId.get(m.layerId)).filter((l): l is CatalogLayer => !!l?.built && !!l.values);
+  return windMaps(s.catalog?.layers ?? []).filter((m) => !hidden.includes(m.key)).map((m) => byId.get(m.layerId)).filter((l): l is CatalogLayer => !!l?.built && !!l.values);
 }
 
 // ---------------------------------------------------------------------------------------------
 // Average over the AOI (mean speed map), fetched once per boundary.
 // ---------------------------------------------------------------------------------------------
 let averageSeq = 0;
-async function loadAverage(aoiId: string, boundary: Polygon | MultiPolygon): Promise<void> {
+async function loadAverage(aoiId: string, boundary: Polygon | MultiPolygon, layerId: string): Promise<void> {
   const key = `${aoiId}|${JSON.stringify(boundary).length}|${JSON.stringify(boundary).slice(0, 80)}`;
   if (useWindUi.getState().average?.key === key) return;
   const seq = ++averageSeq;
   setUi({ average: { key, status: 'loading', mean: null, units: null } });
   try {
-    const r = await api<{ mean: number | null; units: string | null }>(`/api/raster-values/${WIND_MAPS[0].layerId}/average`, { method: 'POST', body: { geometry: boundary } });
+    const r = await api<{ mean: number | null; units: string | null }>(withState(`/api/raster-values/${layerId}/average`), { method: 'POST', body: { geometry: boundary } });
     if (seq !== averageSeq) return;
     setUi({ average: { key, status: r.mean === null ? 'none' : 'ready', mean: r.mean, units: r.units } });
   } catch {
@@ -152,8 +161,9 @@ async function loadAverage(aoiId: string, boundary: Polygon | MultiPolygon): Pro
 useStore.subscribe((s, prev) => {
   if (s.openAoi === prev.openAoi && s.catalog === prev.catalog) return;
   const boundary = s.openAoi?.version?.derived?.boundary;
-  const built = s.catalog?.layers.some((l) => l.id === WIND_MAPS[0].layerId && l.built && l.values);
-  if (s.openAoi && boundary && built && sectionsOf(s.openAoi).includes('wind')) void loadAverage(s.openAoi.id, boundary);
+  const meanId = windMaps(s.catalog?.layers ?? [])[0]!.layerId;
+  const built = s.catalog?.layers.some((l) => l.id === meanId && l.built && l.values);
+  if (s.openAoi && boundary && built && sectionsOf(s.openAoi).includes('wind')) void loadAverage(s.openAoi.id, boundary, meanId);
   if (!s.openAoi && prev.openAoi) setUi({ csv: null, csvError: null, message: null });
 });
 
@@ -260,7 +270,7 @@ export const windActions = {
     await bomAuto.switchTo(open.id, open.variationId);
     setUi({ bomBusy: false });
     // The switch is saved by the server; Undo puts the earlier rose back (saved again as a new version).
-    if (before && currentWind()?.rose?.source !== before.rose?.source) {
+    if (before && String(currentWind()?.rose?.source) + currentWind()?.rose?.samplePoint !== String(before.rose?.source) + before.rose?.samplePoint) {
       windUndo.push({ aoiId: open.id, variationId: open.variationId, wind: before });
       noteChange('wind', 'Wind: the Bureau of Meteorology rose');
     }
