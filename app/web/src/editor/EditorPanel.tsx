@@ -6,6 +6,7 @@ import { mayBeHouse } from '@webgis/geometry/dwellings';
 import type { MultiPolygon, Polygon } from 'geojson';
 import { formatHa, propertyText } from '../aoi/AoiRow';
 import { BASEMAP_LAYER_ID } from '../catalog/tree';
+import type { Catalog, CategoryValue } from '../catalog/types';
 import { actions, useResolvedLayers, useStore } from '../state/store';
 import { editorLayersOf } from '../state/view';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
@@ -259,10 +260,18 @@ function AddedLayers({ aoiId }: { aoiId: string | null | undefined }): ReactElem
   );
 }
 
+const NO_BANDS: CategoryValue[] = [];
+/**
+ * The property size bands. Always the same empty list when there are none: an unfinished draft reopens the editor at
+ * start-up, sometimes before the catalogue is in, and a new list on each read makes React re-render until the panel fails.
+ */
+export const sizeBandsOf = (catalog: Catalog | null): CategoryValue[] =>
+  catalog?.layers.find((l) => l.id === PROPERTY_LAYER_ID)?.style?.categories?.values ?? NO_BANDS;
+
 export function EditorPanel({ editor }: { editor: EditorState }): ReactElement {
   const buffersBuilt = useStore((s) => s.catalog?.layers.find((l) => l.id === BUFFER_LAYER_ID)?.built ?? false);
   const parcelsBuilt = useStore((s) => s.catalog?.layers.find((l) => l.id === PARCEL_LAYER_ID)?.built ?? false);
-  const sizeBands = useStore((s) => s.catalog?.layers.find((l) => l.id === PROPERTY_LAYER_ID)?.style?.categories?.values ?? []);
+  const sizeBands = useStore((s) => sizeBandsOf(s.catalog));
   const { draft, derived } = editor;
   const changed = hasChanges(editor);
   const unhandled = unhandledCount(editor);
