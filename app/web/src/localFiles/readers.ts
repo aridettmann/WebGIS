@@ -255,7 +255,7 @@ export function prjDef(prj: string): string | null {
   if (zone) return `+proj=utm +zone=${zone} +south +ellps=GRS80 +units=m +no_defs`;
   // VicGrid94 and VicGrid2020 share their parameters (GRS80; the datum shift is under 2 m).
   // A Lambert or Albers grid is known by its own numbers, not the word: NSW Lambert was once read as VicGrid (10 Dec 2026).
-  const param = (name: string): number => Number(new RegExp(`"${name}"\s*,\s*(-?[\d.]+)`).exec(p)?.[1] ?? NaN);
+  const param = (name: string): number => parseFloat(p.split(`"${name}",`)[1] ?? '');
   const [east, meridian] = [param('FALSE_EASTING'), param('CENTRAL_MERIDIAN')];
   const lambert = /LAMBERT/.test(p);
   if (/VICGRID/.test(p) || (lambert && east === 2500000 && meridian === 145)) return epsgDef(3111);
