@@ -25,6 +25,8 @@ import * as ClipperModule from 'clipper-lib';
 import type { IntPoint, Path, Paths, PolyNode } from 'clipper-lib';
 import { toMga as mgaForward, fromMga as mgaInverse } from './mga.ts';
 import { splitPieceKey } from './drawing.ts';
+import { withQuickSweep } from './outlineSweep.ts';
+import { withQuickTree } from './outlineTree.ts';
 
 export { splitPieceKey };
 
@@ -148,9 +150,12 @@ function shiftFor(groups: Paths[]): { dx: number; dy: number } {
 const shift = (paths: Paths, dx: number, dy: number): Paths =>
   dx === 0 && dy === 0 ? paths : paths.map((path) => path.map((p) => ({ X: p.X + dx, Y: p.Y + dy })));
 
+/** A Clipper for one run, with the same output as a plain one but quicker on large outlines (outlineSweep.ts). */
+const newClipper = () => withQuickSweep(new Clipper());
+
 function execute(type: number, subject: Paths, clip: Paths | null, fill: number = PolyFillType.pftNonZero): Paths {
   const { dx, dy } = shiftFor(clip ? [subject, clip] : [subject]);
-  const c = new Clipper();
+  const c = newClipper();
   c.AddPaths(shift(subject, -dx, -dy), PolyType.ptSubject, true);
   if (clip) c.AddPaths(shift(clip, -dx, -dy), PolyType.ptClip, true);
   const out: Paths = [];
@@ -237,9 +242,40 @@ function offset(paths: Paths, delta: number, join: number = JoinType.jtRound, mi
   const { dx, dy } = shiftFor([paths]);
   const co = new ClipperOffset(miterLimit, ARC_TOLERANCE);
   co.AddPaths(shift(paths, -dx, -dy), join, EndType.etClosedPolygon);
+  return shift(offsetRings(co as unknown as OffsetInternals, delta), dx, dy);
+}
+
+/** The parts of clipper-lib's ClipperOffset that its Execute runs before joining up the moved edges. */
+interface OffsetInternals {
+  FixOrientations: () => void;
+  DoOffset: (delta: number) => void;
+  m_destPolys: Paths;
+}
+/** ClipperOffset.Execute step for step, so that its union too is run by newClipper. */
+function offsetRings(co: OffsetInternals, delta: number): Paths {
+  co.FixOrientations();
+  co.DoOffset(delta);
+  const moved = co.m_destPolys;
   const out: Paths = [];
-  co.Execute(out, delta);
-  return shift(out, dx, dy);
+  const c = newClipper();
+  c.AddPaths(moved, PolyType.ptSubject, true);
+  if (delta > 0) {
+    c.Execute(ClipType.ctUnion, out, PolyFillType.pftPositive, PolyFillType.pftPositive);
+    return out;
+  }
+  // Moved inwards: what is left is the gap between the rings and a box around them, with the box itself dropped.
+  const b = boundsOf(moved);
+  if (!Number.isFinite(b.left)) return [];
+  const around = [
+    { X: b.left - 10, Y: b.top + 10 },
+    { X: b.right + 10, Y: b.top + 10 },
+    { X: b.right + 10, Y: b.bottom - 10 },
+    { X: b.left - 10, Y: b.bottom - 10 },
+  ];
+  c.AddPath(around, PolyType.ptSubject, true);
+  c.ReverseSolution = true;
+  c.Execute(ClipType.ctUnion, out, PolyFillType.pftNegative, PolyFillType.pftNegative);
+  return out.slice(1);
 }
 
 const area = (path: Path): number => Clipper.Area(path);
@@ -315,7 +351,8 @@ interface Prepared {
   paths: Paths;
   bounds: Box;
   repair: RepairNote | null;
-  /** offset(paths, +r) and close(paths) for the gap-join radius r, made on first use. */
+  /** The whole piece grown by the gap-join radius r, and closed by it; made on first use (wholeGrown). */
+  grown?: { r: number; dilated: Paths; closed: Paths };
 }
 
 const fingerprintOf = (piece: LandPiece): string => JSON.stringify([piece.geometry, piece.propertyPfi ?? null, piece.whole]);
@@ -340,6 +377,70 @@ function prepare(piece: LandPiece, fingerprint = fingerprintOf(piece)): Prepared
 // ---------------------------------------------------------------------------------------------
 // Bridges.
 // ---------------------------------------------------------------------------------------------
+function wholeGrown(p: Prepared, r: number): { dilated: Paths; closed: Paths } {
+  if (p.grown?.r !== r) {
+    const dilated = offset(p.paths, r);
+    p.grown = { r, dilated, closed: offset(dilated, -r) };
+  }
+  return p.grown!;
+}
+
+/** Squared distance from a point to a segment. */
+function pointToSegment2(px: number, py: number, ax: number, ay: number, bx: number, by: number): number {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const len2 = dx * dx + dy * dy;
+  let t = len2 === 0 ? 0 : ((px - ax) * dx + (py - ay) * dy) / len2;
+  t = t < 0 ? 0 : t > 1 ? 1 : t;
+  return (px - ax - t * dx) ** 2 + (py - ay - t * dy) ** 2;
+}
+
+/** Whether no edge of one set of rings comes within d of an edge of the other. */
+function edgesApart(a: Paths, b: Paths, d: number): boolean {
+  type Segment = { ax: number; ay: number; bx: number; by: number; left: number; right: number; bottom: number; top: number };
+  const segments = (paths: Paths, near: Box): Segment[] => {
+    const out: Segment[] = [];
+    for (const path of paths) {
+      for (let i = 0, j = path.length - 1; i < path.length; j = i++) {
+        const [ax, ay, bx, by] = [path[j]!.X, path[j]!.Y, path[i]!.X, path[i]!.Y];
+        const s = { ax, ay, bx, by, left: Math.min(ax, bx), right: Math.max(ax, bx), bottom: Math.min(ay, by), top: Math.max(ay, by) };
+        if (boxGap(s, near) <= 0) out.push(s);
+      }
+    }
+    return out;
+  };
+  const sa = segments(a, grow(boundsOf(b), d));
+  const sb = segments(b, grow(boundsOf(a), d)).sort((p, q) => p.left - q.left);
+  if (sa.length === 0 || sb.length === 0) return true;
+  const widest = sb.reduce((w, s) => Math.max(w, s.right - s.left), 0);
+  const side = (s: Segment, x: number, y: number): number => Math.sign((s.bx - s.ax) * (y - s.ay) - (s.by - s.ay) * (x - s.ax));
+  for (const p of sa) {
+    let lo = 0;
+    let hi = sb.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (sb[mid]!.left < p.left - d - widest) lo = mid + 1;
+      else hi = mid;
+    }
+    for (let i = lo; i < sb.length && sb[i]!.left <= p.right + d; i++) {
+      const q = sb[i]!;
+      if (boxGap(p, q) > d) continue;
+      if (
+        pointToSegment2(p.ax, p.ay, q.ax, q.ay, q.bx, q.by) <= d * d ||
+        pointToSegment2(p.bx, p.by, q.ax, q.ay, q.bx, q.by) <= d * d ||
+        pointToSegment2(q.ax, q.ay, p.ax, p.ay, p.bx, p.by) <= d * d ||
+        pointToSegment2(q.bx, q.by, p.ax, p.ay, p.bx, p.by) <= d * d ||
+        (side(p, q.ax, q.ay) !== side(p, q.bx, q.by) && side(q, p.ax, p.ay) !== side(q, p.bx, p.by))
+      ) {
+        return false;
+      }
+    }
+  }
+  return true;
+}
+/** Rings that together enclose less than this cannot hold a fragment that size (outer rings positive, holes negative). */
+const enclosesLessThan = (paths: Paths, limit: number): boolean => paths.reduce((sum, p) => sum + Math.max(0, area(p)), 0) < limit;
+
 /**
  * A piece grown by r and closed (grown by r then shrunk by r), as needed inside `cut` only. Closing at a point
  * depends only on the piece within 2r of it, so only the piece's part within cut + 2r (+ margin) is grown: the
@@ -349,6 +450,12 @@ function prepare(piece: LandPiece, fingerprint = fingerprintOf(piece)): Prepared
  */
 function grownIn(p: Prepared, r: number, cut: Box): { dilated: Paths; closed: Paths } {
   const reach = grow(cut, 2 * r + MARGIN);
+  const b = p.bounds;
+  if (b.left >= reach.left && b.right <= reach.right && b.bottom >= reach.bottom && b.top <= reach.top) {
+    // All of the piece counts, so this is the very growing its own strips are made from: done once for all its pairs.
+    const { dilated, closed } = wholeGrown(p, r);
+    return { dilated: fastClipToBox(dilated, cut), closed: fastClipToBox(closed, cut) };
+  }
   const dilated = offset(fastClipToBox(p.paths, reach), r);
   return { dilated: fastClipToBox(dilated, cut), closed: fastClipToBox(offset(dilated, -r), cut) };
 }
@@ -375,11 +482,16 @@ function bridgeBetween(a: Prepared, b: Prepared, gapJoinM: number): Paths {
   // Pieces whose parts inside the cut box are further apart than the gap have no bridge (boxes overlapping
   // is not enough for large irregular properties).
   if (boxGap(boundsOf(ca), boundsOf(cb)) > g) return [];
+  // Nor do pieces whose edges all stay further apart than the gap: grown by r they do not meet, so together they close
+  // just as they do on their own. (Most pairs whose boxes are near.)
+  if (edgesApart(ca, cb, g + MARGIN)) return [];
   const ga = grownIn(a, r, cut);
   const gb = grownIn(b, r, cut);
   const both = offset(union([...ga.dilated, ...gb.dilated]), -r);
   const own = union([...ca, ...cb, ...ga.closed, ...gb.closed]);
-  const strips = cleanPolygons(clipToBox(difference(both, own), window));
+  const raw = clipToBox(difference(both, own), window);
+  if (enclosesLessThan(raw, MIN_AREA / 2)) return []; // rounding slivers only
+  const strips = cleanPolygons(raw);
   if (strips.length === 0) return [];
   // Where the two pieces touch, closing also rounds off the inside corners they form (a fillet up to r
   // from the corner). That is a corner of real land, not a gap (rule 6), so a fragment lying wholly
@@ -430,8 +542,8 @@ function ownStrips(p: Prepared, gapJoinM: number): Paths {
   const r = (gapJoinM * SCALE) / 2;
   if (r <= 0 || p.paths.length === 0) return [];
   const whole = p.piece.whole === true;
-  const gaps = difference(offset(offset(p.paths, r), -r), p.paths);
-  if (gaps.length === 0) return [];
+  const gaps = difference(wholeGrown(p, r).closed, p.paths);
+  if (enclosesLessThan(gaps, STRIP_MIN_AREA / 2)) return []; // nothing as big as a strip
   const out: Paths = [];
   for (const rings of cleanPolygons(gaps)) {
     const { width, aspect } = stripShape(rings);
@@ -455,14 +567,15 @@ function crossroads(polygons: Path[][], sorted: Prepared[], gapJoinM: number): P
       const solid = area(hole) > 0 ? hole : [...hole].reverse();
       if (area(solid) > CROSSROADS_AREA || offset([solid], -r).length > 0) continue;
       const box = boundsOf([solid]);
+      const speck = area(solid) < SPECK_AREA && stripShape([solid]).width < SPECK_WIDTH; // filled whatever is around it
       const around = grow(box, MARGIN);
-      const beside = sorted.filter((p) => p.paths.length && boxGap(p.bounds, around) <= 0);
+      const beside = speck ? [] : sorted.filter((p) => p.paths.length && boxGap(p.bounds, around) <= 0);
       // One piece's own hole or notch (closing that piece alone would fill most of it) stays.
       const own = beside.some((p) => {
         const near = fastClipToBox(p.paths, grow(box, 2 * r + MARGIN));
         return areaOf(difference([solid], offset(offset(near, r), -r))) < area(solid) * 0.2;
       });
-      if (!own || (area(solid) < SPECK_AREA && stripShape([solid]).width < SPECK_WIDTH)) out.push(...offset([solid], 2, JoinType.jtMiter));
+      if (!own) out.push(...offset([solid], 2, JoinType.jtMiter));
     }
   }
   return out;
@@ -473,7 +586,7 @@ function crossroads(polygons: Path[][], sorted: Prepared[], gapJoinM: number): P
 // ---------------------------------------------------------------------------------------------
 /** A vertex this close to another edge (grid units) is threaded onto it (the 1 mm "hot pixel"). */
 const HOT = 1.5;
-const CELL = 200 * SCALE;
+const CELL = 50 * SCALE;
 
 /**
  * Rounding Clipper's intersection points to the 1 mm grid can push a vertex a fraction of a millimetre
@@ -485,11 +598,15 @@ const CELL = 200 * SCALE;
 function threadNearVertices(rings: Path[]): Path[] {
   let current = rings;
   for (let pass = 0; pass < 4; pass++) {
-    const cells = new Map<number, [number, number][]>();
-    current.forEach((ring, r) => {
+    // Every edge's ends as plain numbers, ring after ring: edge e runs from point e to the next one of its ring.
+    const ends: number[] = [];
+    const cells = new Map<number, number[]>();
+    for (const ring of current) {
       for (let i = 0; i < ring.length; i++) {
         const a = ring[i]!;
         const b = ring[(i + 1) % ring.length]!;
+        const e = ends.length / 4;
+        ends.push(a.X, a.Y, b.X, b.Y);
         const x0 = Math.floor((Math.min(a.X, b.X) - HOT) / CELL);
         const x1 = Math.floor((Math.max(a.X, b.X) + HOT) / CELL);
         const y0 = Math.floor((Math.min(a.Y, b.Y) - HOT) / CELL);
@@ -498,41 +615,46 @@ function threadNearVertices(rings: Path[]): Path[] {
           for (let cy = y0; cy <= y1; cy++) {
             const key = cx * 1_000_003 + cy;
             const list = cells.get(key);
-            if (list) list.push([r, i]);
-            else cells.set(key, [[r, i]]);
+            if (list) list.push(e);
+            else cells.set(key, [e]);
           }
         }
       }
-    });
+    }
     const inserts = new Map<number, { t: number; p: IntPoint }[]>();
-    current.forEach((ring) => {
+    for (const ring of current) {
       for (const v of ring) {
-        for (const [r, i] of cells.get(Math.floor(v.X / CELL) * 1_000_003 + Math.floor(v.Y / CELL)) ?? []) {
-          const seg = current[r]!;
-          const a = seg[i]!;
-          const b = seg[(i + 1) % seg.length]!;
-          if ((v.X === a.X && v.Y === a.Y) || (v.X === b.X && v.Y === b.Y)) continue;
-          const dx = b.X - a.X;
-          const dy = b.Y - a.Y;
+        const { X, Y } = v;
+        for (const e of cells.get(Math.floor(X / CELL) * 1_000_003 + Math.floor(Y / CELL)) ?? []) {
+          const ax = ends[e * 4]!;
+          const bx = ends[e * 4 + 2]!;
+          // Further than HOT outside the edge's box is further than HOT from the edge (most of a cell's edges).
+          if (ax < bx ? X < ax - HOT || X > bx + HOT : X < bx - HOT || X > ax + HOT) continue;
+          const ay = ends[e * 4 + 1]!;
+          const by = ends[e * 4 + 3]!;
+          if (ay < by ? Y < ay - HOT || Y > by + HOT : Y < by - HOT || Y > ay + HOT) continue;
+          if ((X === ax && Y === ay) || (X === bx && Y === by)) continue;
+          const dx = bx - ax;
+          const dy = by - ay;
           const len2 = dx * dx + dy * dy;
           if (len2 === 0) continue;
-          const t = ((v.X - a.X) * dx + (v.Y - a.Y) * dy) / len2;
+          const t = ((X - ax) * dx + (Y - ay) * dy) / len2;
           if (t <= 0 || t >= 1) continue;
-          const dist = Math.abs((v.X - a.X) * dy - (v.Y - a.Y) * dx) / Math.sqrt(len2);
+          const dist = Math.abs((X - ax) * dy - (Y - ay) * dx) / Math.sqrt(len2);
           if (dist > HOT) continue;
-          const key = r * 10_000_000 + i;
-          const list = inserts.get(key) ?? [];
-          if (!list.some((q) => q.p.X === v.X && q.p.Y === v.Y)) list.push({ t, p: v });
-          inserts.set(key, list);
+          const list = inserts.get(e) ?? [];
+          if (!list.some((q) => q.p.X === X && q.p.Y === Y)) list.push({ t, p: v });
+          inserts.set(e, list);
         }
       }
-    });
+    }
     if (inserts.size === 0) return current;
-    current = current.map((ring, r) => {
+    let e = 0;
+    current = current.map((ring) => {
       const out: Path = [];
-      ring.forEach((a, i) => {
+      ring.forEach((a) => {
         out.push(a);
-        const extra = inserts.get(r * 10_000_000 + i);
+        const extra = inserts.get(e++);
         if (extra) out.push(...extra.sort((x, y) => x.t - y.t).map((x) => x.p));
       });
       return out;
@@ -581,7 +703,7 @@ function polygonsFrom(shell: Path, holes: Path[]): Path[][] {
 /** Union as a tree: one list of rings (shell first, then holes) per polygon, islands as polygons. */
 function unionTree(paths: Paths): Path[][] {
   const { dx, dy } = shiftFor([paths]);
-  const c = new Clipper();
+  const c = withQuickTree(newClipper()); // the same tree, far sooner on rings that split often (outlineTree.ts)
   c.AddPaths(shift(paths, -dx, -dy), PolyType.ptSubject, true);
   const tree = new PolyTree();
   c.Execute(ClipType.ctUnion, tree, PolyFillType.pftNonZero, PolyFillType.pftNonZero);
