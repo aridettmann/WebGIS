@@ -94,6 +94,11 @@ describe('a saved plan', () => {
     for (const t of turbines) expect(Math.min(...drawn.map((p) => metresApart(p, [t.lon, t.lat])))).toBe(0);
   });
 
+  it('says what happened to points placed by hand', () => {
+    const tracks = planAccessTracksSync({ boundary, turbines, roads, terrain: null, entrances: [{ id: '1', lon: ll(1000, 400)[0], lat: ll(1000, 400)[1] }], throughPoints: [{ id: '1', lon: ll(5000, 5000)[0], lat: ll(5000, 5000)[1] }] });
+    expect(planFromResult(tracks, about()).problems.map((p) => p.kind)).toEqual(expect.arrayContaining(['no-road', 'through']));
+  });
+
   it('turns stretches and warnings into problems in plain words', () => {
     const plan = planFromResult(troubled, about());
     expect(plan.problems.map(problemWords)).toEqual(['Too steep for 120 m, up to 22.4%', 'Bend too tight, about 42 m radius', '200 m runs across a steep slope']);

@@ -90,7 +90,7 @@ export const TRACK_GAPS = {
 } as const;
 export type TrackGap = keyof typeof TRACK_GAPS;
 
-export const PROBLEM_KINDS = ['steep', 'bend', 'side', 'wetland', 'outside', 'road', 'blocked', 'entrance', 'through'] as const;
+export const PROBLEM_KINDS = ['steep', 'bend', 'side', 'wetland', 'outside', 'road', 'blocked', 'no-road', 'entrance', 'through', 'detour'] as const;
 export type ProblemKind = (typeof PROBLEM_KINDS)[number];
 
 export interface PlanTrack {
@@ -289,7 +289,7 @@ export function landCode(boundary: { coordinates: unknown } | null | undefined, 
 // From the route finder's answer.
 // ---------------------------------------------------------------------------------------------
 
-/** Tracks of a project layout stop at least this far from its turbines. */
+/** A project layout’s tracks stop this far before the turbine they end at. */
 const SHORT_M = 60;
 /** Too many to read; the map still shows every track. */
 const MAX_PROBLEMS = 300;
@@ -309,8 +309,9 @@ export function planFromResult(
   // Figures beside a problem would show where a limit lies.
   const figures = about.choices.limits !== 'company';
   const gaps = new Set(about.gaps);
-  if (s.gradientChecked === 0) gaps.add('ground');
-  else if (s.gradientChecked < 0.95) gaps.add('ground-part');
+  // (With no track at all there was nothing to check.)
+  if (s.gradientChecked === 0 && segments.length) gaps.add('ground');
+  else if (s.gradientChecked > 0 && s.gradientChecked < 0.95) gaps.add('ground-part');
   if (result.warnings.some((w) => w.kind === 'grid')) gaps.add('coarse');
 
   const line = (seg: AccessTrackResult['segments'][number]): string => {
@@ -333,8 +334,14 @@ export function planFromResult(
     bend: 'bend', 'side-slope': 'side', wetland: 'wetland', 'outside-aoi': 'outside', road: 'road', blocked: 'blocked', entrance: 'entrance', 'through-point': 'through',
   };
   for (const w of result.warnings) {
-    const kind = KIND[w.kind];
+    let kind = KIND[w.kind];
     if (!kind) continue;
+    // Points placed by hand: used, but not where one would expect.
+    if (kind === 'entrance' && w.message.includes('used as placed')) {
+      if (gaps.has('roads')) continue; // no road data here at all: said already
+      kind = 'no-road';
+    }
+    if (kind === 'through' && w.message.includes('ends there')) kind = 'detour';
     const at = w.lon !== undefined && w.lat !== undefined ? { at: place(w.lon, w.lat) } : {};
     // "A bend of about 42 m radius; …": the first figure is the bend's own.
     const radius = kind === 'bend' && figures ? Number(/about (\d+) m/.exec(w.message)?.[1]) : NaN;
@@ -535,9 +542,13 @@ export function problemWords(p: PlanProblem): string {
     case 'blocked':
       return 'A track clips ground it should not enter';
     case 'entrance':
-      return 'An entrance you placed could not be used as placed';
+      return 'An entrance you placed is not used';
+    case 'no-road':
+      return 'An entrance you placed is not on a mapped public road';
+    case 'detour':
+      return 'The track to a point you placed ends there';
     case 'through':
-      return 'A point you placed could not be used as placed';
+      return 'No track goes to a point you placed';
   }
 }
 
@@ -550,8 +561,10 @@ export const PROBLEM_HELP: Record<ProblemKind, string> = {
   outside: 'Permission would be needed, for example for a road or creek reserve.',
   road: 'The road authority may not allow it.',
   blocked: 'Check it.',
-  entrance: 'It may be too far from AOI land, or another entrance is closer to every turbine.',
-  through: 'It may be on ground tracks cannot use, or away from every turbine.',
+  'no-road': 'The tracks start there anyway. Check that trucks can get to it, or remove it and place one on a road.',
+  entrance: 'It is too far from AOI land, or another entrance is closer to every turbine.',
+  through: 'It is on ground tracks cannot use, or on a separate piece of land with no turbines.',
+  detour: 'No turbine is reached more sensibly through it.',
 };
 
 export interface TrackAreas {

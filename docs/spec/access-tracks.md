@@ -51,6 +51,7 @@ The AOI section "Access tracks" (`app/web/src/tracks/`) plans the turbine layout
 
 - **Inputs** (`trackInputs.ts`): the app's own roads, creeks, wetlands, vegetation, houses, keep-out areas, properties and ground heights. Whatever this computer or state does not have is left out and named in the panel and the exports. Vegetation boxes with too many features are read in quarters.
 - **Road class:** `catalog/road-classes-vic.json` lists the freeway, highway and 4WD track records of the Victorian land rules index by number. Make it again with `tools/build_road_classes.mjs` whenever that index is rebuilt: a list made for another index version is not used, and the panel says so. Freeways and 4WD tracks are `none`, highways `avoid`.
+- **Other states:** the ground height grid covers Victoria and New South Wales south of about -33.5 (so Gunning has gradients); elsewhere the panel says "Gradients not checked". New South Wales has no road, creek or wetland data here yet: no entrance is found until one is placed by hand. Queensland has main roads only.
 - **"Fewer entrances / Less track"** has five steps. The middle is the engine as it is. The others change only what an entrance costs (`entranceCostM`, `smallEntranceCostM`, `smallEntranceTurbines`); `dial` stays 0.5, because moving it did not shorten the tracks.
 
 | Step | Gormandale V2, 128 turbines | Mt Gellibrand 2 |

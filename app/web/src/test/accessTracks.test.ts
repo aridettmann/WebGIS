@@ -11,6 +11,7 @@ const { resetTurbineSession, setWorkerFactory } = await import('../turbines/turb
 const { clearUndo, nextUndo, redoLast, undoLast } = await import('../state/undo');
 const { outdated, shownChoices, shownPlan, trackActions, useTracks } = await import('../tracks/trackActions');
 const { setTrackWorkerFactory } = await import('../tracks/trackRun');
+const { captureLegend } = await import('../slides/slides');
 const { trackCollections, trackLegendRows } = await import('../tracks/trackMap');
 
 const ll = (x: number, y: number) => fromMga(700_000 + x, 5_780_000 + y) as [number, number];
@@ -151,5 +152,9 @@ describe('access tracks', () => {
     expect(keys.slice(0, 3)).toEqual(['main', 'spur', 'entrance']);
     expect(keys).not.toContain('problem');
     expect(trackLegendRows(null)).toEqual([]);
+    // A presentation slide's legend gives the length and the entrances.
+    const labels = captureLegend().map((r) => r.label).join('; ');
+    expect(labels).toContain('km in all, preliminary');
+    expect(labels).toContain(`Entrances from public roads (${plan.summary.entrances - plan.summary.crossings})`);
   });
 });

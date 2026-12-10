@@ -1278,6 +1278,7 @@ The badge reads the project's live status, so a project that is not built is nev
 - **Company limits** are read from a private file on the computer (`private/access-track-limits.json` in the data folder;
   absent on others). A plan saves only that they were used: no figures, no areas (they are worked out on screen), and no
   steepness or bend figures beside its problems. Never put the figures in git, the shared store or an export.
-- **ACCIONA's real layouts:** their turbines are not copied to the store, so those tracks are saved stopping at least
-  60 m short and are drawn up to the turbines this computer has.
+- **ACCIONA's real layouts:** their turbines are not copied to the store. A track that ends at a turbine is saved
+  stopping 60 m short and is drawn up to the turbine this computer has. (A track passing another turbine may still be
+  saved closer to it than that, without marking it.)
 - **Typical figures are the default** and are labelled "typical, to be confirmed".

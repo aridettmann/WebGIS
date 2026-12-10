@@ -101,8 +101,12 @@ const FIRST = 5;
 function Problems({ plan }: { plan: TrackPlan }): ReactElement {
   const [all, setAll] = useState(false);
   const turbines = shownView(useStore((s) => s.turbines))?.turbines ?? [];
+  // No turbine reached, all for one reason (no road data here): said once.
+  const why = plan.notReached[0]?.why;
+  const none = plan.summary.reached === 0 && plan.notReached.length > 1 && plan.notReached.every((t) => t.why === why);
   const rows: { key: string; text: string; show: (() => void) | null }[] = [
-    ...plan.notReached.map((t) => {
+    ...(none ? [{ key: 'none', text: `No turbine has a track. ${why}`, show: null }] : []),
+    ...(none ? [] : plan.notReached).map((t) => {
       const at = turbines.find((x) => x.id === t.id);
       return { key: `t-${t.id}`, text: `${t.id} has no track. ${t.why}`, show: at ? () => trackActions.show({ kind: 'turbine', id: t.id, at: [at.lon, at.lat] }) : null };
     }),
