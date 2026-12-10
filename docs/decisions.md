@@ -1267,3 +1267,20 @@ The badge reads the project's live status, so a project that is not built is nev
   `tools/build_acciona_projects.py` from the RenewMap downloads. Run it again after each RenewMap refresh. RenewMap data
   is licensed: none of it goes in git, tests or docs.
 - Often only the tip height is known. The drawn hub is then set so that the tip comes out right with the default rotor.
+
+## The AOIs list in closed groups (10 Dec 2026)
+
+Owner: "groups that are all hidden under drop downs by default ... categorised by state, and then existing projects; no
+need to have state based categories for these, just put the same state ones close together."
+
+- Order: Victoria, New South Wales, Queensland, any other state that has AOIs, then "ACCIONA projects" (by state, then
+  name, with a state tag). A linked AOI is only in that last group. Empty groups are not shown.
+- Which groups are open is kept in the tab's session storage (`webgis.aois.openGroups.v1`), not the browser's: it must
+  outlive the page reload that opening another state's AOI needs, but a fresh start shows every group closed. The old
+  folded-states key is no longer read.
+- Choosing an Owner or Type opens every group with a match; clearing it puts the groups back. A filter remembered from
+  an earlier day still applies, with its matching counts, but the groups start closed.
+- Any way into an AOI (list, map, link, Create AOI, imported file) is remembered, so the list comes back with that
+  group open and the row in view.
+- "ACCIONA projects only" is gone: the group does that job.
+- "Show AOI outlines on map" follows the filters, not which groups are open.

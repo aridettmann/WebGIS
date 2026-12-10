@@ -24,7 +24,7 @@ const aoi = (id: string, extra: Partial<AoiSummary> & { state?: string } = {}): 
     active: { variationId: 'v', version: 1, derived: { boundary: square(140) } },
     ...extra,
   }) as AoiSummary;
-const base = { aois: [], all: [aoi('x', { state: 'nsw' })], error: null, showAbandoned: false, me: 'terry.tester', myName: 'Terry Tester' };
+const base = { aois: [], all: [aoi('x', { state: 'nsw' })], error: null, showAbandoned: false, me: 'terry.tester', myName: 'Terry Tester', groups: { open: [], closedInFilter: null, lastOpened: null } };
 
 afterEach(() => setCurrentState('vic'));
 

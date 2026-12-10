@@ -1,6 +1,7 @@
-// The "AOIs" tab (was "All AOIs"; owner, 7 Dec 2026): every state's AOIs under a foldable heading per state, the
-// owner's name on each row, one Owner filter at the top, and the abandoned ones with Restore.
-import { useEffect, useState, type ReactElement } from 'react';
+// The "AOIs" tab (was "All AOIs"; owner, 7 Dec 2026): every state's AOIs in groups that start closed, one per state and
+// one for the real ACCIONA projects (owner, 10 Dec 2026), the owner's name on each row, the Owner and Type filters at the
+// top, and the abandoned ones with Restore.
+import { useEffect, useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { useStore } from '../state/store';
 import { Icon } from '../ui/icons';
 import { Swatch } from '../ui/Swatch';
@@ -9,21 +10,21 @@ import { aoiActions } from './aoiActions';
 import { AoiRow } from './AoiRow';
 import { OpenAoiFile } from '../export/ExportDialog';
 import { TeamMore } from '../team/Team';
-import { STATES, currentState } from '../state/states';
+import { groupActions, isGroupOpen, useGroups, type GroupsState } from './aoiGroups';
+import { STATES, currentState, stateById } from '../state/states';
 import { compareAois, groupAois, type AoiSummary } from './types';
 import {
-  ACCIONA_FILTER_KEY,
-  FOLDED_STATES_KEY,
+  ACCIONA_GROUP,
   NO_OWNER,
   OWNER_FILTER_KEY,
   effectiveFilter,
   filterFromText,
   filterList,
   filterToText,
-  groupByState,
+  groupForList,
   listForAllStates,
+  listGroupOf,
   ownerNames,
-  stateHeading,
   TYPE_FILTER_KEY,
   OUTLINES_KEY,
   outlinesFromText,
@@ -55,14 +56,6 @@ const writeKey = (key: string, value: string): void => {
     // storage blocked: the choice lasts until the page closes
   }
 };
-const readFolded = (): string[] => {
-  try {
-    const v = JSON.parse(readKey(FOLDED_STATES_KEY) ?? '[]') as unknown;
-    return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
-  } catch {
-    return [];
-  }
-};
 
 /**
  * In a state without AOIs (owner, 3 Dec 2026: Queensland starts with the home map) its plain note shows as before, with
@@ -87,7 +80,8 @@ function AoiList(): ReactElement {
   const showAbandoned = useStore((s) => s.showAbandoned);
   const me = useStore((s) => s.me);
   const myName = useStore((s) => s.myName);
-  return <AoisTab aois={aois} all={all} error={error} showAbandoned={showAbandoned} me={me} myName={myName} />;
+  const groups = useGroups();
+  return <AoisTab aois={aois} all={all} error={error} showAbandoned={showAbandoned} me={me} myName={myName} groups={groups} />;
 }
 
 export interface AoisTabProps {
@@ -97,22 +91,20 @@ export interface AoisTabProps {
   showAbandoned: boolean;
   me: string | null;
   myName: string | null;
+  /** Which groups are open (aoiGroups.ts). */
+  groups: GroupsState;
 }
 
 /** The tab itself, from what the store holds (kept apart so it can be drawn in a test). */
-export function AoisTab({ aois, all, error, showAbandoned, me, myName }: AoisTabProps): ReactElement {
+export function AoisTab({ aois, all, error, showAbandoned, me, myName, groups: groupsState }: AoisTabProps): ReactElement {
   const hasAois = currentState().aois;
   const [filter, setFilterState] = useState<OwnerFilter>(() => filterFromText(readKey(OWNER_FILTER_KEY)));
-  const [folded, setFolded] = useState<string[]>(readFolded);
+  const root = useRef<HTMLDivElement>(null);
   const [typeFilter, setTypeFilterState] = useState<TypeFilter>(() => typeFilterFromText(readKey(TYPE_FILTER_KEY)));
   const setTypeFilter = (f: TypeFilter): void => {
     setTypeFilterState(f);
     writeKey(TYPE_FILTER_KEY, f);
-  };
-  const [accionaPicked, setAccionaState] = useState<boolean>(() => outlinesFromText(readKey(ACCIONA_FILTER_KEY)));
-  const setAccionaOnly = (on: boolean): void => {
-    setAccionaState(on);
-    writeKey(ACCIONA_FILTER_KEY, outlinesToText(on));
+    groupActions.filterChanged(f !== 'all' || shownFilter.kind !== 'everyone');
   };
   const [outlines, setOutlinesState] = useState<boolean>(() => outlinesFromText(readKey(OUTLINES_KEY)));
   const setOutlines = (on: boolean): void => {
@@ -130,9 +122,8 @@ export function AoisTab({ aois, all, error, showAbandoned, me, myName }: AoisTab
   const abandoned = own.filter((a) => a.abandoned);
   const rows = listForAllStates(live, all, here).filter((a) => !a.abandoned);
   const shownFilter = effectiveFilter(filter, rows);
-  const anyAcciona = rows.some((a) => a.project);
-  const accionaOnly = accionaPicked && anyAcciona;
-  const listed = filterList(rows, shownFilter, typeFilter, { login: me, name: myName }, accionaOnly);
+  const filtered = shownFilter.kind !== 'everyone' || typeFilter !== 'all';
+  const listed = filterList(rows, shownFilter, typeFilter, { login: me, name: myName });
   // "Show AOI outlines on map": the AOIs the list shows, in every state, drawn by the map (MapController). They stay
   // on the map after the tab closes; unticking takes them off.
   useEffect(() => {
@@ -142,12 +133,34 @@ export function AoisTab({ aois, all, error, showAbandoned, me, myName }: AoisTab
   const setFilter = (f: OwnerFilter): void => {
     setFilterState(f);
     writeKey(OWNER_FILTER_KEY, filterToText(f));
+    groupActions.filterChanged(f.kind !== 'everyone' || typeFilter !== 'all');
   };
-  const toggleFold = (id: string): void => {
-    const next = folded.includes(id) ? folded.filter((x) => x !== id) : [...folded, id];
-    setFolded(next);
-    writeKey(FOLDED_STATES_KEY, JSON.stringify(next));
-  };
+
+  // Back from an AOI (or a new one made): its group is open and its row in view. Two passes: open the group, then scroll;
+  // and scroll again once the other states' AOIs have loaded above it.
+  const scrolled = useRef<string | null>(null);
+  const { lastOpened } = groupsState;
+  useLayoutEffect(() => {
+    if (!lastOpened || showAbandoned || (hasAois && !aois)) return;
+    const aoi = rows.find((a) => a.id === lastOpened);
+    if (!aoi) {
+      if (all) groupActions.seen();
+      return;
+    }
+    const pass = `${aoi.id}:${all !== null}`;
+    if (scrolled.current === pass) return;
+    const group = listGroupOf(aoi);
+    if (!isGroupOpen(groupsState, group, filtered)) {
+      groupActions.show(group);
+      return;
+    }
+    scrolled.current = pass;
+    const row = root.current?.querySelector(`[data-aoi="${CSS.escape(aoi.id)}"]`);
+    row?.scrollIntoView({ block: 'center' });
+    // The button that led back here is gone, so the keyboard goes on from the row.
+    if (document.activeElement === document.body) row?.querySelector<HTMLElement>('.aoi-row__name')?.focus({ preventScroll: true });
+    if (all) groupActions.seen();
+  });
 
   if (error && hasAois) return <p className="notice">{error}</p>;
   if (!aois && hasAois) return <p className="notice">Loading AOIs…</p>;
@@ -178,14 +191,14 @@ export function AoisTab({ aois, all, error, showAbandoned, me, myName }: AoisTab
     );
   }
 
-  const groups = groupByState(
+  const groups = groupForList(
     listed,
     STATES.map((s) => ({ id: s.id, name: s.name, ...(s.private ? { private: true } : {}) })),
     compareAois,
   );
 
   return (
-    <div className="aoi-list">
+    <div className="aoi-list" ref={root}>
       {!hasAois && <ComingAois />}
       {(hasAois || rows.length > 0) && (
         <div className="aoi-list__actions">
@@ -209,30 +222,26 @@ export function AoisTab({ aois, all, error, showAbandoned, me, myName }: AoisTab
           </select>
         </div>
       )}
-      {anyAcciona && (
-        <label className="aoi-list__outlines" title="AOIs that are real ACCIONA wind farms, solar farms or batteries">
-          <input type="checkbox" className="checkbox" checked={accionaOnly} onChange={(e) => setAccionaOnly(e.target.checked)} />
-          ACCIONA projects only
-        </label>
-      )}
       {rows.length > 0 && (
-        <label className="aoi-list__outlines" title="Draws the outline of every AOI listed below (all states, these filters) on the map">
+        <label className="aoi-list__outlines" title="Draws the outline of every AOI in the groups below, open or closed, on the map">
           <input type="checkbox" className="checkbox" checked={outlines} onChange={(e) => setOutlines(e.target.checked)} />
           Show AOI outlines on map
         </label>
       )}
       {hasAois && rows.length === 0 && <p className="notice">No AOIs yet.</p>}
       {rows.length > 0 && groups.length === 0 && <p className="notice">No AOIs for this choice.</p>}
-      {groups.map(({ state, aois: list }) => {
-        const isFolded = folded.includes(state.id);
+      {groups.map(({ id, title, aois: list }) => {
+        const open = isGroupOpen(groupsState, id, filtered);
         return (
-          <section key={state.id} className="aoi-list__state" aria-label={stateHeading(state)}>
-            <button className="aoi-list__state-title" aria-expanded={!isFolded} onClick={() => toggleFold(state.id)} title={isFolded ? 'Show these AOIs' : 'Fold these AOIs'}>
-              <Icon name={isFolded ? 'chevronRight' : 'chevronDown'} size={14} />
-              <span>{stateHeading(state)}</span>
-              <span className="aoi-list__group-count">({list.length})</span>
+          <section key={id} className="group" aria-label={title}>
+            <button className="group__header is-top aoi-list__group-header" aria-expanded={open} onClick={() => groupActions.toggle(id, filtered)}>
+              <span className="icon-button group__chevron">
+                <Icon name={open ? 'chevronDown' : 'chevronRight'} />
+              </span>
+              <span className="group__name">{title}</span>
+              <span className="group__count">{list.length}</span>
             </button>
-            {!isFolded && <StateRows aois={list} elsewhere={state.id !== here ? state.id : null} />}
+            {open && (id === ACCIONA_GROUP ? <ProjectRows aois={list} here={here} /> : <StateRows aois={list} elsewhere={id !== here ? id : null} />)}
           </section>
         );
       })}
@@ -246,6 +255,18 @@ export function AoisTab({ aois, all, error, showAbandoned, me, myName }: AoisTab
       {hasAois && <OpenAoiFile />}
       {hasAois && <TeamMore />}
     </div>
+  );
+}
+
+/** The real ACCIONA projects, every state's together, each with a small state tag. */
+function ProjectRows({ aois, here }: { aois: (AoiSummary & { state?: string })[]; here: string }): ReactElement {
+  return (
+    <>
+      {aois.map((aoi) => {
+        const state = aoi.state || 'vic';
+        return <AoiRow key={aoi.id} aoi={aoi} details owner elsewhere={state !== here ? state : null} stateTag={stateById(state)?.short ?? state.toUpperCase()} />;
+      })}
+    </>
   );
 }
 

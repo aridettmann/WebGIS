@@ -12,6 +12,7 @@ import type { Update } from './entries';
 
 export const UPDATES: readonly Update[] = [
   // ---- 10 December 2026 ----
+  { date: '2026-12-10', title: 'The AOIs list is in groups you open: one per state, then ACCIONA projects', details: 'Every group starts closed and shows how many AOIs it holds. AOIs that are real ACCIONA projects are in their own group at the end, with their state beside them. Choosing an owner or a type opens the groups with matches. When you come back from an AOI, its group is open.' },
   { date: '2026-12-10', title: 'AOIs that are real ACCIONA projects say so, and show their real turbines', details: 'Open the AOI and press link beside "ACCIONA project". The AOI, the AOIs list, the map, presentations and exports then say whether it is operating, being commissioned or built, or not built yet. Turbines opens on the ACCIONA layout from RenewMap, which cannot be edited; your own layouts stay and you can still make new ones.' },
   { date: '2026-12-10', title: 'Right-click a name and choose Rename', details: 'Works on the AOI name, its variations, the AOIs list and turbine layouts. While you create an AOI, its name is a box at the top of the panel that you can change at any time. Enter saves, Escape cancels. Undo takes back a rename in the open AOI.' },
   { date: '2026-12-10', section: 'Turbines', title: '"Unlock all turbines" lets every turbine be placed again', details: 'Shows when some turbines are locked in place (dark ring). Nothing moves until you press "Fill the free land again". Undo takes it back.' },

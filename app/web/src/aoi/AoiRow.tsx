@@ -34,9 +34,11 @@ interface Props {
   owner?: boolean;
   /** The AOI is in another state (its id): clicking opens that state's map with the AOI; no map highlight here. */
   elsewhere?: string | null;
+  /** The state as a small tag ("VIC"), where the list mixes states (ACCIONA projects). */
+  stateTag?: string;
 }
 
-export function AoiRow({ aoi, indent, visible, details, dimmed, owner, elsewhere }: Props): ReactElement {
+export function AoiRow({ aoi, indent, visible, details, dimmed, owner, elsewhere, stateTag }: Props): ReactElement {
   const [confirming, setConfirming] = useState(false);
   const [renaming, setRenaming] = useState(false);
   /** The name takes the focus back after a rename from the keyboard. */
@@ -50,6 +52,7 @@ export function AoiRow({ aoi, indent, visible, details, dimmed, owner, elsewhere
       <div
         className={`layer-row aoi-row${aoi.project ? ' has-badge' : ''}${dimmed ? ' is-group-hidden' : ''}`}
         style={indent !== undefined ? { paddingLeft: indent } : undefined}
+        data-aoi={aoi.id}
         onMouseEnter={elsewhere ? undefined : () => aoiActions.setHover(aoi.id)}
         onMouseLeave={elsewhere ? undefined : () => aoiActions.setHover(null)}
       >
@@ -102,7 +105,14 @@ export function AoiRow({ aoi, indent, visible, details, dimmed, owner, elsewhere
         >
           <Icon name="bin" size={15} />
         </button>
-        <ProjectBadge link={aoi.project} />
+        {stateTag ? (
+          <span className="aoi-row__project">
+            <span className="aoi-row__state">{stateTag}</span>
+            <ProjectBadge link={aoi.project} />
+          </span>
+        ) : (
+          <ProjectBadge link={aoi.project} />
+        )}
       </div>
       {confirming && (
         <ConfirmDialog

@@ -13,7 +13,6 @@ export interface Person {
 export type OwnerFilter = { kind: 'everyone' } | { kind: 'me' } | { kind: 'name'; name: string } | { kind: 'none' };
 
 export const OWNER_FILTER_KEY = 'webgis.aois.owner.v1';
-export const FOLDED_STATES_KEY = 'webgis.aois.foldedStates.v1';
 export const NO_OWNER = 'No owner yet';
 
 const same = (a: string | null | undefined, b: string | null | undefined): boolean => !!a && !!b && a.toLowerCase() === b.toLowerCase();
@@ -71,30 +70,51 @@ export interface StateRef {
   private?: boolean;
 }
 
-export interface StateGroup {
-  state: StateRef;
-  aois: AoiSummary[];
+type ListedAoi = AoiSummary & { state?: string };
+
+export interface ListGroup {
+  /** The state's id, or ACCIONA_GROUP. */
+  id: string;
+  title: string;
+  aois: ListedAoi[];
 }
 
+export const ACCIONA_GROUP = 'acciona';
+const FIRST_STATES = ['vic', 'nsw', 'qld'];
+const stateOf = (a: ListedAoi): string => a.state || 'vic';
+
+/** The group an AOI is listed in: a real ACCIONA project only under "ACCIONA projects", any other under its state. */
+export const listGroupOf = (a: ListedAoi): string => (a.project ? ACCIONA_GROUP : stateOf(a));
+
 /**
- * Live AOIs under their state, in the order of the states list (Victoria first); only states that have AOIs, each
- * list in the usual order (by number, then name). An AOI without `state` is Victorian; a state the list does not
- * know comes last under its id.
+ * The AOIs list's groups (owner, 10 Dec 2026): Victoria, New South Wales, Queensland, any other state in the states
+ * list's order (one it does not know last, under its id), then "ACCIONA projects", sorted by state and then name.
+ * Only groups with AOIs; a state's keep the usual order (by number, then name). No `state` = Victoria.
  */
-export function groupByState(aois: readonly (AoiSummary & { state?: string })[], states: readonly StateRef[], compare: (a: AoiSummary, b: AoiSummary) => number): StateGroup[] {
-  const byState = new Map<string, AoiSummary[]>();
+export function groupForList(aois: readonly ListedAoi[], states: readonly StateRef[], compare: (a: AoiSummary, b: AoiSummary) => number): ListGroup[] {
+  const order = (id: string): number => {
+    const first = FIRST_STATES.indexOf(id);
+    if (first >= 0) return first;
+    const i = states.findIndex((s) => s.id === id);
+    return i < 0 ? Infinity : FIRST_STATES.length + i;
+  };
+  const byState = (x: string, y: string): number => (order(x) === order(y) ? x.localeCompare(y) : order(x) - order(y));
+  const groups = new Map<string, ListedAoi[]>();
   for (const a of aois) {
     if (a.abandoned) continue;
-    const id = a.state || 'vic';
-    byState.set(id, [...(byState.get(id) ?? []), a]);
+    const id = listGroupOf(a);
+    groups.set(id, [...(groups.get(id) ?? []), a]);
   }
-  const order = (id: string): number => {
-    const i = states.findIndex((s) => s.id === id);
-    return i < 0 ? Infinity : i;
-  };
-  return [...byState.keys()]
-    .sort((x, y) => order(x) - order(y) || x.localeCompare(y))
-    .map((id) => ({ state: states.find((s) => s.id === id) ?? { id, name: id.toUpperCase() }, aois: byState.get(id)!.sort(compare) }));
+  const projects = groups.get(ACCIONA_GROUP) ?? [];
+  groups.delete(ACCIONA_GROUP);
+  const out: ListGroup[] = [...groups.keys()]
+    .sort(byState)
+    .map((id) => ({ id, title: stateHeading(states.find((s) => s.id === id) ?? { id, name: id.toUpperCase() }), aois: groups.get(id)!.sort(compare) }));
+  if (projects.length) {
+    const sorted = projects.sort((a, b) => byState(stateOf(a), stateOf(b)) || a.name.localeCompare(b.name, 'en-AU', { numeric: true }));
+    out.push({ id: ACCIONA_GROUP, title: 'ACCIONA projects', aois: sorted });
+  }
+  return out;
 }
 
 /** A heading's words: "Victoria", or "Automated Siting Study (private)". */
@@ -144,12 +164,9 @@ export const typeFilterFromText = (text: string | null | undefined): TypeFilter 
 export const matchesType = (aoi: Pick<AoiSummary, 'type'>, filter: TypeFilter): boolean => filter === 'all' || hasKind(readAoiType(aoi.type), filter);
 
 /** The rows the list shows for the Owner and Type filters (every state's; the map outlines follow the same choice). */
-export function filterList<T extends Pick<AoiSummary, 'owner' | 'type' | 'project'>>(rows: readonly T[], owner: OwnerFilter, type: TypeFilter, me: { login: string | null; name: string | null }, accionaOnly = false): T[] {
-  return rows.filter((a) => matchesOwner(a, owner, me) && matchesType(a, type) && (!accionaOnly || !!a.project));
+export function filterList<T extends Pick<AoiSummary, 'owner' | 'type'>>(rows: readonly T[], owner: OwnerFilter, type: TypeFilter, me: { login: string | null; name: string | null }): T[] {
+  return rows.filter((a) => matchesOwner(a, owner, me) && matchesType(a, type));
 }
-
-// ---- "ACCIONA projects only" (10 Dec 2026): offered once an AOI is linked to one; kept in this browser. ----
-export const ACCIONA_FILTER_KEY = 'webgis.aois.acciona.v1';
 
 // ---- "Show AOI outlines on map" (owner, 7 Dec 2026): off unless ticked; the choice is kept in this browser. ----
 export const OUTLINES_KEY = 'webgis.aois.outlines.v1';

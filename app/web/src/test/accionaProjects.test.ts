@@ -5,7 +5,6 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it } from 'vitest';
 import type { AccionaFile, AccionaProject } from '@webgis/geometry/accionaProjects';
 import { badgeOf, loadAcciona, openProjectLink, setAccionaFetch, useAcciona } from '../aoi/accionaProjects';
-import { filterList } from '../aoi/aoiOwners';
 import { historyEntries, projectChangeText } from '../aoi/History';
 import { ProjectBadge, offerWords } from '../aoi/ProjectUi';
 import { existingKey } from '../turbines/existingTurbineLoader';
@@ -119,17 +118,13 @@ describe('what everyone sees', () => {
     await loadAcciona();
     expect(useAcciona.getState().file?.available).toBe(false);
   });
-  it('legend, RenewMap layer, offers, filter and history', () => {
+  it('legend, RenewMap layer, offers and history', () => {
     expect(turbineLegend(true, [], { turbinesLabel: 'ACCIONA turbines (RenewMap)', turbines: 3, kept: 0, problems: 0, keepOuts: 0, land: false, existing: [] })[0]!.label).toBe('ACCIONA turbines (RenewMap)');
     const e = withoutFarm({ id: 'x', shown: true, specs: [{ id: 'x', type: 'circle', source: 's', filter: ['==', ['get', 'a'], 1] }, { id: 'y', type: 'circle', source: 's' }] } as never, 'Invented Wind Farm');
     expect(e.specs.map((s) => (s as { filter: unknown }).filter)).toEqual([['all', ['==', ['get', 'a'], 1], ['!=', ['get', 'project_name'], 'Invented Wind Farm']], ['!=', ['get', 'project_name'], 'Invented Wind Farm']]);
     expect(offerWords({ project: PROJECT, inside: 2, m: 0 })).toBe('2 of 3 turbines inside');
     expect(offerWords({ project: PROJECT, inside: 0, m: 2600 })).toBe('3 km away');
     expect(offerWords({ project: PROJECT, inside: 0, m: null })).toBe('');
-    const rows = [{ project: LINK }, {}] as never[];
-    const me = { login: null, name: null };
-    expect(filterList(rows, { kind: 'everyone' }, 'all', me)).toHaveLength(2);
-    expect(filterList(rows, { kind: 'everyone' }, 'all', me, true)).toHaveLength(1);
     const p = { at: '2026-01-03', by: 'x', from: null, to: { id: 'inv-1', name: 'Invented Wind Farm' } };
     expect(historyEntries([], [], [], [p])).toEqual([{ kind: 'project', at: p.at, p }]);
     expect(projectChangeText(p)).toBe('ACCIONA project: Invented Wind Farm');

@@ -2998,11 +2998,14 @@ summary.local-files__heading {
 .aoi-list__filters { display: flex; gap: var(--space-2); padding: 0 var(--space-4) var(--space-3); }
 .aoi-list__filter-select { flex: 1 1 0; min-width: 0; width: auto; padding: 4px 6px; font: var(--text-sm) / 1.4 var(--font); }
 .aoi-list__outlines { display: flex; align-items: center; gap: var(--space-2); margin-top: calc(-1 * var(--space-1)); padding: 0 var(--space-4) var(--space-2); color: var(--text-muted); font-size: var(--text-sm); cursor: pointer; }
-.aoi-list__state { margin-top: var(--space-2); }
-.aoi-list__state-title { display: flex; align-items: center; gap: var(--space-1); width: 100%; padding: var(--space-1) var(--space-3); border: 0; border-bottom: 1px solid var(--border); background: none; color: var(--text); font: 600 var(--text-sm) / 1.4 var(--font); text-align: left; cursor: pointer; }
-.aoi-list__state-title:hover { background: var(--accent-soft); }
-.aoi-list__state-title .aoi-list__group-count { color: var(--text-muted); font-weight: 400; }
-.aoi-list__state .aoi-list__group-title { margin-top: var(--space-2); padding-left: var(--space-4); }
+.aoi-list__group-header { width: 100%; border-right: 0; border-left: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.aoi-list__group-header:focus-visible { outline-offset: -2px; }
+.aoi-list__group-header .group__count { color: var(--text-muted); }
+.aoi-list .group .aoi-list__group-title { margin-top: var(--space-2); padding-left: var(--space-4); }
+.aoi-row__state { flex: none; padding: 0 4px; border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-muted); font-size: var(--text-xs); line-height: 1.4; }
+.aoi-row__project { display: flex; flex: 1 0 100%; align-items: center; gap: var(--space-1); min-width: 0; padding-left: 22px; }
+.aoi-row .aoi-row__project .project-badge { margin-left: 0; }
+.aoi-list .aoi-row.has-badge .aoi-row__name { white-space: normal; }
 .aoi-row__owner { flex: none; max-width: 40%; overflow: hidden; color: var(--text-muted); font-size: var(--text-xs); white-space: nowrap; text-overflow: ellipsis; }
 .aoi-row__owner.is-none { font-style: italic; }
 .aoi-owner { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); margin: var(--space-1) 0 var(--space-2); padding: 0 var(--space-4); }

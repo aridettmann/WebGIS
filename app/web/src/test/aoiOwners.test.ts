@@ -7,7 +7,6 @@ import {
   effectiveFilter,
   filterFromText,
   filterToText,
-  groupByState,
   isMine,
   listForAllStates,
   matchesOwner,
@@ -15,11 +14,10 @@ import {
   ownerFromTyped,
   ownerNames,
   ownerText,
-  stateHeading,
 } from '../aoi/aoiOwners';
 import { historyEntries, ownerChangeText } from '../aoi/History';
 import { snapOf } from '../aoi/ownerActions';
-import { compareAois, type AoiOwner, type AoiSummary } from '../aoi/types';
+import type { AoiOwner, AoiSummary } from '../aoi/types';
 import { shouldAskName } from '../team/NamePrompt';
 import { setCurrentState } from '../state/states';
 
@@ -27,41 +25,12 @@ const owner = (name: string | null, login: string | null = null, set = false): A
 const aoi = (name: string, extra: Partial<AoiSummary> & { state?: string } = {}): AoiSummary & { state?: string } =>
   ({ id: name.toLowerCase().replace(/\W+/g, '-'), name, number: null, color: '#000000', abandoned: null, activeVariationId: 'v', variations: [], active: null, ...extra }) as AoiSummary;
 
-const STATES = [
-  { id: 'vic', name: 'Victoria' },
-  { id: 'qld', name: 'Queensland' },
-  { id: 'nsw', name: 'New South Wales' },
-  { id: 'sa', name: 'South Australia' },
-  { id: 'auto', name: 'Automated Siting Study', private: true },
-];
-
 afterEach(() => {
   setCurrentState('vic');
 });
-const base = { aois: null, all: null, error: null, showAbandoned: false, me: 'terry.tester', myName: 'Terry Tester' };
+const base = { aois: null, all: null, error: null, showAbandoned: false, me: 'terry.tester', myName: 'Terry Tester', groups: { open: ['vic'], closedInFilter: null, lastOpened: null } };
 
-describe('grouping by state', () => {
-  it('lists only states that have AOIs, in the states order, each in the usual order; no state = Victoria', () => {
-    const list = [
-      aoi('SA one', { state: 'sa' }),
-      aoi('AOI 10', { number: 10 }),
-      aoi('NSW one', { state: 'nsw' }),
-      aoi('AOI 2', { number: 2, state: 'vic' }),
-      aoi('Study A', { state: 'auto' }),
-      aoi('Gone', { abandoned: { at: 'T', by: 'x' } }),
-      aoi('Mystery', { state: 'zz' }),
-    ];
-    const groups = groupByState(list, STATES, compareAois);
-    expect(groups.map((g) => [g.state.id, g.aois.map((a) => a.name)])).toEqual([
-      ['vic', ['AOI 2', 'AOI 10']],
-      ['nsw', ['NSW one']],
-      ['sa', ['SA one']],
-      ['auto', ['Study A']],
-      ['zz', ['Mystery']],
-    ]);
-    expect(groups.map((g) => stateHeading(g.state))).toEqual(['Victoria', 'New South Wales', 'South Australia', 'Automated Siting Study (private)', 'ZZ']);
-  });
-
+describe('every state’s AOIs in one list', () => {
   it("takes the open state's AOIs from its own list and the other states' from the all-states list", () => {
     const current = [aoi('Fresh name', { id: 'a1' } as Partial<AoiSummary>)];
     const all = [aoi('Old name', { id: 'a1', state: 'vic' } as Partial<AoiSummary>), aoi('Study A', { state: 'auto' })];
@@ -178,7 +147,7 @@ describe('history, the name box and the AOIs tab', () => {
     );
     expect(html).toContain('Create AOI');
     expect(html).toContain('Victoria');
-    expect(html).toContain('>Terry Tester<');
+    expect(html).toContain('title="Owner">Terry Tester<');
     expect(html).toContain('No owner yet');
     expect(html).toContain('<option value="me">My AOIs</option>');
     expect(html).toContain('<option value="name:Pat Example">Pat Example</option>');
