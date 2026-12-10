@@ -1286,6 +1286,7 @@ need to have state based categories for these, just put the same state ones clos
   group open and the row in view.
 - "ACCIONA projects only" is gone: the group does that job.
 - "Show AOI outlines on map" follows the filters, not which groups are open.
+
 ## Access tracks in AOIs (10 Dec 2026)
 
 - **Saved as its own field,** `accessTracks` in the version file: one plan per turbine layout, each save a new version
@@ -1300,3 +1301,25 @@ need to have state based categories for these, just put the same state ones clos
   stopping 60 m short and is drawn up to the turbine this computer has. (A track passing another turbine may still be
   saved closer to it than that, without marking it.)
 - **Typical figures are the default** and are labelled "typical, to be confirmed".
+
+## No white screens (10 Dec 2026)
+
+Two faults, both proven in Edge on the version of 7 December.
+
+- **A white window after an update.** `index.html` has the same size in every version (the code file names have a fixed
+  length) and the install set gives every file the date 1 January 2026, so its etag never changed and the server
+  answered "not modified". The server now sends `/` and `/index.html` whole every time, with no etag and `no-store`.
+  That also rescues a browser that already holds the old page, as it asks again on every opening. The fixed date in the
+  zip stays: it keeps an unchanged package identical. Nothing in the launcher had to change.
+- **The bottom half of the screen white after adding a file in an open AOI.** A visually hidden file input was laid out
+  far below the scrolled panel, and the browser scrolled the whole app to it when it took the focus. A label that opens
+  the file chooser has the class `file-button` (it holds its input), and `.app` is `overflow: clip`, as `hidden` can
+  still be scrolled by the browser. `fileInputs.test.ts` checks every file input.
+
+Rules that follow:
+- `index.html` holds its own message and "Try again" for when the app's code does not load or the whole page goes down.
+  It never reloads by itself.
+- Every part of the screen sits in an `ErrorBoundary` with "Try again"; AOI sections and "Files from this computer" have
+  their own. Lost map graphics come back by themselves, or by "Try again", which makes the map afresh.
+- A file dropped where nothing takes it is not opened by the browser in place of the app; a message says where files are added.
+- Words thrown by the file readers are for the person; any other error is shown as "damaged or only partly downloaded".

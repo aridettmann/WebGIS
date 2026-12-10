@@ -8,9 +8,28 @@ import { hashFor, registerStates, rememberState, rememberedState, setCurrentStat
 
 // The first page is the choice of state (owner, 3 Dec 2026), unless the address bar or this browser's last choice
 // already says which (state/states.ts). The app itself is loaded only once the state is known.
+declare global {
+  interface Window {
+    /** index.html: shows "Web GIS could not open" with Try again, if the page is empty. */
+    webGisStartFailed?: () => void;
+  }
+}
+
 const root = createRoot(document.getElementById('root')!);
 
 async function open(id: StateId, into: Root): Promise<void> {
+  try {
+    await openState(id, into);
+  } catch (error) {
+    // The app's code did not come (an update was brought in behind this page, or the app was stopped): say so, instead
+    // of a choice that does nothing. index.html shows the message once the page is empty.
+    console.error('Web GIS could not open', error);
+    into.unmount();
+    window.webGisStartFailed?.();
+  }
+}
+
+async function openState(id: StateId, into: Root): Promise<void> {
   // The app reopens in the state last looked at (chosen here, from the menu, or reached by a link).
   rememberState(id);
   setCurrentState(id);

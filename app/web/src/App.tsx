@@ -1,4 +1,5 @@
 import { useEffect, type ReactElement } from 'react';
+import { stopStrayDrops } from './localFiles/strayDrop';
 import { AllAois } from './aoi/AllAois';
 import { AoiView } from './aoi/AoiView';
 import { DwellingCard } from './dwellings/DwellingsSection';
@@ -46,6 +47,7 @@ export function App(): ReactElement {
   const aoiOpen = useStore((s) => s.openAoi !== null);
   const panelOpen = useStore((s) => s.panelOpen);
   const editing = useStore((s) => s.editor !== null);
+  const mapSeq = useStore((s) => s.mapSeq);
 
   // A link to an AOI ("#aoi=…&s=…", Copy link to this AOI) opens it once the app has started.
   useEffect(() => {
@@ -71,6 +73,9 @@ export function App(): ReactElement {
     return () => window.removeEventListener('hashchange', onHash);
   }, []);
 
+  // A file dropped where nothing takes it must not make the browser leave the app.
+  useEffect(() => stopStrayDrops(), []);
+
   // Team activity: this computer's server notes when the app is open and in front (team/heartbeat.ts).
   useEffect(() => startHeartbeat(), []);
 
@@ -92,18 +97,26 @@ export function App(): ReactElement {
   return (
     <div className={`app${panelOpen ? '' : ' is-panel-closed'}`}>
       <ErrorBoundary what="The map" className="error-box--map">
-        <MapView />
+        <MapView key={mapSeq} />
       </ErrorBoundary>
       <ErrorBoundary what="The side panel" className="error-box--panel">
         <SidePanel />
       </ErrorBoundary>
-      <StateSwitch />
+      <ErrorBoundary what="The state switch" className="error-box--dialog">
+        <StateSwitch />
+      </ErrorBoundary>
       {/* "What's your name?" the first time Web GIS is opened on a computer (team/NamePrompt.tsx). */}
-      <NamePrompt />
+      <ErrorBoundary what="The name question" className="error-box--dialog">
+        <NamePrompt />
+      </ErrorBoundary>
       {/* Initials in the top-right corner: click to see or change your name (team/ProfileButton.tsx). */}
-      <ProfileButton />
+      <ErrorBoundary what="The name menu" className="error-box--dialog">
+        <ProfileButton />
+      </ErrorBoundary>
       {/* The owner's "Team activity" screen, opened from the initials menu (owner's computer only). */}
-      <TeamActivity />
+      <ErrorBoundary what="Team activity" className="error-box--dialog">
+        <TeamActivity />
+      </ErrorBoundary>
       <div className="top-right">
         <ErrorBoundary what="The map tools">
           {(currentState().addressSearch || currentState().locator) && <AddressSearch />}
@@ -116,14 +129,22 @@ export function App(): ReactElement {
         {editing ? <EditorHint /> : (tab === 'layers' || aoiOpen) && <Legend />}
       </ErrorBoundary>
       <div className="map-footer">
-        <BasemapSwitcher />
-        <ClickReadout />
+        <ErrorBoundary what="The background map choice">
+          <BasemapSwitcher />
+          <ClickReadout />
+        </ErrorBoundary>
         <p className="disclaimer">Preliminary prospecting information only</p>
-        <WhatsNewButton />
-        <SuggestBox />
+        <ErrorBoundary what="What's new or Request a change">
+          <WhatsNewButton />
+          <SuggestBox />
+        </ErrorBoundary>
       </div>
-      <UpdateNotice />
-      <PresentBar />
+      <ErrorBoundary what="The update message" className="error-box--dialog">
+        <UpdateNotice />
+      </ErrorBoundary>
+      <ErrorBoundary what="The presentation bar" className="error-box--dialog">
+        <PresentBar />
+      </ErrorBoundary>
       <Notice />
       <ErrorBoundary what="The dwelling card">
         <DwellingCard />
@@ -187,15 +208,18 @@ function SidePanel(): ReactElement {
         </button>
       </header>
       <div className="panel__body">
-        {editor ? (
-          <EditorPanel editor={editor} />
-        ) : openAoi ? (
-          <AoiView key={openAoi.id} open={openAoi} />
-        ) : tab === 'layers' ? (
-          <LayersPanel />
-        ) : (
-          <AllAois />
-        )}
+        {/* Its own box per view, so the tabs still work and another AOI or tab starts clean. */}
+        <ErrorBoundary key={editor ? 'editor' : openAoi ? openAoi.id : tab} what="This panel">
+          {editor ? (
+            <EditorPanel editor={editor} />
+          ) : openAoi ? (
+            <AoiView key={openAoi.id} open={openAoi} />
+          ) : tab === 'layers' ? (
+            <LayersPanel />
+          ) : (
+            <AllAois />
+          )}
+        </ErrorBoundary>
       </div>
       {me && <p className="panel__user">Signed in as {myName ? `${myName} (${me})` : me}</p>}
     </aside>

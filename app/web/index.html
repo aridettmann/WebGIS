@@ -8,6 +8,72 @@
   </head>
   <body>
     <div id="root"></div>
+    <!-- Never a blank white page: if the app's code cannot load, stops at the start, or takes the whole page down later,
+         this says so. Plain script in the page itself, as the app's own code is what may be missing. Nothing here
+         reloads by itself, so it cannot go round in circles: only the button does. -->
+    <div id="start-problem" role="alert" hidden>
+      <h1 id="start-problem-title">Web GIS could not open</h1>
+      <p id="start-problem-text"></p>
+      <button type="button" id="start-problem-again">Try again</button>
+      <p class="small">If this keeps showing, restart the computer, open Web GIS from the Desktop, and tell the owner of the app. Saved AOIs are not affected.</p>
+    </div>
+    <style>
+      #start-problem { position: fixed; z-index: 100; top: 12vh; left: 50%; transform: translateX(-50%); box-sizing: border-box; width: min(32em, 94vw); max-height: 85vh; overflow: auto; padding: 2em; text-align: center; font: 16px/1.5 "Segoe UI", system-ui, sans-serif; color: #1e293b; background: #fff; border-radius: 10px; box-shadow: 0 2px 16px rgba(0, 0, 0, 0.18); }
+      #start-problem[hidden] { display: none; }
+      #start-problem h1 { margin: 0 0 0.4em; font-size: 1.4em; }
+      #start-problem .small { color: #475569; font-size: 0.85em; }
+      #start-problem button { padding: 0.5em 1.4em; border: 0; border-radius: 6px; background: #0d766e; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+    </style>
+    <script>
+      (function () {
+        var root = document.getElementById('root');
+        var box = document.getElementById('start-problem');
+        var opened = false;
+        function empty() { return root.childElementCount === 0; }
+        function show(title, words) {
+          if (!empty()) return;
+          document.getElementById('start-problem-title').textContent = title;
+          document.getElementById('start-problem-text').textContent = words;
+          box.hidden = false;
+        }
+        function failed() {
+          if (opened) show('Web GIS stopped working', 'Something went wrong and the screen had to close. Changes that were already saved are safe.');
+          else show('Web GIS could not open', 'Part of the app did not load. This can happen just after an update.');
+        }
+        window.webGisStartFailed = function () { opened = false; failed(); };
+        // The message goes away as soon as the app shows.
+        new MutationObserver(function () {
+          if (empty()) return void setTimeout(function () { if (opened) failed(); }, 300);
+          opened = true;
+          box.hidden = true;
+        }).observe(root, { childList: true });
+        // A code or style file that did not come (a script's own error only reaches here while it is on its way down).
+        window.addEventListener('error', function (e) {
+          var t = e.target;
+          if (t && t.tagName === 'SCRIPT') failed();
+          else if (!t || t === window) setTimeout(failed, 1500);
+        }, true);
+        window.addEventListener('unhandledrejection', function () { setTimeout(failed, 1500); });
+        setTimeout(function () { show('Web GIS is taking a long time to open', 'It opens here by itself if it is only slow.'); }, 20000);
+        document.getElementById('start-problem-again').addEventListener('click', function () {
+          var button = this;
+          button.disabled = true;
+          button.textContent = 'Trying again...';
+          // Fetch the page and its code from the app again, past anything this browser kept, then open the page at an
+          // address it has not seen before.
+          var go = function () { location.replace('/?fresh=' + Date.now() + location.hash); };
+          setTimeout(go, 8000);
+          fetch('/', { cache: 'reload' })
+            .then(function (r) { return r.text(); })
+            .then(function (html) {
+              var files = html.match(/\/assets\/[^"']+/g) || [];
+              return Promise.all(files.map(function (f) { return fetch(f, { cache: 'reload' }).catch(function () {}); }));
+            })
+            .then(go, go);
+        });
+        if (location.search.indexOf('fresh=') > 0) history.replaceState(null, '', location.pathname + location.hash);
+      })();
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

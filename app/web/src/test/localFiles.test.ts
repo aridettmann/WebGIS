@@ -1,7 +1,7 @@
 // "Add a local file": GeoJSON, KML / KMZ, zipped shapefile (MGA 55) and CSV points, read in memory (invented data).
 import { deflateRawSync } from 'node:zlib';
 import proj4 from 'proj4';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { readCsvPoints, readGeoJson, readKml, readLocalFile, unzipEntries } from '../localFiles/readers';
 
 function zip(files: { name: string; data: Uint8Array }[]): ArrayBuffer {
@@ -127,5 +127,52 @@ describe('local files', () => {
     expect(r.notes[0]).toMatch(/1 rows without a readable position/);
     expect(() => readCsvPoints('a,b\n1,2')).toThrow(/latitude and longitude/);
     await expect(readLocalFile(file('x.docx', 'nope'))).rejects.toThrow(/Choose a GeoJSON/);
+  });
+});
+
+describe('a file that cannot be read says why', () => {
+  const k = (body: string): Uint8Array => new TextEncoder().encode(`<?xml version="1.0"?><kml xmlns="http://www.opengis.net/kml/2.2"><Document>${body}</Document></kml>`);
+  const at = (c: string, name = 'A'): string => `<Placemark><name>${name}</name><Point><coordinates>${c}</coordinates></Point></Placemark>`;
+  const read = (name: string, data: Uint8Array | ArrayBuffer) => {
+    const b = data instanceof ArrayBuffer ? data : (data.slice().buffer as ArrayBuffer);
+    return readLocalFile({ name, size: b.byteLength, arrayBuffer: async () => b });
+  };
+  const good = zip([{ name: 'doc.kml', data: k(at('146.6,-38.3,120')) }]);
+
+  it('empty, a link only, a picture only, nothing inside, positions that are not longitude and latitude', async () => {
+    await expect(read('a.kmz', new Uint8Array(0))).rejects.toThrow('The file is empty.');
+    await expect(read('a.kml', k('<NetworkLink><Link><href>x.kml</href></Link></NetworkLink>'))).rejects.toThrow('only holds a link');
+    await expect(read('a.kmz', zip([{ name: 'doc.kml', data: k('<GroundOverlay><Icon/></GroundOverlay>') }]))).rejects.toThrow('only holds a picture');
+    await expect(read('a.kml', k(''))).rejects.toThrow('no points, lines or areas');
+    await expect(read('a.kml', k(at('-38.3,146.6')))).rejects.toThrow('not longitude and latitude');
+    await expect(read('a.kml', k(at('455000,5760000')))).rejects.toThrow('not longitude and latitude');
+  });
+
+  it('damaged inside: plain words, never the program’s own', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const offset = new Uint8Array(good.slice(0));
+    new DataView(offset.buffer).setUint32(offset.length - 6, 0xfffffff0, true);
+    const bytes = new Uint8Array(good.slice(0)).map((b, i) => (i >= 40 && i < 90 ? b ^ 0x5a : b));
+    for (const bad of [offset, bytes]) await expect(read('a.kmz', bad)).rejects.toThrow('damaged or only partly downloaded');
+    await expect(read('a.kmz', good.slice(0, good.byteLength - 40))).rejects.toThrow('partly downloaded');
+  });
+
+  it('one shape off the globe is left out with a note; the others are read', async () => {
+    const r = await read('a.kml', k(at('146.6,-38.3') + at('455000,5760000', 'B')));
+    expect(r.fc.features.map((f) => f.properties!.name)).toEqual(['A']);
+    expect(r.notes).toEqual(['1 shape was left out: not at a longitude and latitude.']);
+  });
+
+  it('a KML called .kmz, a KMZ called .kml and a UTF-16 KML are read as what they are', async () => {
+    expect((await read('a.kmz', k(at('146.6,-38.3')))).fc.features).toHaveLength(1);
+    expect((await read('a.kml', good)).fc.features).toHaveLength(1);
+    const s = new TextDecoder().decode(k(at('146.6,-38.3')));
+    const utf16 = new Uint8Array(new Uint16Array([0xfeff, ...[...s].map((c) => c.charCodeAt(0))]).buffer);
+    expect((await read('a.kml', utf16)).fc.features).toHaveLength(1);
+  });
+
+  it('several KML files in one KMZ: says which was read', async () => {
+    const r = await read('a.kmz', zip([{ name: 'a/one.kml', data: k(at('146,-38')) }, { name: 'two.kml', data: k(at('147,-38')) }]));
+    expect(r.notes).toEqual(['The KMZ holds 2 KML files; only "a/one.kml" was read.']);
   });
 });
