@@ -176,6 +176,8 @@ export interface TurbineDisplay {
   limitsHidden: readonly LandRuleKey[];
   dragging: boolean;
   drawing: boolean;
+  /** Access tracks on its own: no problem rings (it has its own problems). */
+  plain?: boolean;
 }
 
 const kindIs = (k: string): ExpressionSpecification => ['==', ['get', 'kind'], k];
@@ -205,7 +207,7 @@ export function turbineTopEntries(d: TurbineDisplay): SyncEntry[] {
       type: 'circle',
       source: TB_POINTS,
       filter: ['==', ['get', 'problem'], true],
-      layout: { visibility: vis(points) },
+      layout: { visibility: vis(points && !d.plain) },
       paint: { 'circle-radius': ['interpolate', ['linear'], ['zoom'], 8, 6, 14, 10], 'circle-color': 'rgba(0,0,0,0)', 'circle-stroke-color': TURBINE_COLORS.problem, 'circle-stroke-width': 2.5 },
     },
     {

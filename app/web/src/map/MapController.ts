@@ -97,7 +97,7 @@ import {
 } from '../turbines/turbineMap';
 import { turbineScreens } from '../turbines/turbineScreens';
 import { problemTurbines } from '../turbines/turbineState';
-import { useTurbineUi, type TurbineUi } from '../turbines/turbineUi';
+import { TURBINE_ROWS, useTurbineUi, type TurbineUi } from '../turbines/turbineUi';
 import { VerifyInteraction } from '../dwellings/verifyInteraction';
 import { wetlandActions } from '../wetlands/wetlandActions';
 import { wetlandCardHost } from '../wetlands/wetlandCardHost';
@@ -126,6 +126,9 @@ import { glossaryActions } from '../glossary/glossary';
 import { GridMapPart, gridDisplayOn, gridEntries } from '../grid/gridMap';
 import { RunwayMapPart, runwayEntries, runwaysOn } from '../airports/runwayMap';
 import { runwayCardHost } from '../airports/RunwayCard';
+import { AT_LINES, TrackMapPart, trackEntries } from '../tracks/trackMap';
+import { trackCardHost } from '../tracks/TrackCard';
+import { tracksOn } from '../tracks/trackActions';
 import { faunaLegendActions } from '../reference/faunaLegend';
 import { faunaHoverRadius } from '../reference/faunaMapIcons';
 import { prepareFaunaIcons } from '../reference/faunaMapImages';
@@ -256,7 +259,10 @@ const dwellingsInFront = (s: State): boolean => !s.editor && !!s.dwellings && se
 
 function turbineDisplay(s: State, u: TurbineUi): TurbineDisplay {
   // Available land (Solar / Battery AOIs) shows the same free land and limits, without turbines to edit.
-  const on = !s.editor && !!s.turbines && (sectionsOf(s.openAoi).includes('turbines') || sectionsOf(s.openAoi).includes('land'));
+  const sections = s.editor || !s.turbines ? [] : sectionsOf(s.openAoi);
+  // Access tracks on its own shows the turbines it leads to, and nothing else of Turbines.
+  if (sections.includes('tracks') && !sections.includes('turbines') && !sections.includes('land')) return { on: true, hidden: TURBINE_ROWS.filter((r) => r !== 'turbines'), limitsHidden: [], dragging: false, drawing: false, plain: true };
+  const on = sections.includes('turbines') || sections.includes('land');
   // A linked AOI's real turbines (the ACCIONA layout) are looked at, not edited: clicks only open cards.
   const edits = on && u.edit && !accionaShown(s.turbines);
   return { on, hidden: u.hidden, limitsHidden: u.limitsHidden, dragging: edits, drawing: edits && !!u.drawing };
@@ -315,6 +321,8 @@ export class MapController {
   private spider: FaunaSpiderPart | null = null;
   /** Airports: runways, their surfaces and the turbine's zone, and the runway card. */
   private runways: RunwayMapPart | null = null;
+  /** Access tracks: the tracks, entrances, crossings and problems, and their card. */
+  private tracks: TrackMapPart | null = null;
   /** Landowners: property colours, owner outlines and names, clicks and dropped titles. */
   private landowners: LandownerMapPart | null = null;
   /** Renewable Energy Zone names while the REZ layer is drawn (reference/rezLabels.ts). */
@@ -396,6 +404,7 @@ export class MapController {
     this.topo?.destroy();
     this.spider?.destroy();
     this.runways?.destroy();
+    this.tracks?.destroy();
     clearTimeout(this.hoverTimer);
     clearTimeout(this.workTimer);
     this.stallMonitor?.destroy();
@@ -457,6 +466,10 @@ export class MapController {
     });
     this.grid = new GridMapPart(map, gridCardHost());
     this.runways = new RunwayMapPart(map, runwayCardHost(), () => {
+      cancelAnimationFrame(this.syncFrame);
+      this.syncFrame = requestAnimationFrame(() => this.sync());
+    });
+    this.tracks = new TrackMapPart(map, trackCardHost(), () => {
       cancelAnimationFrame(this.syncFrame);
       this.syncFrame = requestAnimationFrame(() => this.sync());
     });
@@ -789,11 +802,13 @@ export class MapController {
         ...measureEntries(s.tool === 'measure'),
         ...(this.topo?.sightEntries() ?? []),
         ...localEntries(useLocalFiles.getState().files),
+        ...trackEntries(tracksOn(s)).filter((e) => e.id !== AT_LINES),
         ...turbineTopEntries(tDisplay),
         ...pointEntries(display, dwellingsInFront(s)),
         ...(this.wetlands?.topEntries(s) ?? []),
         ...gridEntries(gridDisplayOn(), gridDisplayOn() && !!useGrid.getState().view?.drawing),
         ...runwayEntries(runwaysOn()),
+        ...trackEntries(tracksOn(s)).filter((e) => e.id === AT_LINES),
         ...ellipses,
         ...editorEntries(editor, resolved.get(PROPERTY_LAYER_ID)?.layer, editor ? selectedPfis(editor.draft.pieces) : [], aoiColor, origin, {
           parcels: resolved.get(PARCEL_LAYER_ID)?.layer,
@@ -825,7 +840,7 @@ export class MapController {
       const editorSources = [EDIT_SELECTION, EDIT_SAVED, EDIT_SKETCH, EDIT_SPLIT, EDIT_HOVER, EDIT_PARCELS];
       const dwellingSources = [DW_POINTS, DW_CIRCLES];
       const turbineSources = [TB_POINTS, TB_LAND, TB_KEEPOUTS, TB_ELLIPSES, AP_BUFFER];
-      const wetlandSources = [...WetlandMapPart.SOURCES, ...GridMapPart.SOURCES, ...LandownerMapPart.SOURCES, ...TopographyMapPart.SOURCES, ...RunwayMapPart.SOURCES, MEASURE];
+      const wetlandSources = [...WetlandMapPart.SOURCES, ...GridMapPart.SOURCES, ...LandownerMapPart.SOURCES, ...TopographyMapPart.SOURCES, ...RunwayMapPart.SOURCES, ...TrackMapPart.SOURCES, MEASURE];
       const before = [...editorSources, ...dwellingSources, ...turbineSources, ...wetlandSources].filter((id) => this.map.getSource(id));
       this.addStationImages(entries);
       // Bird and bat drawings: drawn once when the layer is first shown, then added whenever the map lacks them.
@@ -844,6 +859,7 @@ export class MapController {
         this.wetlands?.redraw();
         this.grid?.redraw();
         this.runways?.redraw();
+        this.tracks?.redraw(true);
         this.landowners?.redraw();
         this.topo?.redraw();
         drawMeasure(this.map);
@@ -1439,6 +1455,11 @@ export class MapController {
     }
     // With Airports in front: a runway, or a spot to ask how tall a turbine could be.
     if (tool === 'none' && !get().editor && this.runways?.click(e)) {
+      this.popup.remove();
+      return;
+    }
+    // With Access tracks in front: a track, an entrance, a problem, or the place for a new point.
+    if (tool === 'none' && !get().editor && this.tracks?.click(e)) {
       this.popup.remove();
       return;
     }

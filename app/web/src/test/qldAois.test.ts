@@ -27,10 +27,10 @@ describe('Queensland AOIs', () => {
     expect(SECTION_TILES.every((t) => !t.id || sectionOffered(t.id, vic))).toBe(true);
   });
 
-  it('offers Layout, Dwellings, Wind, Airports, Turbines, Grid and Next steps; the rest are greyed with the reason', () => {
+  it('offers Layout, Dwellings, Wind, Airports, Turbines, Access tracks, Grid and Next steps; the rest are greyed with the reason', () => {
     const tiles = tilesFor(undefined, qld);
     const open = tiles.filter((t) => t.id).map((t) => t.title);
-    expect(open).toEqual(['Layout', 'Dwellings', 'Wind', 'Airports', 'Turbines', 'Grid', 'Next steps']);
+    expect(open).toEqual(['Layout', 'Dwellings', 'Wind', 'Airports', 'Turbines', 'Access tracks', 'Grid', 'Next steps']);
     const greyed = tiles.filter((t) => !t.id);
     expect(greyed.map((t) => t.title)).toContain('Landowners');
     expect(greyed.map((t) => t.title)).toContain('Brolga & wetlands');

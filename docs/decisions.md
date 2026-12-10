@@ -1267,3 +1267,17 @@ The badge reads the project's live status, so a project that is not built is nev
   `tools/build_acciona_projects.py` from the RenewMap downloads. Run it again after each RenewMap refresh. RenewMap data
   is licensed: none of it goes in git, tests or docs.
 - Often only the tip height is known. The drawn hub is then set so that the tip comes out right with the default rotor.
+
+## Access tracks in AOIs (10 Dec 2026)
+
+- **Saved as its own field,** `accessTracks` in the version file: one plan per turbine layout, each save a new version
+  and one Undo step. Not in `settings`, which other saves send and merge, and not in `turbineLayouts`. Every save
+  copies fields it does not know, so an app without this feature carries the tracks along and shows nothing.
+- **Never changed by itself.** A plan keeps a short code of the turbines and the land it was made for. When they differ
+  the panel says so and offers "Plan again".
+- **Company limits** are read from a private file on the computer (`private/access-track-limits.json` in the data folder;
+  absent on others). A plan saves only that they were used: no figures, no areas (they are worked out on screen), and no
+  steepness or bend figures beside its problems. Never put the figures in git, the shared store or an export.
+- **ACCIONA's real layouts:** their turbines are not copied to the store, so those tracks are saved stopping at least
+  60 m short and are drawn up to the turbines this computer has.
+- **Typical figures are the default** and are labelled "typical, to be confirmed".

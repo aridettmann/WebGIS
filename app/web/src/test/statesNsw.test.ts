@@ -17,7 +17,7 @@ describe('New South Wales', () => {
     const nsw = stateById('nsw')!;
     expect(nsw.name).toBe('New South Wales');
     expect(nsw.aois).toBe(true);
-    expect(nsw.sections).toEqual(['layout', 'dwellings', 'wind', 'turbines', 'land', 'nextsteps']);
+    expect(nsw.sections).toEqual(['layout', 'dwellings', 'wind', 'turbines', 'tracks', 'land', 'nextsteps']);
     expect(nsw.addressSearch).toBe(false);
     expect(nsw.tiles).toBe('nsw');
     expect(nsw.defaultCrs).toMatch(/^EPSG:785[456]$/);

@@ -6,6 +6,7 @@ import { TurbineCard } from './turbines/TurbinesSection';
 import { WetlandCard } from './wetlands/WetlandsSection';
 import { GridCard } from './grid/GridSection';
 import { RunwayCard } from './airports/RunwayCard';
+import { TrackCard } from './tracks/TrackCard';
 import { CreateAoiDialog } from './editor/CreateAoiDialog';
 import { EditorHint, EditorPanel } from './editor/EditorPanel';
 import { IdentifyPanel } from './identify/IdentifyPanel';
@@ -132,6 +133,7 @@ export function App(): ReactElement {
         <WetlandCard />
         <GridCard />
         <RunwayCard />
+        <TrackCard />
       </ErrorBoundary>
       <SafetyNotices />
       <ErrorBoundary what="This dialog" className="error-box--dialog">

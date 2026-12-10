@@ -41,9 +41,28 @@ A gradient over the limit or a bend under the smallest radius is never forbidden
 - Tracks are drawn to the turbine's centre. Hardstands, turning heads, passing bays and laydown areas are not drawn.
 - Gradients are today's ground on roughly 30 m elevation data, without cut and fill; small banks and gullies are missed, and vertical curves cannot be checked. Without elevation everything still works and the result says gradients were not checked.
 - Not checked: sight distance, road authority consent and public road upgrades at an entrance; turning room at junctions; culvert sizes; soil.
-- Road class: the land rules index does not hold it, so freeways (`none`), highways and 4WD tracks (`avoid`) must be marked by whoever calls the engine. Unmarked roads are all treated alike.
+- Road class: the land rules index does not hold it, so whoever calls the engine must mark the roads. The app and the trial script do it from `catalog/road-classes-vic.json` (see In the app). Unmarked roads are all treated alike.
 - A bend can occasionally clip the corner of a blocked shape by a metre or two; this is reported as `blocked`.
 - Locked tracks are always joined to the road, even when no turbine needs them.
+
+## In the app
+
+The AOI section "Access tracks" (`app/web/src/tracks/`) plans the turbine layout on screen in a web worker.
+
+- **Inputs** (`trackInputs.ts`): the app's own roads, creeks, wetlands, vegetation, houses, keep-out areas, properties and ground heights. Whatever this computer or state does not have is left out and named in the panel and the exports. Vegetation boxes with too many features are read in quarters.
+- **Road class:** `catalog/road-classes-vic.json` lists the freeway, highway and 4WD track records of the Victorian land rules index by number. Make it again with `tools/build_road_classes.mjs` whenever that index is rebuilt: a list made for another index version is not used, and the panel says so. Freeways and 4WD tracks are `none`, highways `avoid`.
+- **"Fewer entrances / Less track"** has five steps. The middle is the engine as it is. The others change only what an entrance costs (`entranceCostM`, `smallEntranceCostM`, `smallEntranceTurbines`); `dial` stays 0.5, because moving it did not shorten the tracks.
+
+| Step | Gormandale V2, 128 turbines | Mt Gellibrand 2 |
+|---|---|---|
+| Fewest entrances | 86.5 km, 30 | 38.8 km, 4 |
+| 1 | 79.8 km, 36 | 41.4 km, 4 |
+| Middle | 75.3 km, 42 | 38.5 km, 5 |
+| 3 | 69.9 km, 52 | 37.1 km, 7 |
+| Least track | 48.4 km, 85 | 36.1 km, 8 |
+
+  (Entrances here include places where a track goes straight across a road.)
+- **Saving:** see "Access tracks (as built)" in `docs/aoi-model.md`.
 
 ## Trial script
 

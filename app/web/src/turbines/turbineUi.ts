@@ -11,6 +11,8 @@ import { problemTurbines } from './turbineState';
 export type TurbineRow = 'turbines' | 'free' | 'excluded' | 'keepOuts' | 'ellipses' | 'limits';
 
 /** Free land on; excluded land, spacing ellipses and "Show available land constraints" off. */
+/** Every row, for a section that shows the turbines alone. */
+export const TURBINE_ROWS: readonly TurbineRow[] = ['turbines', 'free', 'excluded', 'keepOuts', 'ellipses', 'limits'];
 export const DEFAULT_HIDDEN: readonly TurbineRow[] = ['excluded', 'ellipses', 'limits'];
 
 export type TurbineCard =

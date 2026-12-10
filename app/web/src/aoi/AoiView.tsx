@@ -9,6 +9,7 @@ import { LayersPanel } from '../layers/LayersPanel';
 import { focusOf, sectionsOf, useStore, type OpenAoi } from '../state/store';
 import { dwellingActions } from '../dwellings/dwellingActions';
 import { DwellingsSection } from '../dwellings/DwellingsSection';
+import { TracksSection } from '../tracks/TracksSection';
 import { TurbinesSection } from '../turbines/TurbinesSection';
 import { WetlandsSection } from '../wetlands/WetlandsSection';
 import { WindSection } from '../wind/WindSection';
@@ -55,6 +56,7 @@ export const SECTION_TILES: { title: string; id?: AoiSection; why?: string; need
   { title: 'Telecom', id: 'telecom' },
   { title: 'Cultural heritage', id: 'heritage' },
   { title: 'Turbines', id: 'turbines' },
+  { title: 'Access tracks', id: 'tracks' },
   // Solar and Battery AOIs (7 Dec 2026): the free land on its own; with wind it is part of Turbines.
   { title: 'Available land', id: 'land' },
   { title: 'Grid', id: 'grid' }, // shown as "Connection" for part of 30 Nov 2026, then Grid again (owner); the id is 'grid'
@@ -217,6 +219,12 @@ export function AoiView({ open }: { open: OpenAoi }): ReactElement {
       {focus === 'turbines' && (
         <SectionBody title="Turbines">
           <TurbinesSection />
+        </SectionBody>
+      )}
+
+      {focus === 'tracks' && (
+        <SectionBody title="Access tracks">
+          <TracksSection />
         </SectionBody>
       )}
 

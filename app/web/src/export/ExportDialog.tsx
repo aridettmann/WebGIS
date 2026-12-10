@@ -26,6 +26,7 @@ export const GROUPS = [
     items: [
       { id: 'turbine_positions', label: 'Turbines (with ground and tip heights)' },
       { id: 'turbine_spacing', label: 'Spacing ellipses' },
+      { id: 'access_tracks', label: 'Access tracks, entrances and problems' },
       { id: 'available_land', label: 'Available land' },
       { id: 'keep_outs', label: 'Keep-out areas' },
       { id: 'constraints', label: 'Turbine constraints (with a legend)' },
@@ -98,7 +99,7 @@ const ALL = GROUPS.flatMap((g) => g.items.map((i): PartId => i.id));
 
 /** Ticks for the people who usually ask. */
 export const PACKS: { label: string; what: PartId[] }[] = [
-  { label: 'Engineering', what: ['boundary', 'turbine_positions', 'turbine_spacing', 'available_land', 'constraints', 'roads', 'watercourses', 'airports', 'telecom', 'wind_rose'] },
+  { label: 'Engineering', what: ['boundary', 'turbine_positions', 'turbine_spacing', 'access_tracks', 'available_land', 'constraints', 'roads', 'watercourses', 'airports', 'telecom', 'wind_rose'] },
   { label: 'Planning and environment', what: ['boundary', 'turbine_positions', 'dwelling_points', 'dwelling_turbines', 'wetland_areas', 'wetland_setbacks', 'brolga_records', 'brolga_corridors', 'brolga_flocking', 'brolga_published', 'birds_bats', 'vegetation', 'watercourses', 'heritage_sensitivity', 'heritage_places', 'planning_zones', 'planning_overlays', 'airports'] },
   { label: 'Land and community', what: ['boundary', 'properties', 'other_land', 'neighbours', 'dwelling_points', 'dwelling_turbines', 'titles', 'next_steps'] },
   { label: 'Grid', what: ['boundary', 'turbine_positions', 'grid', 'energy_projects'] },
