@@ -26,6 +26,7 @@
     "./topography": "./src/topography.ts",
     "./viewshed": "./src/viewshed.ts",
     "./turbine3d": "./src/turbine3d.ts",
+    "./accessTracks": "./src/accessTracks.ts",
     "./runways": "./src/runways.ts",
     "./photoOverlay": "./src/photoOverlay.ts",
     "./aoiType": "./src/aoiType.ts",
