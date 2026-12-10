@@ -12,6 +12,8 @@ import { DwellingIndex, parseBbox } from './dwellingIndex.ts';
 import { ApiError, badRequest, checkId } from './errors.ts';
 import { MAX_FAUNA_PICKS, normaliseFaunaHighlight } from '@webgis/geometry/reference';
 import { MAX_RUNWAY_CHOICES, normaliseRunwayChoices } from '@webgis/geometry/runways';
+import { normaliseTrackPlan } from '@webgis/geometry/accessTrackPlans';
+import { LAYOUT_ID } from '@webgis/geometry/turbineLayouts';
 import { isMissing, readJson, writeJsonAtomic } from './files.ts';
 import { LandIndex } from './landIndex.ts';
 import { LandRulesIndex, checkRuleKey, parseRulesBbox } from './landRulesIndex.ts';
@@ -110,6 +112,20 @@ export function registerAoiRoutes(app: FastifyInstance, config: Config, user = c
     const label = typeof b.label === 'string' && b.label.trim() && b.label.length <= 120 ? b.label.trim() : 'Airports: runway sizes';
     return saver.saveRunways(checkId(req.params.id, 'AOI'), checkId(req.params.vid, 'variation'), runways as unknown as Record<string, unknown>, b.basedOn as number, label);
   });
+  // Access tracks: the plan of one turbine layout, or null to take it away (@webgis/geometry/accessTrackPlans).
+  app.post<{ Params: { id: string; vid: string }; Body: { basedOn?: unknown; layoutId?: unknown; plan?: unknown; label?: unknown } }>(
+    '/api/aois/:id/variations/:vid/access-tracks',
+    { bodyLimit: LAYOUT_BODY_LIMIT },
+    async (req) => {
+      const b = req.body ?? {};
+      if (!Number.isInteger(b.basedOn)) throw badRequest('“basedOn” must be the version this change is based on.');
+      if (typeof b.layoutId !== 'string' || !LAYOUT_ID.test(b.layoutId)) throw badRequest('“layoutId” must name the turbine layout.');
+      const plan = b.plan === null ? null : normaliseTrackPlan(b.plan);
+      if (b.plan !== null && !plan) throw new ApiError(422, 'bad-tracks', 'These tracks could not be read. Nothing was saved.');
+      const label = typeof b.label === 'string' && b.label.trim() && b.label.length <= 120 ? b.label.trim() : 'Access tracks';
+      return saver.saveAccessTracks(checkId(req.params.id, 'AOI'), checkId(req.params.vid, 'variation'), b.layoutId, plan, b.basedOn as number, label);
+    },
+  );
   registerAtlasRoutes(app, { enabled: config.outside?.globalWindAtlas === true, store, saver, cacheDir: config.cacheDir ?? join(dirname(config.sharedDataDir), 'cache'), ...(fetcher ? { fetcher } : {}) });
   const draftPath = join(config.localDataDir, 'draft.json');
 

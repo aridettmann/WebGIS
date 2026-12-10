@@ -23,7 +23,7 @@ import {
 } from '@webgis/geometry/dwellings';
 import { workingEpsg } from '@webgis/geometry/crs';
 
-export type AoiSection = 'layout' | 'dwellings' | 'turbines' | 'wetlands' | 'wind' | 'grid' | 'airports' | 'birds' | 'vegetation' | 'telecom' | 'heritage' | 'planning' | 'regional' | 'landowners' | 'nextsteps' | 'topography' | 'land';
+export type AoiSection = 'layout' | 'dwellings' | 'turbines' | 'wetlands' | 'wind' | 'grid' | 'airports' | 'birds' | 'vegetation' | 'telecom' | 'heritage' | 'planning' | 'regional' | 'landowners' | 'nextsteps' | 'topography' | 'land' | 'tracks';
 
 /** Legend rows of the open AOI that can be switched off (the legend is the only show/hide control). */
 export type DwellingRow = 'inside' | 'inside-checked' | 'nearby' | 'nearby-checked' | 'other-buildings' | 'nothing' | 'circles-inside' | 'circles-nearby';
@@ -310,5 +310,5 @@ export const NO_DISPLAY: DwellingDisplay = { points: false, circles: false, hidd
 /** AOI view: Dwellings shows points and circles; Layout and Turbines show points only; several can be on. */
 export function viewDisplay(sections: readonly AoiSection[], hidden: readonly DwellingRow[]): DwellingDisplay {
   const dwellings = sections.includes('dwellings');
-  return { points: dwellings || sections.includes('layout') || sections.includes('turbines'), circles: dwellings, hidden };
+  return { points: dwellings || sections.includes('layout') || sections.includes('turbines') || sections.includes('tracks'), circles: dwellings, hidden };
 }

@@ -50,7 +50,7 @@ export const sameAoiType = (a: AoiType, b: AoiType): boolean => aoiTypeLabel(a) 
 /** Every section in the panel's order. 'land' (Available land) is the free land shown on its own, for AOIs without
  *  wind; with wind it is part of Turbines. */
 export const SECTION_ORDER = [
-  'layout', 'dwellings', 'wind', 'wetlands', 'vegetation', 'birds', 'airports', 'telecom', 'heritage', 'turbines', 'land',
+  'layout', 'dwellings', 'wind', 'wetlands', 'vegetation', 'birds', 'airports', 'telecom', 'heritage', 'turbines', 'tracks', 'land',
   'grid', 'topography', 'regional', 'planning', 'landowners', 'nextsteps',
 ] as const;
 export type SectionId = (typeof SECTION_ORDER)[number];
@@ -61,9 +61,9 @@ export const GENERAL_SECTIONS: readonly SectionId[] = ['layout', 'dwellings', 'v
 
 /**
  * Wind-only: the wind rose and resource, Brolga and bird/bat collision rules, airspace and telecom links (turbine
- * height), and the turbine generator, layouts and spacing ellipses.
+ * height), the turbine generator, layouts and spacing ellipses, and the access tracks to the turbines.
  */
-export const WIND_SECTIONS: readonly SectionId[] = ['wind', 'wetlands', 'birds', 'airports', 'telecom', 'turbines'];
+export const WIND_SECTIONS: readonly SectionId[] = ['wind', 'wetlands', 'birds', 'airports', 'telecom', 'turbines', 'tracks'];
 
 /**
  * Solar and Battery: the general sections plus Available land (today's wind land rules for now; see

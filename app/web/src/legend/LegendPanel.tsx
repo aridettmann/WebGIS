@@ -14,6 +14,8 @@ import { dwellingActions } from '../dwellings/dwellingActions';
 import { focusOf, sectionsOf } from '../state/store';
 import { turbineLegend } from '../turbines/turbineMap';
 import { hasRunwayLines, runwayLegendRows } from '../airports/runwayMap';
+import { shownPlan, tracksOn, useTracks } from '../tracks/trackActions';
+import { trackLegendRows } from '../tracks/trackMap';
 import { turbineScreens } from '../turbines/turbineScreens';
 import { landLimits, problemTurbines } from '../turbines/turbineState';
 import { useTurbineUi } from '../turbines/turbineUi';
@@ -57,11 +59,17 @@ export function Legend(): ReactElement | null {
   // The Turbines section's rows (turbines, free and excluded land, keep-out areas, spacing ellipses).
   const turbinesOn = useStore((s) => !s.editor && !!s.turbines && sectionsOf(s.openAoi).includes('turbines'));
   const tv = useStore((s) => shownView(s.turbines));
+  // Access tracks on its own shows the turbines alone.
+  const turbinesAlone = useStore((s) => !turbinesOn && !!s.turbines && tracksOn(s));
   const turbineHidden = useTurbineUi((u) => u.hidden);
   const limitsHidden = useTurbineUi((u) => u.limitsHidden);
   const turbineRows = useMemo(
     () =>
-      turbineLegend(turbinesOn, turbineHidden, {
+      turbinesAlone
+        ? turbineLegend(true, ['ellipses'], { ...(accionaShown(tv) ? { turbinesLabel: ACCIONA_TURBINES_LABEL } : {}), turbines: tv?.turbines.length ?? 0, kept: 0, problems: 0, keepOuts: 0, land: false })
+            .filter((r) => r.key === 'turbines')
+            .map((r) => ({ ...r, switchable: false }))
+        : turbineLegend(turbinesOn, turbineHidden, {
         ...(accionaShown(tv) ? { turbinesLabel: ACCIONA_TURBINES_LABEL } : {}),
         turbines: tv?.turbines.length ?? 0,
         kept: tv?.turbines.filter((t) => t.kept).length ?? 0,
@@ -70,7 +78,7 @@ export function Legend(): ReactElement | null {
         land: !!tv?.land.summary,
         limits: tv ? landLimits(tv).filter((l) => !limitsHidden.includes(l.key)).map((l) => ({ key: l.key, label: `${l.name} · ${Math.round(l.ha).toLocaleString('en-AU')} ha` })) : [],
       }),
-    [turbinesOn, turbineHidden, limitsHidden, tv],
+    [turbinesOn, turbinesAlone, turbineHidden, limitsHidden, tv],
   );
   // The Brolga & wetlands section's rows (owner's order: records, modelled, by significance, setbacks, published).
   const wetlandsOn = useStore((s) => wetlandDisplay(s).on);
@@ -125,9 +133,14 @@ export function Legend(): ReactElement | null {
     () => (airportsInFront ? runwayLegendRows(tipM).map((r) => ({ ...r, key: `rw-${r.key}`, switchable: false, hidden: false, toggle: null })) : []),
     [airportsInFront, tipM],
   );
+  // Access tracks: the tracks, entrances and problems of the turbine layout on screen.
+  const trackPlans = useTracks((t) => t.pending);
+  const trackPlan = useStore((s) => (tracksOn(s) && trackPlans ? shownPlan(s) : null));
+  const trackRows = useMemo(() => trackLegendRows(trackPlan), [trackPlan]);
   const aoiRows = useMemo(
     () => [
       ...dwellingRows.map((r) => ({ ...r, toggle: r.key === 'boundary' ? null : () => dwellingActions.toggleRow(r.key as Exclude<typeof r.key, 'boundary'>) })),
+      ...trackRows.map((r) => ({ ...r, key: `at-${r.key}`, switchable: false, hidden: false, toggle: null })),
       ...turbineRows.map((r) => ({ ...r, key: `tb-${r.key}`, toggle: r.switchable ? () => turbineScreens.toggleRow(r.key as Parameters<typeof turbineScreens.toggleRow>[0]) : null })),
       ...wetlandRows.flatMap((r) => [
         { ...r, key: `wl-${r.key}`, switchable: true, toggle: () => wetlandActions.toggleRow(r.key) },
@@ -149,7 +162,7 @@ export function Legend(): ReactElement | null {
       ...sectionRows,
       ...runwayRows,
     ],
-    [dwellingRows, turbineRows, wetlandRows, windLegend, sectionRows, runwayRows],
+    [dwellingRows, trackRows, turbineRows, wetlandRows, windLegend, sectionRows, runwayRows],
   );
   const body = useRef<HTMLDivElement>(null);
   // The one hovered row, wherever the pointer is (this legend, or the Turbines section's list of constraints): its

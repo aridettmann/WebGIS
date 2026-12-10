@@ -37,7 +37,7 @@ describe('the states list (catalog/states.json)', () => {
     const qld = STATES[1]!;
     // AOIs since 7 Dec 2026, with only the sections its data supports and no Victorian land rules.
     expect(qld.aois).toBe(true);
-    expect(qld.sections).toEqual(['layout', 'dwellings', 'wind', 'airports', 'turbines', 'land', 'grid', 'nextsteps']);
+    expect(qld.sections).toEqual(['layout', 'dwellings', 'wind', 'airports', 'turbines', 'tracks', 'land', 'grid', 'nextsteps']);
     expect(qld.victorianRules).toBe(false);
     expect(qld.basemaps).not.toContain('vicmap-aerial');
     expect(qld.bounds[0][0]).toBeLessThan(138.1);

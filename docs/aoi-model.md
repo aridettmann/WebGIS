@@ -1346,3 +1346,20 @@ The app never buys anything and never talks to Terrain or Dye & Durham. Prelimin
   hidden); the catalogue style key `dim` (`{ field, before, opacity, label }`) draws points whose number field is under
   `before` (or missing) at `opacity` times the layer opacity, and adds a legend row.
 - Not in the VBA open data: Plains-wanderer, Pink-tailed Worm-lizard, Rosenberg's Goanna, Kultarr (see decisions.md).
+
+## Access tracks (as built, 10 Dec 2026)
+
+```
+"accessTracks": { "schema": 1, "plans": { "<layout id, or acciona>": {
+  "at", "by", "choices": { "balance", "limits": "typical|own|company", "own"?, "through", "entrances" },
+  "turbines": "<code of the turbines it was made for>", "land": "<code of the land>", "gaps": [], "short"?,
+  "tracks": [{ "id", "main", "lengthM", "turbines", "from", "to", "line" }],
+  "entrances", "creeks", "problems", "notReached", "summary" } } }
+```
+
+- Lines are text (differences between points, six decimals): 128 turbines take about 35 KB.
+- Saved by `POST …/variations/:vid/access-tracks` with `{ basedOn, layoutId, plan | null, label }`; 409 `stale`, 422
+  `bad-tracks`. The server keeps only the fields above (`normaliseTrackPlan` in `@webgis/geometry/accessTrackPlans`) and
+  drops plans of layouts that no longer exist.
+- `accessTracks` is left out of `KNOWN_VERSION_KEYS` (`layoutSaving.ts`) on purpose: that is what makes every other
+  save, in older versions of the app too, carry it along.

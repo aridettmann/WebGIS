@@ -1268,6 +1268,7 @@ The badge reads the project's live status, so a project that is not built is nev
   is licensed: none of it goes in git, tests or docs.
 - Often only the tip height is known. The drawn hub is then set so that the tip comes out right with the default rotor.
 
+<<<<<<< HEAD
 ## The AOIs list in closed groups (10 Dec 2026)
 
 Owner: "groups that are all hidden under drop downs by default ... categorised by state, and then existing projects; no
@@ -1286,3 +1287,19 @@ need to have state based categories for these, just put the same state ones clos
   group open and the row in view.
 - "ACCIONA projects only" is gone: the group does that job.
 - "Show AOI outlines on map" follows the filters, not which groups are open.
+=======
+## Access tracks in AOIs (10 Dec 2026)
+
+- **Saved as its own field,** `accessTracks` in the version file: one plan per turbine layout, each save a new version
+  and one Undo step. Not in `settings`, which other saves send and merge, and not in `turbineLayouts`. Every save
+  copies fields it does not know, so an app without this feature carries the tracks along and shows nothing.
+- **Never changed by itself.** A plan keeps a short code of the turbines and the land it was made for. When they differ
+  the panel says so and offers "Plan again".
+- **Company limits** are read from a private file on the computer (`private/access-track-limits.json` in the data folder;
+  absent on others). A plan saves only that they were used: no figures, no areas (they are worked out on screen), and no
+  steepness or bend figures beside its problems. Never put the figures in git, the shared store or an export.
+- **ACCIONA's real layouts:** their turbines are not copied to the store. A track that ends at a turbine is saved
+  stopping 60 m short and is drawn up to the turbine this computer has. (A track passing another turbine may still be
+  saved closer to it than that, without marking it.)
+- **Typical figures are the default** and are labelled "typical, to be confirmed".
+>>>>>>> access-tracks-ui

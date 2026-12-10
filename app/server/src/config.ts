@@ -33,6 +33,8 @@ export interface Config {
   faunaIndexPath?: string;
   /** Local copies of the reference layers (tools/build_reference_copies.py); default <data>/reference. */
   referenceDir?: string;
+  /** The company's access track limits (accessTrackRoutes.ts); default <data>/private/access-track-limits.json. */
+  accessTrackLimitsPath?: string;
   /** 150 m wind roses built by tools/download_barra_wind.ts --build (default <data>/index/wind-roses.json). */
   windRosesPath?: string;
   /**
@@ -145,6 +147,7 @@ export function loadConfig(path = resolve(repoRoot, 'webgis.config.json')): Conf
     ...(raw.referenceDir ? { referenceDir: fromRoot(raw.referenceDir) } : {}),
     ...(raw.cacheDir ? { cacheDir: fromRoot(raw.cacheDir) } : {}),
     ...(raw.changeRequestsDir ? { changeRequestsDir: fromRoot(raw.changeRequestsDir) } : {}),
+    ...(raw.accessTrackLimitsPath ? { accessTrackLimitsPath: fromRoot(raw.accessTrackLimitsPath) } : {}),
     ...(raw.windRosesPath ? { windRosesPath: fromRoot(raw.windRosesPath) } : {}),
     ...(checkMigratedOwner(raw.migratedAoiOwner) ? { migratedAoiOwner: checkMigratedOwner(raw.migratedAoiOwner)! } : {}),
     ...(raw.activityDir ? { activityDir: fromRoot(raw.activityDir) } : {}),

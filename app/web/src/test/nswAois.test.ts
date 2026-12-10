@@ -33,9 +33,9 @@ describe('NSW AOIs (ready, not yet on)', () => {
     expect(stateById('qld')!.victorianValuesOk).toBe('7 Dec 2026');
   });
 
-  it('offers Layout, Dwellings, Wind, Turbines and Next steps; the rest are greyed with the reason', () => {
+  it('offers Layout, Dwellings, Wind, Turbines, Access tracks and Next steps; the rest are greyed with the reason', () => {
     const tiles = tilesFor(undefined, nsw);
-    expect(tiles.filter((t) => t.id).map((t) => t.title)).toEqual(['Layout', 'Dwellings', 'Wind', 'Turbines', 'Next steps']);
+    expect(tiles.filter((t) => t.id).map((t) => t.title)).toEqual(['Layout', 'Dwellings', 'Wind', 'Turbines', 'Access tracks', 'Next steps']);
     const greyed = tiles.filter((t) => !t.id);
     expect(greyed.map((t) => t.title)).toContain('Landowners');
     expect(greyed.every((t) => t.why === 'Not available for New South Wales yet: this section needs data the app only has for Victoria.')).toBe(true);

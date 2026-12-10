@@ -19,6 +19,8 @@ import { DWELLING_COLORS } from '../dwellings/dwellingMap';
 import { LIMIT_COLORS, TURBINE_COLORS } from '../turbines/turbineMap';
 import { landLimits } from '../turbines/turbineState';
 import { useTurbineUi } from '../turbines/turbineUi';
+import { shownPlan, tracksOn } from '../tracks/trackActions';
+import { TRACK_COLORS } from '../tracks/trackMap';
 import { pickedRows, picksOf, useFaunaPicks } from '../reference/faunaPicks';
 import type { CaptureInfo, LegendRow } from './capture';
 import type { CategoryValue } from '../catalog/types';
@@ -103,6 +105,7 @@ export const SECTION_WORDS: Record<AoiSection, string> = {
   wetlands: 'Brolga & wetlands',
   wind: 'Wind',
   turbines: 'Turbines',
+  tracks: 'Access tracks',
   grid: 'Grid',
   regional: 'Regional context',
   airports: 'Airports',
@@ -137,6 +140,16 @@ export function captureLegend(): LegendRow[] {
     rows.push({ label: `${accionaShown(tv) ? ACCIONA_TURBINES_LABEL : 'Turbines'} (${tv.turbines.length})`, color: TURBINE_COLORS.turbine, kind: 'point' }, { label: 'Free land', color: TURBINE_COLORS.free, kind: 'area' });
     const tu = useTurbineUi.getState();
     if (!tu.hidden.includes('limits')) for (const l of landLimits(s.turbines)) if (!tu.limitsHidden.includes(l.key)) rows.push({ label: `Limits: ${l.name} (${Math.round(l.ha).toLocaleString('en-AU')} ha)`, color: LIMIT_COLORS[l.key], kind: 'area' });
+  }
+  const tracks = tracksOn(s) ? shownPlan(s) : null;
+  if (tracks) {
+    const { totalKm, entrances, crossings } = tracks.summary;
+    rows.push(
+      { label: `Main access tracks (${totalKm.toLocaleString('en-AU', { maximumFractionDigits: 1 })} km in all, preliminary)`, color: TRACK_COLORS.main, kind: 'line' },
+      { label: 'Tracks to one turbine', color: TRACK_COLORS.spur, kind: 'line' },
+      { label: `Entrances from public roads (${entrances - crossings})`, color: TRACK_COLORS.entrance, kind: 'point' },
+    );
+    if (tracks.problems.some((p) => p.kind === 'steep')) rows.push({ label: 'Track too steep', color: TRACK_COLORS.steep, kind: 'line' });
   }
   const picks = pickedRows(picksOf(s.openAoi), useFaunaPicks.getState().names);
   if (picks.length) rows.push(...picks.map((p) => ({ label: `Highlighted: ${p.name}`, color: p.color, kind: 'point' as const })));

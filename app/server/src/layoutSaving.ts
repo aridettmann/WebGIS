@@ -24,6 +24,7 @@ import type { LandRulesIndex } from './landRulesIndex.ts';
 import { normaliseKeepOuts, normaliseTurbines } from '@webgis/geometry/turbines';
 import { checkKeepOuts, checkLayouts, checkTurbineSettings, checkTurbines, keepOutContent, stampEntries, turbineContent } from './turbineInput.ts';
 import { readLayouts } from '@webgis/geometry/turbineLayouts';
+import { ACCIONA_PLAN, readTrackPlans, type SavedTrackPlans, type TrackPlan } from '@webgis/geometry/accessTrackPlans';
 import { resolvePieces } from './layoutPieces.ts';
 import {
   checkLabel,
@@ -869,6 +870,36 @@ export class LayoutSaver {
     for (const [key, value] of Object.entries(out)) if (!KNOWN_VERSION_KEYS.includes(key)) ordered[key] = value;
     if (!(await this.writeVersionExclusive(this.store.versionPath(id, vid, latest + 1), ordered))) throw conflict('stale', 'Someone saved this variation in the meantime; the latest version has been loaded.', {});
     return { id, variationId: vid, version: latest + 1, settings };
+  }
+
+  /**
+   * Access tracks: the plan of one turbine layout (`accessTracks.plans`, @webgis/geometry/accessTrackPlans), saved as a
+   * new version on top of `basedOn` (409 when someone saved in between); `plan` null takes it away. Plans of layouts
+   * that are gone are dropped. The field is the version's own, not listed in KNOWN_VERSION_KEYS, so every other save
+   * carries it over as it does any field it does not know; an app from before access tracks does the same.
+   */
+  async saveAccessTracks(id: string, vid: string, layoutId: string, plan: TrackPlan | null, basedOn: number, label: string): Promise<Json> {
+    await this.writable(id);
+    const variation = await this.store.readVariation(id, vid);
+    if (variation.binned) throw conflict('binned', 'This variation is in the bin. Restore it before changing it.');
+    const latest = (await this.store.versionNumbers(id, vid)).at(-1);
+    if (latest === undefined) throw new ApiError(404, 'not-found', 'That variation has no saved versions.');
+    const stale = (): ApiError => conflict('stale', 'Someone saved this variation in the meantime; the latest version has been loaded.', {});
+    if (latest !== basedOn) throw stale();
+    const base = await this.store.version(id, vid, String(latest));
+    const layouts = new Set([ACCIONA_PLAN, ...readLayouts(base as Json).layouts.map((l) => l.id)]);
+    if (!layouts.has(layoutId)) throw badRequest('That turbine layout is not in this AOI any more. Nothing was saved.');
+    const plans = Object.fromEntries(Object.entries(readTrackPlans(base.accessTracks)).filter(([key]) => layouts.has(key) && key !== layoutId));
+    if (plan) plans[layoutId] = { ...plan, by: plan.by ?? this.store.myName() ?? this.store.user };
+    const accessTracks: SavedTrackPlans = { schema: 1, plans };
+    const out: Json = { ...base, aoiId: id, variationId: vid, version: latest + 1, basedOn: latest, savedAt: now(), savedBy: this.store.user, label, accessTracks };
+    delete out.from;
+    if (!Object.keys(plans).length) delete out.accessTracks;
+    const ordered: Json = {};
+    for (const key of KNOWN_VERSION_KEYS) if (key in out) ordered[key] = out[key];
+    for (const [key, value] of Object.entries(out)) if (!KNOWN_VERSION_KEYS.includes(key)) ordered[key] = value;
+    if (!(await this.writeVersionExclusive(this.store.versionPath(id, vid, latest + 1), ordered))) throw stale();
+    return { id, variationId: vid, version: latest + 1 };
   }
 
   /** Next steps: the AOI's notes box and checklist (label "Next steps"). Everything else is carried over. */
