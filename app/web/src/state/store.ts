@@ -153,6 +153,8 @@ interface AppState {
   layerTrouble: string[];
   /** The map's graphics (WebGL) were lost and have not come back yet. */
   graphicsLost: boolean;
+  /** Counts up to make the map afresh (its graphics did not come back). */
+  mapSeq: number;
 }
 
 export const useStore = create<AppState>()(() => ({
@@ -204,6 +206,7 @@ export const useStore = create<AppState>()(() => ({
   stallLayerId: null,
   layerTrouble: [],
   graphicsLost: false,
+  mapSeq: 0,
 }));
 
 const set = useStore.setState;
@@ -403,6 +406,7 @@ export const actions = {
     if (!get().layerTrouble.includes(id)) set((s) => ({ layerTrouble: [...s.layerTrouble, id] }));
   },
   setGraphicsLost: (graphicsLost: boolean) => set({ graphicsLost }),
+  redrawMap: () => set((s) => ({ graphicsLost: false, mapSeq: s.mapSeq + 1 })),
 };
 
 // ---------------------------------------------------------------------------------------------

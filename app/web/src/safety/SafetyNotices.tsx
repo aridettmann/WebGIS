@@ -61,9 +61,12 @@ function GraphicsNotice(): ReactElement | null {
     <div className="safety-notice card" role="status">
       <p className="safety-notice__text">
         The map’s graphics stopped for a moment (the computer may be short of memory). It should redraw by
-        itself; if it stays blank, reload the page.
+        itself; if it stays blank, try again. Everything else still works.
       </p>
       <div className="safety-notice__actions">
+        <button className="button button--primary" onClick={actions.redrawMap}>
+          Try again
+        </button>
         <button className="button" onClick={() => window.location.reload()}>
           Reload
         </button>

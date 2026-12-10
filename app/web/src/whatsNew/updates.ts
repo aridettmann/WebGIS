@@ -12,8 +12,8 @@ import type { Update } from './entries';
 
 export const UPDATES: readonly Update[] = [
   // ---- 10 December 2026 ----
-  { date: '2026-12-10', title: 'Adding a file while an AOI is open no longer leaves the screen half white', details: 'This happened with "Files from this computer" under Map layers in an open AOI.' },
-  { date: '2026-12-10', title: 'Web GIS no longer opens as a white window after an update', details: 'The browser could keep the start of the old version. It now always fetches the new one.' },
+  { date: '2026-12-10', title: 'Adding a file while an AOI is open no longer leaves the screen half white', details: 'This happened with "Files from this computer" under Map layers in an open AOI. A KMZ, KML or other file that cannot be read now says why in plain words.' },
+  { date: '2026-12-10', title: 'Web GIS no longer opens as a white window after an update', details: 'The browser could keep the start of the old version. It now always fetches the new one. If the app cannot open, or one part of it stops working, a message says so with a "Try again" button.' },
   { date: '2026-12-10', title: 'AOIs that are real ACCIONA projects say so, and show their real turbines', details: 'Open the AOI and press link beside "ACCIONA project". The AOI, the AOIs list, the map, presentations and exports then say whether it is operating, being commissioned or built, or not built yet. Turbines opens on the ACCIONA layout from RenewMap, which cannot be edited; your own layouts stay and you can still make new ones.' },
   { date: '2026-12-10', title: 'Right-click a name and choose Rename', details: 'Works on the AOI name, its variations, the AOIs list and turbine layouts. While you create an AOI, its name is a box at the top of the panel that you can change at any time. Enter saves, Escape cancels. Undo takes back a rename in the open AOI.' },
   { date: '2026-12-10', section: 'Turbines', title: '"Unlock all turbines" lets every turbine be placed again', details: 'Shows when some turbines are locked in place (dark ring). Nothing moves until you press "Fill the free land again". Undo takes it back.' },

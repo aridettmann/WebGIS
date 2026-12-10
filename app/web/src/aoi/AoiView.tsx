@@ -19,6 +19,7 @@ import { NextStepsSection } from '../nextsteps/NextStepsSection';
 import { useLandowners } from '../landowners/landownerActions';
 import { isRefSection } from '../reference/referenceActions';
 import type { AoiSection } from '../dwellings/dwellingState';
+import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { Icon } from '../ui/icons';
 import { isLegacyProperty, isOtherLand, isSplit } from '../editor/draft';
 import { editorActions } from '../editor/editorActions';
@@ -239,7 +240,11 @@ export function AoiView({ open }: { open: OpenAoi }): ReactElement {
           <Icon name={layersOpen ? 'chevronDown' : 'chevronRight'} />
           Map layers
         </button>
-        {layersOpen && <LayersPanel />}
+        {layersOpen && (
+          <ErrorBoundary what="The layers list">
+            <LayersPanel />
+          </ErrorBoundary>
+        )}
       </section>
     </div>
   );
@@ -322,7 +327,11 @@ function SectionBody({ title, children }: { title: string; children: ReactNode }
   return (
     <section className="aoi-section is-open">
       <h3 className="aoi-section__title">{title}</h3>
-      <div className="aoi-section__body">{children}</div>
+      <div className="aoi-section__body">
+        <ErrorBoundary key={title} what={`The ${title} section`}>
+          {children}
+        </ErrorBoundary>
+      </div>
     </section>
   );
 }

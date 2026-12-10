@@ -28,7 +28,7 @@ export async function unzipEntries(buf: ArrayBuffer, maxBytes = 300 * 1024 * 102
       break;
     }
   }
-  if (eocd < 0) throw new Error('This is not a ZIP file (or it is damaged).');
+  if (eocd < 0) throw new Error('This is not a KMZ or ZIP file, or it is damaged or only partly downloaded.');
   const count = v.getUint16(eocd + 10, true);
   let p = v.getUint32(eocd + 16, true);
   const out: { name: string; data: Uint8Array }[] = [];
@@ -145,8 +145,18 @@ export function readKml(xml: string): ReadResult {
     if (geoms.length === 1) features.push({ type: 'Feature', properties: props, geometry: geoms[0]! });
     else if (geoms.length > 1) features.push({ type: 'Feature', properties: props, geometry: { type: 'GeometryCollection', geometries: geoms } });
   }
-  if (!features.length) throw new Error('The KML file has no placemarks with points, lines or areas.');
-  return { fc: { type: 'FeatureCollection', features: flattenCollections(features) }, notes: [], format: 'KML' };
+  if (!features.length) {
+    if (/<(?:\w+:)?NetworkLink\b/i.test(xml)) throw new Error('The file only holds a link to data kept somewhere else. Open it in Google Earth, then save the places themselves as a KMZ and add that.');
+    if (/<(?:\w+:)?(?:Ground|Screen|Photo)Overlay\b/i.test(xml)) throw new Error('The file only holds a picture laid over the map. This app reads points, lines and areas, not pictures.');
+    throw new Error('The file holds no points, lines or areas.');
+  }
+  // Positions that are not on the globe (map grid metres, latitude and longitude swapped) cannot be drawn or zoomed to.
+  const parts = flattenCollections(features);
+  const onGlobe = parts.filter((f) => looksLonLat({ type: 'FeatureCollection', features: [f] }));
+  if (!onGlobe.length) throw new Error('The positions in the file are not longitude and latitude, so they cannot be placed on the map.');
+  const left = parts.length - onGlobe.length;
+  const notes = left ? [`${left.toLocaleString('en-AU')} ${left === 1 ? 'shape was' : 'shapes were'} left out: not at a longitude and latitude.`] : [];
+  return { fc: { type: 'FeatureCollection', features: onGlobe }, notes, format: 'KML' };
 }
 
 /** MapLibre does not draw GeometryCollections: split them into one feature per part. */
@@ -348,20 +358,53 @@ export function readCsvPoints(textIn: string): ReadResult {
 // ---------------------------------------------------------------------------------------------
 // Any supported file
 // ---------------------------------------------------------------------------------------------
-export async function readLocalFile(file: { name: string; size: number; arrayBuffer(): Promise<ArrayBuffer> }): Promise<ReadResult> {
+export async function readLocalFile(file: LocalFile): Promise<ReadResult> {
+  try {
+    return await readAnyFile(file);
+  } catch (error) {
+    // The readers' own words are for the person; anything else (a broken length or offset inside the file) is a slip
+    // they cannot act on, so say what it means. The details stay in the browser's console.
+    if (error instanceof Error && error.constructor === Error) throw error;
+    console.error(`${file.name} could not be read`, error);
+    throw new Error('The file is damaged or only partly downloaded, so it could not be read. Try downloading or saving it again.');
+  }
+}
+
+interface LocalFile {
+  name: string;
+  size: number;
+  arrayBuffer(): Promise<ArrayBuffer>;
+}
+
+const isZip = (b: Uint8Array): boolean => b[0] === 0x50 && b[1] === 0x4b;
+/** Text in the encoding its first bytes say (Windows programs save some KML as UTF-16); UTF-8 without them. */
+const asText = (b: ArrayBuffer | Uint8Array): string => {
+  const u = b instanceof Uint8Array ? b : new Uint8Array(b);
+  const enc = u[0] === 0xff && u[1] === 0xfe ? 'utf-16le' : u[0] === 0xfe && u[1] === 0xff ? 'utf-16be' : 'utf-8';
+  return new TextDecoder(enc).decode(u);
+};
+
+async function readAnyFile(file: LocalFile): Promise<ReadResult> {
+  if (file.size === 0) throw new Error('The file is empty.');
   if (file.size > MAX_FILE_BYTES) throw new Error(`The file is larger than ${MAX_FILE_BYTES / 1024 / 1024} MB, the most this app reads in the browser.`);
   const name = file.name.toLowerCase();
   const buf = await file.arrayBuffer();
-  const asText = (b: ArrayBuffer | Uint8Array): string => new TextDecoder('utf-8').decode(b);
+  const zipped = isZip(new Uint8Array(buf, 0, Math.min(2, buf.byteLength)));
   let result: ReadResult;
   if (/\.(geo)?json$/.test(name)) result = readGeoJson(asText(buf));
-  else if (name.endsWith('.kml')) result = readKml(asText(buf));
+  // A KML renamed to .kmz, or the other way round, is read as what it is.
+  else if (name.endsWith('.kml') && !zipped) result = readKml(asText(buf));
+  else if (name.endsWith('.kmz') && !zipped && /<kml\b/i.test(asText(buf))) result = readKml(asText(buf));
   else if (name.endsWith('.csv') || name.endsWith('.txt')) result = readCsvPoints(asText(buf));
-  else if (name.endsWith('.kmz') || name.endsWith('.zip')) {
+  else if (name.endsWith('.kmz') || name.endsWith('.kml') || name.endsWith('.zip')) {
     const entries = await unzipEntries(buf);
     const kml = entries.find((e) => e.name.toLowerCase().endsWith('.kml'));
     const shp = entries.find((e) => e.name.toLowerCase().endsWith('.shp'));
-    if (kml && !shp) result = { ...readKml(asText(kml.data)), format: 'KMZ' };
+    if (kml && !shp) {
+      result = { ...readKml(asText(kml.data)), format: 'KMZ' };
+      const kmls = entries.filter((e) => e.name.toLowerCase().endsWith('.kml')).length;
+      if (kmls > 1) result.notes.push(`The KMZ holds ${kmls} KML files; only "${kml.name}" was read.`);
+    }
     else if (shp) {
       const base = shp.name.slice(0, -4).toLowerCase();
       const part = (ext: string) => entries.find((e) => e.name.toLowerCase() === base + ext);
@@ -370,7 +413,7 @@ export async function readLocalFile(file: { name: string; size: number; arrayBuf
       if (others > 0) result.notes.push(`The ZIP holds ${others + 1} shapefiles; only "${shp.name}" was read.`);
     } else {
       const json = entries.find((e) => /\.(geo)?json$/i.test(e.name));
-      if (!json) throw new Error('The ZIP file has no shapefile (.shp), KML or GeoJSON inside.');
+      if (!json) throw new Error(`The ${name.endsWith('.zip') ? 'ZIP' : 'KMZ'} file has no shapefile (.shp), KML or GeoJSON inside.`);
       result = readGeoJson(asText(json.data));
     }
   } else throw new Error('Choose a GeoJSON, KML, KMZ, zipped shapefile (.zip) or CSV file with latitude and longitude.');

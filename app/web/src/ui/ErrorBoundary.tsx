@@ -26,11 +26,14 @@ export class ErrorBoundary extends Component<Props, { failed: boolean }> {
       <div className={`error-box card ${this.props.className ?? ''}`} role="alert">
         <p className="error-box__title">{this.props.what} stopped working.</p>
         <p className="error-box__text">
-          Reloading usually fixes it. If it keeps happening, reset the map to its defaults (your layer choices,
-          colours and map position are cleared; AOIs are not affected).
+          The rest of the app still works. If trying again does not help, reload the page. If it keeps happening, reset
+          the map to its defaults (your layer choices, colours and map position are cleared; AOIs are not affected).
         </p>
         <div className="error-box__actions">
-          <button className="button button--primary" onClick={() => window.location.reload()}>
+          <button className="button button--primary" onClick={() => this.setState({ failed: false })}>
+            Try again
+          </button>
+          <button className="button" onClick={() => window.location.reload()}>
             Reload
           </button>
           <button

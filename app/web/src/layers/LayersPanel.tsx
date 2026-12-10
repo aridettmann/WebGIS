@@ -11,6 +11,7 @@ import { Icon } from '../ui/icons';
 import { LayerRow } from './LayerRow';
 import { glossaryActions } from '../glossary/glossary';
 import { LocalFilesBlock } from '../localFiles/LocalFilesBlock';
+import { ErrorBoundary } from '../ui/ErrorBoundary';
 import { SavedViews } from './SavedViews';
 
 /** Indent per tree level, in pixels. */
@@ -179,7 +180,9 @@ export function LayersPanel(): ReactElement {
         </div>
         <GroupNotice />
         <SavedViews />
-        <LocalFilesBlock />
+        <ErrorBoundary what="Files from this computer">
+          <LocalFilesBlock />
+        </ErrorBoundary>
         {menu && (
           <div className="context-menu" style={{ left: menu.x, top: menu.y }} role="menu" onPointerDown={(e) => e.stopPropagation()}>
             <button
