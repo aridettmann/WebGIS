@@ -106,6 +106,16 @@ describe('draft: clicking and undo', () => {
     expect(hasChanges(back)).toBe(false);
   });
 
+  it('a new gap-joining distance is a change of its own, and setting it back is none', () => {
+    const start = editDraft();
+    const base = { version: { settings: { gapJoinM: start.settings.gapJoinM } }, variationName: 'A', boundary: null } as never;
+    const state = initialEditorState(start, base, layoutKeys(start.pieces));
+    const at = (gapJoinM: number) => ({ ...state, draft: { ...start, settings: { gapJoinM } } });
+    expect(hasChanges(state)).toBe(false);
+    expect(hasChanges(at(start.settings.gapJoinM + 25))).toBe(true);
+    expect(hasChanges(at(start.settings.gapJoinM))).toBe(false);
+  });
+
   it('shows the old saved area only for a migrated boundary', () => {
     const version = { version: 6, savedAt: '', savedBy: '', label: '', pieces: [], derived: { by: 'migrated-legacy', areaHa: 7071.2 } };
     const base = { version, variationName: 'Main', boundary: null };
@@ -324,6 +334,16 @@ describe('preview worker client', () => {
     answer(2, 3);
     expect(results).toEqual([3]);
     expect(client.pending).toBe(false);
+  });
+
+  it('a new gap distance goes with the next update; the starting layout keeps its own', () => {
+    const { worker, sent } = fakeWorker();
+    const client = new PreviewClient(worker, 30);
+    client.update([piece('a')]);
+    client.setGap(80);
+    void client.calculate([piece('a')], 30);
+    void client.calculate([piece('a')]);
+    expect(sent.map((m) => (m as LayoutRequest).gapJoinM)).toEqual([30, 30, 80]);
   });
 
   it('ignores an answer it did not ask for (late or from an earlier request)', () => {

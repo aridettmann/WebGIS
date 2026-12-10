@@ -557,6 +557,13 @@ export const turbineActions = {
     const tv = get().turbines;
     if (tv && ids.length) change({ turbines: setKept(tv.turbines, ids, kept) }, 'Edit turbines');
   },
+  /** "Unlock all turbines": every turbine of this layout may be placed again by the next fill; none moves now. */
+  releaseAll(): void {
+    const tv = get().turbines;
+    if (!tv || tv.generation) return;
+    const ids = tv.turbines.filter((t) => t.kept).map((t) => t.id);
+    if (ids.length) change({ turbines: setKept(tv.turbines, ids, false) }, 'Edit turbines', false, `Turbines: release ${ids.length} kept`);
+  },
   addKeepOut(geometry: Polygon): void {
     const tv = get().turbines;
     if (tv) change({ keepOuts: addKeepOut(tv.keepOuts, geometry as unknown as KeepOut['geometry']) }, 'Edit turbines');

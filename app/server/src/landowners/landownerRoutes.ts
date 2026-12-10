@@ -157,7 +157,7 @@ export function registerLandownerRoutes(app: FastifyInstance, opts: { shared: st
   }
 
   async function aoiProperties(id: string, vid: string): Promise<AoiProperties> {
-    const detail = (await store.get(id)) as { name?: string };
+    const detail = await store.readAoi(id); // only its name: store.get would look up every version too
     type SavedPiece = { kind?: string; pfi?: string; origin?: string; parcelPfis?: unknown; geometry?: Polygon | MultiPolygon };
     const version = (await store.version(id, vid, 'latest')) as unknown as { pieces?: SavedPiece[] };
     // A property kept as its old saved shape (origin legacy-property) is still that property: it has an owner too.
@@ -566,7 +566,7 @@ export function registerLandownerRoutes(app: FastifyInstance, opts: { shared: st
       }
       const order = terrainOrder(parcelsOut);
       const plans = terrainPlans(parcelsOut.map((p) => p.spi));
-      const name = safeName((await store.get(id) as { name?: string }).name ?? id);
+      const name = safeName((await store.readAoi(id)).name ?? id);
       await lo.addOrderEvent(id, { at: new Date().toISOString(), by: user, kind: 'download', properties: chosen.length, parcels: parcelsOut.length, titleRows: order.titleRows, notIncluded: order.notIncluded.length, note: held ? `${held} parcels already have a title and were left out` : undefined });
       return {
         fileName: `${name} - TITLES - Terrain upload.csv`,

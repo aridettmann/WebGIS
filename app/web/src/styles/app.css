@@ -580,6 +580,11 @@ button:disabled {
   text-align: left;
 }
 
+/* Right-click on a name (ui/RenameMenu.tsx): drawn over the whole page, and the box the name turns into. */
+.context-menu--name { z-index: 60; }
+.name-box { width: 100%; min-width: 0; height: 28px; font-family: var(--font); font-size: var(--text-sm); }
+.variation__name { width: 220px; max-width: 100%; }
+
 .context-menu__item:hover {
   background: var(--accent-soft);
 }
@@ -1340,6 +1345,11 @@ button:disabled {
   font-size: var(--text-lg);
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+
+.editor__name-input {
+  width: 100%;
+  font-weight: 600;
 }
 
 .editor__variation {

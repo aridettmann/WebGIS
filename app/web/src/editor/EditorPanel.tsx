@@ -12,6 +12,8 @@ import { editorLayersOf } from '../state/view';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/icons';
 import { LayerSwatch } from '../ui/Swatch';
+import { NumberBox } from '../turbines/TurbinesSection';
+import { MAX_GAP_JOIN_M } from './draft';
 import { editorActions } from './editorActions';
 import { BUFFER_LAYER_ID, PARCEL_LAYER_ID, PROPERTY_LAYER_ID, SPLIT_SIDE_COLORS } from './editorMap';
 import { hasChanges, legacyArea, otherLandRows, unhandledCount, type EditorState } from './editorState';
@@ -260,6 +262,9 @@ function AddedLayers({ aoiId }: { aoiId: string | null | undefined }): ReactElem
   );
 }
 
+/** What the distance does, in plain words (also in the Layout section). */
+export const GAP_HINT = 'Roads and other gaps up to this wide between the properties are joined into one outline. 0 joins nothing.';
+
 const NO_BANDS: Category[] = [];
 /**
  * The property size bands. Always the same empty list when there are none: an unfinished draft reopens the editor at
@@ -316,7 +321,9 @@ export function EditorPanel({ editor }: { editor: EditorState }): ReactElement {
       )}
 
       <ul className="editor__facts">
-        <li>Gap joining: {draft.settings.gapJoinM} m</li>
+        <li title={GAP_HINT}>
+          Gap joining: <NumberBox label="Gap joining, metres" value={draft.settings.gapJoinM} min={0} max={MAX_GAP_JOIN_M} onCommit={editorActions.setGapJoin} /> m
+        </li>
         {legacy != null && (
           <li>
             Old app's saved area: {formatHa(legacy)}

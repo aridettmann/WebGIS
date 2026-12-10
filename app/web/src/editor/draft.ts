@@ -31,6 +31,8 @@ export interface Draft {
 }
 
 export const DEFAULT_GAP_JOIN_M = 50;
+/** The most the server takes (layoutInput.ts). */
+export const MAX_GAP_JOIN_M = 1000;
 
 export function newDraft(
   mode: DraftMode,

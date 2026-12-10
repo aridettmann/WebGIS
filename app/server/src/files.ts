@@ -21,6 +21,27 @@ export async function readJson<T>(path: string): Promise<T> {
   }
 }
 
+/**
+ * How many shared-folder files are read at once. An online-only file holds one of Node's file threads (4 unless
+ * UV_THREADPOOL_SIZE says otherwise) until it has been downloaded; one stays free so tiles and the rest keep loading.
+ */
+const READS_AT_ONCE = Math.max(2, (Number(process.env.UV_THREADPOOL_SIZE) || 4) - 1);
+let readsRunning = 0;
+const readsWaiting: (() => void)[] = [];
+
+/** readJson for reading many files together: the callers start them all, a few run at a time. */
+export async function readJsonLimited<T>(path: string): Promise<T> {
+  if (readsRunning >= READS_AT_ONCE) await new Promise<void>((go) => readsWaiting.push(go));
+  else readsRunning += 1;
+  try {
+    return await readJson<T>(path);
+  } finally {
+    const next = readsWaiting.shift();
+    if (next) next(); // takes over this place
+    else readsRunning -= 1;
+  }
+}
+
 /** A read that failed because the file is half-written, locked or not fully synced yet (not because it is missing). */
 export function isSyncTrouble(error: unknown): boolean {
   if (error instanceof SyntaxError) return true;

@@ -123,6 +123,20 @@ describe('the Owner dropdown', () => {
     ]);
   });
 
+  it('one person with two logins (two computers) is one choice, and Me includes the AOIs of both', () => {
+    const people = [
+      { login: 'pat.example', name: 'Pat Example' },
+      { login: 'pathome', name: 'Pat Example' },
+    ];
+    const work = aoi('a', { owner: owner('Pat Example', 'pat.example') });
+    const home = aoi('b', { owner: owner('Pat Example', 'pathome') });
+    expect(ownerChoices(people, [work, home], home.owner)).toEqual([{ name: 'Pat Example', login: 'pat.example' }]);
+    expect(ownerNames([work, home])).toEqual(['Pat Example']);
+    for (const login of ['pat.example', 'pathome']) {
+      expect([work, home].every((a) => matchesOwner(a, { kind: 'me' }, { login, name: 'Pat Example' }))).toBe(true);
+    }
+  });
+
   it('"Someone else…": a typed name that is already known keeps its login; spaces are tidied', () => {
     const choices = [{ name: 'Pat Example', login: 'pat.example' }];
     expect(ownerFromTyped('  pat   example ', choices)).toEqual({ name: 'Pat Example', login: 'pat.example' });

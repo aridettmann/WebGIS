@@ -25,6 +25,7 @@ import { aoiStates, stateIndexFiles, stateRuleData } from './stateIndexes.ts';
 import { privateAoiRoots } from './privateStates.ts';
 import { viewerAllowed } from './activity.ts';
 import { meAnswer, myNameSync, peopleDir, peopleMap, readPeople, registerPeopleRoutes } from './people.ts';
+import { versionHeadersAt } from './versionHeaders.ts';
 
 /** The AOI store's view of people (people.ts): this install's person's name, and everyone's for owners. */
 export const storePeople = (config: Config) => ({
@@ -76,8 +77,10 @@ function objectBody(body: unknown): Body {
 }
 
 export function registerAoiRoutes(app: FastifyInstance, config: Config, user = currentUser(), fetcher?: Fetcher): void {
+  const headers = versionHeadersAt(config.localDataDir);
+  app.addHook('onClose', () => headers.flush());
   // A private state's AOIs live in its own store (privateStates.ts), for this computer's requests only.
-  const store = new AoiStore(config.sharedDataDir, user, () => privateAoiRoots(config), storePeople(config));
+  const store = new AoiStore(config.sharedDataDir, user, () => privateAoiRoots(config), storePeople(config), headers);
   // Victoria's indexes as before, plus another state's beside them (stateIndexes.ts: land-qld.sqlite, dwellings-qld.sqlite).
   const land = new LandIndex(config.landIndexPath, () => stateIndexFiles(config, 'land').map((f) => f.path));
   const dwellings = new DwellingIndex(config.dwellingIndexPath, () => stateIndexFiles(config, 'dwellings').map((f) => f.path));

@@ -43,7 +43,7 @@ import {
   type Position,
 } from './draft';
 import { DraftSync } from './draftSync';
-import { NO_POINTS, hasChanges, initialEditorState, isSketching, type EditBase, type EditorState, type EditorTool, type ParcelView } from './editorState';
+import { NO_POINTS, gapChanged, hasChanges, initialEditorState, isSketching, startGap, type EditBase, type EditorState, type EditorTool, type ParcelView } from './editorState';
 import { landPieces } from './preview';
 import { PreviewClient, type PreviewResult } from './previewProtocol';
 import { fetchBomRose } from '../wind/windActions';
@@ -182,7 +182,7 @@ function onResult(id: number, result: PreviewResult): void {
   // Labels for the current dwelling points only (an answer for an older list is ignored).
   if (result.placement && result.pointsVersion === dwVersion) p.dwellings = effectiveDwellings(dwPoints, result.placement, dwSetbacks);
   // The first result for the unchanged starting layout is its recalculated area.
-  if (editor.base && !editor.startDerived && result.derived && [...result.keys].sort().join() === editor.startKeys.join()) {
+  if (editor.base && !editor.startDerived && !gapChanged(editor) && result.derived && [...result.keys].sort().join() === editor.startKeys.join()) {
     p.startDerived = result.derived;
   }
   patch(p);
@@ -311,12 +311,12 @@ async function begin(draft: Draft, base: EditBase | null, extra: { resumed?: boo
   }
   if (id !== session) return;
   patch({ ready: true, unknownPfis: startPfis.filter((p) => unknown.has(p)) });
-  if (base && client && layoutKeys(draft.pieces).join() !== startKeys.join()) {
+  if (base && client && (layoutKeys(draft.pieces).join() !== startKeys.join() || draft.settings.gapJoinM !== startGap(base))) {
     // Resumed with changes: the starting layout's own recalculated area, as a separate calculation.
     void ensureSplits(base.version.pieces).then(() => {
       const e = get().editor;
       if (id !== session || !e || !client) return;
-      void client.calculate(landPieces(base.version.pieces, shapes, e.splitShapes)).then((r) => {
+      void client.calculate(landPieces(base.version.pieces, shapes, e.splitShapes), startGap(base)).then((r) => {
         if (id === session && r.derived) patch({ startDerived: r.derived });
       });
     });
@@ -747,6 +747,15 @@ export const editorActions = {
   setName(name: string): void {
     const editor = get().editor;
     if (editor) setDraft({ ...editor.draft, name }, false);
+  },
+
+  /** Gaps up to this many metres between the chosen land are joined; the outline and area follow at once. */
+  setGapJoin(gapJoinM: number): void {
+    const editor = get().editor;
+    if (!editor || editor.draft.settings.gapJoinM === gapJoinM) return;
+    setDraft({ ...editor.draft, settings: { ...editor.draft.settings, gapJoinM } }, false);
+    client?.setGap(gapJoinM);
+    recompute();
   },
 
   /** Create: version 1 of the new AOI's first variation; then the new AOI opens (the map stays put). */

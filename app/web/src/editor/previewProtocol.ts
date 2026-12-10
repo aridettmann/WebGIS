@@ -75,7 +75,7 @@ export interface WorkerLike {
  */
 export class PreviewClient {
   private readonly worker: WorkerLike;
-  private readonly gapJoinM: number;
+  private gapJoinM: number;
   private readonly sent = new Set<string>();
   private seq = 0;
   private busy: { seq: number; keys: string[] } | null = null;
@@ -101,10 +101,15 @@ export class PreviewClient {
     return this.busy !== null || this.waiting !== null;
   }
 
-  private post(kind: LayoutRequest['kind'], wanted: LandPiece[]): { seq: number; keys: string[] } {
+  /** A new gap-joining distance: the next update works the whole outline out again with it. */
+  setGap(gapJoinM: number): void {
+    this.gapJoinM = gapJoinM;
+  }
+
+  private post(kind: LayoutRequest['kind'], wanted: LandPiece[], gapJoinM = this.gapJoinM): { seq: number; keys: string[] } {
     const add = wanted.filter((p) => !this.sent.has(p.key));
     add.forEach((p) => this.sent.add(p.key));
-    const req: LayoutRequest = { seq: ++this.seq, kind, gapJoinM: this.gapJoinM, add, keys: wanted.map((p) => p.key) };
+    const req: LayoutRequest = { seq: ++this.seq, kind, gapJoinM, add, keys: wanted.map((p) => p.key) };
     if (kind === 'update' && this.pointsSent !== this.pointsVersion) {
       req.points = this.points;
       req.pointsVersion = this.pointsVersion;
@@ -135,9 +140,9 @@ export class PreviewClient {
   }
 
   /** A separate calculation that does not touch the live preview (the starting layout's area). */
-  calculate(wanted: LandPiece[]): Promise<PreviewResult> {
+  calculate(wanted: LandPiece[], gapJoinM?: number): Promise<PreviewResult> {
     return new Promise((resolve) => {
-      const { seq, keys } = this.post('once', wanted);
+      const { seq, keys } = this.post('once', wanted, gapJoinM);
       this.once.set(seq, { keys, resolve });
     });
   }

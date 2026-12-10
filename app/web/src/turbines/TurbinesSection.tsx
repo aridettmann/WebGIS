@@ -14,6 +14,7 @@ import { loadCapabilities, useCapabilities } from '../state/capabilities';
 import { actions, useLegendHoverCleanup, useStore } from '../state/store';
 import { useEyeMode } from '../topography/view3d';
 import { Icon } from '../ui/icons';
+import { useRenameMenu } from '../ui/RenameMenu';
 import { turbineActions } from './turbineActions';
 import { turbineCardHost } from './turbineCardHost';
 import { LIMIT_COLORS } from './turbineMap';
@@ -24,7 +25,7 @@ import { existingSizeWords, existingWords, typicalRotor } from './existingTurbin
 import './existingTurbineLoader';
 import { Swatch } from '../ui/Swatch';
 import { landLimits, problemTurbines, rollUp, currentLayouts, type TurbineView } from './turbineState';
-import { MAX_LAYOUTS, MAX_LAYOUT_NAME, layoutLabel, layoutNameOk } from '@webgis/geometry/turbineLayouts';
+import { MAX_LAYOUTS, MAX_LAYOUT_NAME, layoutLabel, layoutNameOk, type TurbineLayout } from '@webgis/geometry/turbineLayouts';
 import { biggestLimits, freeLandText, headlineText, problemList, problemsText, useTurbineUi, whyWords } from './turbineUi';
 
 const n = (v: number): string => v.toLocaleString('en-AU');
@@ -78,7 +79,7 @@ export function TurbinesSection(): ReactElement {
 
 /**
  * Named layouts on the same land (owner, 30 Nov 2026: "Saved layouts to switch"): one button per layout with its
- * turbines and MW, the active one highlighted; click to switch, double-click (or the pencil) to rename, × to delete
+ * turbines and MW, the active one highlighted; click to switch, right-click, double-click or the pencil to rename, × to delete
  * (not the last one; Ctrl+Z brings it back); "+ New layout" copies the active one. Every change saves by itself.
  */
 function LayoutPicker({ tv }: { tv: TurbineView }): ReactElement {
@@ -93,20 +94,7 @@ function LayoutPicker({ tv }: { tv: TurbineView }): ReactElement {
         if (renaming === l.id) return <RenameBox key={l.id} id={l.id} name={l.name} others={all.layouts} onDone={() => setRenaming(null)} />;
         return (
           <span key={l.id} className={`turbines__layout${active ? ' is-active' : ''}`}>
-            <button
-              className="turbines__layout-pick"
-              aria-pressed={active}
-              disabled={busy && !active}
-              title={active ? `${l.name} is shown. Double-click to rename.` : `Show ${l.name} (double-click to rename)`}
-              onClick={() => {
-                if (active) return;
-                turbineScreens.layoutChanged();
-                turbineActions.switchLayout(l.id);
-              }}
-              onDoubleClick={() => setRenaming(l.id)}
-            >
-              {layoutLabel(l)}
-            </button>
+            <LayoutPick layout={l} active={active} disabled={busy && !active} rename={() => setRenaming(l.id)} />
             {active && (
               <button className="turbines__layout-icon" aria-label={`Rename ${l.name}`} title="Rename" onClick={() => setRenaming(l.id)}>
                 <Icon name="pencil" />
@@ -138,6 +126,32 @@ function LayoutPicker({ tv }: { tv: TurbineView }): ReactElement {
         + New layout
       </button>
     </div>
+  );
+}
+
+/** One layout's name button: click to switch, right-click (or the Menu key) or double-click to rename. */
+function LayoutPick({ layout, active, disabled, rename }: { layout: TurbineLayout; active: boolean; disabled: boolean; rename: () => void }): ReactElement {
+  const readOnly = useStore((s) => !!s.openAoi?.detail?.abandoned);
+  const { on, menu } = useRenameMenu(readOnly ? null : rename);
+  return (
+    <>
+      <button
+        className="turbines__layout-pick"
+        aria-pressed={active}
+        disabled={disabled}
+        title={active ? `${layout.name} is shown. Right-click or double-click to rename.` : `Show ${layout.name} (right-click or double-click to rename)`}
+        onClick={() => {
+          if (active) return;
+          turbineScreens.layoutChanged();
+          turbineActions.switchLayout(layout.id);
+        }}
+        onDoubleClick={rename}
+        {...on}
+      >
+        {layoutLabel(layout)}
+      </button>
+      {menu}
+    </>
   );
 }
 
@@ -301,9 +315,10 @@ export function NumberBox(props: { label: string; value: number; min: number; ma
   );
 }
 
-function MainButtons({ tv }: { tv: TurbineView }): ReactElement {
+export function MainButtons({ tv }: { tv: TurbineView }): ReactElement {
   const g = tv.generation;
   const landReady = tv.land.summary !== null && tv.land.status !== 'loading';
+  const kept = tv.turbines.filter((t) => t.kept).length;
   if (g) {
     return (
       <div className="turbines__generating">
@@ -333,6 +348,15 @@ function MainButtons({ tv }: { tv: TurbineView }): ReactElement {
           >
             Fill the free land again
           </button>
+          {kept > 0 && (
+            <button
+              className="button"
+              title="Turbines you placed, moved or kept (dark ring) are no longer held in place when you fill the free land again. Nothing moves now."
+              onClick={turbineActions.releaseAll}
+            >
+              Unlock all turbines ({n(kept)})
+            </button>
+          )}
         </>
       )}
       <SaveState tv={tv} />

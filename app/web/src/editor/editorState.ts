@@ -2,7 +2,7 @@
 import type { MultiPolygon, Polygon } from 'geojson';
 import type { EffectiveDwelling } from '@webgis/geometry/dwellings';
 import type { VersionFile } from '../aoi/types';
-import { isOtherLand, isUnhandled, layoutKeys, pieceKey, sameLayout, type Draft, type Position } from './draft';
+import { DEFAULT_GAP_JOIN_M, isOtherLand, isUnhandled, layoutKeys, pieceKey, sameLayout, type Draft, type Position } from './draft';
 import type { PreviewDerived } from './preview';
 
 /** The saved version an edit started from. */
@@ -141,7 +141,12 @@ export function initialEditorState(draft: Draft, base: EditBase | null, startKey
 }
 
 /** Whether the draft's land differs from where the session started. */
-export const hasChanges = (e: EditorState): boolean => !sameLayout(layoutKeys(e.draft.pieces), e.startKeys);
+export const hasChanges = (e: EditorState): boolean => !sameLayout(layoutKeys(e.draft.pieces), e.startKeys) || gapChanged(e);
+
+/** The saved version's gap joining, as the editor opened it. */
+export const startGap = (base: EditBase): number => base.version.settings?.gapJoinM ?? DEFAULT_GAP_JOIN_M;
+/** Whether the gap joining of a saved layout has been changed (a new AOI has nothing to compare with). */
+export const gapChanged = (e: EditorState): boolean => !!e.base && e.draft.settings.gapJoinM !== startGap(e.base);
 
 /** "Other land" areas (old unexplained land, drawn areas): listed in the panel, each removable. */
 export const otherLandCount = (e: EditorState): number => e.draft.pieces.filter(isOtherLand).length;

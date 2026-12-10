@@ -159,6 +159,20 @@ export const aoiActions = {
       await api(`/api/aois/${id}`, { method: 'PATCH', body: { name } });
       await aoiActions.loadAois();
       if (get().openAoi?.id === id) await loadOpenAoi(id);
+      if (get().allAois) void aoiActions.loadAllAois();
+      return true;
+    } catch (error) {
+      fail(error);
+      return false;
+    }
+  },
+
+  /** Names only: the layout and its versions stay as they are, so nothing else is loaded again. */
+  async renameVariation(id: string, variationId: string, name: string): Promise<boolean> {
+    try {
+      await api(`/api/aois/${id}/variations/${variationId}`, { method: 'PATCH', body: { name } });
+      patchOpen(id, { detail: await api<AoiDetail>(`/api/aois/${id}`) });
+      void aoiActions.loadAois();
       return true;
     } catch (error) {
       fail(error);

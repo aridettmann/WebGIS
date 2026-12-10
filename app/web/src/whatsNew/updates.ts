@@ -12,6 +12,9 @@ import type { Update } from './entries';
 
 export const UPDATES: readonly Update[] = [
   // ---- 10 December 2026 ----
+  { date: '2026-12-10', title: 'Right-click a name and choose Rename', details: 'Works on the AOI name, its variations, the AOIs list and turbine layouts. While you create an AOI, its name is a box at the top of the panel that you can change at any time. Enter saves, Escape cancels. Undo takes back a rename in the open AOI.' },
+  { date: '2026-12-10', section: 'Turbines', title: '"Unlock all turbines" lets every turbine be placed again', details: 'Shows when some turbines are locked in place (dark ring). Nothing moves until you press "Fill the free land again". Undo takes it back.' },
+  { date: '2026-12-10', section: 'Layout', title: 'Change the gap joining distance', details: 'In the Layout section press More, then Change beside "Gap joining", or type it in Create AOI or Edit layout to see the outline follow. Gaps up to that width between properties are joined.' },
   { date: '2026-12-10', title: 'Queensland AOIs: wind speed colours, Airports and Grid', details: 'Wind shows the 150 m wind speed map and the average for the AOI (New South Wales too). Airports shows every airport and airstrip as a point with the buffer round it; runway sizes are Victoria only for now. Grid shows the nearest power line and substation, and you can add substations and connection routes.' },
   { date: '2026-12-10', section: 'Wind', title: 'The wind rose is taken at the centre of the whole layout, not one property', details: 'An AOI with turbines keeps its rose until you press "Use the layout’s centre", because the direction sets the turbine spacing.' },
 

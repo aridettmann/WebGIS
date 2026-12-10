@@ -1,9 +1,11 @@
-// One AOI in a list: optional tick box, colour, name (click to open), facts, and a bin to abandon it.
+// One AOI in a list: optional tick box, colour, name (click to open, right-click to rename), facts, and a bin to abandon it.
 import { useState, type ReactElement } from 'react';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
 import { Icon } from '../ui/icons';
 import { Swatch } from '../ui/Swatch';
+import { NameBox, useRenameMenu } from '../ui/RenameMenu';
 import { aoiActions } from './aoiActions';
+import { renameActions } from './renameActions';
 import { ownerText } from './aoiOwners';
 import { AoiTypeIcon } from './AoiTypeUi';
 import type { AoiSummary } from './types';
@@ -35,6 +37,10 @@ interface Props {
 
 export function AoiRow({ aoi, indent, visible, details, dimmed, owner, elsewhere }: Props): ReactElement {
   const [confirming, setConfirming] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  /** The name takes the focus back after a rename from the keyboard. */
+  const [refocus, setRefocus] = useState(false);
+  const { on, menu } = useRenameMenu(aoi.abandoned ? null : () => setRenaming(true));
   const derived = aoi.active?.derived;
   const facts = [formatHa(derived?.areaHa), propertyText(derived?.propertyCount, derived?.hasOtherLand)].filter(Boolean).join(' · ');
 
@@ -58,16 +64,31 @@ export function AoiRow({ aoi, indent, visible, details, dimmed, owner, elsewhere
         <Swatch kind="area" color={aoi.color} />
         {owner && aoi.type !== undefined && <AoiTypeIcon type={aoi.type} />}
         <span className="aoi-row__text">
-          <button
-            className="aoi-row__name"
-            title={elsewhere ? 'Open this AOI (opens its state’s map)' : 'Open this AOI'}
-            onClick={() => (elsewhere ? aoiActions.openInState(elsewhere, aoi.id) : void aoiActions.open(aoi.id))}
-          >
-            {aoi.name}
-          </button>
+          {renaming ? (
+            <NameBox
+              name={aoi.name}
+              label="AOI name"
+              save={(name) => renameActions.aoi(aoi.id, name)}
+              onDone={(fromKey) => {
+                setRefocus(fromKey);
+                setRenaming(false);
+              }}
+            />
+          ) : (
+            <button
+              className="aoi-row__name"
+              title={`${elsewhere ? 'Open this AOI (opens its state’s map)' : 'Open this AOI'}. Right-click to rename.`}
+              autoFocus={refocus}
+              onClick={() => (elsewhere ? aoiActions.openInState(elsewhere, aoi.id) : void aoiActions.open(aoi.id))}
+              {...on}
+            >
+              {aoi.name}
+            </button>
+          )}
+          {menu}
           {details && facts && <span className="aoi-row__facts">{facts}</span>}
         </span>
-        {owner && aoi.owner !== undefined && (
+        {owner && !renaming && aoi.owner !== undefined && (
           <span className={`aoi-row__owner${aoi.owner.name ? '' : ' is-none'}`} title="Owner">
             {ownerText(aoi.owner)}
           </span>

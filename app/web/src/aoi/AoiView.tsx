@@ -3,7 +3,8 @@
 // home map layers underneath.
 import { MoreFold, Stats } from '../ui/SectionParts';
 import { useEffect, useState, type ReactElement, type ReactNode } from 'react';
-import { DEFAULT_GAP_JOIN_M } from '../editor/draft';
+import { MAX_GAP_JOIN_M } from '../editor/draft';
+import { GAP_HINT } from '../editor/EditorPanel';
 import { LayersPanel } from '../layers/LayersPanel';
 import { focusOf, sectionsOf, useStore, type OpenAoi } from '../state/store';
 import { dwellingActions } from '../dwellings/dwellingActions';
@@ -21,7 +22,9 @@ import type { AoiSection } from '../dwellings/dwellingState';
 import { Icon } from '../ui/icons';
 import { isLegacyProperty, isOtherLand, isSplit } from '../editor/draft';
 import { editorActions } from '../editor/editorActions';
+import { NameBox, useRenameMenu } from '../ui/RenameMenu';
 import { aoiActions } from './aoiActions';
+import { renameActions } from './renameActions';
 import { History } from './History';
 import { formatHa, propertyText } from './AoiRow';
 import type { AoiDetail, Derived } from './types';
@@ -77,6 +80,8 @@ export function AoiView({ open }: { open: OpenAoi }): ReactElement {
   const gridOpen = gridFolded !== open.id;
   const setGridOpen = (v: boolean): void => setGridFolded(v ? null : open.id);
   const name = open.detail?.name ?? summary?.name ?? 'AOI';
+  // An abandoned AOI (reached by a link) cannot be renamed until it is restored.
+  const readOnly = !!(open.detail ?? summary)?.abandoned;
   const on = sectionsOf(open);
   const focus = focusOf(open);
 
@@ -92,12 +97,12 @@ export function AoiView({ open }: { open: OpenAoi }): ReactElement {
       </nav>
 
       <div className="aoi-header">
-        <AoiName id={open.id} name={name} type={open.detail?.type ?? summary?.type} />
+        <AoiName id={open.id} name={name} readOnly={readOnly} type={open.detail?.type ?? summary?.type} />
         <AoiUndo aoiId={open.id} />
       </div>
       {open.error && <p className="notice notice--warning">{open.error}</p>}
       {!open.detail && !open.error && <p className="notice">Loading…</p>}
-      {open.detail && <VariationPicker detail={open.detail} current={open.variationId} />}
+      {open.detail && <VariationPicker key={open.id} detail={open.detail} current={open.variationId} readOnly={readOnly} />}
       <Facts open={open} />
       <OwnerPicker owner={open.detail?.owner ?? summary?.owner} />
       <TypeControl type={open.detail?.type ?? summary?.type} />
@@ -333,12 +338,17 @@ function AoiUndo({ aoiId }: { aoiId: string }): ReactElement {
   );
 }
 
-function AoiName({ id, name, type }: { id: string; name: string; type?: unknown }): ReactElement {
+function AoiName({ id, name, type, readOnly }: { id: string; name: string; type?: unknown; readOnly: boolean }): ReactElement {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(name);
+  const start = (): void => {
+    setText(name);
+    setEditing(true);
+  };
+  const { on, menu } = useRenameMenu(readOnly ? null : start);
   const save = async (): Promise<void> => {
     if (text.trim() === name) return setEditing(false);
-    if (await aoiActions.rename(id, text)) setEditing(false);
+    if (await renameActions.aoi(id, text)) setEditing(false);
   };
   if (editing) {
     return (
@@ -368,45 +378,71 @@ function AoiName({ id, name, type }: { id: string; name: string; type?: unknown 
   }
   return (
     <div className="aoi-name">
-      <h2 className="aoi-name__text">{name}</h2>
+      <h2 className="aoi-name__text" title={readOnly ? undefined : 'Right-click to rename'} {...on}>
+        {name}
+      </h2>
+      {menu}
       {type !== undefined && (
         <span className="aoi-name__type" title={`Type: ${aoiTypeLabel(readAoiType(type))}`}>
           <AoiTypeIcon type={readAoiType(type)} size={14} /> {aoiTypeLabel(readAoiType(type))}
         </span>
       )}
-      <button
-        className="icon-button"
-        aria-label="Rename this AOI"
-        title="Rename"
-        onClick={() => {
-          setText(name);
-          setEditing(true);
-        }}
-      >
-        <Icon name="pencil" />
-      </button>
+      {!readOnly && (
+        <button className="icon-button" aria-label="Rename this AOI" title="Rename" onClick={start}>
+          <Icon name="pencil" />
+        </button>
+      )}
     </div>
   );
 }
 
-function VariationPicker({ detail, current }: { detail: AoiDetail; current: string | null }): ReactElement | null {
+/** The variations as buttons: click to switch, right-click (or the Menu key) to rename. */
+export function VariationPicker({ detail, current, readOnly }: { detail: AoiDetail; current: string | null; readOnly: boolean }): ReactElement | null {
   const variations = detail.variations.filter((v) => !v.binned);
   if (variations.length <= 1) return null;
   return (
     <div className="variations" role="radiogroup" aria-label="Variation">
       <span className="field__label">Variation</span>
       {variations.map((v) => (
-        <button
-          key={v.id}
-          role="radio"
-          aria-checked={v.id === current}
-          className={`variation${v.id === current ? ' is-active' : ''}`}
-          onClick={() => v.id !== current && void aoiActions.chooseVariation(detail.id, v.id)}
-        >
-          {v.name}
-        </button>
+        <VariationButton key={v.id} aoiId={detail.id} id={v.id} name={v.name} active={v.id === current} readOnly={readOnly} />
       ))}
     </div>
+  );
+}
+
+function VariationButton({ aoiId, id, name, active, readOnly }: { aoiId: string; id: string; name: string; active: boolean; readOnly: boolean }): ReactElement {
+  const [renaming, setRenaming] = useState(false);
+  const [refocus, setRefocus] = useState(false);
+  const { on, menu } = useRenameMenu(readOnly ? null : () => setRenaming(true));
+  if (renaming) {
+    return (
+      <NameBox
+        name={name}
+        label="Variation name"
+        className="variation__name"
+        save={(to) => renameActions.variation(aoiId, id, to)}
+        onDone={(fromKey) => {
+          setRefocus(fromKey);
+          setRenaming(false);
+        }}
+      />
+    );
+  }
+  return (
+    <>
+      <button
+        role="radio"
+        aria-checked={active}
+        className={`variation${active ? ' is-active' : ''}`}
+        title={readOnly ? undefined : 'Right-click to rename'}
+        autoFocus={refocus}
+        onClick={() => !active && void aoiActions.chooseVariation(aoiId, id)}
+        {...on}
+      >
+        {name}
+      </button>
+      {menu}
+    </>
   );
 }
 
@@ -470,20 +506,58 @@ function LayoutHeadline({ open }: { open: OpenAoi }): ReactElement | null {
   );
 }
 
-/** The distance gaps are joined up to, and one click to the usual 50 m (owner, 24 Nov 2026); saved as a new version. */
-function GapJoin({ gapM }: { gapM: number }): ReactElement {
+/** The distance gaps are joined up to; Change sets another (owner, 10 Dec 2026), saved as a new version. */
+export function GapJoin({ gapM, readOnly }: { gapM: number; readOnly: boolean }): ReactElement {
+  const [text, setText] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  return (
-    <li>
-      Gap joining: {gapM} m
-      {gapM < DEFAULT_GAP_JOIN_M && (
-        <>
-          {' '}
-          <button className="link-button" disabled={busy} title="Joins roads and other narrow gaps inside the site; house lots stay out" onClick={() => (setBusy(true), void aoiActions.joinGaps(DEFAULT_GAP_JOIN_M).finally(() => setBusy(false)))}>
-            {busy ? 'Joining…' : `Use ${DEFAULT_GAP_JOIN_M} m`}
+  if (text === null) {
+    return (
+      <li title={GAP_HINT}>
+        Gap joining: {gapM} m{' '}
+        {!readOnly && (
+          <button className="link-button" onClick={() => setText(String(gapM))}>
+            Change
           </button>
-        </>
-      )}
+        )}
+      </li>
+    );
+  }
+  const value = Math.round(Number(text));
+  const ok = text.trim() !== '' && Number.isFinite(value) && value >= 0 && value <= MAX_GAP_JOIN_M;
+  const apply = (): void => {
+    if (!ok || busy) return;
+    if (value === gapM) return setText(null);
+    setBusy(true);
+    void aoiActions.joinGaps(value).finally(() => {
+      setBusy(false);
+      setText(null);
+    });
+  };
+  return (
+    <li title={GAP_HINT}>
+      Gap joining:{' '}
+      <input
+        className={`input dwellings__metres${ok ? '' : ' is-invalid'}`}
+        inputMode="numeric"
+        aria-label="Gap joining, metres"
+        value={text}
+        autoFocus
+        disabled={busy}
+        onFocus={(e) => e.currentTarget.select()}
+        onChange={(e) => setText(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') apply();
+          if (e.key === 'Escape') setText(null);
+        }}
+      />{' '}
+      m{' '}
+      <button className="link-button" disabled={!ok || busy} onClick={apply}>
+        {busy ? 'Saving…' : 'Save'}
+      </button>{' '}
+      <button className="link-button" disabled={busy} onClick={() => setText(null)}>
+        Cancel
+      </button>
+      <span className="field__hint"> 0 to {MAX_GAP_JOIN_M.toLocaleString('en-AU')} m. Saves a new version.</span>
     </li>
   );
 }
@@ -503,7 +577,7 @@ function LayoutSummary({ open }: { open: OpenAoi }): ReactElement {
       {shapes > 0 && <li>{shapes} other land {shapes === 1 ? 'area' : 'areas'}</li>}
       {v.derived?.hasOtherLand && <li>* includes land that is not a whole property</li>}
       {missing > 0 && <li className="is-warning">{missing} not found in the current property map</li>}
-      <GapJoin gapM={v.settings?.gapJoinM ?? 30} />
+      <GapJoin key={`${open.id}/${open.variationId}/${v.version}`} gapM={v.settings?.gapJoinM ?? 30} readOnly={!!open.detail?.abandoned} />
       <li>
         Version {v.version} · {v.label}
       </li>

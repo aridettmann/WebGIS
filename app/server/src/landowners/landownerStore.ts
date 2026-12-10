@@ -16,7 +16,7 @@ import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { CONTACT_STATUSES, RESEARCH_STATUSES, cleanOwners, ownerSetKey, type Contact, type Extracted } from '@webgis/geometry/titles';
 import { ApiError, badRequest, notFound } from '../errors.ts';
-import { isMissing, listDir, readJson, writeJsonAtomic } from '../files.ts';
+import { isMissing, listDir, readJson, readJsonLimited, writeJsonAtomic } from '../files.ts';
 
 export const SHA = /^[a-f0-9]{64}$/;
 export const PFI = /^\d{1,12}$/;
@@ -147,14 +147,9 @@ export class LandownerStore {
     const stamps = await Promise.all(names.map(async (n) => `${n}:${(await stat(this.dir('titles', n))).mtimeMs}`));
     const key = stamps.sort().join('|');
     if (this.titleCache?.stamp === key) return this.titleCache.titles;
-    const titles: TitleRecord[] = [];
-    for (const n of names) {
-      try {
-        titles.push(await readJson<TitleRecord>(this.dir('titles', n)));
-      } catch {
-        // an unreadable record is skipped (the PDF stays)
-      }
-    }
+    // An unreadable record is skipped (the PDF stays).
+    const read = await Promise.allSettled(names.map((n) => readJsonLimited<TitleRecord>(this.dir('titles', n))));
+    const titles = read.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
     this.titleCache = { stamp: key, titles };
     return titles;
   }
@@ -213,7 +208,7 @@ export class LandownerStore {
   async ownership(pfi: string): Promise<OwnershipRecord> {
     if (!PFI.test(pfi)) throw badRequest('That is not a property id.');
     try {
-      return await readJson<OwnershipRecord>(this.dir('ownership', `${pfi}.json`));
+      return await readJsonLimited<OwnershipRecord>(this.dir('ownership', `${pfi}.json`));
     } catch (error) {
       if (isMissing(error)) return { pfi, entries: [], revision: 0, history: [] };
       throw error;
@@ -222,9 +217,8 @@ export class LandownerStore {
 
   async ownershipMany(pfis: readonly string[]): Promise<Map<string, OwnershipRecord>> {
     const have = new Set(await listDir(this.dir('ownership')));
-    const out = new Map<string, OwnershipRecord>();
-    for (const p of pfis) if (have.has(`${p}.json`)) out.set(p, await this.ownership(p));
-    return out;
+    const wanted = pfis.filter((p) => have.has(`${p}.json`));
+    return new Map(await Promise.all(wanted.map(async (p) => [p, await this.ownership(p)] as const)));
   }
 
   async saveOwnership(pfi: string, basedOn: number, by: string, entries: OwnershipRecord['entries']): Promise<OwnershipRecord> {
@@ -250,7 +244,7 @@ export class LandownerStore {
   async research(key: string): Promise<ResearchRecord> {
     if (!RESEARCH_KEY.test(key)) throw badRequest('That is not a research record id.');
     try {
-      return await readJson<ResearchRecord>(this.dir('research', `${key}.json`));
+      return await readJsonLimited<ResearchRecord>(this.dir('research', `${key}.json`));
     } catch (error) {
       if (isMissing(error)) return this.emptyResearch(key);
       throw error;
@@ -259,9 +253,8 @@ export class LandownerStore {
 
   async researchMany(keys: readonly string[]): Promise<Map<string, ResearchRecord>> {
     const have = new Set(await listDir(this.dir('research')));
-    const out = new Map<string, ResearchRecord>();
-    for (const k of new Set(keys)) if (have.has(`${k}.json`)) out.set(k, await this.research(k));
-    return out;
+    const wanted = [...new Set(keys)].filter((k) => have.has(`${k}.json`));
+    return new Map(await Promise.all(wanted.map(async (k) => [k, await this.research(k)] as const)));
   }
 
   /** Saves a research record (a new revision; the earlier one stays in the history folder). */

@@ -3,11 +3,12 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { ApiError, badRequest, checkId, notFound } from './errors.ts';
-import { isMissing, isSyncTrouble, listDir, readJson, versionConflictCopies, writeJsonAtomic } from './files.ts';
+import { isMissing, isSyncTrouble, listDir, readJson, readJsonLimited, versionConflictCopies, writeJsonAtomic } from './files.ts';
 import { cleanName } from './layoutInput.ts';
 import { stateOf } from './states.ts';
 import { checkAoiType, readAoiType, sameAoiType } from '@webgis/geometry/aoiType';
 import { cleanPersonName, nameForLogin, personLogin, resolveOwner, type MigratedOwner, type PeopleMap } from './people.ts';
+import { VersionHeaders, type VersionHeader } from './versionHeaders.ts';
 
 type Json = Record<string, unknown>;
 type Stamp = { at: string; by: string } | null;
@@ -66,6 +67,14 @@ export interface VariationSummary {
 }
 
 const VERSION_FILE = /^(\d{4,})\.json$/;
+const versionFileName = (n: number): string => `${String(n).padStart(4, '0')}.json`;
+/** The version numbers among a folder's file names, ascending. */
+const numbersIn = (names: readonly string[]): number[] =>
+  names
+    .map((name) => VERSION_FILE.exec(name)?.[1])
+    .filter((n): n is string => n !== undefined)
+    .map(Number)
+    .sort((a, b) => a - b);
 const COLOR = /^#[0-9a-fA-F]{6}$/;
 const now = (): string => new Date().toISOString();
 
@@ -76,7 +85,7 @@ const stillSyncing = (what: string): ApiError =>
 const isRecord = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 
 /** A version entry's `savedByName`: the name stored with the save, else the saver's name if they have given it since. */
-function savedByName(file: VersionFile, people: PeopleMap): { savedByName?: string } {
+function savedByName(file: VersionHeader, people: PeopleMap): { savedByName?: string } {
   if (typeof file.savedByName === 'string' && file.savedByName) return { savedByName: file.savedByName };
   const login = personLogin(file.savedBy);
   const name = login ? people.get(login.toLowerCase()) : undefined;
@@ -118,12 +127,15 @@ export class AoiStore {
   readonly user: string;
   private readonly privateRoots: PrivateAoiRoots;
   private readonly who: StorePeople;
+  /** Version files' header fields, remembered on this computer (versionHeaders.ts). */
+  private readonly headers: VersionHeaders;
 
-  constructor(sharedDataDir: string, user: string, privateRoots: PrivateAoiRoots = () => new Map(), who: StorePeople = {}) {
+  constructor(sharedDataDir: string, user: string, privateRoots: PrivateAoiRoots = () => new Map(), who: StorePeople = {}, headers = new VersionHeaders()) {
     this.root = join(sharedDataDir, 'aois');
     this.user = user;
     this.privateRoots = privateRoots;
     this.who = who;
+    this.headers = headers;
   }
 
   /** The name of the person saving on this computer, or null until they have given it. */
@@ -143,7 +155,7 @@ export class AoiStore {
     const vid = aoi.variationOrder?.[0] ?? aoi.activeVariationId;
     if (typeof vid !== 'string' || !/^[a-z0-9-]+$/.test(vid)) return undefined;
     try {
-      return (await readJson<VersionFile>(join(root, aoi.id, 'variations', vid, 'versions', '0001.json'))).savedBy;
+      return (await this.headers.header(join(root, aoi.id, 'variations', vid, 'versions', '0001.json'))).savedBy;
     } catch {
       return undefined;
     }
@@ -181,29 +193,23 @@ export class AoiStore {
 
   /** Version numbers present for a variation, ascending. */
   async versionNumbers(id: string, vid: string): Promise<number[]> {
-    return (await listDir(join(this.variationDir(id, vid), 'versions')))
-      .map((name) => VERSION_FILE.exec(name)?.[1])
-      .filter((n): n is string => n !== undefined)
-      .map(Number)
-      .sort((a, b) => a - b);
+    return numbersIn(await listDir(join(this.variationDir(id, vid), 'versions')));
   }
 
   versionPath = (id: string, vid: string, n: number): string =>
-    join(this.variationDir(id, vid), 'versions', `${String(n).padStart(4, '0')}.json`);
+    join(this.variationDir(id, vid), 'versions', versionFileName(n));
 
   /** Variations in the AOI's order (then any others found on disk), skipping unreadable ones. */
   private async variations(aoi: AoiFile, problems: Problem[]): Promise<VariationFile[]> {
-    const onDisk = (await listDir(join(this.aoiDir(aoi.id), 'variations'))).filter((name) => /^[a-z0-9-]+$/.test(name));
+    const dir = join(this.aoiDir(aoi.id), 'variations');
+    const onDisk = (await listDir(dir)).filter((name) => /^[a-z0-9-]+$/.test(name));
     const ids = [...new Set([...(aoi.variationOrder ?? []).filter((v) => onDisk.includes(v)), ...onDisk])];
+    const read = await Promise.allSettled(ids.map(async (vid) => readJsonLimited<VariationFile>(join(dir, checkId(vid, 'variation'), 'variation.json'))));
     const found: VariationFile[] = [];
-    for (const vid of ids) {
-      const path = join('aois', aoi.id, 'variations', vid, 'variation.json');
-      try {
-        found.push(await readJson<VariationFile>(join(this.variationDir(aoi.id, vid), 'variation.json')));
-      } catch (error) {
-        problems.push({ path, message: describe(error) });
-      }
-    }
+    read.forEach((r, i) => {
+      if (r.status === 'fulfilled') found.push(r.value);
+      else problems.push({ path: join('aois', aoi.id, 'variations', ids[i]!, 'variation.json'), message: describe(r.reason) });
+    });
     return found;
   }
 
@@ -215,39 +221,40 @@ export class AoiStore {
   /** Every AOI, abandoned ones included, with its active variation's latest derived result; only one state's when
    *  `state` is given (an AOI without a state is Victorian). */
   async list(state: string | null = null, people?: PeopleMap): Promise<{ aois: Json[]; problems: Problem[] }> {
-    const problems: Problem[] = [];
-    const aois: Json[] = [];
     const names = people ?? (await this.peopleNow());
     // A private state's AOIs come from its own store only; every other list from the shared store, as before.
     const root = this.privateRoot(state) ?? this.root;
-    for (const id of await listDir(root)) {
-      if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) continue;
-      let aoi: AoiFile;
+    const ids = (await listDir(root)).filter((id) => /^[a-z0-9][a-z0-9-]*$/.test(id));
+    const entries = await Promise.all(ids.map((id) => this.listEntry(root, id, state, names)));
+    return { aois: entries.flatMap((e) => (e.aoi ? [e.aoi] : [])), problems: entries.flatMap((e) => e.problems) };
+  }
+
+  /** One AOI of the list (null: unreadable, or another state's), with what could not be read. */
+  private async listEntry(root: string, id: string, state: string | null, names: PeopleMap): Promise<{ aoi: Json | null; problems: Problem[] }> {
+    const problems: Problem[] = [];
+    let aoi: AoiFile;
+    try {
+      aoi = await readJsonLimited<AoiFile>(join(root, id, 'aoi.json'));
+    } catch (error) {
+      return { aoi: null, problems: [{ path: join('aois', id, 'aoi.json'), message: describe(error) }] };
+    }
+    if (aoi.id !== id) return { aoi: null, problems: [{ path: join('aois', id, 'aoi.json'), message: `id "${String(aoi.id)}" does not match its folder` }] };
+    if (state && stateOf(aoi) !== state) return { aoi: null, problems };
+    const variations = await Promise.all(
+      (await this.variations(aoi, problems)).map((v) => this.summarise(id, v.id, v)),
+    );
+    const active = variations.find((v) => v.id === aoi.activeVariationId);
+    let derived: Json | null = null;
+    if (active?.latestVersion) {
       try {
-        aoi = await readJson<AoiFile>(join(root, id, 'aoi.json'));
+        derived = await this.headers.derived(this.versionPath(id, active.id, active.latestVersion));
       } catch (error) {
-        problems.push({ path: join('aois', id, 'aoi.json'), message: describe(error) });
-        continue;
+        problems.push({ path: join('aois', id, 'variations', active.id, 'versions'), message: describe(error) });
       }
-      if (aoi.id !== id) {
-        problems.push({ path: join('aois', id, 'aoi.json'), message: `id "${String(aoi.id)}" does not match its folder` });
-        continue;
-      }
-      if (state && stateOf(aoi) !== state) continue;
-      const variations = await Promise.all(
-        (await this.variations(aoi, problems)).map((v) => this.summarise(id, v.id, v)),
-      );
-      const active = variations.find((v) => v.id === aoi.activeVariationId);
-      let derived: Json | null = null;
-      if (active?.latestVersion) {
-        try {
-          derived = (await readJson<VersionFile>(this.versionPath(id, active.id, active.latestVersion))).derived ?? null;
-        } catch (error) {
-          problems.push({ path: join('aois', id, 'variations', active.id, 'versions'), message: describe(error) });
-        }
-      }
-      const { ownerChanges: _changes, typeChanges: _typeChanges, ...identity } = aoi;
-      aois.push({
+    }
+    const { ownerChanges: _changes, typeChanges: _typeChanges, ...identity } = aoi;
+    return {
+      aoi: {
         ...identity,
         // Wind when the AOI has no type (made before 7 Dec 2026); worked out here, never written back.
         type: readAoiType(aoi.type),
@@ -255,9 +262,9 @@ export class AoiStore {
         owner: resolveOwner(aoi, names, await this.firstSavedBy(root, aoi), this.who.migratedOwner ?? null),
         variations,
         active: active ? { variationId: active.id, version: active.latestVersion, derived } : null,
-      });
-    }
-    return { aois, problems };
+      },
+      problems,
+    };
   }
 
   /**
@@ -284,20 +291,24 @@ export class AoiStore {
     const problems: Problem[] = [];
     const variations = [];
     for (const v of await this.variations(aoi, problems)) {
-      const versions = [];
+      const dir = join(this.variationDir(id, v.id), 'versions');
+      const files = await listDir(dir);
+      const numbers = numbersIn(files);
+      this.headers.keepOnly(dir, files);
+      const read = await Promise.allSettled(numbers.map((n) => this.headers.header(join(dir, versionFileName(n)))));
+      const versions: Json[] = [];
       let mergedSetAside: unknown = [];
-      for (const n of await this.versionNumbers(id, v.id)) {
-        try {
-          const file = await readJson<VersionFile>(this.versionPath(id, v.id, n));
+      read.forEach((r, i) => {
+        const n = numbers[i]!;
+        if (r.status === 'fulfilled') {
+          const file = r.value;
           versions.push({ version: n, savedAt: file.savedAt, savedBy: file.savedBy, ...savedByName(file, names), label: file.label });
-          mergedSetAside = (file as Record<string, unknown>).mergedSetAside ?? [];
-        } catch (error) {
-          problems.push({ path: join('aois', id, 'variations', v.id, 'versions', `${n}`), message: describe(error) });
-        }
-      }
+          mergedSetAside = file.mergedSetAside ?? [];
+        } else problems.push({ path: join('aois', id, 'variations', v.id, 'versions', `${n}`), message: describe(r.reason) });
+      });
       // Two computers saving the same variation before their shared folder synced: the sync program keeps one file
       // under the version's name and sets the other aside under another name. Nothing is lost; say so.
-      for (const name of versionConflictCopies(await listDir(join(this.variationDir(id, v.id), 'versions')))) {
+      for (const name of versionConflictCopies(files)) {
         const dwellingsMerged = Array.isArray(mergedSetAside) && mergedSetAside.includes(name);
         problems.push({
           path: join('aois', id, 'variations', v.id, 'versions', name),
