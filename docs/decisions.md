@@ -1273,8 +1273,10 @@ The badge reads the project's live status, so a project that is not built is nev
 Owner: "groups that are all hidden under drop downs by default ... categorised by state, and then existing projects; no
 need to have state based categories for these, just put the same state ones close together."
 
-- Order: Victoria, New South Wales, Queensland, any other state that has AOIs, then "ACCIONA projects" (by state, then
-  name, with a state tag). A linked AOI is only in that last group. Empty groups are not shown.
+- Order: Victoria, New South Wales, Queensland, any other state that has AOIs, "Existing projects" (the linked ACCIONA
+  ones, by state, then name, with a state tag), then the private Automated Siting Study. A linked AOI is only under
+  "Existing projects". Empty groups are not shown.
+- A row shows the full name and the hectares; the property count is only on the AOI's own page.
 - Which groups are open is kept in the tab's session storage (`webgis.aois.openGroups.v1`), not the browser's: it must
   outlive the page reload that opening another state's AOI needs, but a fresh start shows every group closed. The old
   folded-states key is no longer read.

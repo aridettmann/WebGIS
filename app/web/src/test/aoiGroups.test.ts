@@ -46,22 +46,24 @@ describe('which group an AOI is in', () => {
       ['New South Wales', ['NSW one']],
       ['Queensland', ['Qld one']],
       ['South Australia', ['SA one']],
-      ['Automated Siting Study (private)', ['Study A']],
       ['ZZ', ['Mystery']],
+      ['Automated Siting Study (private)', ['Study A']],
     ]);
   });
 
-  it('a linked AOI is only under ACCIONA projects, last, by state and then name', () => {
+  it('a linked AOI is only under Existing projects, after the states and before the private study, by state and then name', () => {
     const list = [
       aoi('Beta', { state: 'qld', project: LINK }),
       aoi('Site 10', { number: 1, project: LINK }),
       aoi('Site 9', { number: 2, project: LINK }),
       aoi('Alpha', { state: 'nsw', project: LINK }),
       aoi('Plain', { state: 'qld' }),
+      aoi('Study A', { state: 'auto' }),
     ];
     expect(groupForList(list, STATES, compareAois).map((g) => [g.id, g.aois.map((a) => a.name)])).toEqual([
       ['qld', ['Plain']],
       ['acciona', ['Site 9', 'Site 10', 'Alpha', 'Beta']],
+      ['auto', ['Study A']],
     ]);
     expect(listGroupOf(list[0]!)).toBe('acciona');
     expect(listGroupOf(aoi('x'))).toBe('vic');
@@ -123,7 +125,7 @@ describe('the AOIs tab', () => {
     expect([...html.matchAll(/aria-expanded="(\w+)".*?group__name">([^<]+)<.*?group__count">(\d+)</g)].map((m) => m.slice(1))).toEqual([
       ['false', 'Victoria', '2'],
       ['false', 'Queensland', '1'],
-      ['false', 'Existing ACCIONA projects', '2'],
+      ['false', 'Existing projects', '2'],
     ]);
     expect(html).not.toContain('aoi-row__name');
     expect(html).not.toContain('ACCIONA projects only');

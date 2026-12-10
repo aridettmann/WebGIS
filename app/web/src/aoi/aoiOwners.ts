@@ -83,12 +83,13 @@ export const ACCIONA_GROUP = 'acciona';
 const FIRST_STATES = ['vic', 'nsw', 'qld'];
 const stateOf = (a: ListedAoi): string => a.state || 'vic';
 
-/** The group an AOI is listed in: a real ACCIONA project only under "ACCIONA projects", any other under its state. */
+/** The group an AOI is listed in: a real ACCIONA project only under "Existing projects", any other under its state. */
 export const listGroupOf = (a: ListedAoi): string => (a.project ? ACCIONA_GROUP : stateOf(a));
 
 /**
  * The AOIs list's groups (owner, 10 Dec 2026): Victoria, New South Wales, Queensland, any other state in the states
- * list's order (one it does not know last, under its id), then "ACCIONA projects", sorted by state and then name.
+ * list's order (one it does not know last, under its id), then "Existing projects", sorted by state and then name, and
+ * after them the private ones (the Automated Siting Study).
  * Only groups with AOIs; a state's keep the usual order (by number, then name). No `state` = Victoria.
  */
 export function groupForList(aois: readonly ListedAoi[], states: readonly StateRef[], compare: (a: AoiSummary, b: AoiSummary) => number): ListGroup[] {
@@ -98,7 +99,8 @@ export function groupForList(aois: readonly ListedAoi[], states: readonly StateR
     const i = states.findIndex((s) => s.id === id);
     return i < 0 ? Infinity : FIRST_STATES.length + i;
   };
-  const byState = (x: string, y: string): number => (order(x) === order(y) ? x.localeCompare(y) : order(x) - order(y));
+  const isPrivate = (id: string): number => (states.find((s) => s.id === id)?.private ? 1 : 0);
+  const byState = (x: string, y: string): number => isPrivate(x) - isPrivate(y) || (order(x) === order(y) ? x.localeCompare(y) : order(x) - order(y));
   const groups = new Map<string, ListedAoi[]>();
   for (const a of aois) {
     if (a.abandoned) continue;
@@ -112,7 +114,8 @@ export function groupForList(aois: readonly ListedAoi[], states: readonly StateR
     .map((id) => ({ id, title: stateHeading(states.find((s) => s.id === id) ?? { id, name: id.toUpperCase() }), aois: groups.get(id)!.sort(compare) }));
   if (projects.length) {
     const sorted = projects.sort((a, b) => byState(stateOf(a), stateOf(b)) || a.name.localeCompare(b.name, 'en-AU', { numeric: true }));
-    out.push({ id: ACCIONA_GROUP, title: 'Existing ACCIONA projects', aois: sorted });
+    const firstPrivate = out.findIndex((g) => states.find((s) => s.id === g.id)?.private);
+    out.splice(firstPrivate < 0 ? out.length : firstPrivate, 0, { id: ACCIONA_GROUP, title: 'Existing projects', aois: sorted });
   }
   return out;
 }

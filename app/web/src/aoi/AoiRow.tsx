@@ -26,7 +26,7 @@ interface Props {
   indent?: number;
   /** Tick box state; absent where the list has no tick boxes. */
   visible?: boolean;
-  /** Show area and property count under the name. */
+  /** Show the area under the name. */
   details?: boolean;
   /** Dimmed because the AOI group is switched off. */
   dimmed?: boolean;
@@ -45,7 +45,8 @@ export function AoiRow({ aoi, indent, visible, details, dimmed, owner, elsewhere
   const [refocus, setRefocus] = useState(false);
   const { on, menu } = useRenameMenu(aoi.abandoned ? null : () => setRenaming(true));
   const derived = aoi.active?.derived;
-  const facts = [formatHa(derived?.areaHa), propertyText(derived?.propertyCount, derived?.hasOtherLand)].filter(Boolean).join(' · ');
+  // Hectares only in the lists (owner, 10 Dec 2026); the property count is on the AOI's own page.
+  const facts = formatHa(derived?.areaHa);
 
   return (
     <>

@@ -3001,8 +3001,6 @@ summary.local-files__heading {
 .aoi-list__group-header { width: 100%; border-right: 0; border-left: 0; background: none; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
 .aoi-list__group-header:focus-visible { outline-offset: -2px; }
 .aoi-list__group-header .group__count { color: var(--text-muted); }
-/* Existing projects stand apart from the prospecting AOIs (owner, 10 Dec 2026). */
-.aoi-list__existing { margin-top: var(--space-4); border-top: 3px solid var(--accent); }
 .aoi-list .group .aoi-list__group-title { margin-top: var(--space-2); padding-left: var(--space-4); }
 .aoi-row__state { flex: none; padding: 0 4px; border: 1px solid var(--border); border-radius: var(--radius-sm); color: var(--text-muted); font-size: var(--text-xs); line-height: 1.4; }
 .aoi-row__project { display: flex; flex: 1 0 100%; align-items: center; gap: var(--space-1); min-width: 0; padding-left: 22px; }

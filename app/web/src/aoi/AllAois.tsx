@@ -233,7 +233,7 @@ export function AoisTab({ aois, all, error, showAbandoned, me, myName, groups: g
       {groups.map(({ id, title, aois: list }) => {
         const open = isGroupOpen(groupsState, id, filtered);
         return (
-          <section key={id} className={id === ACCIONA_GROUP ? 'group aoi-list__existing' : 'group'} aria-label={title}>
+          <section key={id} className="group" aria-label={title}>
             <button className="group__header is-top aoi-list__group-header" aria-expanded={open} onClick={() => groupActions.toggle(id, filtered)}>
               <span className="icon-button group__chevron">
                 <Icon name={open ? 'chevronDown' : 'chevronRight'} />
