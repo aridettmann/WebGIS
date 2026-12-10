@@ -1,6 +1,6 @@
 // AOI type pieces (owner, 7 Dec 2026): the icon on list rows and in the header, the Wind / Solar / Battery choice with
-// "Hybrid with…", and the small Type control in the AOI's details. Rules: @webgis/geometry/aoiType.
-import { useState, type ReactElement } from 'react';
+// "Hybrid with…", and the choice the AOI header's type button opens. Rules: @webgis/geometry/aoiType.
+import { useState, type ReactElement, type ReactNode } from 'react';
 import { AOI_KINDS, KIND_LABEL, aoiTypeLabel, readAoiType, type AoiKind, type AoiType } from '@webgis/geometry/aoiType';
 import { Icon, type IconName } from '../ui/icons';
 import { typeActions } from './typeActions';
@@ -60,42 +60,31 @@ export function AoiTypeFields({ value, onChange }: { value: AoiType; onChange: (
   );
 }
 
-/** "Type: Solar + Battery — change" beside the Owner; Change opens the choice with Save and Cancel. */
-export function TypeControl({ type }: { type: AoiType | undefined }): ReactElement | null {
-  const [editing, setEditing] = useState<AoiType | null>(null);
-  if (type === undefined) return null; // an older server: no types yet
-  const t = readAoiType(type);
-  if (!editing) {
-    return (
-      <div className="aoi-owner aoi-type">
-        <span className="field__label">Type</span>
-        <AoiTypeIcon type={t} />
-        <span className="aoi-type__label">{aoiTypeLabel(t)}</span>
-        <button className="link-button" onClick={() => setEditing(t)} title="Wind, Solar or Battery, and hybrids; the sections shown follow the type">
-          change
-        </button>
-      </div>
-    );
-  }
+/** The type choice, opened by clicking the type in the AOI's header (owner, 10 Dec 2026). `children`: what else belongs here (the ACCIONA project). */
+export function TypeEditor({ type, onClose, children }: { type: AoiType | undefined; onClose: () => void; children?: ReactNode }): ReactElement {
+  const [value, setValue] = useState<AoiType>(() => readAoiType(type));
   return (
-    <form
-      className="aoi-type aoi-type--editing"
-      onSubmit={(e) => {
-        e.preventDefault();
-        void typeActions.change(editing);
-        setEditing(null);
-      }}
-    >
-      <span className="field__label">Type</span>
-      <AoiTypeFields value={editing} onChange={setEditing} />
-      <div className="aoi-type__buttons">
-        <button className="button button--primary" type="submit">
-          Save
-        </button>
-        <button className="button" type="button" onClick={() => setEditing(null)}>
-          Cancel
-        </button>
-      </div>
-    </form>
+    <div className="aoi-type-panel">
+      <form
+        className="aoi-type--editing"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void typeActions.change(value);
+          onClose();
+        }}
+      >
+        <span className="field__label">Type</span>
+        <AoiTypeFields value={value} onChange={setValue} />
+        <div className="aoi-type__buttons">
+          <button className="button button--primary" type="submit">
+            Save
+          </button>
+          <button className="button" type="button" onClick={onClose}>
+            Cancel
+          </button>
+        </div>
+      </form>
+      {children}
+    </div>
   );
 }

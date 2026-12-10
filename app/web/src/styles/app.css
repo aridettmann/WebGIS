@@ -3118,3 +3118,13 @@ p.project-badge { margin: 0 0 var(--space-2); }
 .tracks__limit-set { display: flex; gap: var(--space-1); align-items: center; }
 .tracks__limit { display: grid; grid-template-columns: 1fr 84px 2em; gap: var(--space-1); align-items: center; margin-top: 4px; }
 .maplibregl-canvas.is-placing-track-point { cursor: crosshair !important; }
+
+/* The type and the owner are changed in the AOI's header, by clicking them (owner, 10 Dec 2026). */
+button.aoi-name__type { border: 0; font-family: inherit; line-height: 1.6; cursor: pointer; }
+button.aoi-name__type:hover:not(:disabled), button.aoi-name__type[aria-expanded="true"] { background: #fff; }
+button.aoi-name__type:disabled { cursor: default; }
+.aoi-header .aoi-owner { flex: 1 1 100%; margin: 0; padding: 0; }
+.aoi-header .aoi-owner .field__label { color: rgb(255 255 255 / 85%); }
+.aoi-header .aoi-owner__select { padding: 1px 4px 1px 8px; border: 0; border-radius: 999px; background-color: rgb(255 255 255 / 85%); color: var(--text); font-family: inherit; font-size: var(--text-xs); cursor: pointer; }
+.aoi-header .aoi-owner__select:hover { background-color: #fff; }
+.aoi-type-panel { margin: 0 var(--space-2); padding: var(--space-2) 0; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); }

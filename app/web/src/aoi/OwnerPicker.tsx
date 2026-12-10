@@ -1,4 +1,4 @@
-// The AOI's "Owner" (owner, 7 Dec 2026): a small dropdown under the AOI's facts. Anyone can hand the AOI to someone
+// The AOI's "Owner" (owner, 7 Dec 2026): a small dropdown in the AOI's header (10 Dec 2026). Anyone can hand the AOI to someone
 // else: the people who have given their name, every owner on the AOIs, or "Someone else…" typed in. Saved at once,
 // recorded with who and when, and taken back with the AOI's Undo (aoi/ownerActions.ts).
 import { useState, type ReactElement } from 'react';

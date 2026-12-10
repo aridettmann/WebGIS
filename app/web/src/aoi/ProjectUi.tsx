@@ -1,4 +1,4 @@
-// "ACCIONA project" pieces (owner, 10 Dec 2026): the badge everyone sees, and the line beside Owner and Type that links
+// "ACCIONA project" pieces (owner, 10 Dec 2026): the badge everyone sees, and the line in the type panel that links
 // an AOI to the real wind farm, solar farm or battery it is. Never linked by itself: at most a one-click suggestion.
 import { useMemo, useState, type ReactElement } from 'react';
 import { projectBadge, projectFor, projectOffers, sourceWords, suggestedProject, type ProjectOffer } from '@webgis/geometry/accionaProjects';

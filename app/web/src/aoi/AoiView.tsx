@@ -37,7 +37,7 @@ import { SlidesPanel } from '../slides/SlidesPanel';
 import { useSlides } from '../slides/slides';
 import { TopographySection } from '../topography/TopographySection';
 import { OwnerPicker } from './OwnerPicker';
-import { AoiTypeIcon, TypeControl } from './AoiTypeUi';
+import { AoiTypeIcon, TypeEditor } from './AoiTypeUi';
 import { ProjectBadge, ProjectControl } from './ProjectUi';
 import { openProjectLink } from './accionaProjects';
 import { LandSection } from './LandSection';
@@ -89,6 +89,9 @@ export function AoiView({ open }: { open: OpenAoi }): ReactElement {
   const on = sectionsOf(open);
   const focus = focusOf(open);
   const link = useStore((s) => openProjectLink(s));
+  const type = open.detail?.type ?? summary?.type;
+  const [typeFor, setTypeFor] = useState<string | null>(null);
+  const typeOpen = typeFor === open.id && !readOnly && type !== undefined;
 
   return (
     <div className="aoi-view">
@@ -102,9 +105,15 @@ export function AoiView({ open }: { open: OpenAoi }): ReactElement {
       </nav>
 
       <div className="aoi-header">
-        <AoiName id={open.id} name={name} readOnly={readOnly} type={open.detail?.type ?? summary?.type} />
+        <AoiName id={open.id} name={name} readOnly={readOnly} type={type} typeOpen={typeOpen} onType={() => setTypeFor(typeOpen ? null : open.id)} />
+        <OwnerPicker owner={open.detail?.owner ?? summary?.owner} />
         <AoiUndo aoiId={open.id} />
       </div>
+      {typeOpen && (
+        <TypeEditor key={`type-${open.id}`} type={type} onClose={() => setTypeFor(null)}>
+          <ProjectControl open={open} readOnly={readOnly} />
+        </TypeEditor>
+      )}
       {link && (
         <p className="aoi-header__badge">
           <ProjectBadge link={link} />
@@ -114,9 +123,6 @@ export function AoiView({ open }: { open: OpenAoi }): ReactElement {
       {!open.detail && !open.error && <p className="notice">Loading…</p>}
       {open.detail && <VariationPicker key={open.id} detail={open.detail} current={open.variationId} readOnly={readOnly} />}
       <Facts open={open} />
-      <OwnerPicker owner={open.detail?.owner ?? summary?.owner} />
-      <TypeControl type={open.detail?.type ?? summary?.type} />
-      <ProjectControl key={`project-${open.id}`} open={open} readOnly={readOnly} />
 
       <SectionGrid on={on} focus={focus} expanded={gridOpen} setExpanded={setGridOpen} tiles={tilesFor(open.detail?.type ?? summary?.type)} />
       {/* Big buttons under the sections (owner, 24 Nov 2026: the small Share menu was easy to miss, and was cut off). */}
@@ -355,7 +361,7 @@ function AoiUndo({ aoiId }: { aoiId: string }): ReactElement {
   );
 }
 
-function AoiName({ id, name, type, readOnly }: { id: string; name: string; type?: unknown; readOnly: boolean }): ReactElement {
+function AoiName({ id, name, type, readOnly, typeOpen, onType }: { id: string; name: string; type?: unknown; readOnly: boolean; typeOpen: boolean; onType: () => void }): ReactElement {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState(name);
   const start = (): void => {
@@ -400,9 +406,10 @@ function AoiName({ id, name, type, readOnly }: { id: string; name: string; type?
       </h2>
       {menu}
       {type !== undefined && (
-        <span className="aoi-name__type" title={`Type: ${aoiTypeLabel(readAoiType(type))}`}>
+        <button className="aoi-name__type" disabled={readOnly} aria-expanded={typeOpen} title={`Type: ${aoiTypeLabel(readAoiType(type))}${readOnly ? '' : '. Click to change it'}`} onClick={onType}>
           <AoiTypeIcon type={readAoiType(type)} size={14} /> {aoiTypeLabel(readAoiType(type))}
-        </span>
+          {!readOnly && <Icon name="chevronDown" size={12} />}
+        </button>
       )}
       {!readOnly && (
         <button className="icon-button" aria-label="Rename this AOI" title="Rename" onClick={start}>
