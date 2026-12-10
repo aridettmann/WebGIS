@@ -15,6 +15,7 @@ import { registerAoiExportRoutes } from './export/aoiExportRoutes.ts';
 import { AddressIndex, registerAddressRoutes } from './addressIndex.ts';
 import { FaunaIndex, registerFaunaRoutes } from './faunaIndex.ts';
 import { registerRunwayRoutes } from './runwayRoutes.ts';
+import { registerAccessTrackRoutes } from './accessTrackRoutes.ts';
 import { registerSavedViewRoutes } from './savedViews.ts';
 import { registerTeamRoutes } from './teamRoutes.ts';
 import { registerChangeRequestRoutes } from './changeRequests.ts';
@@ -157,6 +158,10 @@ export async function buildApp(config: Config, user?: string, options: { referen
   const references = registerReferenceRoutes(app, options.references, referenceDir);
   const acciona = registerAccionaRoutes(app, referenceDir);
   registerRunwayRoutes(app, config, references);
+  const landRules = new LandRulesIndex(config.landRulesIndexPath, () => stateIndexFiles(config, 'land-rules').map((f) => f.path));
+  // The company's access track limits: confidential, so in the data folder's private part, never in the reference
+  // folder (which goes to coworkers).
+  registerAccessTrackRoutes(app, { landRules, references, catalogPath: config.catalogPath, limitsPath: config.accessTrackLimitsPath ?? join(dirname(dirname(config.landIndexPath)), 'private', 'access-track-limits.json') });
   const who = user ?? currentUser();
   const aoiStore = new AoiStore(config.sharedDataDir, who, () => privateAoiRoots(config), storePeople(config), versionHeadersAt(config.localDataDir));
   const landIndex = new LandIndex(config.landIndexPath, () => stateIndexFiles(config, 'land').map((f) => f.path));
@@ -180,7 +185,7 @@ export async function buildApp(config: Config, user?: string, options: { referen
     store: aoiStore,
     land: landIndex,
     dwellings: new DwellingIndex(config.dwellingIndexPath, () => stateIndexFiles(config, 'dwellings').map((f) => f.path)),
-    landRules: new LandRulesIndex(config.landRulesIndexPath, () => stateIndexFiles(config, 'land-rules').map((f) => f.path)),
+    landRules,
     references,
     acciona,
     landowners,

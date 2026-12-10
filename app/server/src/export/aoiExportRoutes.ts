@@ -15,6 +15,8 @@ import { normaliseRoutes, normaliseSubstations, routeLengthKm } from '@webgis/ge
 import { BUFFER_M, layoutShapes } from '@webgis/geometry/substationLayout';
 import { normaliseNextSteps, normaliseNotes } from '@webgis/geometry/nextsteps';
 import { BROLGA_REACH_M, CATEGORY_RULE_LAYERS, INDEXED_RULE_KEYS, RULE_INFO, existingSize, isCategoryRule, ruleDistance, ruleKeepsOut, withinWords, type IndexedRuleKey, type SourceKey } from '@webgis/geometry/rules';
+import { ACCIONA_PLAN, readTrackPlans } from '@webgis/geometry/accessTrackPlans';
+import { tracksPart } from './tracksPart.ts';
 import { capacityMw, normaliseKeepOuts, normaliseTurbineSettings, normaliseTurbines, spacingEllipse, spacingOf } from '@webgis/geometry/turbines';
 import { activeLayout, readLayouts } from '@webgis/geometry/turbineLayouts';
 import { ACCIONA_LAYOUT_NAME, insideWords, machineOf, machineWords, projectBadge, projectFor, projectLayout, readProjectLink, sourceWords, type AccionaProject } from '@webgis/geometry/accionaProjects';
@@ -302,6 +304,12 @@ export function registerAoiExportRoutes(app: FastifyInstance, deps: ExportDeps):
           { name: 'free_land', section: 'Turbines', title: 'Free land (AOI minus every land rule that is on)', kind: 'polygon', fields: [f('area_ha', 'area, hectares', 'N', 12, 2)], features: free ? [{ geometry: validPolygonal(free) as Geom, values: { area_ha: Math.round((landResult?.availableHa ?? 0) * 100) / 100 } }] : [] },
         ],
       });
+    }
+
+    if (what.has('tracks')) {
+      keys.push('tracks');
+      // The plan of the layout exported: the real project's, or the AOI's active layout's.
+      parts.push(tracksPart(readTrackPlans((version as Json).accessTracks)[realLayout ? ACCIONA_PLAN : readLayouts(version).active] ?? null, turbines));
     }
 
     if (what.has('grid')) {

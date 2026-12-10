@@ -3,7 +3,7 @@
 // whole part; they still mean all of it. Preliminary prospecting information only.
 
 /** The parts that are worked out (aoiExportRoutes.ts): a part is made when any of its items is ticked. */
-export type PartKey = 'layout' | 'constraints' | 'dwellings' | 'turbines' | 'grid' | 'wetlands' | 'titles' | 'notes' | 'site' | 'around' | 'wind';
+export type PartKey = 'layout' | 'constraints' | 'dwellings' | 'turbines' | 'tracks' | 'grid' | 'wetlands' | 'titles' | 'notes' | 'site' | 'around' | 'wind';
 
 export interface ExportItem {
   part: PartKey;
@@ -21,6 +21,7 @@ export const EXPORT_ITEMS = {
   summary: { part: 'site', layers: ['site_summary'] },
   turbine_positions: { part: 'turbines', layers: ['turbines'] },
   turbine_spacing: { part: 'turbines', layers: ['turbine_spacing'] },
+  access_tracks: { part: 'tracks' },
   keep_outs: { part: 'turbines', layers: ['keep_outs'] },
   available_land: { part: 'turbines', layers: ['free_land'] },
   constraints: { part: 'constraints' },

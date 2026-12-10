@@ -20,6 +20,7 @@ import type { TerrainGrid } from '@webgis/geometry/terrain';
 import { planAccessTracksSync, type AccessRoad, type AccessTrackInput, type AccessTrackResult, type AccessTrackSettings } from '@webgis/geometry/accessTracks';
 import { loadConfig } from '../src/config.ts';
 import { LandIndex } from '../src/landIndex.ts';
+import { readRoadClasses, roadsWithAccess } from '../src/accessTrackRoutes.ts';
 import { LandRulesIndex } from '../src/landRulesIndex.ts';
 import { ReferenceSources, tilesConfigPath } from '../src/referenceSources.ts';
 import { sampleTerrain } from '../src/terrainRoutes.ts';
@@ -66,24 +67,11 @@ function latestVersion(): Json {
 setWorkingEpsg(farm ? farm.epsg : aoiEpsg(aoi));
 const boundary = version.derived.boundary as Polygon | MultiPolygon;
 
-/** Vicmap's road class (the land rules index does not keep it): freeways closed, highways and 4WD tracks avoided. */
+/** The roads by class, as the app reads them (accessTrackRoutes.ts): freeways and 4WD tracks closed, highways avoided. */
 function roadAccess(features: readonly RuleSourceFeature[]): AccessRoad[] {
-  const rules = new DatabaseSync(config.landRulesIndexPath, { readOnly: true });
-  const meta = rules.prepare("SELECT value FROM meta WHERE key = 'source_430'").get() as { value: string } | undefined;
-  rules.close();
-  const path = meta ? (JSON.parse(meta.value).path as string) : '';
-  if (!existsSync(path)) {
-    console.log('  (road classes not on this computer: every road treated alike)');
-    return features.map((f) => ({ id: f.id, g: f.g }));
-  }
-  const db = new DatabaseSync(path, { readOnly: true });
-  const get = db.prepare('SELECT class_code AS c FROM features WHERE _local_fid = ?');
-  const out = features.map((f): AccessRoad => {
-    const c = Number((get.get(Number(/^\d+:(\d+)/.exec(f.id)?.[1] ?? -1)) as { c?: number } | undefined)?.c ?? 5);
-    return { id: f.id, g: f.g, access: c === 0 ? 'none' : c === 1 || c >= 7 ? 'avoid' : 'normal' };
-  });
-  db.close();
-  return out;
+  const r = roadsWithAccess(features, index.version() ?? null, readRoadClasses(resolve(import.meta.dirname, '../../../catalog/road-classes-vic.json')));
+  if (!r.classed) console.log('  (road classes not known: every road treated alike)');
+  return r.roads;
 }
 
 function houses(): { lon: number; lat: number }[] {
