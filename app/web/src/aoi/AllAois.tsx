@@ -12,6 +12,7 @@ import { TeamMore } from '../team/Team';
 import { STATES, currentState } from '../state/states';
 import { compareAois, groupAois, type AoiSummary } from './types';
 import {
+  ACCIONA_FILTER_KEY,
   FOLDED_STATES_KEY,
   NO_OWNER,
   OWNER_FILTER_KEY,
@@ -108,6 +109,11 @@ export function AoisTab({ aois, all, error, showAbandoned, me, myName }: AoisTab
     setTypeFilterState(f);
     writeKey(TYPE_FILTER_KEY, f);
   };
+  const [accionaPicked, setAccionaState] = useState<boolean>(() => outlinesFromText(readKey(ACCIONA_FILTER_KEY)));
+  const setAccionaOnly = (on: boolean): void => {
+    setAccionaState(on);
+    writeKey(ACCIONA_FILTER_KEY, outlinesToText(on));
+  };
   const [outlines, setOutlinesState] = useState<boolean>(() => outlinesFromText(readKey(OUTLINES_KEY)));
   const setOutlines = (on: boolean): void => {
     setOutlinesState(on);
@@ -124,7 +130,9 @@ export function AoisTab({ aois, all, error, showAbandoned, me, myName }: AoisTab
   const abandoned = own.filter((a) => a.abandoned);
   const rows = listForAllStates(live, all, here).filter((a) => !a.abandoned);
   const shownFilter = effectiveFilter(filter, rows);
-  const listed = filterList(rows, shownFilter, typeFilter, { login: me, name: myName });
+  const anyAcciona = rows.some((a) => a.project);
+  const accionaOnly = accionaPicked && anyAcciona;
+  const listed = filterList(rows, shownFilter, typeFilter, { login: me, name: myName }, accionaOnly);
   // "Show AOI outlines on map": the AOIs the list shows, in every state, drawn by the map (MapController). They stay
   // on the map after the tab closes; unticking takes them off.
   useEffect(() => {
@@ -200,6 +208,12 @@ export function AoisTab({ aois, all, error, showAbandoned, me, myName }: AoisTab
             ))}
           </select>
         </div>
+      )}
+      {anyAcciona && (
+        <label className="aoi-list__outlines" title="AOIs that are real ACCIONA wind farms, solar farms or batteries">
+          <input type="checkbox" className="checkbox" checked={accionaOnly} onChange={(e) => setAccionaOnly(e.target.checked)} />
+          ACCIONA projects only
+        </label>
       )}
       {rows.length > 0 && (
         <label className="aoi-list__outlines" title="Draws the outline of every AOI listed below (all states, these filters) on the map">

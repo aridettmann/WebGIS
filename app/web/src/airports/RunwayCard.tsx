@@ -3,6 +3,7 @@
 // applied until clicked (an AOI keeps its old result until someone chooses). The numbers can be edited under More
 // (the runway then becomes "Custom size"). A clicked spot says how tall a turbine could be there before it reaches a
 // surface. Never "permitted" or "safe": preliminary; needs an aviation assessment.
+import { shownView } from '../turbines/shownLayout';
 import { createPortal } from 'react-dom';
 import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { DIM_KEYS, DIM_LABELS, OPTION_NAMES, RUNWAY_PRESETS, dimsOf, maxTipWords, prepareRunway, preparedRunways, spotAnswer, tipHeight, zoneReach, type RunwayDims, type RunwayOption } from '@webgis/geometry/runways';
@@ -58,7 +59,7 @@ export function AviationGuidelines(): ReactElement {
 /** The Turbines section's size when open for this AOI, else the AOI's saved one (so Airports works with Turbines closed). */
 function useTurbine(): { hubM: number; rotorM: number } | null {
   const size = (s: ReturnType<typeof useStore.getState>): { hubM: number; rotorM: number } | null =>
-    s.turbines && s.openAoi && s.turbines.aoiId === s.openAoi.id ? s.turbines.settings.turbine : (aoiTurbines(s)?.model ?? null);
+    s.turbines && s.openAoi && s.turbines.aoiId === s.openAoi.id ? shownView(s.turbines).settings.turbine : (aoiTurbines(s)?.model ?? null);
   const hubM = useStore((s) => size(s)?.hubM ?? null);
   const rotorM = useStore((s) => size(s)?.rotorM ?? null);
   return hubM !== null && rotorM !== null ? { hubM, rotorM } : null;

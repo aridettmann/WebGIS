@@ -149,7 +149,7 @@ function report(meta: ExportMeta, parts: ExportPart[]): string {
   };
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(meta.title)}</title>
 <style>body{font:14px/1.45 system-ui,Segoe UI,Arial,sans-serif;margin:24px auto;max-width:1100px;padding:0 16px;color:#1c2430}h1{font-size:22px}h2{font-size:18px;border-bottom:1px solid #ccd;padding-bottom:4px;margin-top:28px}h3{font-size:15px}table{border-collapse:collapse;width:100%;font-size:12px;margin:6px 0 12px}th,td{border:1px solid #d5d9e0;padding:3px 6px;text-align:left;vertical-align:top}th{background:#eef1f5}.m{color:#5b6878}.note{background:#fff6e0;padding:8px 10px;border-radius:6px}</style></head><body>
-<h1>${esc(meta.title)}</h1><p class="m">${esc(meta.scopeWords)} · exported ${esc(meta.date)} by ${esc(meta.user)}</p>
+<h1>${esc(meta.title)}</h1><p class="m">${esc(meta.scopeWords)} · exported ${esc(meta.date)} by ${esc(meta.user)}</p>${meta.projectWords ? `<p><strong>${esc(meta.projectWords)}</strong></p>` : ''}
 <p class="note">Preliminary prospecting information only. Not planning, engineering or legal advice.</p>
 ${parts.map((p) => `<h2>${esc(p.section)}</h2>${p.headline.map((h) => `<p><strong>${esc(h)}</strong></p>`).join('')}${p.layers.map(table).join('')}`).join('\n')}
 </body></html>\n`;
@@ -163,6 +163,8 @@ export interface ExportMeta {
   user: string;
   zone: MgaZone;
   ownerNames: boolean;
+  /** "Existing ACCIONA wind farm · Operating (Example WF; RenewMap, 7 Dec 2026)", for an AOI linked to a real project. */
+  projectWords?: string;
 }
 
 /** The files of one variation's export, under `prefix` (empty, or "<variation>/" for all variations). */
@@ -196,6 +198,7 @@ export function exportReadme(meta: ExportMeta, variations: { name: string; versi
     `${meta.title} — preliminary prospecting information only`,
     '',
     `AOI: ${meta.aoiName}`,
+    ...(meta.projectWords ? [`ACCIONA project: ${meta.projectWords}`] : []),
     `Scope: ${meta.scopeWords}`,
     `Exported: ${meta.date} by ${meta.user}`,
     `Formats: ${formats.map((f) => ({ shp: 'Shapefile', geojson: 'GeoJSON', csv: 'CSV', kmz: 'KMZ (Google Earth)', html: 'HTML report' })[f]).join(', ')}`,

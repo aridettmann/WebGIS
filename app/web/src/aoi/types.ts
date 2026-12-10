@@ -2,6 +2,7 @@
 import type { FeatureCollection, Geometry, MultiPolygon, Polygon } from 'geojson';
 import type { DwellingRecord, Setbacks } from '@webgis/geometry/dwellings';
 import type { AoiType } from '@webgis/geometry/aoiType';
+import type { ProjectLink } from '@webgis/geometry/accionaProjects';
 
 export type Stamp = { at: string; by: string } | null;
 
@@ -48,6 +49,8 @@ export interface AoiSummary {
   owner?: AoiOwner;
   /** Wind, Solar or Battery and its hybrids (@webgis/geometry/aoiType); absent from an older server = Wind. */
   type?: AoiType;
+  /** The real ACCIONA project this AOI is (@webgis/geometry/accionaProjects); absent = an ordinary AOI. */
+  project?: ProjectLink;
 }
 
 export interface AoiOwner {
@@ -66,6 +69,15 @@ export interface TypeChange {
   byName?: string;
   from: AoiType;
   to: AoiType;
+}
+
+/** One recorded link to, or unlink from, an ACCIONA project (aoi.json `projectChanges`); null = none. */
+export interface ProjectChange {
+  at: string;
+  by: string;
+  byName?: string;
+  from: { id: string; name: string } | null;
+  to: { id: string; name: string } | null;
 }
 
 /** One recorded owner change (aoi.json `ownerChanges`). */
@@ -91,6 +103,7 @@ export interface AoiDetail extends Omit<AoiSummary, 'variations' | 'active'> {
   variations: (VariationSummary & { versions: VersionEntry[] })[];
   ownerChanges?: OwnerChange[];
   typeChanges?: TypeChange[];
+  projectChanges?: ProjectChange[];
 }
 
 /** A land piece; kinds this build does not draw are kept as they are. */

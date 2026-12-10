@@ -106,7 +106,9 @@ export const stateHeading = (s: StateRef): string => (s.private ? `${s.name} (pr
  */
 export function listForAllStates(current: readonly AoiSummary[], all: readonly (AoiSummary & { state?: string })[] | null, currentState: string): (AoiSummary & { state: string })[] {
   const mine = current.map((a) => ({ ...a, state: a.state || currentState }));
-  const others = (all ?? []).filter((a) => (a.state || 'vic') !== currentState).map((a) => ({ ...a, state: a.state || 'vic' }));
+  // Victoria's own list also holds the other states' AOIs (each with its state): those are not listed twice.
+  const have = new Set(mine.map((a) => a.id));
+  const others = (all ?? []).filter((a) => (a.state || 'vic') !== currentState && !have.has(a.id)).map((a) => ({ ...a, state: a.state || 'vic' }));
   return [...mine, ...others];
 }
 
@@ -142,9 +144,12 @@ export const typeFilterFromText = (text: string | null | undefined): TypeFilter 
 export const matchesType = (aoi: Pick<AoiSummary, 'type'>, filter: TypeFilter): boolean => filter === 'all' || hasKind(readAoiType(aoi.type), filter);
 
 /** The rows the list shows for the Owner and Type filters (every state's; the map outlines follow the same choice). */
-export function filterList<T extends Pick<AoiSummary, 'owner' | 'type'>>(rows: readonly T[], owner: OwnerFilter, type: TypeFilter, me: { login: string | null; name: string | null }): T[] {
-  return rows.filter((a) => matchesOwner(a, owner, me) && matchesType(a, type));
+export function filterList<T extends Pick<AoiSummary, 'owner' | 'type' | 'project'>>(rows: readonly T[], owner: OwnerFilter, type: TypeFilter, me: { login: string | null; name: string | null }, accionaOnly = false): T[] {
+  return rows.filter((a) => matchesOwner(a, owner, me) && matchesType(a, type) && (!accionaOnly || !!a.project));
 }
+
+// ---- "ACCIONA projects only" (10 Dec 2026): offered once an AOI is linked to one; kept in this browser. ----
+export const ACCIONA_FILTER_KEY = 'webgis.aois.acciona.v1';
 
 // ---- "Show AOI outlines on map" (owner, 7 Dec 2026): off unless ticked; the choice is kept in this browser. ----
 export const OUTLINES_KEY = 'webgis.aois.outlines.v1';

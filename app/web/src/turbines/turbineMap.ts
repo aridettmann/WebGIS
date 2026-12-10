@@ -3,6 +3,7 @@
 // existing wind farms' turbines near the AOI in muted grey, dashed for operating, dotted for being built), the
 // dragged turbine with its and its neighbours' ellipses, and the keep-out area being drawn. Plus the legend rows,
 // each with a show/hide switch. Preliminary prospecting information only.
+import { shownView } from './shownLayout';
 import type { Feature, FeatureCollection, MultiPolygon } from 'geojson';
 import type { ExpressionSpecification, LayerSpecification } from 'maplibre-gl';
 import type { LandSummary } from './turbineProtocol';
@@ -321,9 +322,15 @@ export const EXISTING_SWATCH: Record<ExistingStage, string> = {
   building: `repeating-linear-gradient(90deg, ${TURBINE_COLORS.existingBuilding} 0 3px, #343a40 3px 6px)`,
 };
 
+/** The RenewMap turbine layer without one wind farm (drawn as the open AOI's own layout instead). */
+export const withoutFarm = (e: SyncEntry, project: string): SyncEntry => {
+  const test = ['!=', ['get', 'project_name'], project] as unknown as ExpressionSpecification;
+  return { ...e, specs: e.specs.map((s) => ('filter' in s || s.type === 'circle' || s.type === 'symbol' ? ({ ...s, filter: 'filter' in s && s.filter ? ['all', s.filter, test] : test } as typeof s) : s)) };
+};
+
 /** The existing turbines' summaries from the working copy (the legend passes none of its own). */
 function existingFromStore(): ExistingSummary[] {
-  const tv = useStore.getState().turbines;
+  const tv = shownView(useStore.getState().turbines);
   return tv?.existing?.list.length ? existingSummaries(tv.existing.list, tv.settings.turbine, tv.settings.wind, existingSize(tv.settings.rules)) : [];
 }
 
@@ -331,7 +338,7 @@ function existingFromStore(): ExistingSummary[] {
 export function turbineLegend(
   on: boolean,
   hidden: readonly TurbineRow[],
-  present: { turbines: number; kept: number; problems: number; keepOuts: number; land: boolean; limits?: readonly { key: LandRuleKey; label: string }[]; existing?: readonly ExistingSummary[] },
+  present: { /** The turbines' row when they are not this AOI's own ("ACCIONA turbines (RenewMap)"). */ turbinesLabel?: string; turbines: number; kept: number; problems: number; keepOuts: number; land: boolean; limits?: readonly { key: LandRuleKey; label: string }[]; existing?: readonly ExistingSummary[] },
 ): TurbineLegendRow[] {
   if (!on) return [];
   const rows: TurbineLegendRow[] = [];
@@ -339,7 +346,7 @@ export function turbineLegend(
     rows.push({ key, label, color, swatch, switchable: true, hidden: hidden.includes(key) });
   };
   if (present.turbines) {
-    row('turbines', 'Turbines', TURBINE_COLORS.turbine, 'circle');
+    row('turbines', present.turbinesLabel ?? 'Turbines', TURBINE_COLORS.turbine, 'circle');
     if (present.kept) rows.push({ key: 'kept', label: 'Kept when refilling (dark ring)', color: TURBINE_COLORS.kept, swatch: 'circle', switchable: false, hidden: false });
     if (present.problems) rows.push({ key: 'problem', label: 'Turbine with a problem (red ring)', color: TURBINE_COLORS.problem, swatch: 'circle', switchable: false, hidden: false });
   }

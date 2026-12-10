@@ -22,6 +22,7 @@ import {
 import { readLayouts, storeLayouts, type TurbineLayouts } from '@webgis/geometry/turbineLayouts';
 import type { LandSummary } from './turbineProtocol';
 import type { ExistingTurbines } from './existingTurbines';
+import type { ProjectView } from './shownLayout';
 
 export interface LandState {
   /** loading: rule shapes still arriving; updating: being worked out; unavailable: no index / no worker. */
@@ -60,6 +61,8 @@ export interface TurbineView {
   undoCount: number;
   /** Operating and being-built turbines near the AOI (existingTurbineLoader.ts): drawn with the ellipses, and the "Existing turbines' spacing" rule. */
   existing?: ExistingTurbines;
+  /** The real ACCIONA project this AOI is linked to, with its read-only RenewMap layout (shownLayout.ts); never saved. */
+  project?: ProjectView;
 }
 
 export interface VersionLike {
@@ -97,6 +100,7 @@ export function viewFromVersion(aoiId: string, variationId: string, version: Ver
     message: keep?.message ?? null,
     undoCount: keep?.undoCount ?? 0,
     ...(keep?.existing ? { existing: keep.existing } : {}),
+    ...(keep?.project ? { project: keep.project } : {}),
   };
 }
 

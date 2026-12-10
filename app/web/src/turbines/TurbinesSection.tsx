@@ -23,6 +23,8 @@ import { limitHighlight } from '../legend/aoiHighlight';
 import { turbineScreens } from './turbineScreens';
 import { existingSizeWords, existingWords, typicalRotor } from './existingTurbines';
 import './existingTurbineLoader';
+import { ACCIONA_LAYOUT_NAME, insideWords, machineOf, machineWords, projectBadge, projectKind, sourceWords } from '@webgis/geometry/accionaProjects';
+import { accionaShown, shownView } from './shownLayout';
 import { Swatch } from '../ui/Swatch';
 import { landLimits, problemTurbines, rollUp, currentLayouts, type TurbineView } from './turbineState';
 import { MAX_LAYOUTS, MAX_LAYOUT_NAME, layoutLabel, layoutNameOk, type TurbineLayout } from '@webgis/geometry/turbineLayouts';
@@ -36,11 +38,40 @@ export function TurbinesSection(): ReactElement {
   const [more, setMore] = useState(false);
   if (!tv) return <p className="aoi-section__note">Turbines load once the layout is open.</p>;
   const problems = problemTurbines(tv.problems).size;
-  return (
-    <div className="turbines">
+  const real = accionaShown(tv);
+  const showLimits = (): void => {
+    setMore(true);
+    setTimeout(() => document.getElementById('turbines-limits')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 0);
+  };
+  const messages = (
+    <>
       {tv.message && <p className="notice notice--warning" role="alert">{tv.message}</p>}
       {tv.land.message && <p className="notice notice--warning">{tv.land.message}</p>}
+      <ProjectMessage tv={tv} />
       <LayoutPicker tv={tv} />
+    </>
+  );
+  // A linked AOI's real turbines (RenewMap): looked at, not edited, filled or checked for problems.
+  if (real)
+    return (
+      <div className="turbines">
+        {messages}
+        <AccionaLayout real={real} />
+        <FreeLand tv={tv} showLimits={showLimits} />
+        <LandLimits tv={tv} />
+        <EllipsesOption />
+        <div className="dwellings__actions">
+          <SaveState tv={tv} />
+        </div>
+        <View3d />
+        <MoreFold open={more} onToggle={setMore}>
+          <RollUp tv={tv} />
+        </MoreFold>
+      </div>
+    );
+  return (
+    <div className="turbines">
+      {messages}
       <p className="section-headline">
         {headlineText(tv.turbines.length, capacityMw(tv.turbines.length, tv.settings.turbine), 0)}
         {problems > 0 && (
@@ -59,13 +90,7 @@ export function TurbinesSection(): ReactElement {
           { value: n(problems), label: problems === 1 ? 'problem' : 'problems', problem: problems > 0 },
         ]}
       />
-      <FreeLand
-        tv={tv}
-        showLimits={() => {
-          setMore(true);
-          setTimeout(() => document.getElementById('turbines-limits')?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }), 0);
-        }}
-      />
+      <FreeLand tv={tv} showLimits={showLimits} />
       <LandLimits tv={tv} />
       <EllipsesOption />
       <MainButtons tv={tv} />
@@ -74,6 +99,44 @@ export function TurbinesSection(): ReactElement {
       <ProblemWalk />
       <More tv={tv} open={more} onToggle={setMore} />
     </div>
+  );
+}
+
+/** Why a linked AOI's real turbines are not on screen: nothing when they are, or when the project has none to show. */
+function ProjectMessage({ tv }: { tv: TurbineView }): ReactElement | null {
+  const p = tv.project;
+  if (!p) return null;
+  if (p.status === 'missing') return <p className="notice notice--warning">This AOI is the ACCIONA project {p.name}, but the RenewMap file is not on this computer, so its real turbines cannot be shown here.</p>;
+  if (p.status === 'gone') return <p className="notice notice--warning">This AOI is the ACCIONA project {p.name}, but it is not in this computer’s RenewMap file ({sourceWords(p.date)}), so its turbines cannot be shown.</p>;
+  if (p.status === 'none' && projectKind(p.project?.technology ?? '') === 'wind') return <p className="notice">RenewMap has no turbine positions for {p.name} yet.</p>;
+  return null;
+}
+
+/** The read-only ACCIONA layout: how many, how big, which machine, where it comes from. */
+function AccionaLayout({ real }: { real: NonNullable<ReturnType<typeof accionaShown>> }): ReactElement {
+  const { layout, project } = real;
+  const machines = project.machines.map(machineWords).filter(Boolean);
+  return (
+    <>
+      <p className="section-headline">
+        {n(layout.turbines.length)} turbines{layout.mw !== null && ` · ${n(layout.mw)} MW`}
+      </p>
+      <Stats
+        items={[
+          { value: n(layout.turbines.length), label: 'turbines' },
+          ...(layout.mw !== null ? [{ value: n(Math.round(layout.mw)), label: 'MW' }] : []),
+          { value: n(layout.inside), label: 'inside the AOI' },
+        ]}
+      />
+      <p className="turbines__land">{insideWords(layout).replace(/^a/, 'A')}.</p>
+      <p className="turbines__land">
+        {machines.length ? `Turbine: ${machines.join('; ')}.` : 'RenewMap does not give the turbine model or size.'}
+        {!layout.sizeKnown && ` Not all of the size is in RenewMap, so 3D, Topography and Airports use a ${n(layout.model.rotorM)} m rotor on a ${n(layout.model.hubM)} m hub.`}
+      </p>
+      <p className="field__hint">
+        {project.name}, from {sourceWords(real.date)}. Read-only: to try your own turbines here, press + New layout.
+      </p>
+    </>
   );
 }
 
@@ -87,14 +150,36 @@ function LayoutPicker({ tv }: { tv: TurbineView }): ReactElement {
   const all = currentLayouts(tv);
   const busy = !!tv.generation;
   const several = all.layouts.length > 1;
+  // A linked AOI: the real layout first, then the AOI's own. An own layout nobody has used yet is not listed with it.
+  const real = tv.project?.layout ?? null;
+  const shown = !!accionaShown(tv);
+  const unused = !several && tv.turbines.length === 0;
   return (
     <div className="turbines__layouts" role="group" aria-label="Turbine layouts">
+      {real && (
+        <span className={`turbines__layout${shown ? ' is-active' : ''}`}>
+          <button
+            className="turbines__layout-pick"
+            aria-pressed={shown}
+            disabled={busy}
+            title="The project’s real turbines, from RenewMap (read-only)"
+            onClick={() => {
+              if (shown) return;
+              turbineScreens.layoutChanged();
+              turbineActions.showAcciona(true);
+            }}
+          >
+            {[ACCIONA_LAYOUT_NAME, n(real.turbines.length), real.mw !== null ? `${n(Math.round(real.mw))} MW` : ''].filter(Boolean).join(' · ')}
+          </button>
+        </span>
+      )}
       {all.layouts.map((l) => {
-        const active = l.id === all.active;
+        if (shown && unused) return null;
+        const active = !shown && l.id === all.active;
         if (renaming === l.id) return <RenameBox key={l.id} id={l.id} name={l.name} others={all.layouts} onDone={() => setRenaming(null)} />;
         return (
           <span key={l.id} className={`turbines__layout${active ? ' is-active' : ''}`}>
-            <LayoutPick layout={l} active={active} disabled={busy && !active} rename={() => setRenaming(l.id)} />
+            <LayoutPick layout={l} active={active} loaded={l.id === all.active} disabled={busy && !active} rename={() => setRenaming(l.id)} />
             {active && (
               <button className="turbines__layout-icon" aria-label={`Rename ${l.name}`} title="Rename" onClick={() => setRenaming(l.id)}>
                 <Icon name="pencil" />
@@ -120,8 +205,11 @@ function LayoutPicker({ tv }: { tv: TurbineView }): ReactElement {
       <button
         className="button button--small turbines__layout-new"
         disabled={busy || all.layouts.length >= MAX_LAYOUTS}
-        title={all.layouts.length >= MAX_LAYOUTS ? `At most ${MAX_LAYOUTS} layouts` : 'A copy of the layout shown, to change without losing this one'}
-        onClick={() => turbineActions.newLayout()}
+        title={all.layouts.length >= MAX_LAYOUTS ? `At most ${MAX_LAYOUTS} layouts` : shown ? 'Your own layout on this land; the ACCIONA layout stays as it is' : 'A copy of the layout shown, to change without losing this one'}
+        onClick={() => {
+          if (shown) turbineScreens.layoutChanged();
+          turbineActions.newLayout();
+        }}
       >
         + New layout
       </button>
@@ -130,7 +218,8 @@ function LayoutPicker({ tv }: { tv: TurbineView }): ReactElement {
 }
 
 /** One layout's name button: click to switch, right-click (or the Menu key) or double-click to rename. */
-function LayoutPick({ layout, active, disabled, rename }: { layout: TurbineLayout; active: boolean; disabled: boolean; rename: () => void }): ReactElement {
+/** `loaded`: the AOI's active layout, while the ACCIONA layout may be the one shown. */
+function LayoutPick({ layout, active, loaded, disabled, rename }: { layout: TurbineLayout; active: boolean; loaded: boolean; disabled: boolean; rename: () => void }): ReactElement {
   const readOnly = useStore((s) => !!s.openAoi?.detail?.abandoned);
   const { on, menu } = useRenameMenu(readOnly ? null : rename);
   return (
@@ -143,7 +232,8 @@ function LayoutPick({ layout, active, disabled, rename }: { layout: TurbineLayou
         onClick={() => {
           if (active) return;
           turbineScreens.layoutChanged();
-          turbineActions.switchLayout(layout.id);
+          turbineActions.showAcciona(false);
+          if (!loaded) turbineActions.switchLayout(layout.id);
         }}
         onDoubleClick={rename}
         {...on}
@@ -492,7 +582,7 @@ function More({ tv, open, onToggle }: { tv: TurbineView; open: boolean; onToggle
 function EllipsesOption(): ReactElement {
   const on = useTurbineUi((u) => !u.hidden.includes('ellipses'));
   // Also around the turbines of operating (and being-built) wind farms within 10 km (owner, 30 Nov 2026).
-  const existing = useStore((s) => s.turbines?.existing);
+  const existing = useStore((s) => shownView(s.turbines)?.existing);
   const existingText = on && existing ? existingWords(existing) : null;
   return (
     <div className="turbines__ellipses">
@@ -652,7 +742,7 @@ export function StateRulesNote(): ReactElement | null {
 function ExistingSizeEditor({ tv }: { tv: TurbineView }): ReactElement {
   const size = existingSize(tv.settings.rules);
   const model = tv.settings.turbine;
-  const list = tv.existing?.list ?? [];
+  const list = shownView(tv).existing?.list ?? [];
   const rotorM = typicalRotor(list) ?? model.rotorM;
   const anyBuilding = list.some((t) => t.stage === 'building');
   const R = EXISTING_SIZE_RANGES;
@@ -740,6 +830,19 @@ function CardBody({ tv }: { tv: TurbineView }): ReactElement | null {
       </div>
     );
   }
+  const real = accionaShown(tv);
+  if (real) {
+    const m = machineOf(real.project, card.id);
+    if (!m) return null;
+    return (
+      <div className="dw-card">
+        <p className="dw-card__what">{real.name}</p>
+        <p className="dw-card__where">{projectBadge(real.project).text}</p>
+        <p className="dw-card__where">{machineWords(m) || 'Turbine model and size not in RenewMap'}</p>
+        <p className="dwellings__muted">{sourceWords(real.date)}</p>
+      </div>
+    );
+  }
   const t = tv.turbines.find((x) => x.id === card.id);
   if (!t) return null;
   const problems = [...new Set((problemTurbines(tv.problems).get(t.id) ?? []).map((p) => p.message))];
@@ -790,6 +893,7 @@ function CardBody({ tv }: { tv: TurbineView }): ReactElement | null {
 function View3d(): ReactElement {
   const on = useTurbineUi((u) => u.view3d);
   const atEye = useEyeMode((e) => e.at);
+  const real = useStore((s) => !!accionaShown(s.turbines));
   return (
     <div className="turbines__3d">
       <div className="dwellings__actions">
@@ -809,7 +913,8 @@ function View3d(): ReactElement {
       </div>
       {on && (
         <p className="field__hint">
-          Drag a turbine to move it. {atEye ? 'Drag elsewhere to look round; the mouse wheel walks.' : 'Middle or right drag swings round the spot you press.'}
+          {!real && 'Drag a turbine to move it. '}
+          {atEye ? 'Drag elsewhere to look round; the mouse wheel walks.' : 'Middle or right drag swings round the spot you press.'}
         </p>
       )}
     </div>

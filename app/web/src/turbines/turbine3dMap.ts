@@ -3,6 +3,7 @@
 // turbines at true size. The section's flat layers (free land, constraints, keep-out areas, ellipses) stay on and lie
 // on the raised ground. Dragging a turbine (turbineInteraction.ts) moves its 3D shape with the mouse; letting go saves
 // the move as on the flat map (Ctrl+Z undoes). Preliminary prospecting information only.
+import { shownView } from './shownLayout';
 import type { Map as MapLibreMap } from 'maplibre-gl';
 import { turbineExtrusions } from '@webgis/geometry/turbine3d';
 import { focusOf, sectionsOf, useStore } from '../state/store';
@@ -59,7 +60,7 @@ export class Turbine3dPart {
         if (u.view3d !== prev.view3d || u.eye !== prev.eye || u.rise !== prev.rise) later();
       }),
       useStore.subscribe((s, prev) => {
-        if (s.openAoi !== prev.openAoi || s.editor !== prev.editor || s.turbines?.turbines !== prev.turbines?.turbines || s.turbines?.settings !== prev.turbines?.settings) later();
+        if (s.openAoi !== prev.openAoi || s.editor !== prev.editor || shownView(s.turbines)?.turbines !== shownView(prev.turbines)?.turbines || s.turbines?.settings !== prev.turbines?.settings) later();
       }),
     );
   }
@@ -109,7 +110,7 @@ export class Turbine3dPart {
   /** The turbines at true size (the dragged one where the mouse is). */
   private draw(): void {
     if (!this.on) return;
-    const tv = useStore.getState().turbines;
+    const tv = shownView(useStore.getState().turbines);
     if (!tv) return;
     const model = tv.settings.turbine;
     const wind = tv.settings.wind.fromDeg;

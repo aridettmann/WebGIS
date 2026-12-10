@@ -1,4 +1,6 @@
 // Map legend (bottom right, collapsed on open): only what is switched on and in view.
+import { ACCIONA_TURBINES_LABEL } from '@webgis/geometry/accionaProjects';
+import { accionaShown, shownView } from '../turbines/shownLayout';
 import { FaunaLegend } from '../reference/FaunaSpecies';
 import { Fragment, useEffect, useMemo, useRef, type ReactElement } from 'react';
 import { actions, useLegendHoverCleanup, useResolvedLayers, useStore } from '../state/store';
@@ -54,12 +56,13 @@ export function Legend(): ReactElement | null {
   const dwellingRows = useMemo(() => dwellingLegend(data, { points, circles, hidden }, aoiColor), [data, points, circles, hidden, aoiColor]);
   // The Turbines section's rows (turbines, free and excluded land, keep-out areas, spacing ellipses).
   const turbinesOn = useStore((s) => !s.editor && !!s.turbines && sectionsOf(s.openAoi).includes('turbines'));
-  const tv = useStore((s) => s.turbines);
+  const tv = useStore((s) => shownView(s.turbines));
   const turbineHidden = useTurbineUi((u) => u.hidden);
   const limitsHidden = useTurbineUi((u) => u.limitsHidden);
   const turbineRows = useMemo(
     () =>
       turbineLegend(turbinesOn, turbineHidden, {
+        ...(accionaShown(tv) ? { turbinesLabel: ACCIONA_TURBINES_LABEL } : {}),
         turbines: tv?.turbines.length ?? 0,
         kept: tv?.turbines.filter((t) => t.kept).length ?? 0,
         problems: problemTurbines(tv?.problems ?? []).size,
@@ -114,7 +117,10 @@ export function Legend(): ReactElement | null {
   }, [openSections, frontSection, switchedLayers, catalogLayers, airportM]);
   // The Airports map's own rows while Airports is in front (runways, their protected airspace, the red zone).
   const airportsInFront = useStore((s) => hasRunwayLines(s.catalog) && !s.editor && !!s.openAoi?.version && focusOf(s.openAoi) === 'airports');
-  const tipM = useStore((s) => (s.turbines ? s.turbines.settings.turbine.hubM + s.turbines.settings.turbine.rotorM / 2 : null));
+  const tipM = useStore((s) => {
+    const m = shownView(s.turbines)?.settings.turbine;
+    return m ? m.hubM + m.rotorM / 2 : null;
+  });
   const runwayRows = useMemo(
     () => (airportsInFront ? runwayLegendRows(tipM).map((r) => ({ ...r, key: `rw-${r.key}`, switchable: false, hidden: false, toggle: null })) : []),
     [airportsInFront, tipM],

@@ -3,6 +3,7 @@
 // would reach them (red). Clicking a runway opens its card; clicking a spot under a surface opens the nearest chosen
 // runway's card with "how tall could a turbine be here". Panning is never a click (MapLibre sends no click after a
 // drag). Preliminary prospecting information only; needs an aviation assessment.
+import { shownView } from '../turbines/shownLayout';
 import { withCrs } from '../projection';
 import type { Feature, FeatureCollection } from 'geojson';
 import { Marker, Popup, type GeoJSONSource, type Map as MapLibreMap, type MapMouseEvent } from 'maplibre-gl';
@@ -247,7 +248,7 @@ export class RunwayMapPart {
     this.unsubscribe.push(
       useRunways.subscribe(later),
       useStore.subscribe((s, prev) => {
-        if (s.openAoi !== prev.openAoi || s.editor !== prev.editor || s.turbines?.settings.turbine !== prev.turbines?.settings.turbine || s.turbines?.land !== prev.turbines?.land) later();
+        if (s.openAoi !== prev.openAoi || s.editor !== prev.editor || shownView(s.turbines)?.settings.turbine !== shownView(prev.turbines)?.settings.turbine || s.turbines?.land !== prev.turbines?.land) later();
       }),
     );
   }
@@ -356,7 +357,7 @@ export class RunwayMapPart {
       this.setData(RW_SURFACES, on ? surfaceCollection(prepared) : empty());
     }
     // The Turbines section's size when open, else the AOI's saved one (the red zone shows with Turbines closed too).
-    const turbine = s.turbines?.settings.turbine ?? aoiTurbines()?.model;
+    const turbine = shownView(s.turbines)?.settings.turbine ?? aoiTurbines()?.model;
     const grid = currentTerrain();
     const boundary = s.openAoi?.version?.derived?.boundary ?? null;
     const wide = on ? this.wideGrid(prepared) : null;

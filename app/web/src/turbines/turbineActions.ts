@@ -29,6 +29,8 @@ import { computeEffective, readSetbacks } from '../dwellings/dwellingState';
 import { useStore, type OpenAoi } from '../state/store';
 import { RuleSourceCache, loadRuleSources } from './ruleSources';
 import { TurbineEngineClient, type TurbineWorkerLike } from './turbineClient';
+import { accionaShown, shownView } from './shownLayout';
+import { showProjectLayout } from './projectLayoutLoader';
 import {
   addKeepOut,
   addTurbine,
@@ -233,10 +235,12 @@ function runLand(): void {
   if (!tv || !client) return;
   if (tv.settings.rules.terrain?.on && s.openAoi) loadTerrain(s.openAoi); // once per boundary (Undo can switch it on)
   // Runways with a chosen size (Airports): their surfaces join the airports rule, checked against this turbine's tip.
+  // With the ACCIONA layout on screen: its machine, and its own turbines are not a neighbour's (shownLayout.ts).
+  const shown = shownView(tv);
   const choices = choicesOf(s.openAoi);
-  const runways = Object.keys(choices).length ? { runways: { choices, turbine: { hubM: tv.settings.turbine.hubM, rotorM: tv.settings.turbine.rotorM } } } : {};
+  const runways = Object.keys(choices).length ? { runways: { choices, turbine: { hubM: shown.settings.turbine.hubM, rotorM: shown.settings.turbine.rotorM } } } : {};
   if (runways.runways && s.openAoi) loadTerrain(s.openAoi);
-  const existingTurbines = existingInput(s, tv);
+  const existingTurbines = existingInput(s, shown);
   client.updateLand({ ...landInput(boundaryOf(s.openAoi), tv, sources, circles(), wetlandPart(tv), terrain), ...runways, existingTurbines });
   if (tv.land.status === 'ready') patch({ land: { ...tv.land, status: 'updating' } });
 }
@@ -433,7 +437,15 @@ useStore.subscribe((s, prev) => {
   if (s.openAoi === prev.openAoi && s.wetlands !== prev.wetlands && s.wetlands?.effective !== prev.wetlands?.effective && s.turbines && s.wetlands?.aoiId === s.turbines.aoiId) runLand();
   // The existing wind farms' turbines near the AOI arriving (existingTurbineLoader): "Existing turbines' spacing".
   if (s.openAoi === prev.openAoi && s.turbines && s.turbines.existing !== prev.turbines?.existing && s.turbines.aoiId === prev.turbines?.aoiId) runLand();
+  // The ACCIONA layout came on screen or left it: whose turbines count as neighbours changes.
+  else if (s.openAoi === prev.openAoi && s.turbines && accionaShown(s.turbines)?.layout !== accionaShown(prev.turbines)?.layout) runLand();
 });
+
+/** The layout on screen can be edited: one of the AOI's own, not the read-only ACCIONA layout. */
+const editable = (): TurbineView | null => {
+  const tv = get().turbines;
+  return tv && !accionaShown(tv) ? tv : null;
+};
 
 // A runway size chosen, changed or taken back in Airports: the land follows at once.
 useRunways.subscribe((r, prev) => {
@@ -507,7 +519,7 @@ function follow(open: OpenAoi | null, prevOpen: OpenAoi | null): void {
 export const turbineActions = {
   /** "Generate layout" / "Fill the free land again": kept turbines stay; the others are replaced. Saved at once. */
   async generate(): Promise<void> {
-    const tv = get().turbines;
+    const tv = editable();
     if (!tv || !client || tv.generation) return;
     if (tv.land.status !== 'ready' && tv.land.status !== 'updating') {
       patch({ message: 'The available land is still being worked out. Try again in a moment.' });
@@ -541,25 +553,25 @@ export const turbineActions = {
   },
 
   addTurbine(lon: number, lat: number): void {
-    const tv = get().turbines;
+    const tv = editable();
     if (tv) change({ turbines: addTurbine(tv.turbines, lon, lat) }, 'Edit turbines');
   },
   moveTurbine(id: string, lon: number, lat: number): void {
-    const tv = get().turbines;
+    const tv = editable();
     if (tv) change({ turbines: moveTurbine(tv.turbines, id, lon, lat) }, 'Edit turbines');
   },
   removeTurbines(ids: string[]): void {
-    const tv = get().turbines;
+    const tv = editable();
     if (tv && ids.length) change({ turbines: removeTurbines(tv.turbines, ids) }, 'Edit turbines');
   },
   /** "Kept when refilling - release" (kept: false), or keep again. */
   setKept(ids: string[], kept: boolean): void {
-    const tv = get().turbines;
+    const tv = editable();
     if (tv && ids.length) change({ turbines: setKept(tv.turbines, ids, kept) }, 'Edit turbines');
   },
   /** "Unlock all turbines": every turbine of this layout may be placed again by the next fill; none moves now. */
   releaseAll(): void {
-    const tv = get().turbines;
+    const tv = editable();
     if (!tv || tv.generation) return;
     const ids = tv.turbines.filter((t) => t.kept).map((t) => t.id);
     if (ids.length) change({ turbines: setKept(tv.turbines, ids, false) }, 'Edit turbines', false, `Turbines: release ${ids.length} kept`);
@@ -621,8 +633,18 @@ export const turbineActions = {
   newLayout(): void {
     const tv = get().turbines;
     if (!tv || tv.generation) return;
+    // From the ACCIONA layout: the AOI's own layouts come on screen. Its first one, still empty, is the new layout.
+    if (accionaShown(tv)) {
+      showProjectLayout(false);
+      if (tv.layouts.layouts.length === 1 && tv.turbines.length === 0) return;
+    }
     const layouts = addLayout(tv.layouts, { turbines: tv.turbines, turbine: tv.settings.turbine });
     if (layouts) change({ layouts }, 'Turbine layouts', true, `Turbines: new layout (${activeLayout(layouts).name})`);
+  },
+  /** The read-only ACCIONA layout (RenewMap) of a linked AOI on screen, or the AOI's own layouts; nothing is saved. */
+  showAcciona(on: boolean): void {
+    if (get().turbines?.generation) return;
+    showProjectLayout(on);
   },
   /** Makes another layout drive the map, problems, legend, Grid, Topography and exports. */
   switchLayout(id: string): void {

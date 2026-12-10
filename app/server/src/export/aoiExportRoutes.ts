@@ -17,7 +17,9 @@ import { normaliseNextSteps, normaliseNotes } from '@webgis/geometry/nextsteps';
 import { BROLGA_REACH_M, CATEGORY_RULE_LAYERS, INDEXED_RULE_KEYS, RULE_INFO, existingSize, isCategoryRule, ruleDistance, ruleKeepsOut, withinWords, type IndexedRuleKey, type SourceKey } from '@webgis/geometry/rules';
 import { capacityMw, normaliseKeepOuts, normaliseTurbineSettings, normaliseTurbines, spacingEllipse, spacingOf } from '@webgis/geometry/turbines';
 import { activeLayout, readLayouts } from '@webgis/geometry/turbineLayouts';
-import { EXISTING_SEARCH_M, EXISTING_TURBINES_LAYER, existingNear, existingSpacings } from '@webgis/geometry/existingTurbines';
+import { ACCIONA_LAYOUT_NAME, insideWords, machineOf, machineWords, projectBadge, projectFor, projectLayout, readProjectLink, sourceWords, type AccionaProject } from '@webgis/geometry/accionaProjects';
+import type { AccionaProjects } from '../accionaProjects.ts';
+import { EXISTING_SEARCH_M, EXISTING_TURBINES_LAYER, existingNear, existingSpacings, otherProjects } from '@webgis/geometry/existingTurbines';
 import type { RefFeature } from '@webgis/geometry/reference';
 import { WETLAND_SEARCH_M, drawnWetlandSources, effectiveWetlands, normaliseWetlands, wetlandCorridors, wetlandKey, wetlandSetbacks } from '@webgis/geometry/wetlands';
 import type { AddressIndex } from '../addressIndex.ts';
@@ -64,12 +66,21 @@ const centreLon = (g: Polygon | MultiPolygon): number => {
   return (b[0] + b[2]) / 2;
 };
 
+/** The real ACCIONA project an AOI is linked to; `data` null when this computer's RenewMap file does not have it. */
+interface LinkedProject {
+  data: AccionaProject | null;
+  words: string;
+  asLayout: boolean;
+}
+
 export interface ExportDeps {
   store: AoiStore;
   land: LandIndex;
   dwellings: DwellingIndex;
   landRules: LandRulesIndex;
   references: ReferenceSources;
+  /** ACCIONA's own projects in this computer's RenewMap file (accionaProjects.ts). */
+  acciona: AccionaProjects;
   landowners: LandownerExports;
   addresses: AddressIndex;
   fauna: FaunaIndex;
@@ -94,7 +105,8 @@ export function registerAoiExportRoutes(app: FastifyInstance, deps: ExportDeps):
     }
   };
 
-  async function partsFor(id: string, vid: string, version: Version, items: ReadonlySet<ExportItemId>, meta: { aoiName: string; variationName: string; owners: boolean }): Promise<ExportPart[]> {
+  /** `project`: a linked AOI's project, its status line, and whether its RenewMap turbines are the layout to export. */
+  async function partsFor(id: string, vid: string, version: Version, items: ReadonlySet<ExportItemId>, meta: { aoiName: string; variationName: string; owners: boolean; project: LinkedProject | null }): Promise<ExportPart[]> {
     const what = partsOf(items);
     const wants = (layer: string): boolean => (['layout', 'dwellings', 'turbines', 'wetlands', 'site', 'around'] as PartKey[]).some((p) => keepsLayer(items, p, layer));
     const parts: ExportPart[] = [];
@@ -104,6 +116,9 @@ export function registerAoiExportRoutes(app: FastifyInstance, deps: ExportDeps):
     // In a state with its own rule data (Queensland) the rules read as the app reads them (rules.ts STATE_RULES_VERSION).
     const aoiState = await store.readAoi(id).then((a) => (typeof a.state === 'string' && a.state !== 'vic' ? a.state : null), () => null);
     const settings = normaliseTurbineSettings(version.settings, deps.catalogPath ? stateRuleData(deps.catalogPath, aoiState) : true);
+    const real = meta.project?.asLayout && meta.project.data ? meta.project.data : null;
+    const realLayout = real ? projectLayout(real, boundary as never, settings.turbine) : null;
+    const turbines = realLayout?.turbines ?? normaliseTurbines(version.turbines);
     const wantsLand = what.has('turbines') || what.has('wetlands') || what.has('constraints') || items.has('summary');
     // Effective dwellings (for the Dwellings part and the houses rule of the free land).
     let effective: ReturnType<typeof deriveDwellings> = [];
@@ -150,7 +165,7 @@ export function registerAoiExportRoutes(app: FastifyInstance, deps: ExportDeps):
         layers: [
           { name: 'dwellings_points', section: 'Dwellings', title: 'Dwellings (checked and not checked)', kind: 'point', fields: POINT_FIELDS.map((x) => ({ ...x, words: FIELD_WORDS[x.name] ?? '' })), features: effective.map((d) => ({ geometry: { type: 'Point', coordinates: [d.lon, d.lat] }, values: dwellingValues(d, input) })) },
           { name: 'dwelling_setbacks', section: 'Dwellings', title: 'Setback circles', kind: 'polygon', fields: [f('id', 'dwelling id', 'C', 40), f('type', 'House / Shed / Other / Not checked', 'C', 16), f('setback_m', 'setback, metres', 'N', 8)], features: effective.filter((d) => d.radiusM > 0).map((d) => ({ geometry: { type: 'Polygon', coordinates: [circleRing(d.lon, d.lat, d.radiusM) as number[][]] }, values: { id: d.record?.id ?? d.key, type: dwellingValues(d, input).type!, setback_m: d.radiusM } })) },
-          ...(wants('dwellings_turbines') ? [dwellingTurbines(effective, normaliseTurbines(version.turbines))] : []),
+          ...(wants('dwellings_turbines') ? [dwellingTurbines(effective, turbines)] : []),
         ],
       });
     }
@@ -189,7 +204,9 @@ export function registerAoiExportRoutes(app: FastifyInstance, deps: ExportDeps):
     if (boundary && wantsLand && settings.rules.existingTurbines.on) {
       try {
         const box = ruleSourceBox(boundary, EXISTING_SEARCH_M);
-        existingTurbines = box ? existingSpacings(existingNear(boundary, references.inBox(EXISTING_TURBINES_LAYER, box) as unknown as RefFeature[]), settings.turbine, settings.wind, existingSize(settings.rules)) : [];
+        const near = box ? existingNear(boundary, references.inBox(EXISTING_TURBINES_LAYER, box) as unknown as RefFeature[]) : [];
+        // The project's own turbines are the layout here, not a neighbour's.
+        existingTurbines = box ? existingSpacings(real ? otherProjects(near, real.id) : near, settings.turbine, settings.wind, existingSize(settings.rules)) : [];
       } catch {
         unread.push('existing wind farm turbines (Existing turbines’ spacing)');
       }
@@ -238,7 +255,6 @@ export function registerAoiExportRoutes(app: FastifyInstance, deps: ExportDeps):
 
     if (what.has('turbines')) {
       keys.push('turbines');
-      const turbines = normaliseTurbines(version.turbines);
       const ground = new Map<string, number>();
       if (wants('turbines') && deps.tilesDir) {
         try {
@@ -258,18 +274,30 @@ export function registerAoiExportRoutes(app: FastifyInstance, deps: ExportDeps):
       const free = landResult?.available ?? null;
       // The active layout is the one exported (named, with the others listed, when the variation has several).
       const layouts = readLayouts(version);
-      const layoutName = activeLayout(layouts).name;
-      const others = layouts.layouts.filter((l) => l.id !== layouts.active).map((l) => l.name);
+      const layoutName = realLayout ? ACCIONA_LAYOUT_NAME : activeLayout(layouts).name;
+      const others = layouts.layouts.filter((l) => realLayout ? l.turbines.length > 0 : l.id !== layouts.active).map((l) => l.name);
+      // A real project: each turbine's own machine, only what RenewMap has.
+      const sizeOf = (tid: string): { model: string; mw: number | ''; rotor: number | ''; hub: number | ''; tip: number | '' } => {
+        if (!real) return { model: model.model, mw: model.ratingMw, rotor: model.rotorM, hub: model.hubM, tip: model.hubM + model.rotorM / 2 };
+        const m = machineOf(real, tid);
+        const [rotor, hub] = [m?.rotorM[0] ?? '', m?.hubM[0] ?? ''] as const;
+        return { model: m ? [m.oem, m.model].filter(Boolean).join(' ') : '', mw: m?.mw[0] ?? '', rotor, hub, tip: m?.tipM[0] ?? (rotor !== '' && hub !== '' ? hub + rotor / 2 : '') };
+      };
       parts.push({
         section: 'Turbines',
         headline: [
           ...(others.length ? [`Layout “${layoutName}” (the active one; not exported: ${others.join(', ')})`] : []),
-          `${n(turbines.length)} turbines · ${n(capacityMw(turbines.length, model))} MW (${model.model}, ${n(model.rotorM)} m rotor, ${n(model.hubM)} m hub)`,
+          ...(real && realLayout
+            ? [`${n(turbines.length)} turbines${realLayout.mw !== null ? ` · ${n(realLayout.mw)} MW` : ''}${real.machines.some(machineWords) ? ` (${real.machines.map(machineWords).filter(Boolean).join('; ')})` : ''}`, `${insideWords(realLayout)} · read-only, from ${sourceWords(deps.acciona.read().date)}`]
+            : [`${n(turbines.length)} turbines · ${n(capacityMw(turbines.length, model))} MW (${model.model}, ${n(model.rotorM)} m rotor, ${n(model.hubM)} m hub)`]),
           landResult ? `Free land: ${ha(landResult.availableHa)} of ${ha(landResult.boundaryHa)}${unread.length ? ` (left out, not readable here: ${unread.join(', ')})` : ''}` : 'Free land: not worked out (no boundary)',
         ],
         layers: [
-          { name: 'turbines', section: 'Turbines', title: 'Turbines', kind: 'point', fields: [f('id', 'turbine id', 'C', 20), f('layout', 'turbine layout', 'C', 40), f('kept', 'Yes: placed or moved by hand (kept when refilling)', 'C', 3), f('model', 'turbine model', 'C', 40), f('rating_mw', 'rating, MW', 'N', 8, 2), f('rotor_m', 'rotor diameter, m', 'N', 6), f('hub_m', 'hub height, m', 'N', 6), f('ground_m', 'ground elevation, m AHD (about 25 m grid)', 'N', 8, 1), f('tip_agl_m', 'tip height above the ground, m', 'N', 8, 1), f('tip_ahd_m', 'tip height, m AHD', 'N', 8, 1)], features: turbines.map((t) => ({ geometry: { type: 'Point', coordinates: [t.lon, t.lat] }, values: { id: t.id, layout: layoutName, kept: t.kept ? 'Yes' : 'No', model: model.model, rating_mw: model.ratingMw, rotor_m: model.rotorM, hub_m: model.hubM, ground_m: ground.has(t.id) ? one(ground.get(t.id)!) : '', tip_agl_m: one(model.hubM + model.rotorM / 2), tip_ahd_m: ground.has(t.id) ? one(ground.get(t.id)! + model.hubM + model.rotorM / 2) : '' } })) },
-          { name: 'turbine_spacing', section: 'Turbines', title: 'Spacing ellipse of every turbine', kind: 'polygon', fields: [f('id', 'turbine id', 'C', 20), f('along_m', 'spacing along the wind, m', 'N', 8), f('across_m', 'spacing across the wind, m', 'N', 8)], features: wants('turbine_spacing') ? turbines.map((t) => ({ geometry: spacingEllipse(t.lon, t.lat, settings.turbine, settings.wind) as Geom, values: { id: t.id, along_m: spacing.alongM, across_m: spacing.acrossM } })) : [] },
+          { name: 'turbines', section: 'Turbines', title: 'Turbines', kind: 'point', fields: [f('id', 'turbine id', 'C', 20), f('layout', 'turbine layout', 'C', 40), f('kept', 'Yes: placed or moved by hand (kept when refilling)', 'C', 3), f('model', 'turbine model', 'C', 40), f('rating_mw', 'rating, MW', 'N', 8, 2), f('rotor_m', 'rotor diameter, m', 'N', 6), f('hub_m', 'hub height, m', 'N', 6), f('ground_m', 'ground elevation, m AHD (about 25 m grid)', 'N', 8, 1), f('tip_agl_m', 'tip height above the ground, m', 'N', 8, 1), f('tip_ahd_m', 'tip height, m AHD', 'N', 8, 1)], features: turbines.map((t) => {
+            const s = sizeOf(t.id);
+            return { geometry: { type: 'Point', coordinates: [t.lon, t.lat] }, values: { id: t.id, layout: layoutName, kept: t.kept ? 'Yes' : 'No', model: s.model, rating_mw: s.mw, rotor_m: s.rotor, hub_m: s.hub, ground_m: ground.has(t.id) ? one(ground.get(t.id)!) : '', tip_agl_m: s.tip === '' ? '' : one(s.tip), tip_ahd_m: s.tip !== '' && ground.has(t.id) ? one(ground.get(t.id)! + s.tip) : '' } };
+          }) },
+          { name: 'turbine_spacing', section: 'Turbines', title: 'Spacing ellipse of every turbine', kind: 'polygon', fields: [f('id', 'turbine id', 'C', 20), f('along_m', 'spacing along the wind, m', 'N', 8), f('across_m', 'spacing across the wind, m', 'N', 8)], features: wants('turbine_spacing') && !real ? turbines.map((t) => ({ geometry: spacingEllipse(t.lon, t.lat, settings.turbine, settings.wind) as Geom, values: { id: t.id, along_m: spacing.alongM, across_m: spacing.acrossM } })) : [] },
           { name: 'keep_outs', section: 'Turbines', title: 'Keep-out areas', kind: 'polygon', fields: [f('id', 'keep-out id', 'C', 40), f('note', 'note', 'C', 254)], features: keepOuts.map((k) => ({ geometry: k.geometry as Geom, values: { id: k.id, note: k.note } })) },
           { name: 'free_land', section: 'Turbines', title: 'Free land (AOI minus every land rule that is on)', kind: 'polygon', fields: [f('area_ha', 'area, hectares', 'N', 12, 2)], features: free ? [{ geometry: validPolygonal(free) as Geom, values: { area_ha: Math.round((landResult?.availableHa ?? 0) * 100) / 100 } }] : [] },
         ],
@@ -383,7 +411,8 @@ export function registerAoiExportRoutes(app: FastifyInstance, deps: ExportDeps):
           gapJoinM: version.settings?.gapJoinM,
           setbacks: sb,
           landResult,
-          turbines: normaliseTurbines(version.turbines),
+          turbines,
+          ...(meta.project ? { project: { words: meta.project.words, layout: realLayout } } : {}),
           dwellings: effective,
           wetlands: wetEffective,
         }),
@@ -405,7 +434,7 @@ export function registerAoiExportRoutes(app: FastifyInstance, deps: ExportDeps):
     return parts.map((p, i) => ({ ...p, layers: p.layers.filter((l) => keepsLayer(items, keys[i]!, l.name)), files: keepsFiles(items, keys[i]!) ? p.files : undefined }));
   }
 
-  app.get<{ Params: { id: string }; Querystring: { what?: string; formats?: string; scope?: string; vid?: string; owners?: string } }>('/api/aois/:id/export', async (req, reply: FastifyReply) => {
+  app.get<{ Params: { id: string }; Querystring: { what?: string; formats?: string; scope?: string; vid?: string; owners?: string; project?: string } }>('/api/aois/:id/export', async (req, reply: FastifyReply) => {
     const id = checkId(req.params.id, 'AOI');
     const what = wantedItems(req.query.what);
     const formats = (req.query.formats ?? 'shp').split(',').filter((x): x is ExportFormat => (EXPORT_FORMATS as readonly string[]).includes(x));
@@ -415,6 +444,11 @@ export function registerAoiExportRoutes(app: FastifyInstance, deps: ExportDeps):
     const all = req.query.scope === 'all';
     const vids = all ? (detail.variations ?? []).filter((v) => !v.binned).map((v) => v.id) : [checkId(req.query.vid ?? detail.activeVariationId ?? '', 'variation')];
     const aoiName = String(detail.name ?? id);
+    // An AOI that is a real ACCIONA project says so in every file; ?project=1 exports its RenewMap turbines (the layout on screen).
+    const link = readProjectLink((detail as { project?: unknown }).project);
+    const data = projectFor(deps.acciona.read(), link);
+    const project: LinkedProject | null = link ? { data, words: `${projectBadge(data).text} (${data?.name ?? link.name}; ${sourceWords(data ? deps.acciona.read().date : null)})`, asLayout: req.query.project === '1' } : null;
+    const projectMeta = project ? { projectWords: project.words } : {};
     const now = new Date();
     const files: { name: string; data: Buffer }[] = [];
     const listed: { name: string; version: number; parts: ExportPart[]; prefix: string }[] = [];
@@ -428,14 +462,14 @@ export function registerAoiExportRoutes(app: FastifyInstance, deps: ExportDeps):
       }
       const variationName = String(detail.variations?.find((v) => v.id === vid)?.name ?? vid);
       if (version.derived?.boundary) zone = mgaZone(centreLon(version.derived.boundary));
-      const parts = await partsFor(id, vid, version, what, { aoiName, variationName, owners: req.query.owners === '1' });
+      const parts = await partsFor(id, vid, version, what, { aoiName, variationName, owners: req.query.owners === '1', project });
       const prefix = all ? `${safeStem(variationName)}/` : '';
-      const meta: ExportMeta = { title: `${aoiName} — ${variationName}`, aoiName, scopeWords: all ? `all variations (this one: ${variationName}, version ${version.version})` : `variation ${variationName}, version ${version.version}`, date: now.toISOString().slice(0, 10), user, zone, ownerNames: req.query.owners === '1' };
+      const meta: ExportMeta = { title: `${aoiName} — ${variationName}`, aoiName, scopeWords: all ? `all variations (this one: ${variationName}, version ${version.version})` : `variation ${variationName}, version ${version.version}`, date: now.toISOString().slice(0, 10), user, zone, ownerNames: req.query.owners === '1', ...projectMeta };
       files.push(...exportFiles(parts, formats, meta, prefix));
       listed.push({ name: variationName, version: version.version, parts, prefix });
     }
     if (!listed.length) throw new ApiError(404, 'not-found', 'This AOI has no saved versions to export.');
-    const meta: ExportMeta = { title: `${aoiName} export`, aoiName, scopeWords: all ? 'all variations' : `variation ${listed[0]!.name}, version ${listed[0]!.version}`, date: now.toISOString().slice(0, 10), user, zone, ownerNames: req.query.owners === '1' };
+    const meta: ExportMeta = { title: `${aoiName} export`, aoiName, scopeWords: all ? 'all variations' : `variation ${listed[0]!.name}, version ${listed[0]!.version}`, date: now.toISOString().slice(0, 10), user, zone, ownerNames: req.query.owners === '1', ...projectMeta };
     files.unshift({ name: 'README.txt', data: Buffer.from(exportReadme(meta, listed, formats), 'utf8') });
     const fileName = `${safeStem(aoiName)}_export_${meta.date}.zip`;
     return reply.type('application/zip').header('content-disposition', `attachment; filename="${fileName}"`).header('x-export-files', String(files.length)).send(zip(files, now));

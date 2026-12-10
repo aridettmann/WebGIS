@@ -1,6 +1,8 @@
 // "Export…" (spec 04 feature 15): one dialog for the open AOI — what (tick boxes), formats, this variation or all,
 // owner names only when ticked — giving one zip; and "Save AOI file" (a portable .aoi.json copy of the AOI).
 // "Open AOI file" (All AOIs tab) creates a new AOI from such a file after showing what it will add.
+import { ACCIONA_LAYOUT_NAME } from '@webgis/geometry/accionaProjects';
+import { accionaShown } from '../turbines/shownLayout';
 import { useEffect, useRef, useState, type ReactElement } from 'react';
 import { create } from 'zustand';
 import { api, errorText } from '../api';
@@ -126,6 +128,8 @@ export function ExportDialog(): ReactElement | null {
   const [formats, setFormats] = useState<string[]>(['shp']);
   const [scope, setScope] = useState<'variation' | 'all'>('variation');
   const [owners, setOwners] = useState(false);
+  // The layout on screen is the one exported: a linked AOI's real turbines from RenewMap, or its own layout.
+  const real = useStore((s) => accionaShown(s.turbines && s.turbines.aoiId === s.openAoi?.id ? s.turbines : null));
   useEffect(() => {
     if (open) setOwners(false); // off every time the dialog opens
   }, [open]);
@@ -139,7 +143,7 @@ export function ExportDialog(): ReactElement | null {
   }, [open]);
   if (!open || !aoi) return null;
   const toggle = (list: string[], id: string): string[] => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]);
-  const href = `/api/aois/${aoi.id}/export?what=${what.join(',')}&formats=${formats.join(',')}&scope=${scope}${aoi.variationId ? `&vid=${aoi.variationId}` : ''}${owners ? '&owners=1' : ''}`;
+  const href = `/api/aois/${aoi.id}/export?what=${what.join(',')}&formats=${formats.join(',')}&scope=${scope}${aoi.variationId ? `&vid=${aoi.variationId}` : ''}${owners ? '&owners=1' : ''}${real ? '&project=1' : ''}`;
   const multi = (aoi.detail?.variations.filter((v) => !v.binned).length ?? 1) > 1;
   return (
     <div className="dialog card export-dialog" role="dialog" aria-labelledby="export-title">
@@ -204,6 +208,7 @@ export function ExportDialog(): ReactElement | null {
           </label>
         ))}
       </fieldset>
+      {real && <p className="field__hint">Turbines: the {ACCIONA_LAYOUT_NAME} on screen ({real.name}). To export your own layout, pick it in Turbines first.</p>}
       {multi && (
         <fieldset className="field">
           <legend className="field__label">Scope</legend>

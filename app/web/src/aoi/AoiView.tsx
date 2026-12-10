@@ -37,6 +37,8 @@ import { useSlides } from '../slides/slides';
 import { TopographySection } from '../topography/TopographySection';
 import { OwnerPicker } from './OwnerPicker';
 import { AoiTypeIcon, TypeControl } from './AoiTypeUi';
+import { ProjectBadge, ProjectControl } from './ProjectUi';
+import { openProjectLink } from './accionaProjects';
 import { LandSection } from './LandSection';
 import { aoiTypeLabel, readAoiType, sectionsForType } from '@webgis/geometry/aoiType';
 import { currentState, sectionNotOfferedWhy, sectionOffered, type StateInfo } from '../state/states';
@@ -84,6 +86,7 @@ export function AoiView({ open }: { open: OpenAoi }): ReactElement {
   const readOnly = !!(open.detail ?? summary)?.abandoned;
   const on = sectionsOf(open);
   const focus = focusOf(open);
+  const link = useStore((s) => openProjectLink(s));
 
   return (
     <div className="aoi-view">
@@ -100,12 +103,18 @@ export function AoiView({ open }: { open: OpenAoi }): ReactElement {
         <AoiName id={open.id} name={name} readOnly={readOnly} type={open.detail?.type ?? summary?.type} />
         <AoiUndo aoiId={open.id} />
       </div>
+      {link && (
+        <p className="aoi-header__badge">
+          <ProjectBadge link={link} />
+        </p>
+      )}
       {open.error && <p className="notice notice--warning">{open.error}</p>}
       {!open.detail && !open.error && <p className="notice">Loading…</p>}
       {open.detail && <VariationPicker key={open.id} detail={open.detail} current={open.variationId} readOnly={readOnly} />}
       <Facts open={open} />
       <OwnerPicker owner={open.detail?.owner ?? summary?.owner} />
       <TypeControl type={open.detail?.type ?? summary?.type} />
+      <ProjectControl key={`project-${open.id}`} open={open} readOnly={readOnly} />
 
       <SectionGrid on={on} focus={focus} expanded={gridOpen} setExpanded={setGridOpen} tiles={tilesFor(open.detail?.type ?? summary?.type)} />
       {/* Big buttons under the sections (owner, 24 Nov 2026: the small Share menu was easy to miss, and was cut off). */}

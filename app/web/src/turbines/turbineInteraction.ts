@@ -11,6 +11,7 @@ import { findProblems, type StoredTurbine } from '@webgis/geometry/turbines';
 import { isTyping } from '../dwellings/verifyInteraction';
 import { useStore } from '../state/store';
 import { turbineActions } from './turbineActions';
+import { accionaShown, shownView } from './shownLayout';
 import { TB_DRAG, TB_ELLIPSES, TB_KEEPOUTS_FILL, TB_POINTS_LAYER, TB_SKETCH, dragCollection, sketchCollection } from './turbineMap';
 import { turbineScreens } from './turbineScreens';
 import { useTurbineUi } from './turbineUi';
@@ -110,7 +111,7 @@ export class TurbineInteraction {
     if (!is3d(this.map)) return null;
     const layers = SHAPE_LAYERS.filter((l) => this.map.getLayer(l));
     if (!layers.length) return null;
-    const ids = new Set((get().turbines?.turbines ?? []).map((t) => t.id));
+    const ids = new Set((shownView(get().turbines)?.turbines ?? []).map((t) => t.id));
     const hits = this.map.queryRenderedFeatures(
       [
         [point.x - 3, point.y - 3],
@@ -130,7 +131,7 @@ export class TurbineInteraction {
     const cam = cameraAt(this.map).lngLat;
     const b = (this.map.getBearing() * Math.PI) / 180;
     const k = Math.cos((cam[1] * Math.PI) / 180);
-    for (const t of get().turbines?.turbines ?? []) {
+    for (const t of shownView(get().turbines)?.turbines ?? []) {
       if ((t.lon - cam[0]) * k * Math.sin(b) + (t.lat - cam[1]) * Math.cos(b) <= 0) continue;
       const p = this.map.project([t.lon, t.lat]);
       const d = Math.hypot(p.x - point.x, p.y - point.y);
@@ -181,7 +182,8 @@ export class TurbineInteraction {
       turbineScreens.clickKeepOut(ko, e.lngLat.lng, e.lngLat.lat);
       return true;
     }
-    if (get().turbines?.land.summary) {
+    // A real wind farm is on screen: "Why can't I put one here?" is not a question there.
+    if (get().turbines?.land.summary && !accionaShown(get().turbines)) {
       void turbineScreens.askWhy(e.lngLat.lng, e.lngLat.lat);
       return true;
     }

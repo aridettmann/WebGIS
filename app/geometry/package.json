@@ -28,7 +28,8 @@
     "./turbine3d": "./src/turbine3d.ts",
     "./runways": "./src/runways.ts",
     "./photoOverlay": "./src/photoOverlay.ts",
-    "./aoiType": "./src/aoiType.ts"
+    "./aoiType": "./src/aoiType.ts",
+    "./accionaProjects": "./src/accionaProjects.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit"

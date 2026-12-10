@@ -4,6 +4,7 @@
 // Read from the same local sources the sections use. Preliminary prospecting information only.
 import { BoundaryIndex, deriveDwellings, isChecked, toMga, type MultiPolygon, type Polygon } from '@webgis/geometry/dwellings';
 import { clipToArea, ruleSourceBox, type LandResult, type RuleSourceFeature } from '@webgis/geometry/land';
+import { ACCIONA_LAYOUT_NAME, type ProjectLayout } from '@webgis/geometry/accionaProjects';
 import { BROLGA_REACH_M, RULE_INFO, LAND_RULE_KEYS, withinWords, type SourceKey } from '@webgis/geometry/rules';
 import { capacityMw, spacingOf, type StoredTurbine, type TurbineSettings } from '@webgis/geometry/turbines';
 import { wetlandKey, type EffectiveWetland } from '@webgis/geometry/wetlands';
@@ -223,6 +224,8 @@ export interface SiteInput {
   setbacks: { internalM?: unknown; externalM?: unknown };
   landResult: LandResult | null;
   turbines: readonly StoredTurbine[];
+  /** An AOI linked to a real ACCIONA project: its status line, and (`layout`) its RenewMap layout when that is the one exported. */
+  project?: { words: string; layout: ProjectLayout | null };
   dwellings: Dwellings;
   wetlands: readonly EffectiveWetland[];
 }
@@ -257,21 +260,35 @@ export function sitePart(x: SiteInput): ExportPart {
     const model = x.settings.turbine;
     const s = spacingOf(model);
     const houses = x.dwellings.filter((d) => d.class === 'house' || d.class === 'unverified');
+    const real = x.project?.layout ?? null;
+    const turbineRows: [string, string, string | number][] = real
+      ? [
+          ['Turbines', 'Layout', ACCIONA_LAYOUT_NAME],
+          ['Turbines', 'Turbines', x.turbines.length],
+          ['Turbines', 'Turbines inside the AOI outline', real.inside],
+          ['Turbines', 'Capacity (MW)', real.mw ?? ''],
+          ['Turbines', 'Model', real.model.model],
+          ...(real.sizeKnown ? ([['Turbines', 'Rotor diameter (m)', real.model.rotorM], ['Turbines', 'Hub height (m)', real.model.hubM], ['Turbines', 'Tip height above ground (m)', real.model.hubM + real.model.rotorM / 2]] as [string, string, number][]) : []),
+        ]
+      : [
+          ['Turbines', 'Turbines', x.turbines.length],
+          ['Turbines', 'Capacity (MW)', round2(capacityMw(x.turbines.length, model))],
+          ['Turbines', 'Model', model.model],
+          ['Turbines', 'Rating (MW)', model.ratingMw],
+          ['Turbines', 'Rotor diameter (m)', model.rotorM],
+          ['Turbines', 'Hub height (m)', model.hubM],
+          ['Turbines', 'Tip height above ground (m)', model.hubM + model.rotorM / 2],
+          ['Turbines', 'Spacing along the wind (m)', s.alongM],
+          ['Turbines', 'Spacing across the wind (m)', s.acrossM],
+        ];
     const rows: [string, string, string | number][] = [
       ['Site', 'AOI', x.meta.aoiName],
+      ...(x.project ? ([['Site', 'ACCIONA project', x.project.words]] as [string, string, string][]) : []),
       ['Site', 'Variation and version', `${x.meta.variationName}, version ${x.meta.version}`],
       ['Site', 'Area (ha)', round2(x.meta.areaHa)],
       ['Site', 'Properties', x.meta.properties],
       ['Site', 'Gaps joined up to (m)', text(x.gapJoinM)],
-      ['Turbines', 'Turbines', x.turbines.length],
-      ['Turbines', 'Capacity (MW)', round2(capacityMw(x.turbines.length, model))],
-      ['Turbines', 'Model', model.model],
-      ['Turbines', 'Rating (MW)', model.ratingMw],
-      ['Turbines', 'Rotor diameter (m)', model.rotorM],
-      ['Turbines', 'Hub height (m)', model.hubM],
-      ['Turbines', 'Tip height above ground (m)', model.hubM + model.rotorM / 2],
-      ['Turbines', 'Spacing along the wind (m)', s.alongM],
-      ['Turbines', 'Spacing across the wind (m)', s.acrossM],
+      ...turbineRows,
       ['Turbines', 'Main wind direction (degrees from)', x.settings.wind.fromDeg],
       ['Land', 'Available land (ha)', x.landResult ? round2(x.landResult.availableHa) : ''],
       ['Land', 'Available land (% of the site)', x.landResult && x.landResult.boundaryHa ? round2((100 * x.landResult.availableHa) / x.landResult.boundaryHa) : ''],

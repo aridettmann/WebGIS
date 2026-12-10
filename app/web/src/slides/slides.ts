@@ -3,6 +3,9 @@
 // choices and the AOI sections on); slides have a title and a caption, can be reordered, left out or removed;
 // Present shows them full screen on the live map with next / previous; Export makes one self-contained HTML file.
 // Saved in the shared folder as edited (server: teamRoutes.ts), with a revision so two people do not overwrite.
+import { ACCIONA_TURBINES_LABEL } from '@webgis/geometry/accionaProjects';
+import { openBadge } from '../aoi/accionaProjects';
+import { accionaShown, shownView } from '../turbines/shownLayout';
 import { nextUndo, noteChange, registerUndo, undoLast } from '../state/undo';
 import { create } from 'zustand';
 import { api, ApiFailure, errorText } from '../api';
@@ -120,7 +123,8 @@ export function captureLegend(): LegendRow[] {
   const s = useStore.getState();
   const rows: LegendRow[] = [];
   const aoi = s.aois?.find((a) => a.id === s.openAoi?.id);
-  if (aoi) rows.push({ label: `AOI: ${aoi.name}`, color: aoi.color, kind: 'line' });
+  const badge = openBadge();
+  if (aoi) rows.push({ label: `AOI: ${aoi.name}${badge ? ` (${badge.text})` : ''}`, color: aoi.color, kind: 'line' });
   const sections = sectionsOf(s.openAoi);
   if (sections.includes('layout')) rows.push({ label: 'AOI land (properties and areas)', color: aoi?.color ?? '#7a5cff', kind: 'area' });
   if (sections.includes('landowners')) rows.push({ label: 'Properties coloured by owner (see Landowners)', color: '#0072b2', kind: 'area' });
@@ -128,8 +132,9 @@ export function captureLegend(): LegendRow[] {
     rows.push({ label: 'Dwellings inside the AOI', color: DWELLING_COLORS.internal, kind: 'point' }, { label: 'Dwellings nearby', color: DWELLING_COLORS.external, kind: 'point' });
     if (sections.includes('dwellings')) rows.push({ label: 'House setback circles', color: DWELLING_COLORS.externalVerified, kind: 'line' });
   }
-  if (s.turbines && sections.includes('turbines') && s.turbines.turbines.length) {
-    rows.push({ label: `Turbines (${s.turbines.turbines.length})`, color: TURBINE_COLORS.turbine, kind: 'point' }, { label: 'Free land', color: TURBINE_COLORS.free, kind: 'area' });
+  const tv = shownView(s.turbines);
+  if (s.turbines && tv && sections.includes('turbines') && tv.turbines.length) {
+    rows.push({ label: `${accionaShown(tv) ? ACCIONA_TURBINES_LABEL : 'Turbines'} (${tv.turbines.length})`, color: TURBINE_COLORS.turbine, kind: 'point' }, { label: 'Free land', color: TURBINE_COLORS.free, kind: 'area' });
     const tu = useTurbineUi.getState();
     if (!tu.hidden.includes('limits')) for (const l of landLimits(s.turbines)) if (!tu.limitsHidden.includes(l.key)) rows.push({ label: `Limits: ${l.name} (${Math.round(l.ha).toLocaleString('en-AU')} ha)`, color: LIMIT_COLORS[l.key], kind: 'area' });
   }
@@ -269,12 +274,13 @@ export const slideActions = {
     set({ capturing: true });
     const s0 = useStore.getState();
     const name = s0.aois?.find((a) => a.id === s0.openAoi?.id)?.name ?? 'AOI';
+    const badge = openBadge();
     const on = sectionsOf(s0.openAoi);
     const focus = s0.openAoi?.focus && on.includes(s0.openAoi.focus) ? s0.openAoi.focus : (on.at(-1) ?? null);
     const section = focus ? SECTION_WORDS[focus] ?? focus : null;
     let image: string | null = null;
     try {
-      image = captureMap ? await captureMap({ title: `${name}${section ? ` · ${section}` : ''}`, date: dateWords(new Date()), legend: captureLegend() }) : null;
+      image = captureMap ? await captureMap({ title: `${name}${badge ? ` — ${badge.text}` : ''}${section ? ` · ${section}` : ''}`, date: dateWords(new Date()), legend: captureLegend() }) : null;
     } catch {
       image = null;
     }
@@ -415,9 +421,10 @@ export const slideActions = {
 
   /** One self-contained HTML file: the slides that are in, with their pictures, titles and captions. */
   exportHtml(aoiName: string): void {
+    const badge = openBadge();
     const deck = get().deck;
     if (!deck) return;
-    const html = slidesHtml(deck.title || `${aoiName} slides`, aoiName, deck.slides.filter((s) => s.on), new Date());
+    const html = slidesHtml(deck.title || `${aoiName} slides`, badge ? `${aoiName} · ${badge.text}` : aoiName, deck.slides.filter((s) => s.on), new Date());
     const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);

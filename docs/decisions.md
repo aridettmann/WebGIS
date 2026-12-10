@@ -1253,3 +1253,17 @@ are read as on. Every save that writes the rules of an AOI in such a state, and 
 `stateRulesVersion: 1`, so a later deliberate "off" stays off. Nothing is written to existing AOIs; the change
 applies as the app reads them (Turbines and the export). Landing grounds added to the airports rule the same day
 (`build_land_rules_index.py --state qld --only airports --update` swaps one rule's rows in place).
+
+## ACCIONA projects on AOIs (10 Dec 2026)
+
+An AOI can be linked to the ACCIONA project it is (`project` in aoi.json: source, id, name, company; changes kept in
+`projectChanges`, PATCH like owner and type). Never linked by itself: the app offers near projects, and one click links.
+The badge reads the project's live status, so a project that is not built is never called existing.
+
+- The project's RenewMap turbines are a read-only layout in Turbines. They are never copied to the store, have no fill
+  and no problems list, and are used by the headline, map, 3D, Presentation and exports while shown. The site's own
+  layouts are untouched and can still be picked.
+- Turbines, status and sizes come from `reference/acciona-projects.json` in the data folder, made by
+  `tools/build_acciona_projects.py` from the RenewMap downloads. Run it again after each RenewMap refresh. RenewMap data
+  is licensed: none of it goes in git, tests or docs.
+- Often only the tip height is known. The drawn hub is then set so that the tip comes out right with the default rotor.

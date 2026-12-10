@@ -31,6 +31,7 @@ import { roseProducts, windRosesPath } from './wind/bomRoutes.ts';
 import { registerStreetPhotoRoutes } from './streetPhotoRoutes.ts';
 import { registerRasterRoutes } from './rasterRoutes.ts';
 import { registerReferenceRoutes } from './referenceRoutes.ts';
+import { registerAccionaRoutes } from './accionaProjects.ts';
 import type { Config } from './config.ts';
 import { ApiError } from './errors.ts';
 import { appUpdateWatcher, startAppUpdate } from './appUpdate.ts';
@@ -152,7 +153,9 @@ export async function buildApp(config: Config, user?: string, options: { referen
   registerTerrainRoutes(app, config);
   registerDemTileRoutes(app, config);
   registerStreetPhotoRoutes(app, config);
-  const references = registerReferenceRoutes(app, options.references, config.referenceDir ?? join(dirname(dirname(config.landIndexPath)), 'reference'));
+  const referenceDir = config.referenceDir ?? join(dirname(dirname(config.landIndexPath)), 'reference');
+  const references = registerReferenceRoutes(app, options.references, referenceDir);
+  const acciona = registerAccionaRoutes(app, referenceDir);
   registerRunwayRoutes(app, config, references);
   const who = user ?? currentUser();
   const aoiStore = new AoiStore(config.sharedDataDir, who, () => privateAoiRoots(config), storePeople(config), versionHeadersAt(config.localDataDir));
@@ -179,6 +182,7 @@ export async function buildApp(config: Config, user?: string, options: { referen
     dwellings: new DwellingIndex(config.dwellingIndexPath, () => stateIndexFiles(config, 'dwellings').map((f) => f.path)),
     landRules: new LandRulesIndex(config.landRulesIndexPath, () => stateIndexFiles(config, 'land-rules').map((f) => f.path)),
     references,
+    acciona,
     landowners,
     addresses: addressIndex,
     fauna: faunaIndex,

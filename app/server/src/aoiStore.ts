@@ -7,6 +7,7 @@ import { isMissing, isSyncTrouble, listDir, readJson, readJsonLimited, versionCo
 import { cleanName } from './layoutInput.ts';
 import { stateOf } from './states.ts';
 import { checkAoiType, readAoiType, sameAoiType } from '@webgis/geometry/aoiType';
+import { readProjectLink } from '@webgis/geometry/accionaProjects';
 import { cleanPersonName, nameForLogin, personLogin, resolveOwner, type MigratedOwner, type PeopleMap } from './people.ts';
 import { VersionHeaders, type VersionHeader } from './versionHeaders.ts';
 
@@ -37,6 +38,11 @@ export interface AoiFile extends Json {
   type?: unknown;
   /** Every type change, oldest first: { at, by, byName?, from, to }. */
   typeChanges?: unknown;
+  /** The real ACCIONA project this AOI is, { source, id, name, company, at, by, byName? } (@webgis/geometry/accionaProjects);
+   *  absent = none. Only the link: its status and turbines are read from this computer's RenewMap file. */
+  project?: unknown;
+  /** Every link and unlink, oldest first: { at, by, byName?, from, to } (names; null = none). */
+  projectChanges?: unknown;
 }
 
 export interface VariationFile extends Json {
@@ -252,12 +258,14 @@ export class AoiStore {
         problems.push({ path: join('aois', id, 'variations', active.id, 'versions'), message: describe(error) });
       }
     }
-    const { ownerChanges: _changes, typeChanges: _typeChanges, ...identity } = aoi;
+    const { ownerChanges: _changes, typeChanges: _typeChanges, projectChanges: _projectChanges, project: _project, ...identity } = aoi;
+    const project = readProjectLink(aoi.project);
     return {
       aoi: {
         ...identity,
         // Wind when the AOI has no type (made before 7 Dec 2026); worked out here, never written back.
         type: readAoiType(aoi.type),
+        ...(project ? { project } : {}),
         // The owner to show: the one chosen, else the creator (people.ts); nothing is written for older AOIs.
         owner: resolveOwner(aoi, names, await this.firstSavedBy(root, aoi), this.who.migratedOwner ?? null),
         variations,
@@ -329,7 +337,13 @@ export class AoiStore {
       ...c,
       byName: nameForLogin(c.by, names) ?? (typeof c.byName === 'string' ? c.byName : String(c.by ?? '')),
     }));
-    return { ...aoi, type: readAoiType(aoi.type), owner, ownerChanges, typeChanges, variations, problems };
+    const projectChanges = (Array.isArray(aoi.projectChanges) ? aoi.projectChanges : []).filter(isRecord).map((c) => ({
+      ...c,
+      byName: nameForLogin(c.by, names) ?? (typeof c.byName === 'string' ? c.byName : String(c.by ?? '')),
+    }));
+    const { project: _project, ...rest } = aoi;
+    const project = readProjectLink(aoi.project);
+    return { ...rest, ...(project ? { project } : {}), type: readAoiType(aoi.type), owner, ownerChanges, typeChanges, projectChanges, variations, problems };
   }
 
   async version(id: string, vid: string, n: string): Promise<VersionFile> {
@@ -386,6 +400,19 @@ export class AoiStore {
           const change = { at, by: this.user, ...(byName ? { byName } : {}), from, to };
           next.typeChanges = [...(Array.isArray(aoi.typeChanges) ? aoi.typeChanges : []), change].slice(-MAX_OWNER_CHANGES);
         }
+      } else if (key === 'project') {
+        // This AOI is a real ACCIONA project (owner, 10 Dec 2026), or null to unlink: recorded like an owner change.
+        const to = value === null ? null : readProjectLink(value);
+        if (value !== null && !to) throw badRequest('The project must be { source: "renewmap", id, name, company: "ACCIONA" } or null.');
+        const from = readProjectLink(aoi.project);
+        const at = now();
+        const byName = this.myName();
+        const who = { at, by: this.user, ...(byName ? { byName } : {}) };
+        if (to?.id === from?.id) continue;
+        if (to) next.project = { source: to.source, id: to.id, name: to.name, company: to.company, ...who };
+        else delete next.project;
+        const change = { ...who, from: from ? { id: from.id, name: from.name } : null, to: to ? { id: to.id, name: to.name } : null };
+        next.projectChanges = [...(Array.isArray(aoi.projectChanges) ? aoi.projectChanges : []), change].slice(-MAX_OWNER_CHANGES);
       } else if (key === 'groupOrder') {
         if (value === null) delete next.groupOrder;
         else if (typeof value === 'number' && Number.isFinite(value)) next.groupOrder = value;

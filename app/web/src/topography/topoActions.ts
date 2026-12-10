@@ -2,6 +2,7 @@
 // 25 m grid as terrain screening), its contour lines and lowest / highest ground, the 3D view switch, and "View from
 // here": a clicked point and which turbines can be seen from it. Nothing here is saved; the turbines and their
 // size are the Turbines section's. Ground only (no trees or buildings). Preliminary prospecting information only.
+import { accionaShown, shownView } from '../turbines/shownLayout';
 import type { Feature, FeatureCollection, MultiPolygon, Polygon } from 'geojson';
 import { create } from 'zustand';
 import { ApiFailure, errorText } from '../api';
@@ -152,7 +153,7 @@ export function aoiTurbines(s = useStore.getState()): { turbines: StoredTurbine[
   const open = s.openAoi;
   if (!open?.version) return null;
   const raw = (open.version as { settings?: { turbine?: { hubM?: unknown; rotorM?: unknown } } }).settings?.turbine;
-  const tv = s.turbines && s.turbines.aoiId === open.id && s.turbines.variationId === open.variationId ? s.turbines : null;
+  const tv = s.turbines && s.turbines.aoiId === open.id && s.turbines.variationId === open.variationId ? shownView(s.turbines) : null;
   const settings = tv?.settings ?? normaliseTurbineSettings((open.version as { settings?: unknown }).settings);
   // "Stated" = saved with the AOI, or changed in Turbines since; otherwise the app's default machine is used.
   const typed = (typeof raw?.hubM === 'number' && typeof raw?.rotorM === 'number') || settings.turbine.hubM !== DEFAULT_TURBINE.hubM || settings.turbine.rotorM !== DEFAULT_TURBINE.rotorM;
@@ -161,7 +162,7 @@ export function aoiTurbines(s = useStore.getState()): { turbines: StoredTurbine[
     model: settings.turbine,
     windFromDeg: settings.wind.fromDeg,
     wind: settings.wind,
-    defaultSize: !typed,
+    defaultSize: accionaShown(tv) ? !accionaShown(tv)!.layout.sizeKnown : !typed,
   };
 }
 

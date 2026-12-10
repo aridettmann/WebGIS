@@ -1,5 +1,9 @@
 // The MapLibre map: keeps it in step with the store and turns map events into store actions.
 // Imperative on purpose, so panning and hovering never re-render React.
+import { badgeOf, useAcciona } from '../aoi/accionaProjects';
+import { EXISTING_TURBINES_LAYER } from '../turbines/existingTurbines';
+import { accionaShown, shownView } from '../turbines/shownLayout';
+import { withoutFarm } from '../turbines/turbineMap';
 import { RESERVE_TOOLTIP, isReserveFlag } from '../editor/reserves';
 import type { FeatureCollection, Geometry } from 'geojson';
 import {
@@ -253,7 +257,9 @@ const dwellingsInFront = (s: State): boolean => !s.editor && !!s.dwellings && se
 function turbineDisplay(s: State, u: TurbineUi): TurbineDisplay {
   // Available land (Solar / Battery AOIs) shows the same free land and limits, without turbines to edit.
   const on = !s.editor && !!s.turbines && (sectionsOf(s.openAoi).includes('turbines') || sectionsOf(s.openAoi).includes('land'));
-  return { on, hidden: u.hidden, limitsHidden: u.limitsHidden, dragging: on && u.edit, drawing: on && u.edit && !!u.drawing };
+  // A linked AOI's real turbines (the ACCIONA layout) are looked at, not edited: clicks only open cards.
+  const edits = on && u.edit && !accionaShown(s.turbines);
+  return { on, hidden: u.hidden, limitsHidden: u.limitsHidden, dragging: edits, drawing: edits && !!u.drawing };
 }
 
 /** Clicks and drags edit the section in front, unless a map tool (Measure, Identify, Google Earth) has them. */
@@ -429,7 +435,7 @@ export class MapController {
     this.turbine3d = new Turbine3dPart(map);
     // For checking in the browser console: where a turbine, or any lon/lat, is on screen; and the turbine ids.
     (globalThis as Record<string, unknown>).__webgisTurbineScreen = (id: string) => {
-      const t = get().turbines?.turbines.find((x) => x.id === id);
+      const t = shownView(get().turbines)?.turbines.find((x) => x.id === id);
       return t ? map.project([t.lon, t.lat]) : null;
     };
     (globalThis as Record<string, unknown>).__webgisScreen = (lon: number, lat: number) => map.project([lon, lat]);
@@ -670,7 +676,8 @@ export class MapController {
         s.tool !== prev.tool ||
         (s.editor === null) !== (prev.editor === null) ||
         s.editor?.tool !== prev.editor?.tool ||
-        verifying !== wasVerifying
+        verifying !== wasVerifying ||
+        !accionaShown(s.turbines) !== !accionaShown(prev.turbines)
       ) {
         // Drawing and splitting use a cross-hair; double-click then finishes a shape instead of zooming.
         const drawing = (!!s.editor && s.editor.tool !== 'select') || s.tool === 'measure';
@@ -728,7 +735,12 @@ export class MapController {
     const wetLower = this.wetlands?.lowerEntries(s) ?? [];
     // Bird and bat species picked in the open AOI stand out; the other records are dimmed (reference/faunaPicks.ts).
     const picks = s.openAoi && !editor ? picksOf(s.openAoi) : [];
-    const entryOf = (r: ResolvedLayer): SyncEntry[] => faunaEntries(r, picks, (x) => catalogEntry(x, null, this.palettes.get(x.layer.id), origin));
+    // A linked AOI's real turbines are drawn as its layout: the same farm is left out of the RenewMap turbine layer.
+    const ownFarm = editor ? null : (accionaShown(s.turbines)?.project.name ?? null);
+    const entryOf = (r: ResolvedLayer): SyncEntry[] => {
+      const made = faunaEntries(r, picks, (x) => catalogEntry(x, null, this.palettes.get(x.layer.id), origin));
+      return ownFarm && r.layer.id === EXISTING_TURBINES_LAYER ? made.map((e) => withoutFarm(e, ownFarm)) : made;
+    };
     const frontCatalogue: SyncEntry[] = [];
     const apColor = resolved.get(AIRPORT_BUFFER_LAYER)?.layer.style?.color ?? '#00a3c4';
     const apShown = airportBufferInFront(focus, frontIds);
@@ -924,12 +936,17 @@ export class MapController {
   private onTurbinesChange(s: State, prev: State): void {
     if (s.turbines === prev.turbines && (s.editor === null) === (prev.editor === null)) return;
     this.drawTurbines(s, prev);
-    if (s.turbines?.turbines !== prev.turbines?.turbines || s.openAoi !== prev.openAoi) this.placeTurbineCard();
+    if (shownView(s.turbines)?.turbines !== shownView(prev.turbines)?.turbines || s.openAoi !== prev.openAoi) this.placeTurbineCard();
+    // Its real turbines come on or go off screen: the same farm's points in the RenewMap layer (sync).
+    if (accionaShown(s.turbines)?.key !== accionaShown(prev.turbines)?.key) {
+      cancelAnimationFrame(this.syncFrame);
+      this.syncFrame = requestAnimationFrame(() => this.sync());
+    }
   }
 
   private drawTurbines(s: State, prev: State | null): void {
-    const tv = s.turbines;
-    const was = prev?.turbines;
+    const tv = shownView(s.turbines);
+    const was = shownView(prev?.turbines);
     if (!prev || tv?.turbines !== was?.turbines || tv?.problems !== was?.problems) this.drawTurbinePoints();
     if (!prev || tv?.land.summary !== was?.land.summary) this.setData(TB_LAND, turbineLandCollection(tv?.land.summary ?? null));
     if (!prev || tv?.keepOuts !== was?.keepOuts) this.setData(TB_KEEPOUTS, keepOutCollection(tv?.keepOuts ?? []));
@@ -941,7 +958,7 @@ export class MapController {
   }
 
   private drawTurbinePoints(): void {
-    const tv = get().turbines;
+    const tv = shownView(get().turbines);
     const u = useTurbineUi.getState();
     const current = u.card?.kind === 'turbine' ? u.card.id : null;
     this.setData(TB_POINTS, turbineCollection(tv?.turbines ?? [], new Set(problemTurbines(tv?.problems ?? []).keys()), u.selection, current));
@@ -954,7 +971,7 @@ export class MapController {
     let at: [number, number] | null = null;
     if (card && !s.editor && sectionsOf(s.openAoi).includes('turbines')) {
       if (card.kind === 'turbine') {
-        const t = s.turbines?.turbines.find((x) => x.id === card.id);
+        const t = shownView(s.turbines)?.turbines.find((x) => x.id === card.id);
         if (t) at = [t.lon, t.lat];
       } else at = [card.lon, card.lat];
     }
@@ -1350,6 +1367,12 @@ export class MapController {
     const title = content.appendChild(document.createElement('div'));
     title.className = 'feature-popup__title';
     title.textContent = aoi.name;
+    const badge = badgeOf(aoi.project, useAcciona.getState().file);
+    if (badge) {
+      const line = content.appendChild(document.createElement('p'));
+      line.className = `project-badge project-badge--${badge.tone}`;
+      line.textContent = badge.text;
+    }
     const list = content.appendChild(document.createElement('dl'));
     for (const [label, value] of rows.filter(([, v]) => v)) {
       list.appendChild(document.createElement('dt')).textContent = label;

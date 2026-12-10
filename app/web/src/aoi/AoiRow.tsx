@@ -8,6 +8,7 @@ import { aoiActions } from './aoiActions';
 import { renameActions } from './renameActions';
 import { ownerText } from './aoiOwners';
 import { AoiTypeIcon } from './AoiTypeUi';
+import { ProjectBadge } from './ProjectUi';
 import type { AoiSummary } from './types';
 
 export const formatHa = (ha: number | null | undefined): string =>
@@ -47,7 +48,7 @@ export function AoiRow({ aoi, indent, visible, details, dimmed, owner, elsewhere
   return (
     <>
       <div
-        className={`layer-row aoi-row${dimmed ? ' is-group-hidden' : ''}`}
+        className={`layer-row aoi-row${aoi.project ? ' has-badge' : ''}${dimmed ? ' is-group-hidden' : ''}`}
         style={indent !== undefined ? { paddingLeft: indent } : undefined}
         onMouseEnter={elsewhere ? undefined : () => aoiActions.setHover(aoi.id)}
         onMouseLeave={elsewhere ? undefined : () => aoiActions.setHover(null)}
@@ -101,6 +102,7 @@ export function AoiRow({ aoi, indent, visible, details, dimmed, owner, elsewhere
         >
           <Icon name="bin" size={15} />
         </button>
+        <ProjectBadge link={aoi.project} />
       </div>
       {confirming && (
         <ConfirmDialog

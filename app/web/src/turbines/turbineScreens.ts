@@ -4,6 +4,7 @@ import { checkDrawnArea, drawnPolygon } from '@webgis/geometry/drawing';
 import type { LandRuleKey } from '@webgis/geometry/rules';
 import { focusOf, useStore } from '../state/store';
 import { turbineActions } from './turbineActions';
+import { shownView } from './shownLayout';
 import { initialUi, problemList, useTurbineUi, type TurbineCard, type TurbineRow } from './turbineUi';
 
 const ui = useTurbineUi.getState;
@@ -30,8 +31,9 @@ useStore.subscribe((s, prev) => {
 
 // A turbine card or a selection whose turbine has gone (removed, refilled) closes by itself.
 useStore.subscribe((s, prev) => {
-  if (s.turbines?.turbines === prev.turbines?.turbines) return;
-  const ids = new Set((s.turbines?.turbines ?? []).map((t) => t.id));
+  const now = shownView(s.turbines)?.turbines;
+  if (now === shownView(prev.turbines)?.turbines) return;
+  const ids = new Set((now ?? []).map((t) => t.id));
   const u = ui();
   const card = u.card?.kind === 'turbine' && !ids.has(u.card.id) ? null : u.card;
   const selection = u.selection.filter((id) => ids.has(id));

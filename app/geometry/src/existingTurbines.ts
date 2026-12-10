@@ -24,6 +24,8 @@ export interface ExistingTurbine {
   stage: ExistingStage;
   /** The turbine's own rotor diameter from the data (null when the data has none). */
   rotorM: number | null;
+  /** RenewMap's project id, when the data has it. */
+  projectId?: string;
 }
 
 /** The stage a RenewMap `project_status` counts as; null for development, abandoned and anything else. */
@@ -50,10 +52,13 @@ export function existingNear(boundary: Polygon | MultiPolygon, features: readonl
     const [lon, lat] = f.g.coordinates as number[];
     if (!Number.isFinite(lon) || !Number.isFinite(lat)) return;
     const project = typeof f.a?.project_name === 'string' && f.a.project_name.trim() ? f.a.project_name.trim() : 'Unnamed wind farm';
-    out.push({ id: f.id, lon: lon!, lat: lat!, project, stage: stageOf(f.a?.project_status)!, rotorM: rotorOf(f.a?.rotor_diam) });
+    out.push({ id: f.id, lon: lon!, lat: lat!, project, stage: stageOf(f.a?.project_status)!, rotorM: rotorOf(f.a?.rotor_diam), ...(typeof f.a?.project_id === 'string' && f.a.project_id ? { projectId: f.a.project_id } : {}) });
   });
   return out;
 }
+
+/** The existing turbines that are not this project's own (an AOI showing a real project's layout; accionaProjects.ts). */
+export const otherProjects = <T extends Pick<ExistingTurbine, 'projectId'>>(list: readonly T[], projectId: string): T[] => list.filter((t) => t.projectId !== projectId);
 
 /**
  * The machine an existing turbine's ellipse is worked out for: its own rotor when the data has one, else the AOI's

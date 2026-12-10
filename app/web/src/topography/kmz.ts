@@ -1,6 +1,8 @@
 // "Open in Google Earth": the AOI's turbines at true size as a .kmz (one doc.kml, stored uncompressed in a zip),
 // made in the browser and downloaded; Google Earth Pro opens it on a double-click, Google Earth on the web through
 // Projects > Open > Import KML file. Nothing is sent anywhere. Preliminary prospecting information only.
+import { ACCIONA_LAYOUT_NAME } from '@webgis/geometry/accionaProjects';
+import { accionaShown } from '../turbines/shownLayout';
 import { turbinesKml } from '@webgis/geometry/turbine3d';
 import { activeLayout, readLayouts } from '@webgis/geometry/turbineLayouts';
 import { useStore } from '../state/store';
@@ -10,6 +12,7 @@ import { aoiTurbines } from './topoActions';
 function layoutName(): string | null {
   const s = useStore.getState();
   const tv = s.turbines && s.openAoi && s.turbines.aoiId === s.openAoi.id && s.turbines.variationId === s.openAoi.variationId ? s.turbines : null;
+  if (accionaShown(tv)) return ACCIONA_LAYOUT_NAME;
   const layouts = tv?.layouts ?? readLayouts(s.openAoi?.version);
   return layouts.layouts.length > 1 ? activeLayout(layouts).name : null;
 }

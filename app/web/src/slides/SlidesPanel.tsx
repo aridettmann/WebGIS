@@ -4,6 +4,8 @@ import { useStore } from '../state/store';
 import { Icon } from '../ui/icons';
 import { namedDeck, presentedSlides, slideActions, useSlides, type OtherDeck } from './slides';
 import { CAPTURE_WIDTH } from './capture';
+import { ProjectBadge } from '../aoi/ProjectUi';
+import { openProjectLink } from '../aoi/accionaProjects';
 
 export function SlidesPanel({ aoiId, variationId, aoiName }: { aoiId: string; variationId: string; aoiName: string }): ReactElement {
   const { deck, status, message, capturing, removed } = useSlides();
@@ -11,6 +13,7 @@ export function SlidesPanel({ aoiId, variationId, aoiName }: { aoiId: string; va
     void slideActions.load(aoiId, variationId);
   }, [aoiId, variationId]);
   const close = (): void => useSlides.setState({ panelOpen: false });
+  const link = useStore((s) => openProjectLink(s));
   if (!deck)
     return (
       <p className="aoi-section__note">
@@ -29,6 +32,7 @@ export function SlidesPanel({ aoiId, variationId, aoiName }: { aoiId: string; va
           <Icon name="close" size={14} /> Close
         </button>
       </div>
+      <ProjectBadge link={link} />
       <label className="field">
         <span className="field__label">Presentation title</span>
         <input className="input" value={deck.title} placeholder={`${aoiName} slides`} maxLength={200} onChange={(e) => slideActions.setTitle(e.target.value)} />
@@ -143,6 +147,7 @@ export function PresentBar(): ReactElement | null {
   const list = useSlides((s) => s.presentList);
   const slides = useMemo(() => presentedSlides({ deck, presentList: list }), [deck, list]);
   const panelOpen = useStore((s) => s.panelOpen);
+  const link = useStore((s) => openProjectLink(s));
   useEffect(() => {
     if (at === null) return;
     const onKey = (e: KeyboardEvent): void => {
@@ -170,6 +175,7 @@ export function PresentBar(): ReactElement | null {
     <div className={`present-bar card${panelOpen ? '' : ' is-wide'}`} role="region" aria-label="Presenting">
       <div className="present-bar__text">
         <strong>{s?.title}</strong>
+        <ProjectBadge link={link} />
         {s?.caption && <p>{s.caption}</p>}
       </div>
       <div className="present-bar__nav">

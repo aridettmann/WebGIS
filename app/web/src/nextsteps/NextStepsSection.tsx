@@ -2,6 +2,7 @@
 // other sections already hold (nothing heavy is loaded for it), each line a link to the section that does it; the
 // owner's checklist (type and Enter to add, tick to finish, click for detail, drag to reorder, finished items folded
 // under "Done (n)", remove with Undo); and the AOI's notes box. Everything saves by itself.
+import { shownView } from '../turbines/shownLayout';
 import { useMemo, useState, type ReactElement } from 'react';
 import { openItems, type NextStep, type OpenCounts } from '@webgis/geometry/nextsteps';
 import { api } from '../api';
@@ -18,7 +19,7 @@ import { nextStepsActions, useNextSteps } from './nextStepsActions';
 function useOpenCounts(): OpenCounts {
   const dwellings = useStore((s) => (s.dwellings && s.openAoi && s.dwellings.aoiId === s.openAoi.id && s.dwellings.status === 'ready' ? s.dwellings.effective : null));
   const wetlands = useStore((s) => (s.wetlands && s.openAoi && s.wetlands.aoiId === s.openAoi.id && s.wetlands.status === 'ready' ? s.wetlands : null));
-  const turbines = useStore((s) => (s.turbines && s.openAoi && s.turbines.aoiId === s.openAoi.id ? s.turbines : null));
+  const turbines = useStore((s) => (s.turbines && s.openAoi && s.turbines.aoiId === s.openAoi.id ? shownView(s.turbines) : null));
   const lo = useLandowners((s) => (s.data && s.aoiId === useStore.getState().openAoi?.id ? s.data : null));
   return useMemo(() => {
     const c: OpenCounts = {};
