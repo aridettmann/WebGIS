@@ -12,6 +12,7 @@ import type { Update } from './entries';
 
 export const UPDATES: readonly Update[] = [
   // ---- 10 December 2026 ----
+  { date: '2026-12-10', title: 'Open GeoPackages from your computer', details: 'Use "Files from this computer" under the layers, on the home map or in an open AOI. If the GeoPackage holds several layers, tick the ones you want; each becomes its own row. Australian map grids are converted for you. As with the other files, it is read in your browser only and is not uploaded or saved.' },
   { date: '2026-12-10', title: 'Change the type and owner of an AOI at the top, by clicking them', details: 'Click the type beside the name (Wind, Solar or Battery) to change it or make it a hybrid. The owner is under the name. Linking an AOI to a real ACCIONA project is in the type box too.' },
   { date: '2026-12-10', title: 'The AOIs list is in groups you open: one per state, then existing projects', details: 'Every group starts closed and shows how many AOIs it holds. AOIs that are real ACCIONA projects are in their own group after the states, with their state beside them. Rows show the full name and the hectares. Choosing an owner or a type opens the groups with matches. When you come back from an AOI, its group is open.' },
   { date: '2026-12-10', title: 'Adding a file while an AOI is open no longer leaves the screen half white', details: 'This happened with "Files from this computer" under Map layers in an open AOI. A KMZ, KML or other file that cannot be read now says why in plain words.' },

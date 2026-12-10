@@ -1,5 +1,6 @@
 // "Add a local file": reads GeoJSON, KML / KMZ, a zipped shapefile or a CSV of points IN THE BROWSER (nothing is
 // uploaded or saved on the server) into lon/lat GeoJSON. Pure apart from DecompressionStream (for ZIP / KMZ).
+// GeoPackages, which can hold many layers, are read by geoPackage.ts.
 import type { Feature, FeatureCollection, Geometry } from 'geojson';
 import proj4 from 'proj4';
 
@@ -160,7 +161,7 @@ export function readKml(xml: string): ReadResult {
 }
 
 /** MapLibre does not draw GeometryCollections: split them into one feature per part. */
-function flattenCollections(features: Feature[]): Feature[] {
+export function flattenCollections(features: Feature[]): Feature[] {
   return features.flatMap((f) => (f.geometry?.type === 'GeometryCollection' ? f.geometry.geometries.map((g) => ({ ...f, geometry: g })) : [f]));
 }
 
@@ -253,15 +254,20 @@ export function prjDef(prj: string): string | null {
   throw new Error('The shapefile uses a coordinate system this app does not know (it reads longitude/latitude, MGA zones and VicGrid).');
 }
 
-function epsgDef(epsg: number): string {
-  const mga = { 28354: 54, 28355: 55, 28356: 56, 7854: 54, 7855: 55, 7856: 56, 32754: 54, 32755: 55, 32756: 56 } as Record<number, number>;
-  if (mga[epsg]) return `+proj=utm +zone=${mga[epsg]} +south +ellps=GRS80 +units=m +no_defs`;
+/** proj4 definition of an EPSG number, GDA94 and GDA2020 both treated as WGS84 (under 2 m apart), as everywhere in the app. */
+export function epsgDef(epsg: number): string {
+  // MGA zones 49-56 (GDA94 283xx, GDA2020 78xx) and the same UTM zones on WGS84 (327xx).
+  const zone = [28300, 7800, 32700].map((base) => epsg - base).find((z) => z >= 49 && z <= 56);
+  if (zone) return `+proj=utm +zone=${zone} +south +ellps=GRS80 +units=m +no_defs`;
+  // NSW Lambert and Australian Albers, each on GDA94 and GDA2020.
+  if (epsg === 3308 || epsg === 8058) return '+proj=lcc +lat_0=-33.25 +lon_0=147 +lat_1=-30.75 +lat_2=-35.75 +x_0=9300000 +y_0=4500000 +ellps=GRS80 +units=m +no_defs';
+  if (epsg === 3577 || epsg === 9473) return '+proj=aea +lat_0=0 +lon_0=132 +lat_1=-18 +lat_2=-36 +x_0=0 +y_0=0 +ellps=GRS80 +units=m +no_defs';
   if (epsg === 3111 || epsg === 7899) return '+proj=lcc +lat_0=-37 +lon_0=145 +lat_1=-36 +lat_2=-38 +x_0=2500000 +y_0=2500000 +ellps=GRS80 +units=m +no_defs';
   if (epsg === 3857) return '+proj=merc +a=6378137 +b=6378137 +lat_ts=0 +lon_0=0 +x_0=0 +y_0=0 +k=1 +units=m +no_defs';
   throw new Error(`The file uses EPSG:${epsg}, which this app does not convert.`);
 }
 
-function mapCoords(g: Geometry, f: (c: number[]) => number[]): Geometry {
+export function mapCoords(g: Geometry, f: (c: number[]) => number[]): Geometry {
   const deep = (x: unknown): unknown => (Array.isArray(x) && typeof x[0] === 'number' ? f(x as number[]) : Array.isArray(x) ? x.map(deep) : x);
   if (g.type === 'GeometryCollection') return { ...g, geometries: g.geometries.map((x) => mapCoords(x, f)) };
   return { ...g, coordinates: deep(g.coordinates) } as Geometry;
@@ -358,14 +364,17 @@ export function readCsvPoints(textIn: string): ReadResult {
 // ---------------------------------------------------------------------------------------------
 // Any supported file
 // ---------------------------------------------------------------------------------------------
-export async function readLocalFile(file: LocalFile): Promise<ReadResult> {
+export const readLocalFile = (file: LocalFile): Promise<ReadResult> => inPlainWords(file.name, () => readAnyFile(file));
+
+export async function inPlainWords<T>(name: string, read: () => Promise<T>): Promise<T> {
   try {
-    return await readAnyFile(file);
+    return await read();
   } catch (error) {
     // The readers' own words are for the person; anything else (a broken length or offset inside the file) is a slip
     // they cannot act on, so say what it means. The details stay in the browser's console.
     if (error instanceof Error && error.constructor === Error) throw error;
-    console.error(`${file.name} could not be read`, error);
+    console.error(`${name} could not be read`, error);
+    if (error instanceof DOMException && ['NotReadableError', 'NotFoundError'].includes(error.name)) throw new Error('The file was changed, moved or locked by another program. Close it there, then add it again.');
     throw new Error('The file is damaged or only partly downloaded, so it could not be read. Try downloading or saving it again.');
   }
 }
@@ -413,10 +422,11 @@ async function readAnyFile(file: LocalFile): Promise<ReadResult> {
       if (others > 0) result.notes.push(`The ZIP holds ${others + 1} shapefiles; only "${shp.name}" was read.`);
     } else {
       const json = entries.find((e) => /\.(geo)?json$/i.test(e.name));
+      if (!json && entries.some((e) => e.name.toLowerCase().endsWith('.gpkg'))) throw new Error('The ZIP file holds a GeoPackage. Unzip it first, then add the .gpkg file itself.');
       if (!json) throw new Error(`The ${name.endsWith('.zip') ? 'ZIP' : 'KMZ'} file has no shapefile (.shp), KML or GeoJSON inside.`);
       result = readGeoJson(asText(json.data));
     }
-  } else throw new Error('Choose a GeoJSON, KML, KMZ, zipped shapefile (.zip) or CSV file with latitude and longitude.');
+  } else throw new Error('Choose a GeoPackage (.gpkg), GeoJSON, KML, KMZ, zipped shapefile (.zip) or CSV file with latitude and longitude.');
   if (result.fc.features.length > MAX_FEATURES) throw new Error(`The file has ${result.fc.features.length.toLocaleString('en-AU')} features; this app draws at most ${MAX_FEATURES.toLocaleString('en-AU')} from a local file.`);
   result.fc = { type: 'FeatureCollection', features: flattenCollections(result.fc.features) };
   return result;

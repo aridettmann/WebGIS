@@ -4,7 +4,8 @@ import type { FeatureCollection } from 'geojson';
 import { create } from 'zustand';
 import { errorText } from '../api';
 import type { SyncEntry } from '../map/layerSync';
-import { readLocalFile } from './readers';
+import { fullRoom, GeoPackage, type GpkgLayer } from './geoPackage';
+import { inPlainWords, readLocalFile, type ReadResult } from './readers';
 
 export interface LocalLayer {
   id: string;
@@ -18,17 +19,26 @@ export interface LocalLayer {
   box: [number, number, number, number] | null;
 }
 
+/** A GeoPackage with several layers, waiting for the person to say which to add. */
+export interface LayerChoice {
+  id: string;
+  fileName: string;
+  pkg: GeoPackage;
+}
+
 interface LocalState {
   files: LocalLayer[];
+  choices: LayerChoice[];
   busy: string | null;
   error: string | null;
   frame: { box: [number, number, number, number]; seq: number } | null;
 }
 
-export const useLocalFiles = create<LocalState>(() => ({ files: [], busy: null, error: null, frame: null }));
+export const useLocalFiles = create<LocalState>(() => ({ files: [], choices: [], busy: null, error: null, frame: null }));
 
 const COLOURS = ['#e8590c', '#7048e8', '#0c8599', '#c2255c', '#2b8a3e', '#1971c2', '#e67700', '#5c940d'];
 let nextId = 1;
+let nextChoice = 1;
 
 function boxOf(fc: FeatureCollection): [number, number, number, number] | null {
   let b: [number, number, number, number] | null = null;
@@ -42,32 +52,69 @@ function boxOf(fc: FeatureCollection): [number, number, number, number] | null {
   return b;
 }
 
+type Box = [number, number, number, number];
+const around = (a: Box | null, b: Box | null): Box | null => (a && b ? [Math.min(a[0], b[0]), Math.min(a[1], b[1]), Math.max(a[2], b[2]), Math.max(a[3], b[3])] : (a ?? b));
+
+// The readers' own messages are written for the reader ("Choose a GeoJSON, KML …").
+const reason = (error: unknown): string => (error instanceof Error && error.message ? error.message : errorText(error));
+
+const layerOf = (name: string, r: ReadResult): LocalLayer => ({
+  id: `local-${nextId++}`,
+  name: name.slice(0, 120),
+  format: r.format,
+  count: r.fc.features.length,
+  color: COLOURS[(nextId - 2) % COLOURS.length]!,
+  visible: true,
+  notes: r.notes,
+  fc: r.fc,
+  box: boxOf(r.fc),
+});
+
+/** Puts new rows at the top of the list, in the order given, and shows them on the map. */
+function show(layers: LocalLayer[], error: string | null = null): void {
+  useLocalFiles.setState((s) => ({ files: [...layers, ...s.files], busy: null, error }));
+  const box = layers.reduce<Box | null>((b, l) => around(b, l.box), null);
+  if (box) frame(box);
+}
+
 const frame = (box: [number, number, number, number]): void => useLocalFiles.setState((s) => ({ frame: { box, seq: (s.frame?.seq ?? 0) + 1 } }));
 
 export const localFileActions = {
   async add(file: File): Promise<void> {
     useLocalFiles.setState({ busy: file.name, error: null });
     try {
-      const r = await readLocalFile(file);
-      const box = boxOf(r.fc);
-      const layer: LocalLayer = {
-        id: `local-${nextId++}`,
-        name: file.name.slice(0, 120),
-        format: r.format,
-        count: r.fc.features.length,
-        color: COLOURS[(nextId - 2) % COLOURS.length]!,
-        visible: true,
-        notes: r.notes,
-        fc: r.fc,
-        box,
-      };
-      useLocalFiles.setState((s) => ({ files: [layer, ...s.files], busy: null }));
-      if (box) frame(box);
+      if (!/\.gpkg$/i.test(file.name)) return show([layerOf(file.name, await readLocalFile(file))]);
+      const pkg = await inPlainWords(file.name, () => GeoPackage.open(file));
+      if (pkg.layers.length > 1) {
+        useLocalFiles.setState((s) => ({ choices: [...s.choices, { id: `choice-${nextChoice++}`, fileName: file.name, pkg }], busy: null }));
+        return;
+      }
+      const r = await inPlainWords(file.name, () => pkg.read(pkg.layers[0]!));
+      show([layerOf(file.name, { ...r, notes: [...r.notes, ...pkg.notes] })]);
     } catch (error) {
-      // The readers' own messages are written for the reader ("Choose a GeoJSON, KML …").
-      useLocalFiles.setState({ busy: null, error: `${file.name}: ${error instanceof Error && error.message ? error.message : errorText(error)}` });
+      useLocalFiles.setState({ busy: null, error: `${file.name}: ${reason(error)}` });
     }
   },
+  /** Adds the chosen layers of a GeoPackage, each as its own row. One that cannot be read does not stop the others. */
+  async addLayers(id: string, layers: readonly GpkgLayer[]): Promise<void> {
+    const choice = useLocalFiles.getState().choices.find((c) => c.id === id);
+    if (!choice) return;
+    localFileActions.cancelChoice(id);
+    useLocalFiles.setState({ busy: choice.fileName, error: null });
+    const room = fullRoom();
+    const added: LocalLayer[] = [];
+    const failed = new Map<string, string[]>();
+    for (const layer of layers) {
+      try {
+        added.push(layerOf(`${layer.name} (${choice.fileName})`, await inPlainWords(choice.fileName, () => choice.pkg.read(layer, room))));
+      } catch (error) {
+        const why = reason(error);
+        failed.set(why, [...(failed.get(why) ?? []), layer.name]);
+      }
+    }
+    show(added, failed.size ? [...failed].map(([why, names]) => `${choice.fileName}, ${names.join(', ')}: ${why}`).join(' ') : null);
+  },
+  cancelChoice: (id: string): void => useLocalFiles.setState((s) => ({ choices: s.choices.filter((c) => c.id !== id) })),
   remove: (id: string): void => useLocalFiles.setState((s) => ({ files: s.files.filter((f) => f.id !== id) })),
   toggle: (id: string): void => useLocalFiles.setState((s) => ({ files: s.files.map((f) => (f.id === id ? { ...f, visible: !f.visible } : f)) })),
   zoomTo(id: string): void {

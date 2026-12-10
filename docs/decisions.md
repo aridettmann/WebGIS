@@ -1323,3 +1323,21 @@ Rules that follow:
   their own. Lost map graphics come back by themselves, or by "Try again", which makes the map afresh.
 - A file dropped where nothing takes it is not opened by the browser in place of the app; a message says where files are added.
 - Words thrown by the file readers are for the person; any other error is shown as "damaged or only partly downloaded".
+
+## GeoPackages in "Files from this computer" (owner, 10 Dec 2026)
+
+Owner: "can you accept geopackages? make it so that you can".
+
+- **Read in the browser**, not through the local server, so "not uploaded or saved" stays true and nothing is needed on
+  the server. No library: `localFiles/sqliteRead.ts` is a small read-only SQLite reader (whole tables only), and
+  `geoPackage.ts` reads the layers and shapes. It asks the file for parts of 256 KB, so the size of the file does not
+  matter; the size of a layer does.
+- **Limits:** 200,000 features and 60 MB of data at a time, as for the other formats; layers added together share them.
+- **One layer** is added at once. **Several** are listed to tick (all ticked up to 8 layers, none above that); each is a row.
+- **Left out and named:** picture (tile) layers, tables without shapes, saved queries (views), empty shapes, true arcs.
+- **Coordinate systems:** longitude/latitude (WGS84, GDA94, GDA2020), MGA 49-56 on both, UTM 49S-56S, VicGrid, NSW
+  Lambert, Australian Albers, web Mercator; within 1 m of GDAL. GDA94 and GDA2020 count as the same, as everywhere in
+  the app (under 2 m). Any other system, or none, is refused. Positions that do not fit the system named are not drawn.
+- **A file open in QGIS** can have its newest changes in a side file the browser is not given: the row says so.
+- The other file choosers take no map layers (an AOI file, title PDFs, a wind rose, research files), so they are unchanged.
+- Tests: `localGeoPackage.test.ts`, on two small invented files written by GDAL (`test/fixtures/`) with GDAL's answers.

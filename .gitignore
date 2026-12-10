@@ -4,6 +4,8 @@ dist/
 *.pmtiles
 *.mbtiles
 *.gpkg
+# Small invented GeoPackages the tests read.
+!app/web/src/test/fixtures/*.gpkg
 __pycache__/
 # private chat history with landowner details: keep local only
 docs/history/

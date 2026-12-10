@@ -126,7 +126,7 @@ describe('local files', () => {
     expect(r.fc.features[0]!.properties).toEqual({ Name: 'Hut, north', Note: 'ok' });
     expect(r.notes[0]).toMatch(/1 rows without a readable position/);
     expect(() => readCsvPoints('a,b\n1,2')).toThrow(/latitude and longitude/);
-    await expect(readLocalFile(file('x.docx', 'nope'))).rejects.toThrow(/Choose a GeoJSON/);
+    await expect(readLocalFile(file('x.docx', 'nope'))).rejects.toThrow(/Choose a GeoPackage/);
   });
 });
 

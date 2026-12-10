@@ -2530,6 +2530,16 @@ summary.local-files__heading {
   flex-basis: 100%;
   margin: 0;
 }
+/* The layers of a GeoPackage, to tick. */
+.local-files__layers {
+  max-height: 220px;
+  overflow-y: auto;
+  margin: 4px 0 8px;
+  font-size: 0.85rem;
+}
+.local-files__layers .editor__check > span {
+  overflow-wrap: anywhere;
+}
 
 
 /* Use part of a property: the parcel list. */
