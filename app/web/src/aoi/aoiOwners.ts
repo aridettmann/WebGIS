@@ -112,7 +112,7 @@ export function groupForList(aois: readonly ListedAoi[], states: readonly StateR
     .map((id) => ({ id, title: stateHeading(states.find((s) => s.id === id) ?? { id, name: id.toUpperCase() }), aois: groups.get(id)!.sort(compare) }));
   if (projects.length) {
     const sorted = projects.sort((a, b) => byState(stateOf(a), stateOf(b)) || a.name.localeCompare(b.name, 'en-AU', { numeric: true }));
-    out.push({ id: ACCIONA_GROUP, title: 'ACCIONA projects', aois: sorted });
+    out.push({ id: ACCIONA_GROUP, title: 'Existing ACCIONA projects', aois: sorted });
   }
   return out;
 }

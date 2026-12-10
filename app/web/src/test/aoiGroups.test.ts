@@ -123,7 +123,7 @@ describe('the AOIs tab', () => {
     expect([...html.matchAll(/aria-expanded="(\w+)".*?group__name">([^<]+)<.*?group__count">(\d+)</g)].map((m) => m.slice(1))).toEqual([
       ['false', 'Victoria', '2'],
       ['false', 'Queensland', '1'],
-      ['false', 'ACCIONA projects', '2'],
+      ['false', 'Existing ACCIONA projects', '2'],
     ]);
     expect(html).not.toContain('aoi-row__name');
     expect(html).not.toContain('ACCIONA projects only');
