@@ -79,8 +79,9 @@ export function readGeoJson(text: string): ReadResult {
   const notes: string[] = [];
   const crs = o.crs?.properties?.name ?? '';
   const epsg = /EPSG:{1,2}(\d+)/i.exec(crs)?.[1];
+  if (epsg === '4202' || epsg === '4203') throw new Error(OLD_DATUM);
   let fc: FeatureCollection = { type: 'FeatureCollection', features: features.filter((f) => f && f.geometry) };
-  if (epsg && !['4326', '4283', '7844', '4202', 'CRS84'].includes(epsg)) {
+  if (epsg && !['4326', '4283', '7844', 'CRS84'].includes(epsg)) {
     fc = reproject(fc, epsgDef(Number(epsg)));
     notes.push(`Converted from EPSG:${epsg} to longitude/latitude.`);
   } else if (!looksLonLat(fc)) throw new Error('The coordinates are not longitude/latitude and the file does not say its coordinate system.');
@@ -243,15 +244,24 @@ function polygonFromRings(rings: number[][][]): Geometry {
   return polys.length === 1 ? { type: 'Polygon', coordinates: polys[0]! } : { type: 'MultiPolygon', coordinates: polys };
 }
 
+const OLD_DATUM = 'The file uses the old Australian map datum (AGD66 or AGD84), which sits about 200 m away from current maps. Save it again in GDA94 or GDA2020 and add that.';
+
 /** proj4 definition for a .prj (Australian MGA / geographic) or an EPSG number; null = already lon/lat. */
 export function prjDef(prj: string): string | null {
   const p = prj.toUpperCase();
+  if (/AUSTRALIAN[_ ]*(GEODETIC|19(66|84))|AGD[_ ]*(19)?(66|84)|AMG/.test(p)) throw new Error(OLD_DATUM);
   if (/^GEOGCS/.test(p.trim())) return null;
   const zone = /MGA[_ ]*(?:ZONE[_ ]*)?(\d{2})/.exec(p)?.[1] ?? /UTM[_ ]*ZONE[_ ]*(\d{2})S/.exec(p)?.[1];
   if (zone) return `+proj=utm +zone=${zone} +south +ellps=GRS80 +units=m +no_defs`;
   // VicGrid94 and VicGrid2020 share their parameters (GRS80; the datum shift is under 2 m).
-  if (/VICGRID|LAMBERT/.test(p)) return '+proj=lcc +lat_0=-37 +lon_0=145 +lat_1=-36 +lat_2=-38 +x_0=2500000 +y_0=2500000 +ellps=GRS80 +units=m +no_defs';
-  throw new Error('The shapefile uses a coordinate system this app does not know (it reads longitude/latitude, MGA zones and VicGrid).');
+  // A Lambert or Albers grid is known by its own numbers, not the word: NSW Lambert was once read as VicGrid (10 Dec 2026).
+  const param = (name: string): number => Number(new RegExp(`"${name}"\s*,\s*(-?[\d.]+)`).exec(p)?.[1] ?? NaN);
+  const [east, meridian] = [param('FALSE_EASTING'), param('CENTRAL_MERIDIAN')];
+  const lambert = /LAMBERT/.test(p);
+  if (/VICGRID/.test(p) || (lambert && east === 2500000 && meridian === 145)) return epsgDef(3111);
+  if (/NSW[_ ]*LAMBERT/.test(p) || (lambert && east === 9300000 && meridian === 147)) return epsgDef(3308);
+  if (/ALBERS/.test(p) && east === 0 && meridian === 132) return epsgDef(3577);
+  throw new Error('The shapefile uses a coordinate system this app does not know (it reads longitude/latitude, MGA zones, VicGrid, NSW Lambert and Australian Albers).');
 }
 
 /** proj4 definition of an EPSG number, GDA94 and GDA2020 both treated as WGS84 (under 2 m apart), as everywhere in the app. */
