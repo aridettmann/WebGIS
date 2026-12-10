@@ -249,7 +249,7 @@ const OLD_DATUM = 'The file uses the old Australian map datum (AGD66 or AGD84), 
 /** proj4 definition for a .prj (Australian MGA / geographic) or an EPSG number; null = already lon/lat. */
 export function prjDef(prj: string): string | null {
   const p = prj.toUpperCase();
-  if (/AUSTRALIAN[_ ]*(GEODETIC|19(66|84))|AGD[_ ]*(19)?(66|84)|AMG/.test(p)) throw new Error(OLD_DATUM);
+  if (/AUSTRALIAN[_ ]*(GEODETIC|19(66|84))|AGD[_ ]*(19)?(66|84)|\bAMG/.test(p)) throw new Error(OLD_DATUM);
   if (/^GEOGCS/.test(p.trim())) return null;
   const zone = /MGA[_ ]*(?:ZONE[_ ]*)?(\d{2})/.exec(p)?.[1] ?? /UTM[_ ]*ZONE[_ ]*(\d{2})S/.exec(p)?.[1];
   if (zone) return `+proj=utm +zone=${zone} +south +ellps=GRS80 +units=m +no_defs`;
