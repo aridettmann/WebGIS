@@ -1,7 +1,7 @@
 import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import Fastify, { type FastifyInstance } from 'fastify';
+import Fastify, { type FastifyInstance, type FastifyReply, type FastifyRequest } from 'fastify';
 import fastifyStatic from '@fastify/static';
 import { currentUser, registerAoiRoutes, storePeople } from './aoiRoutes.ts';
 import type { Fetcher } from './wind/atlasRoutes.ts';
@@ -221,6 +221,20 @@ export async function buildApp(config: Config, user?: string, options: { referen
 
   // The built web app (production mode only; in dev, Vite serves it).
   if (existsSync(config.webDistDir)) {
+    // The page itself is always sent whole and never kept by the browser. Every version's index.html has the same size,
+    // and the same date in an install set, so its etag (size + date) never changed: a browser holding the old page was
+    // told "not modified" and asked for code files that were gone (a white window after an update, 10 Dec 2026).
+    const page = async (_req: FastifyRequest, reply: FastifyReply) => {
+      reply.header('cache-control', 'no-store');
+      try {
+        const html = await readFile(join(config.webDistDir, 'index.html'));
+        return reply.type('text/html; charset=utf-8').send(html);
+      } catch {
+        return reply.code(404).send({ error: { code: 'not-found', message: 'Not found.' } });
+      }
+    };
+    app.get('/', page);
+    app.get('/index.html', page);
     await app.register(fastifyStatic, { root: config.webDistDir, prefix: '/', decorateReply: false });
   }
 

@@ -248,7 +248,7 @@ function More(): ReactElement {
             )}
           </p>
           <p>
-            <label className="button">
+            <label className="button file-button">
               Import a wind rose file
               <input
                 type="file"

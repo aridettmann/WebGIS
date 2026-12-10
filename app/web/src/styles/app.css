@@ -45,6 +45,9 @@ button:disabled {
   position: fixed;
   inset: 0;
   overflow: hidden;
+  /* Not just hidden: the browser can still scroll a hidden box when something inside it takes the focus, and then the
+     whole app slides up with blank white below and no way back (10 Dec 2026). A clipped box cannot be scrolled. */
+  overflow: clip;
 }
 
 .map {
@@ -2243,6 +2246,12 @@ button:disabled {
   border-radius: 6px;
   padding: 8px;
   margin: 6px 0;
+}
+
+/* A label that opens the file chooser: keeps its hidden file input inside it. Without this the input is laid out far
+   below a scrolled panel, and the browser scrolls to it there when it takes the focus. */
+.file-button {
+  position: relative;
 }
 
 .visually-hidden {

@@ -11,7 +11,7 @@ export function LocalFilesBlock(): ReactElement {
       {/* Folded by default (owner, 22 Nov 2026): the heading is the drop-down. */}
       <details className="fold-block">
       <summary className="local-files__heading">Files from this computer{files.length > 0 ? ` (${files.length})` : ''}</summary>
-      <label className="button button--small">
+      <label className="button button--small file-button">
         Add a local file…
         <input
           type="file"
