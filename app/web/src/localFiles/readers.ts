@@ -95,7 +95,7 @@ const tag = (xml: string, name: string): string[] => {
   const re = new RegExp(`<(?:\\w+:)?${name}\\b[^>]*>([\\s\\S]*?)</(?:\\w+:)?${name}>`, 'gi');
   return [...xml.matchAll(re)].map((m) => m[1]!);
 };
-const text = (s: string): string =>
+export const text = (s: string): string =>
   s
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
     .replace(/<[^>]+>/g, ' ')
@@ -323,29 +323,32 @@ export function readShapefileParts(shp: Uint8Array, dbf: Uint8Array | null, prj:
 // ---------------------------------------------------------------------------------------------
 // CSV of points (latitude / longitude columns, or easting / northing with an MGA zone column absent = refused)
 // ---------------------------------------------------------------------------------------------
+/** The cells of one line, quoted ones included. */
+export function splitLine(l: string, sep: string): string[] {
+  const out: string[] = [];
+  let cur = '';
+  let q = false;
+  for (let i = 0; i < l.length; i++) {
+    const ch = l[i]!;
+    if (ch === '"') {
+      if (q && l[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else q = !q;
+    } else if (ch === sep && !q) {
+      out.push(cur);
+      cur = '';
+    } else cur += ch;
+  }
+  out.push(cur);
+  return out.map((c) => c.trim());
+}
+
 export function readCsvPoints(textIn: string): ReadResult {
   const lines = textIn.replace(/^﻿/, '').split(/\r?\n/).filter((l) => l.trim());
   if (lines.length < 2) throw new Error('The CSV file needs a header line and at least one row.');
   const sep = lines[0]!.includes('\t') ? '\t' : lines[0]!.includes(';') && !lines[0]!.includes(',') ? ';' : ',';
-  const split = (l: string): string[] => {
-    const out: string[] = [];
-    let cur = '';
-    let q = false;
-    for (let i = 0; i < l.length; i++) {
-      const ch = l[i]!;
-      if (ch === '"') {
-        if (q && l[i + 1] === '"') {
-          cur += '"';
-          i++;
-        } else q = !q;
-      } else if (ch === sep && !q) {
-        out.push(cur);
-        cur = '';
-      } else cur += ch;
-    }
-    out.push(cur);
-    return out.map((c) => c.trim());
-  };
+  const split = (l: string): string[] => splitLine(l, sep);
   const head = split(lines[0]!);
   const find = (re: RegExp): number => head.findIndex((h) => re.test(h.trim()));
   const lat = find(/^(lat|latitude|y|lat_dd|latitude_dd|decimallatitude)$/i);
@@ -395,9 +398,9 @@ interface LocalFile {
   arrayBuffer(): Promise<ArrayBuffer>;
 }
 
-const isZip = (b: Uint8Array): boolean => b[0] === 0x50 && b[1] === 0x4b;
+export const isZip = (b: Uint8Array): boolean => b[0] === 0x50 && b[1] === 0x4b;
 /** Text in the encoding its first bytes say (Windows programs save some KML as UTF-16); UTF-8 without them. */
-const asText = (b: ArrayBuffer | Uint8Array): string => {
+export const asText = (b: ArrayBuffer | Uint8Array): string => {
   const u = b instanceof Uint8Array ? b : new Uint8Array(b);
   const enc = u[0] === 0xff && u[1] === 0xfe ? 'utf-16le' : u[0] === 0xfe && u[1] === 0xff ? 'utf-16be' : 'utf-8';
   return new TextDecoder(enc).decode(u);

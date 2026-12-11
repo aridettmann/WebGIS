@@ -252,7 +252,7 @@ export class TurbineInteraction {
         if (this.down?.id === id) this.schedule(() => this.drawDrag(id));
       });
     }
-    this.setData(TB_DRAG, dragCollection(at, spacing || this.whyBad, near, model, wind));
+    this.setData(TB_DRAG, dragCollection(at, spacing || this.whyBad, near, model, wind, !model.guideSpacing || !ui().hidden.includes('ellipses')));
     if (is3d(this.map)) dragIn3d({ id, lon: at.lon, lat: at.lat });
     const frames = ui().dragFrameMs;
     useTurbineUi.setState({ dragFrameMs: [...frames.slice(-99), Math.round((performance.now() - start) * 10) / 10] });

@@ -32,6 +32,11 @@ export interface TurbineModel {
   spacing: TurbineSpacing | null;
   /** Absolute minimum distance between any two turbines (300 m or more). */
   minM: number;
+  /**
+   * The spacing ellipses are a guide only: a turbine inside one is not a problem, only one closer than `minM` is. Set
+   * for imported layouts (owner, 11 Dec 2026: a real layout follows more detailed wind data than the ellipses do).
+   */
+  guideSpacing?: true;
 }
 
 export const WIND_SOURCES = ['default', 'manual', 'legacy', 'gwa', 'csv', 'bom'] as const;
@@ -97,6 +102,7 @@ export function normaliseTurbineModel(raw: unknown): TurbineModel {
     const across = num(r.spacing.acrossM, TURBINE_LIMITS.spacingM, NaN);
     if (Number.isFinite(along) && Number.isFinite(across)) out.spacing = { alongM: along, acrossM: across };
   }
+  if (r.guideSpacing === true) out.guideSpacing = true;
   return out;
 }
 
@@ -345,11 +351,14 @@ export interface LandLookup {
  * `existing`: the existing wind farms' turbines in force (the "Existing turbines' spacing" rule is on). A turbine
  * inside one's ellipse, or closer than the minimum to one, is an `existing-spacing` problem (the deepest one only);
  * the land rule's own reason is then left out of `excluded`, so it is not said twice.
+ *
+ * With `model.guideSpacing` no ellipse counts, the AOI's own or an existing turbine's: only the minimum distance does.
  */
 export function findProblems(turbines: readonly StoredTurbine[], model: TurbineModel, wind: WindSetting, land: LandLookup | null, existing: readonly ExistingSpacing[] = []): TurbineProblem[] {
   const e = ellipseOf(model, wind);
-  const fixed = existing.length ? new ExistingIndex(existing, model.minM) : null;
+  const guide = model.guideSpacing === true;
   const minM = model.minM;
+  const fixed = existing.length ? new ExistingIndex(guide ? existing.map((t) => ({ ...t, alongM: minM, acrossM: minM })) : existing, minM) : null;
   const byTurbine = new Map<number, TurbineProblem[]>();
   const add = (i: number, p: TurbineProblem): void => {
     const list = byTurbine.get(i);
@@ -363,7 +372,7 @@ export function findProblems(turbines: readonly StoredTurbine[], model: TurbineM
     if ((ids.get(t.id)?.length ?? 0) > 1) add(i, { turbineId: t.id, kind: 'duplicate-id', message: `Two turbines are called ${t.id}.` });
     const hit = fixed?.conflict(xy[i]![0], xy[i]![1], 0.01);
     if (hit) {
-      const message = hit.inside
+      const message = hit.inside && !guide
         ? `This turbine is inside the spacing of an existing turbine (${hit.t.project}), ${metres(hit.d)} away.`
         : `This turbine is ${metres(hit.d)} from an existing turbine (${hit.t.project}); the minimum is ${metres(minM)}.`;
       add(i, { turbineId: t.id, kind: 'existing-spacing', peerId: hit.t.id, distanceM: hit.d, project: hit.t.project, message });
@@ -401,7 +410,7 @@ export function findProblems(turbines: readonly StoredTurbine[], model: TurbineM
             add(i, { turbineId: a.id, kind: 'too-close', peerId: b.id, distanceM: d, message: `This turbine is ${metres(d)} from ${b.id}; the minimum is ${metres(minM)}.` });
             add(j, { turbineId: b.id, kind: 'too-close', peerId: a.id, distanceM: d, message: `This turbine is ${metres(d)} from ${a.id}; the minimum is ${metres(minM)}.` });
           }
-          if (normalisedDistance(e, x - ox, y - oy) < 1 - 0.01 / Math.min(e.a, e.b)) {
+          if (!guide && normalisedDistance(e, x - ox, y - oy) < 1 - 0.01 / Math.min(e.a, e.b)) {
             const text = (peer: string): string => `This turbine is inside the spacing of ${peer} (${along} along the wind, ${across} across).`;
             add(i, { turbineId: a.id, kind: 'in-ellipse', peerId: b.id, distanceM: d, message: text(b.id) });
             add(j, { turbineId: b.id, kind: 'in-ellipse', peerId: a.id, distanceM: d, message: text(a.id) });

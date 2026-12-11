@@ -17,6 +17,7 @@ import { Icon } from '../ui/icons';
 import { useRenameMenu } from '../ui/RenameMenu';
 import { turbineActions } from './turbineActions';
 import { turbineCardHost } from './turbineCardHost';
+import { ImportLayoutButton, ImportLayoutNotes } from './LayoutImport';
 import { LIMIT_COLORS } from './turbineMap';
 import { openExport } from '../export/ExportDialog';
 import { limitHighlight } from '../legend/aoiHighlight';
@@ -49,6 +50,7 @@ export function TurbinesSection(): ReactElement {
       {tv.land.message && <p className="notice notice--warning">{tv.land.message}</p>}
       <ProjectMessage tv={tv} />
       <LayoutPicker tv={tv} />
+      <ImportLayoutNotes tv={tv} />
     </>
   );
   // A linked AOI's real turbines (RenewMap): looked at, not edited, filled or checked for problems.
@@ -92,7 +94,7 @@ export function TurbinesSection(): ReactElement {
       />
       <FreeLand tv={tv} showLimits={showLimits} />
       <LandLimits tv={tv} />
-      <EllipsesOption />
+      {!tv.settings.turbine.guideSpacing && <EllipsesOption />}
       <MainButtons tv={tv} />
       {tv.turbines.length > 0 && <View3d />}
       {edit && <EditPanel />}
@@ -213,6 +215,7 @@ function LayoutPicker({ tv }: { tv: TurbineView }): ReactElement {
       >
         + New layout
       </button>
+      <ImportLayoutButton disabled={busy} />
     </div>
   );
 }
@@ -431,7 +434,7 @@ export function MainButtons({ tv }: { tv: TurbineView }): ReactElement {
       ) : (
         <>
           <button
-            className="button button--primary"
+            className={`button${tv.settings.turbine.guideSpacing ? '' : ' button--primary'}`}
             disabled={!landReady}
             title="Turbines marked “kept” stay; the others are placed again (Undo brings them back)"
             onClick={() => void turbineActions.generate()}
@@ -558,6 +561,20 @@ function More({ tv, open, onToggle }: { tv: TurbineView; open: boolean; onToggle
           <p>
             Minimum distance between turbines: <NumberBox label="Minimum distance, metres" value={model.minM} min={L.minM[0]} max={L.minM[1]} onCommit={(minM) => turbineActions.setTurbineModel({ ...model, minM })} /> m
           </p>
+          <label className="checkbox-row">
+            <input
+              type="checkbox"
+              className="checkbox"
+              checked={!model.guideSpacing}
+              onChange={(e) => {
+                const { guideSpacing: _, ...rest } = model;
+                turbineActions.setTurbineModel(e.target.checked ? rest : { ...rest, guideSpacing: true });
+              }}
+            />
+            <span>Count a turbine inside another’s spacing ellipse as a problem</span>
+          </label>
+          <p className="field__hint">Off for imported layouts, which follow more detailed wind data. Turbines closer than the minimum distance are always a problem.</p>
+          {model.guideSpacing && <EllipsesOption />}
           {/* The terrain rule needs Victoria's elevations: offered only where it can be on (owner, 7 Dec 2026). */}
           {usesVictorianRules() && <TerrainOption tv={tv} />}
           <p>

@@ -19,7 +19,7 @@ import { ruleSourceBox } from '@webgis/geometry/land';
 import type { TerrainGrid } from '@webgis/geometry/terrain';
 import { GenerationCancelled, normaliseKeepOuts, normaliseTurbineSettings, normaliseTurbines, type ExistingSpacing, type KeepOut, type StoredTurbine, type TurbineModel, type TurbineSettings, type WindSetting } from '@webgis/geometry/turbines';
 import { existingSpacings } from '@webgis/geometry/existingTurbines';
-import { activeLayout, addLayout, deleteLayout, readLayouts, renameLayout, switchLayout, type TurbineLayouts } from '@webgis/geometry/turbineLayouts';
+import { activeLayout, addLayout, deleteLayout, importLayout, readLayouts, renameLayout, switchLayout, type TurbineLayouts } from '@webgis/geometry/turbineLayouts';
 import { existingKey } from './existingTurbineLoader';
 import { api, ApiFailure, errorText } from '../api';
 import { aoiActions } from '../aoi/aoiActions';
@@ -640,6 +640,22 @@ export const turbineActions = {
     }
     const layouts = addLayout(tv.layouts, { turbines: tv.turbines, turbine: tv.settings.turbine });
     if (layouts) change({ layouts }, 'Turbine layouts', true, `Turbines: new layout (${activeLayout(layouts).name})`);
+  },
+  /**
+   * A layout read from a file (layoutImport.ts), made active: beside the others, or in place of one with no turbines.
+   * It uses the AOI's present machine, its turbines stay put when the land is filled, and its spacing ellipses are a
+   * guide only. Returns its name, or null when there is no room for another layout.
+   */
+  importLayout(name: string, turbines: StoredTurbine[]): string | null {
+    if (!get().turbines || get().turbines!.generation) return null;
+    const shown = !!accionaShown(get().turbines!);
+    const tv = get().turbines!;
+    const layouts = importLayout(tv.layouts, { turbines: tv.turbines, turbine: tv.settings.turbine }, name, { turbines, turbine: { ...tv.settings.turbine, guideSpacing: true } });
+    if (!layouts) return null;
+    if (shown) showProjectLayout(false);
+    const next = activeLayout(layouts);
+    change({ layouts, turbines: next.turbines, settings: { ...tv.settings, turbine: next.turbine } }, 'Turbine layouts', true, `Turbines: import ${next.name}`);
+    return next.name;
   },
   /** The read-only ACCIONA layout (RenewMap) of a linked AOI on screen, or the AOI's own layouts; nothing is saved. */
   showAcciona(on: boolean): void {

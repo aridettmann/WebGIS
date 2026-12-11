@@ -77,7 +77,8 @@ function show(layers: LocalLayer[], error: string | null = null): void {
   if (box) frame(box);
 }
 
-const frame = (box: [number, number, number, number]): void => useLocalFiles.setState((s) => ({ frame: { box, seq: (s.frame?.seq ?? 0) + 1 } }));
+/** Moves the map to a box (also used for an imported turbine layout). */
+export const frame = (box: [number, number, number, number]): void => useLocalFiles.setState((s) => ({ frame: { box, seq: (s.frame?.seq ?? 0) + 1 } }));
 
 export const localFileActions = {
   async add(file: File): Promise<void> {

@@ -146,13 +146,14 @@ export function dragCollection(
   neighbours: readonly StoredTurbine[],
   model: TurbineModel,
   wind: WindSetting,
+  ellipses = true,
 ): FeatureCollection {
   if (!at) return empty();
   return {
     type: 'FeatureCollection',
     features: [
-      ...neighbours.map((t): Feature => ({ type: 'Feature', properties: { kind: 'ellipse', bad: false }, geometry: ellipseFor(t, model, wind) })),
-      { type: 'Feature', properties: { kind: 'ellipse', bad }, geometry: spacingEllipse(at.lon, at.lat, model, wind, 64) as Feature['geometry'] },
+      ...(ellipses ? neighbours : []).map((t): Feature => ({ type: 'Feature', properties: { kind: 'ellipse', bad: false }, geometry: ellipseFor(t, model, wind) })),
+      ...(ellipses ? [{ type: 'Feature' as const, properties: { kind: 'ellipse', bad }, geometry: spacingEllipse(at.lon, at.lat, model, wind, 64) as Feature['geometry'] }] : []),
       { type: 'Feature', properties: { kind: 'marker', bad }, geometry: { type: 'Point', coordinates: [at.lon, at.lat] } },
     ],
   };

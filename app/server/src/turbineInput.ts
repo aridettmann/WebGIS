@@ -108,6 +108,7 @@ function checkModel(t: unknown, prefix: string, wrong: string[]): TurbineModel |
   const before = wrong.length;
   if (typeof t.model !== 'string' || !t.model.trim() || t.model.length > 80) wrong.push(`${prefix}.model`);
   for (const k of ['ratingMw', 'rotorM', 'hubM', 'minM'] as const) if (!within(t[k], TURBINE_LIMITS[k])) wrong.push(`${prefix}.${k}`);
+  if (t.guideSpacing !== undefined && typeof t.guideSpacing !== 'boolean') wrong.push(`${prefix}.guideSpacing`);
   let spacing: TurbineModel['spacing'] = null;
   if (t.spacing !== null && t.spacing !== undefined) {
     const s = t.spacing;
@@ -116,7 +117,7 @@ function checkModel(t: unknown, prefix: string, wrong: string[]): TurbineModel |
     else spacing = { alongM: s.alongM as number, acrossM: s.acrossM as number };
   }
   if (wrong.length > before) return null;
-  return { model: (t.model as string).trim(), ratingMw: t.ratingMw as number, rotorM: t.rotorM as number, hubM: t.hubM as number, spacing, minM: t.minM as number };
+  return { model: (t.model as string).trim(), ratingMw: t.ratingMw as number, rotorM: t.rotorM as number, hubM: t.hubM as number, spacing, minM: t.minM as number, ...(t.guideSpacing === true ? { guideSpacing: true as const } : {}) };
 }
 
 export interface CheckedTurbineSettings {

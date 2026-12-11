@@ -24,6 +24,7 @@ describe('file inputs', () => {
       'export/ExportDialog.tsx',
       'landowners/LandownersSection.tsx',
       'localFiles/LocalFilesBlock.tsx',
+      'turbines/LayoutImport.tsx',
       'wind/WindSection.tsx',
     ]);
   });

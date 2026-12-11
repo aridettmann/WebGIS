@@ -155,6 +155,31 @@ export function addLayout(l: TurbineLayouts, current: Pick<TurbineLayout, 'turbi
   return { active: id, layouts: [...withCurrent(l, current), { id, name, turbines: current.turbines, turbine: current.turbine }] };
 }
 
+/** `name`, or "name 2", "name 3", … when another layout has it. */
+function freeLayoutName(inUse: readonly string[], name: string): string {
+  const clean = cleanLayoutName(name);
+  if (!clean) return nextLayoutName(inUse);
+  for (let i = 1; ; i++) {
+    const tail = i === 1 ? '' : ` ${i}`;
+    const tried = clean.slice(0, MAX_LAYOUT_NAME - tail.length).trimEnd() + tail;
+    if (!inUse.some((n) => sameName(n, tried))) return tried;
+  }
+}
+
+/**
+ * A layout from a file, made active: a new one beside the others, or in the active layout's place when that one has
+ * no turbines yet. Null when there is no room for another.
+ */
+export function importLayout(l: TurbineLayouts, current: Pick<TurbineLayout, 'turbines' | 'turbine'>, name: string, entry: Pick<TurbineLayout, 'turbines' | 'turbine'>): TurbineLayouts | null {
+  if (current.turbines.length === 0) {
+    const free = freeLayoutName(l.layouts.filter((x) => x.id !== l.active).map((x) => x.name), name);
+    return { active: l.active, layouts: l.layouts.map((x) => (x.id === l.active ? { id: x.id, name: free, ...entry } : x)) };
+  }
+  if (l.layouts.length >= MAX_LAYOUTS) return null;
+  const id = nextLayoutId(l.layouts.map((x) => x.id));
+  return { active: id, layouts: [...withCurrent(l, current), { id, name: freeLayoutName(l.layouts.map((x) => x.name), name), ...entry }] };
+}
+
 /** Makes another layout active (the active one's current turbines and model are kept in the list). */
 export function switchLayout(l: TurbineLayouts, current: Pick<TurbineLayout, 'turbines' | 'turbine'>, id: string): TurbineLayouts | null {
   if (id === l.active || !l.layouts.some((x) => x.id === id)) return null;
