@@ -2,7 +2,17 @@
 import type { ReactElement } from 'react';
 import { actions, useStore } from '../state/store';
 import { Icon } from '../ui/icons';
-import { identifyRows } from './identify';
+import { identifyRows, webLink } from './identify';
+
+function FieldValue({ value }: { value: string }): ReactElement {
+  const link = webLink(value);
+  if (!link) return <>{value}</>;
+  return (
+    <a href={link.href} title={link.href} target="_blank" rel="noopener noreferrer">
+      {link.text}
+    </a>
+  );
+}
 
 export function IdentifyPanel(): ReactElement | null {
   const result = useStore((s) => s.identify);
@@ -40,7 +50,9 @@ export function IdentifyPanel(): ReactElement | null {
           {identifyRows(layer, hit.properties).map((row) => (
             <div key={row.label} className="fields__row">
               <dt>{row.label}</dt>
-              <dd>{row.value}</dd>
+              <dd>
+                <FieldValue value={row.value} />
+              </dd>
             </div>
           ))}
         </dl>

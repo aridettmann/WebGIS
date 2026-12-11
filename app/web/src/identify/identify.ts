@@ -35,6 +35,17 @@ export function formatValue(value: unknown): string {
   return String(value);
 }
 
+/** A value that is nothing but one web address: where it goes, and the site name to show for it. Null for anything else. */
+export function webLink(value: string): { href: string; text: string } | null {
+  if (!/^https?:\/\/\S+$/i.test(value)) return null;
+  try {
+    const url = new URL(value);
+    return { href: url.href, text: url.hostname.replace(/^www\./, '') };
+  } catch {
+    return null;
+  }
+}
+
 /** The catalogue's friendly fields when it lists them; otherwise every source attribute as-is. */
 export function identifyRows(layer: CatalogLayer, properties: Record<string, unknown>): FieldRow[] {
   const fields: FieldLabel[] = layer.identify?.length

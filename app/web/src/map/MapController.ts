@@ -99,7 +99,7 @@ import { wetlandActions } from '../wetlands/wetlandActions';
 import { wetlandCardHost } from '../wetlands/wetlandCardHost';
 import { WetlandMapPart, wetlandDisplay } from '../wetlands/wetlandInteraction';
 import { useSketchCursor } from '../editor/sketchCursor';
-import { dedupeHits, popupRows } from '../identify/identify';
+import { dedupeHits, popupRows, webLink } from '../identify/identify';
 import { boundsIntersect, legendKey, type Bounds, type Presence } from '../legend/legend';
 import { SPECIES } from '../legend/categoryTicks';
 import { heavyShown } from '../safety/heavy';
@@ -1678,7 +1678,18 @@ export class MapController {
     const list = content.appendChild(document.createElement('dl'));
     for (const row of rows) {
       list.appendChild(document.createElement('dt')).textContent = row.label;
-      list.appendChild(document.createElement('dd')).textContent = row.value;
+      const dd = list.appendChild(document.createElement('dd'));
+      const link = webLink(row.value);
+      if (!link) {
+        dd.textContent = row.value;
+        continue;
+      }
+      const a = dd.appendChild(document.createElement('a'));
+      a.href = link.href;
+      a.title = link.href;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      a.textContent = link.text;
     }
     const propPfi = top.layer.id === 'properties' ? (painted.properties.prop_pfi ?? painted.properties.pfi) : null;
     if (propPfi) void this.appendAddresses(content, String(propPfi));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dedupeHits, identifyRows, popupRows } from '../identify/identify';
+import { dedupeHits, identifyRows, popupRows, webLink } from '../identify/identify';
 import { hexToHsv, hsvToHex, normaliseHex } from '../layers/color';
 import { boundsIntersect, categoriesToList, computeLegend, legendKey } from '../legend/legend';
 import { categoryFilter, colorValue, layerSpecs } from '../map/layerSpecs';
@@ -201,6 +201,13 @@ describe('identify and tools', () => {
     expect(popupRows([{ field: 'a', label: 'A' }, { field: 'b', label: 'B' }], { a: 'x', b: '' })).toEqual([
       { label: 'A', value: 'x' },
     ]);
+  });
+
+  it('links a value only when it is one web address, and shows the site name', () => {
+    expect(webLink('https://www.acenergy.com.au/projects/')).toEqual({ href: 'https://www.acenergy.com.au/projects/', text: 'acenergy.com.au' });
+    for (const text of ['Tilt Renewables', '', '—', 'see https://a.com', 'https://a.com and https://b.com', 'javascript:alert(1)', 'https://']) {
+      expect(webLink(text)).toBeNull();
+    }
   });
 
   it('builds a Google Earth link that pins the clicked point', () => {
