@@ -1341,3 +1341,9 @@ Owner: "can you accept geopackages? make it so that you can".
 - **A file open in QGIS** can have its newest changes in a side file the browser is not given: the row says so.
 - The other file choosers take no map layers (an AOI file, title PDFs, a wind rose, research files), so they are unchanged.
 - Tests: `localGeoPackage.test.ts`, on two small invented files written by GDAL (`test/fixtures/`) with GDAL's answers.
+
+## The app asks before it changes the wind direction (11 December 2026)
+
+- Owner: "Make the app ask before it changes the wind direction on an AOI with no wind rose (when opening Wind or Turbines), so it never changes silently." Replaces the automatic save of 21 November and the silent re-take of 10 December.
+- Opening Wind or Turbines saves nothing. An AOI without a rose, or with a Bureau rose for another point than its centre, shows `wind/BomOffer.tsx` in both sections, with the direction now in force, a button and "Not now" (this session). Undo takes the rose back.
+- A new AOI still gets its rose with its first save: nobody has set a direction or placed turbines yet.

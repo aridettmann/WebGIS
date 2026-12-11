@@ -18,6 +18,7 @@ import { useRenameMenu } from '../ui/RenameMenu';
 import { turbineActions } from './turbineActions';
 import { turbineCardHost } from './turbineCardHost';
 import { ImportLayoutButton, ImportLayoutNotes } from './LayoutImport';
+import { BomOffer } from '../wind/BomOffer';
 import { LIMIT_COLORS } from './turbineMap';
 import { openExport } from '../export/ExportDialog';
 import { limitHighlight } from '../legend/aoiHighlight';
@@ -74,6 +75,7 @@ export function TurbinesSection(): ReactElement {
   return (
     <div className="turbines">
       {messages}
+      <BomOffer />
       <p className="section-headline">
         {headlineText(tv.turbines.length, capacityMw(tv.turbines.length, tv.settings.turbine), 0)}
         {problems > 0 && (

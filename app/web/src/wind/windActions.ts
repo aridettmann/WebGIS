@@ -15,8 +15,8 @@ import { turbineActions } from '../turbines/turbineActions';
 import { aoiActions } from '../aoi/aoiActions';
 import { DEFAULT_WIND_HIDDEN, movedCentre, roseDirection, windMaps, type WindMapKey } from './windState';
 import { withState } from '../state/states';
-import { createBomAuto, type AutoState } from './bomRose';
-import { loadCapabilities, useCapabilities } from '../state/capabilities';
+import { bomOffer, createBomSaver } from './bomRose';
+import { useCapabilities } from '../state/capabilities';
 import { noteChange, registerUndo } from '../state/undo';
 import { layerTilesBase } from '../state/states';
 
@@ -38,9 +38,11 @@ export interface WindUi {
   message: string | null;
   /** The Bureau of Meteorology rose is being fetched and saved. */
   bomBusy: boolean;
+  /** Variations whose rose offer was answered "Not now" (this session only). */
+  bomLater: readonly string[];
 }
 
-export const useWindUi = create<WindUi>(() => ({ hidden: DEFAULT_WIND_HIDDEN, average: null, csv: null, csvError: null, message: null, bomBusy: false }));
+export const useWindUi = create<WindUi>(() => ({ hidden: DEFAULT_WIND_HIDDEN, average: null, csv: null, csvError: null, message: null, bomBusy: false, bomLater: [] }));
 
 /** The 150 m Bureau of Meteorology rose of an AOI variation, read by our own server from its local file and saved. */
 export async function fetchBomRose(aoiId: string, variationId: string, replace = false): Promise<{ dominant: number | null; kept: boolean }> {
@@ -48,36 +50,26 @@ export async function fetchBomRose(aoiId: string, variationId: string, replace =
 }
 const setUi = useWindUi.setState;
 
-export const bomAuto = createBomAuto({
+const bomSaver = createBomSaver({
   post: fetchBomRose,
   flush: () => turbineActions.flush(),
   refresh: (id) => aoiActions.refresh(id),
   report: (message) => setUi({ message }),
 });
 
-function autoState(): AutoState {
-  const s = get();
+/** What Wind and Turbines should ask about the Bureau rose for the open variation; null: nothing. */
+export function bomOfferNow(s = get()): 'new' | 'moved' | null {
+  const open = s.openAoi;
   const wind = currentWind(s);
-  return {
-    moved: movedCentre(wind?.rose, s.openAoi?.version?.derived?.boundary),
-    hasTurbines: (s.turbines?.turbines.length ?? 0) > 0,
-    capability: useCapabilities.getState().caps?.windRoses ?? (useCapabilities.getState().caps ? false : null),
-    aoiId: s.openAoi?.id ?? null,
-    variationId: s.openAoi?.variationId ?? null,
+  return bomOffer({
+    moved: movedCentre(wind?.rose, open?.version?.derived?.boundary),
+    capability: useCapabilities.getState().caps?.windRoses ?? null,
+    aoiId: open?.id ?? null,
+    variationId: open?.variationId ?? null,
     wind,
-    sections: sectionsOf(s.openAoi),
     editing: !!s.editor,
-    readOnly: !!s.openAoi?.detail?.abandoned || !!s.openAoi?.detail?.variations.find((v) => v.id === s.openAoi?.variationId)?.binned,
-  };
-}
-async function checkBom(): Promise<void> {
-  const st = autoState();
-  if (st.capability === null && st.aoiId) await loadCapabilities();
-  const wasBusy = bomAuto.busy();
-  const p = bomAuto.check(autoState());
-  if (!wasBusy && bomAuto.busy()) setUi({ bomBusy: true });
-  await p;
-  if (!bomAuto.busy()) setUi({ bomBusy: false });
+    readOnly: !!open?.detail?.abandoned || !!open?.detail?.variations.find((v) => v.id === open?.variationId)?.binned,
+  });
 }
 
 /** The wind in force: the Turbines working copy when it is this AOI's, else the open version's. */
@@ -167,13 +159,6 @@ useStore.subscribe((s, prev) => {
   if (!s.openAoi && prev.openAoi) setUi({ csv: null, csvError: null, message: null });
 });
 
-// The automatic Bureau of Meteorology rose: looked at whenever the open AOI, its sections or the wind change.
-useStore.subscribe((s, prev) => {
-  if (s.openAoi === prev.openAoi && s.turbines === prev.turbines && s.editor === prev.editor) return;
-  void checkBom();
-});
-useCapabilities.subscribe(() => void checkBom());
-
 /** The wind before each Bureau switch (the server makes that change, so the turbines' own steps do not hold it). */
 interface WindStep {
   aoiId: string;
@@ -261,13 +246,19 @@ export const windActions = {
 
   dismissMessage: (): void => setUi({ message: null }),
 
-  /** "Use the Bureau of Meteorology rose instead" (an AOI holding a rose from another source). */
+  /** "Not now" to the offer: not shown again for this variation in this session. */
+  bomNotNow(): void {
+    const open = get().openAoi;
+    if (open?.variationId) setUi({ bomLater: [...useWindUi.getState().bomLater, `${open.id}/${open.variationId}`] });
+  },
+
+  /** Takes the Bureau rose, always from a person's click: the offer, or "Use the Bureau of Meteorology rose instead". */
   async useBomRose(): Promise<void> {
     const open = get().openAoi;
     if (!open?.variationId) return;
     const before = currentWind();
     setUi({ bomBusy: true, message: null });
-    await bomAuto.switchTo(open.id, open.variationId);
+    await bomSaver.save(open.id, open.variationId);
     setUi({ bomBusy: false });
     // The switch is saved by the server; Undo puts the earlier rose back (saved again as a new version).
     if (before && String(currentWind()?.rose?.source) + currentWind()?.rose?.samplePoint !== String(before.rose?.source) + before.rose?.samplePoint) {

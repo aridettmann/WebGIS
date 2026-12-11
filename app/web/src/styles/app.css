@@ -2274,6 +2274,12 @@ button:disabled {
   text-align: center;
 }
 
+.wind__offer-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
 .wind__note {
   font-size: var(--text-sm);
 }

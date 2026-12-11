@@ -2,7 +2,7 @@
 // plain direction compass when only a direction is known, never an invented distribution), one control "Change
 // direction" (drag the arrow on the rose or type degrees; "Back to the atlas value" when a rose exists), the
 // average mean speed over the AOI, and under More: import a rose from a file, and "Use the Bureau of Meteorology rose
-// instead" for an AOI holding another source's rose. The Bureau rose arrives by itself (bomRose.ts); the Global Wind
+// instead" for an AOI holding another source's rose. The Bureau rose is offered, never taken by itself (BomOffer.tsx); the Global Wind
 // Atlas button is gone (its terms forbid automatic access; the server route stays, switched off). Changes apply and save by themselves (label "Wind direction"). Preliminary prospecting information.
 import { useEffect, useRef, useState, type PointerEvent, type ReactElement } from 'react';
 import { compassPoint, windSentence, type RoseSector, type WindRose } from '@webgis/geometry/wind';
@@ -12,7 +12,8 @@ import { valueText } from '../map/rasterValues';
 import { currentWind, useWindUi, windActions } from './windActions';
 import { loadCapabilities, useCapabilities } from '../state/capabilities';
 import { HowToEdit, MoreFold, Stats } from '../ui/SectionParts';
-import { angleOf, movedCentre, polar, rings, roseCaption, roseDirection, sampleNote, sampleWords, sectorWidth, wedge } from './windState';
+import { BomOffer } from './BomOffer';
+import { angleOf, polar, rings, roseCaption, roseDirection, sampleNote, sampleWords, sectorWidth, wedge } from './windState';
 
 const SIZE = 220;
 const C = SIZE / 2;
@@ -30,8 +31,6 @@ export function WindSection(): ReactElement {
   const rose = wind.rose ?? null;
   const shownDeg = preview ?? wind.fromDeg;
   const note = sampleNote(rose, boundary);
-  const hasTurbines = useStore((s) => (s.turbines?.turbines.length ?? 0) > 0);
-  const offCentre = hasTurbines && movedCentre(rose, boundary) !== null;
   return (
     <div className="dwellings wind">
       <p className="section-headline">{windSentence(shownDeg, preview !== null ? 'manual' : wind.source, rose)}</p>
@@ -44,14 +43,7 @@ export function WindSection(): ReactElement {
         </p>
       )}
       {note && <p className="notice wind__note">{note}</p>}
-      {offCentre && (
-        <p className="notice wind__note">
-          This rose is not for the centre of the layout. Changing it can change the wind direction your turbines are spaced for.{' '}
-          <button className="button button--small" disabled={bomBusy} onClick={() => void windActions.useBomRose()}>
-            Use the layout’s centre
-          </button>
-        </p>
-      )}
+      <BomOffer />
       <WindStats wind={wind} deg={shownDeg} />
       <ChangeDirection wind={wind} />
       {(saving || dirty) && <p className="dwellings__muted">{saving ? 'Saving…' : 'Saving in a moment'}</p>}

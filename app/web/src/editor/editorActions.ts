@@ -812,6 +812,6 @@ async function bomForNewAoi(id: string, body: unknown): Promise<void> {
     await fetchBomRose(id, variationId);
     if (get().openAoi?.id === id) await aoiActions.refresh(id);
   } catch {
-    // Opening Wind or Turbines tries again by itself; nothing else depends on it.
+    // Wind and Turbines then offer the rose with a button; nothing else depends on it.
   }
 }
