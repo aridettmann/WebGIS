@@ -7,7 +7,7 @@ import { HIDE, communityLabel, communityShown, sortCommunities, type CommunityRo
 /** Per shown layer: category values seen in the view, or `true` if the layer has anything in view. */
 export type Presence = Record<string, CategoryValue[] | true>;
 
-export type Swatch = 'area' | 'line' | 'circle' | 'triangle' | 'square' | 'station' | 'image';
+export type Swatch = 'area' | 'line' | 'circle' | 'triangle' | 'square' | 'station' | 'turbine' | 'image';
 
 export interface LegendRow {
   key: string;
@@ -40,6 +40,7 @@ export const legendKey = (layerId: string, value?: CategoryValue): string =>
 export function swatchOf(layer: CatalogLayer): Swatch {
   if (layer.kind === 'circle' && layer.style?.symbol === 'triangle') return 'triangle';
   if (layer.kind === 'circle' && layer.style?.symbol === 'grid-station') return 'station';
+  if (layer.kind === 'circle' && layer.style?.symbol === 'turbine') return 'turbine';
   return ({ fill: 'area', line: 'line', circle: 'circle', raster: 'image' } as const)[layer.kind];
 }
 

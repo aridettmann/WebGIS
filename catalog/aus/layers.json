@@ -651,6 +651,606 @@
       "built": true
     },
     {
+      "id": "wind-farm-layout-turbines",
+      "oldId": null,
+      "name": "Wind farm turbines",
+      "group": "infrastructure-energy-generation",
+      "order": 0.2,
+      "kind": "circle",
+      "source": {
+        "type": "pmtiles",
+        "file": "wind-farm-layout-turbines.pmtiles",
+        "sourceLayer": "wind-farm-layout-turbines"
+      },
+      "minzoom": 3,
+      "maxzoom": 14,
+      "bounds": [
+        113.54778,
+        -42.3741,
+        152.86719,
+        -10.57731
+      ],
+      "fileBytes": 4072928,
+      "defaultVisible": false,
+      "defaultOpacity": 1.0,
+      "style": {
+        "color": "#22d3a6",
+        "outline": "#111827",
+        "outlineWidth": 1.2,
+        "radius": 4,
+        "symbol": "turbine",
+        "categories": {
+          "field": "status",
+          "values": [
+            {
+              "value": "Built",
+              "label": "Built",
+              "color": "#ffffff"
+            },
+            {
+              "value": "Planned",
+              "label": "Planned",
+              "color": "#22d3a6"
+            },
+            {
+              "value": "Planned, approximate",
+              "label": "Planned, approximate position",
+              "color": "#fb923c"
+            }
+          ]
+        }
+      },
+      "popupTitle": "farm",
+      "popup": [
+        {
+          "field": "turbine_id",
+          "label": "Turbine"
+        },
+        {
+          "field": "status",
+          "label": "Status"
+        }
+      ],
+      "identify": [
+        {
+          "field": "farm",
+          "label": "Wind farm"
+        },
+        {
+          "field": "turbine_id",
+          "label": "Turbine"
+        },
+        {
+          "field": "status",
+          "label": "Status"
+        },
+        {
+          "field": "position",
+          "label": "Position from"
+        },
+        {
+          "field": "source",
+          "label": "Source"
+        },
+        {
+          "field": "layout_date",
+          "label": "Date"
+        }
+      ],
+      "attribution": "Planning documents; NSW Spatial Services lots and Queensland DCDB (CC BY 4.0); EPBC referrals, DCCEEW (CC BY); State of Victoria (CC BY 4.0); OpenStreetMap contributors (ODbL)",
+      "notes": "Preliminary prospecting information, not survey grade. Click a farm for its source and what to watch out for.",
+      "built": true
+    },
+    {
+      "id": "wind-farm-layout-boundaries",
+      "oldId": null,
+      "name": "Wind farm boundaries",
+      "group": "infrastructure-energy-generation",
+      "order": 0.5,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "wind-farm-layout-boundaries.pmtiles",
+        "sourceLayer": "wind-farm-layout-boundaries"
+      },
+      "minzoom": 3,
+      "maxzoom": 14,
+      "bounds": [
+        113.98376,
+        -42.50139,
+        152.90318,
+        -15.79116
+      ],
+      "fileBytes": 14243499,
+      "defaultVisible": true,
+      "defaultOpacity": 0.8,
+      "style": {
+        "color": "#22d3a6",
+        "outlineWidth": 2,
+        "fillOpacity": 0.15,
+        "marker": {
+          "glyph": "turbine",
+          "maxzoom": 10
+        },
+        "categories": {
+          "field": "check_result",
+          "values": [
+            {
+              "value": "Checked",
+              "label": "Checked",
+              "color": "#22d3a6",
+              "outline": "#0f9f7a"
+            },
+            {
+              "value": "Nothing to check against",
+              "label": "Nothing to check against",
+              "color": "#60a5fa",
+              "outline": "#2563eb"
+            },
+            {
+              "value": "Needs a look",
+              "label": "Needs a look",
+              "color": "#fb923c",
+              "outline": "#ea580c"
+            },
+            {
+              "value": "Investigation area",
+              "label": "Investigation area only",
+              "color": "#94a3b8",
+              "outline": "#64748b"
+            }
+          ]
+        }
+      },
+      "popupTitle": "farm",
+      "popup": [
+        {
+          "field": "owner",
+          "label": "Owner"
+        },
+        {
+          "field": "stage",
+          "label": "Stage"
+        },
+        {
+          "field": "n_turbines",
+          "label": "Turbines"
+        },
+        {
+          "field": "area_km2",
+          "label": "Area (km²)"
+        },
+        {
+          "field": "check_result",
+          "label": "Boundary"
+        }
+      ],
+      "identify": [
+        {
+          "field": "farm",
+          "label": "Wind farm"
+        },
+        {
+          "field": "owner",
+          "label": "Owner"
+        },
+        {
+          "field": "owner_note",
+          "label": "About the owner"
+        },
+        {
+          "field": "owner_link",
+          "label": "Owner source"
+        },
+        {
+          "field": "link",
+          "label": "Document link"
+        },
+        {
+          "field": "stage",
+          "label": "Stage"
+        },
+        {
+          "field": "check_result",
+          "label": "Boundary check"
+        },
+        {
+          "field": "note",
+          "label": "Note"
+        },
+        {
+          "field": "source",
+          "label": "Source"
+        },
+        {
+          "field": "area_km2",
+          "label": "Area (km²)"
+        },
+        {
+          "field": "stated_km2",
+          "label": "Area in documents (km²)"
+        },
+        {
+          "field": "n_turbines",
+          "label": "Turbine points held"
+        },
+        {
+          "field": "turbines_inside_pct",
+          "label": "Turbines inside (%)"
+        },
+        {
+          "field": "method",
+          "label": "How it was made"
+        }
+      ],
+      "attribution": "Planning documents; NSW Spatial Services lots and Queensland DCDB (CC BY 4.0); EPBC referrals, DCCEEW (CC BY); State of Victoria (CC BY 4.0); OpenStreetMap contributors (ODbL)",
+      "notes": "Preliminary prospecting information, not survey grade. Click a farm for its source and what to watch out for.",
+      "built": true
+    },
+    {
+      "id": "wind-farm-layout-parts",
+      "oldId": null,
+      "name": "Wind farm tracks and cables",
+      "group": "infrastructure-energy-generation",
+      "order": 0.7,
+      "kind": "line",
+      "source": {
+        "type": "pmtiles",
+        "file": "wind-farm-layout-parts.pmtiles",
+        "sourceLayer": "wind-farm-layout-parts"
+      },
+      "minzoom": 8,
+      "maxzoom": 14,
+      "bounds": [
+        115.15808,
+        -42.29459,
+        152.01523,
+        -17.15404
+      ],
+      "fileBytes": 3167343,
+      "defaultVisible": false,
+      "defaultOpacity": 1.0,
+      "style": {
+        "color": "#eab308",
+        "width": 1.5,
+        "categories": {
+          "field": "part",
+          "values": [
+            {
+              "value": "Access track",
+              "label": "Access track",
+              "color": "#eab308"
+            },
+            {
+              "value": "Cable",
+              "label": "Cable",
+              "color": "#f472b6"
+            },
+            {
+              "value": "Power line",
+              "label": "Power line",
+              "color": "#a78bfa"
+            },
+            {
+              "value": "Substation",
+              "label": "Substation",
+              "color": "#ef4444"
+            },
+            {
+              "value": "Battery",
+              "label": "Battery",
+              "color": "#22c55e"
+            },
+            {
+              "value": "Compound",
+              "label": "Compound",
+              "color": "#94a3b8"
+            },
+            {
+              "value": "Met mast",
+              "label": "Met mast",
+              "color": "#38bdf8"
+            }
+          ]
+        }
+      },
+      "popupTitle": "farm",
+      "popup": [
+        {
+          "field": "part",
+          "label": "Part"
+        },
+        {
+          "field": "confidence",
+          "label": "Confidence"
+        }
+      ],
+      "identify": [
+        {
+          "field": "farm",
+          "label": "Wind farm"
+        },
+        {
+          "field": "part",
+          "label": "Part"
+        },
+        {
+          "field": "confidence",
+          "label": "Confidence"
+        },
+        {
+          "field": "layout_stage",
+          "label": "Layout stage"
+        },
+        {
+          "field": "layout_date",
+          "label": "Date"
+        },
+        {
+          "field": "source",
+          "label": "Source"
+        }
+      ],
+      "attribution": "Planning documents; NSW Spatial Services lots and Queensland DCDB (CC BY 4.0); EPBC referrals, DCCEEW (CC BY); State of Victoria (CC BY 4.0); OpenStreetMap contributors (ODbL)",
+      "notes": "Read off plans in planning documents, mostly automatically. Many positions are low confidence and unchecked: see Confidence. Substations given as a point are drawn as a 60 m ring.",
+      "built": true
+    },
+    {
+      "id": "solar-battery-layout-sites",
+      "oldId": null,
+      "name": "Solar and battery sites",
+      "group": "infrastructure-energy-generation",
+      "order": 0.8,
+      "kind": "fill",
+      "source": {
+        "type": "pmtiles",
+        "file": "solar-battery-layout-sites.pmtiles",
+        "sourceLayer": "solar-battery-layout-sites"
+      },
+      "minzoom": 3,
+      "maxzoom": 14,
+      "bounds": [
+        113.54815,
+        -42.31218,
+        153.1304,
+        -10.72386
+      ],
+      "fileBytes": 5060573,
+      "defaultVisible": false,
+      "defaultOpacity": 0.8,
+      "style": {
+        "color": "#facc15",
+        "outlineWidth": 2,
+        "fillOpacity": 0.2,
+        "marker": {
+          "glyph": "sun",
+          "byValue": {
+            "Battery": "battery",
+            "Solar and battery": "hybrid"
+          },
+          "maxzoom": 13
+        },
+        "categories": {
+          "field": "type",
+          "values": [
+            {
+              "value": "Solar",
+              "label": "Solar",
+              "color": "#facc15",
+              "outline": "#ca8a04"
+            },
+            {
+              "value": "Solar and battery",
+              "label": "Solar and battery",
+              "color": "#a3e635",
+              "outline": "#65a30d"
+            },
+            {
+              "value": "Battery",
+              "label": "Battery",
+              "color": "#c084fc",
+              "outline": "#9333ea"
+            }
+          ]
+        }
+      },
+      "popupTitle": "project",
+      "popup": [
+        {
+          "field": "type",
+          "label": "Type"
+        },
+        {
+          "field": "owner",
+          "label": "Owner"
+        },
+        {
+          "field": "stage",
+          "label": "Stage"
+        },
+        {
+          "field": "mw",
+          "label": "MW"
+        },
+        {
+          "field": "mwh",
+          "label": "MWh"
+        },
+        {
+          "field": "area_km2",
+          "label": "Area (km²)"
+        }
+      ],
+      "identify": [
+        {
+          "field": "project",
+          "label": "Project"
+        },
+        {
+          "field": "owner",
+          "label": "Owner"
+        },
+        {
+          "field": "owner_note",
+          "label": "About the owner"
+        },
+        {
+          "field": "owner_link",
+          "label": "Owner source"
+        },
+        {
+          "field": "link",
+          "label": "Document link"
+        },
+        {
+          "field": "type",
+          "label": "Type"
+        },
+        {
+          "field": "stage",
+          "label": "Stage"
+        },
+        {
+          "field": "mw",
+          "label": "MW"
+        },
+        {
+          "field": "note",
+          "label": "Note"
+        },
+        {
+          "field": "source",
+          "label": "Source"
+        },
+        {
+          "field": "mwh",
+          "label": "MWh"
+        },
+        {
+          "field": "check_result",
+          "label": "Outline"
+        },
+        {
+          "field": "area_km2",
+          "label": "Area (km²)"
+        },
+        {
+          "field": "stated_km2",
+          "label": "Area in documents (km²)"
+        },
+        {
+          "field": "method",
+          "label": "How it was made"
+        }
+      ],
+      "attribution": "Planning documents; NSW Spatial Services lots and Queensland DCDB (CC BY 4.0); EPBC referrals, DCCEEW (CC BY); State of Victoria (CC BY 4.0); OpenStreetMap contributors (ODbL)",
+      "notes": "Preliminary prospecting information, not survey grade. Federal referral areas are the largest area asked about, not the final footprint.",
+      "built": true
+    },
+    {
+      "id": "solar-battery-layout-parts",
+      "oldId": null,
+      "name": "Solar and battery parts",
+      "group": "infrastructure-energy-generation",
+      "order": 0.9,
+      "kind": "line",
+      "source": {
+        "type": "pmtiles",
+        "file": "solar-battery-layout-parts.pmtiles",
+        "sourceLayer": "solar-battery-layout-parts"
+      },
+      "minzoom": 8,
+      "maxzoom": 14,
+      "bounds": [
+        116.28802,
+        -35.9219,
+        153.07835,
+        -23.51016
+      ],
+      "fileBytes": 439377,
+      "defaultVisible": false,
+      "defaultOpacity": 1.0,
+      "style": {
+        "color": "#facc15",
+        "width": 2,
+        "categories": {
+          "field": "part",
+          "values": [
+            {
+              "value": "panel area",
+              "label": "Panel area",
+              "color": "#facc15"
+            },
+            {
+              "value": "battery",
+              "label": "Battery",
+              "color": "#c084fc"
+            },
+            {
+              "value": "substation",
+              "label": "Substation",
+              "color": "#ef4444"
+            },
+            {
+              "value": "power line connection",
+              "label": "Power line connection",
+              "color": "#60a5fa"
+            },
+            {
+              "value": "access road",
+              "label": "Access road",
+              "color": "#eab308"
+            },
+            {
+              "value": "development footprint",
+              "label": "Development footprint",
+              "color": "#94a3b8"
+            }
+          ]
+        }
+      },
+      "popupTitle": "project",
+      "popup": [
+        {
+          "field": "part",
+          "label": "Part"
+        },
+        {
+          "field": "accuracy_m",
+          "label": "Accuracy (m)"
+        }
+      ],
+      "identify": [
+        {
+          "field": "project",
+          "label": "Project"
+        },
+        {
+          "field": "part",
+          "label": "Part"
+        },
+        {
+          "field": "method",
+          "label": "How it was made"
+        },
+        {
+          "field": "accuracy_m",
+          "label": "Accuracy (m)"
+        },
+        {
+          "field": "source",
+          "label": "Source"
+        },
+        {
+          "field": "note",
+          "label": "Note"
+        }
+      ],
+      "attribution": "Planning documents; NSW Spatial Services lots and Queensland DCDB (CC BY 4.0); EPBC referrals, DCCEEW (CC BY); State of Victoria (CC BY 4.0); OpenStreetMap contributors (ODbL)",
+      "notes": "Read off plans in planning documents. Preliminary; check the source before relying on a position.",
+      "built": true
+    },
+    {
       "id": "wind-turbines",
       "oldId": 452,
       "name": "Wind turbines — RenewMap, Australia-wide (7 Dec 2026)",
@@ -675,9 +1275,10 @@
       "defaultOpacity": 1.0,
       "style": {
         "color": "#f3ff00",
-        "symbol": "triangle",
+        "symbol": "turbine",
         "radius": 5,
-        "outline": null,
+        "outline": "#111827",
+        "outlineWidth": 1.2,
         "categories": {
           "field": "project_status",
           "values": [

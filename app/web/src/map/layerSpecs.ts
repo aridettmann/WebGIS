@@ -12,17 +12,21 @@ import { darken, keyExpression, type Palette } from './shading';
 import { HIDE, KEY_EXPR, communityFilter, isCommunityLayer, plainHidden } from '../legend/communities';
 import { SPECIES } from '../legend/categoryTicks';
 import { STATION_BOX, STATION_SIZES, stationImageId } from './stationIcon';
+import { SITE_BOX, SITE_SIZES, TURBINE_SIZES, siteImageId } from './siteIcons';
 import { layerTilesBase } from '../state/states';
 
 export const FALLBACK_COLOR = '#6b7280';
 /** Point symbols drawn from SDF images the map registers (see MapController); 'square' is the Grid section's. */
-export const SYMBOL_IMAGES: Record<string, string> = { triangle: 'symbol-triangle', square: 'symbol-square' };
+export const SYMBOL_IMAGES: Record<string, string> = { triangle: 'symbol-triangle', square: 'symbol-square', turbine: 'symbol-turbine' };
 /** Catalogue symbol drawn as the terminal station badge (map/stationIcon.ts) instead of an SDF shape. */
 export const STATION_SYMBOL = 'grid-station';
 export const SYMBOL_IMAGE_SIZE = 32;
 const OUTLINE_SUFFIX = '::outline';
 /** A light band drawn under a line layer that has a `halo` (the state border), so it reads on any background. */
 const HALO_SUFFIX = '::halo';
+
+/** The site badges of a polygon layer with a `marker`. */
+const MARKER_SUFFIX = '::marker';
 
 const DEFAULT = { outline: 1.5, line: 2, radius: 5, circleStroke: 1 } as const;
 const HIGHLIGHT_EXTRA = 2.5;
@@ -64,10 +68,13 @@ export const vectorRamp = (style: LayerStyle | undefined): VectorRamp | undefine
 
 /** MapLibre layer ids for a catalogue layer, bottom to top. The first one is queried for features. */
 export const mapLayerIds = (layer: CatalogLayer): string[] =>
-  layer.kind === 'fill' ? [layer.id, layer.id + OUTLINE_SUFFIX] : layer.kind === 'line' && layer.style?.halo ? [layer.id + HALO_SUFFIX, layer.id] : [layer.id];
+  layer.kind === 'fill' ? [layer.id, layer.id + OUTLINE_SUFFIX, ...(layer.style?.marker ? [layer.id + MARKER_SUFFIX] : [])] : layer.kind === 'line' && layer.style?.halo ? [layer.id + HALO_SUFFIX, layer.id] : [layer.id];
+
+/** The MapLibre layers of a catalogue layer that answer the pointer: the first one, and its site badges. */
+export const pointerLayerIds = (layer: CatalogLayer): string[] => mapLayerIds(layer).filter((id, i) => i === 0 || id.endsWith(MARKER_SUFFIX));
 
 /** The catalogue layer id a MapLibre layer belongs to. */
-export const catalogIdOf = (mapLayerId: string): string => mapLayerId.replace(OUTLINE_SUFFIX, '').replace(HALO_SUFFIX, '');
+export const catalogIdOf = (mapLayerId: string): string => mapLayerId.replace(OUTLINE_SUFFIX, '').replace(HALO_SUFFIX, '').replace(MARKER_SUFFIX, '');
 
 export function sourceSpec(layer: CatalogLayer, origin: string): SourceSpecification {
   // This state's tiles folder: /tiles/ for Victoria (as always), /tiles/qld/ for Queensland (state/states.ts).
@@ -192,6 +199,30 @@ function width(r: ResolvedLayer, highlight: Highlight | null, normal: Num): Num 
   return expression(['case', ['==', ['get', field], highlight.value], strong, normal]);
 }
 
+/** The badge over each polygon of a layer with a `marker`, in its category's colour. Badges that would overlap wait for a closer zoom. */
+function markerSpec(r: ResolvedLayer, vector: object, visibility: 'visible' | 'none'): LayerSpecification[] {
+  const { layer } = r;
+  const marker = layer.style?.marker;
+  if (!marker) return [];
+  const categories = layer.style?.categories;
+  const plain = siteImageId(marker.glyph, baseColor(r));
+  const pairs = categories?.values.flatMap((c) => [c.value, siteImageId(marker.byValue?.[String(c.value)] ?? marker.glyph, c.color)]) ?? [];
+  return [
+    {
+      ...vector,
+      id: layer.id + MARKER_SUFFIX,
+      type: 'symbol',
+      maxzoom: marker.maxzoom,
+      layout: {
+        visibility,
+        'icon-image': categories && pairs.length ? expression(['match', ['get', categories.field], ...pairs, plain]) : plain,
+        'icon-size': expression(['interpolate', ['linear'], ['zoom'], ...SITE_SIZES.flatMap(([z, px]) => [z, px / SITE_BOX])]),
+        'icon-padding': 0,
+      },
+    } as LayerSpecification,
+  ];
+}
+
 export function layerSpecs(r: ResolvedLayer, highlight: Highlight | null, palette?: Palette): LayerSpecification[] {
   const { layer } = r;
   const style = layer.style ?? {};
@@ -233,6 +264,7 @@ export function layerSpecs(r: ResolvedLayer, highlight: Highlight | null, palett
         layout: { visibility, 'line-join': 'round' },
         paint: { 'line-color': outlineValue(r, palette), 'line-width': width(r, highlight, outlineWidthValue(r)), ...(style.dash ? { 'line-dasharray': style.dash } : {}) },
       },
+      ...markerSpec(r, vector, visibility),
     ];
   }
   if (layer.kind === 'line') {
@@ -291,7 +323,7 @@ export function layerSpecs(r: ResolvedLayer, highlight: Highlight | null, palett
         layout: {
           visibility,
           'icon-image': image,
-          'icon-size': (radius * 2.4) / SYMBOL_IMAGE_SIZE,
+          'icon-size': style.symbol === 'turbine' ? expression(['interpolate', ['linear'], ['zoom'], ...TURBINE_SIZES.flatMap(([z, px]) => [z, px / SITE_BOX])]) : (radius * 2.4) / SYMBOL_IMAGE_SIZE,
           'icon-allow-overlap': true,
           'icon-ignore-placement': true,
         },
@@ -299,7 +331,8 @@ export function layerSpecs(r: ResolvedLayer, highlight: Highlight | null, palett
           'icon-color': color,
           'icon-opacity': r.opacity,
           'icon-halo-color': ring ?? '#ffffff',
-          'icon-halo-width': width(r, highlight, ringWidth),
+          // A full-width edge would swamp the small turbines of the zoomed-out map.
+          'icon-halo-width': style.symbol === 'turbine' && highlight?.layerId !== layer.id ? expression(['interpolate', ['linear'], ['zoom'], 7, 0, 12, ringWidth]) : width(r, highlight, ringWidth),
         },
       },
     ];

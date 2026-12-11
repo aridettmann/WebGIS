@@ -3,6 +3,7 @@ import type { CSSProperties, ReactElement } from 'react';
 import { swatchOf, type Swatch as SwatchKind } from '../legend/legend';
 import { baseColor } from '../map/layerSpecs';
 import { STATION_BOLT, STATION_BOX, STATION_EDGE } from '../map/stationIcon';
+import { GLYPHS, SITE_BOX, TURBINE_PATH } from '../map/siteIcons';
 import type { LayerStyle } from '../catalog/types';
 import type { ResolvedLayer } from '../state/view';
 
@@ -16,6 +17,13 @@ export function Swatch({ kind, color, paint }: { kind: SwatchKind; color: string
       </svg>
     );
   }
+  if (kind === 'turbine') {
+    return (
+      <svg className="swatch swatch--icon" viewBox={`0 0 ${SITE_BOX} ${SITE_BOX}`} aria-hidden="true">
+        <path d={TURBINE_PATH} fill={color} stroke="#1b1f24" strokeWidth="2.4" strokeLinejoin="round" paintOrder="stroke" />
+      </svg>
+    );
+  }
   const style = { '--swatch': color, ...(paint ? { background: paint } : {}) } as CSSProperties;
   return <span className={`swatch swatch--${kind}`} style={style} aria-hidden="true" />;
 }
@@ -23,6 +31,16 @@ export function Swatch({ kind, color, paint }: { kind: SwatchKind; color: string
 /** The swatch for a layer row: its colour, or a strip of its category or ramp colours. */
 export function LayerSwatch({ r }: { r: ResolvedLayer }): ReactElement {
   const style = r.layer.style;
+  if (style?.symbol === 'turbine') return <Swatch kind="turbine" color={baseColor(r)} />;
+  if (style?.marker) {
+    // The same badge as on the map (map/siteIcons.ts).
+    return (
+      <svg className="swatch swatch--icon" viewBox={`0 0 ${SITE_BOX} ${SITE_BOX}`} aria-hidden="true">
+        <circle cx="16" cy="16" r="15" fill={baseColor(r)} />
+        <path d={GLYPHS[style.marker.glyph]} fill="#1b1f24" />
+      </svg>
+    );
+  }
   const recoloured = r.color !== style?.color;
   const colors = style?.categories?.values.map((c) => c.color) ?? r.layer.legend?.stops.filter((_, i, all) => i % Math.ceil(all.length / 6) === 0).map(([, c]) => c) ?? (recoloured ? undefined : rampColors(style?.ramp));
   const paint = colors && colors.length > 1 ? `linear-gradient(90deg, ${spread(colors.slice(0, 6))})` : undefined;

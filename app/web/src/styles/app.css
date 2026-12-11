@@ -301,6 +301,13 @@ button:disabled {
   background: none;
 }
 
+.swatch--icon {
+  width: 20px;
+  height: 20px;
+  margin: -2px;
+  background: none;
+}
+
 .swatch--image {
   border-radius: 3px;
 }
@@ -479,11 +486,13 @@ button:disabled {
 }
 
 .layer-row__name {
+  display: -webkit-box;
   flex: 1;
   min-width: 0;
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .layer-row__status {
@@ -964,6 +973,11 @@ button:disabled {
   background: transparent;
 }
 
+/* Over the open legend, where the two still meet. */
+.feature-popup {
+  z-index: 3;
+}
+
 .feature-popup .maplibregl-popup-content {
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius);
@@ -977,9 +991,34 @@ button:disabled {
   font-weight: 600;
 }
 
+.feature-popup__layer {
+  margin: calc(-1 * var(--space-2)) 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.feature-popup__more {
+  margin-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+.feature-popup__more summary {
+  padding: var(--space-2) 0 0;
+  color: var(--accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.feature-popup__more dl {
+  max-height: min(34vh, 260px);
+  margin-top: var(--space-2);
+  overflow-y: auto;
+  font-size: var(--text-sm);
+}
+
 .feature-popup dl {
   display: grid;
-  grid-template-columns: auto 1fr;
+  grid-template-columns: auto minmax(0, 1fr);
   gap: var(--space-1) var(--space-3);
   margin: 0;
 }
@@ -990,6 +1029,7 @@ button:disabled {
 
 .feature-popup dd {
   margin: 0;
+  overflow-wrap: anywhere;
   user-select: text;
 }
 
