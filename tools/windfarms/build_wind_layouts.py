@@ -28,9 +28,9 @@ NOTE = "Preliminary prospecting information, not survey grade. Click a farm for 
 
 CHECKS = [("Checked", "Checked", "#22d3a6", "#0f9f7a"), ("Nothing to check against", "Nothing to check against", "#60a5fa", "#2563eb"),
           ("Needs a look", "Needs a look", "#fb923c", "#ea580c"), ("Investigation area", "Investigation area only", "#94a3b8", "#64748b")]
-POS = [("Built: mapped in OpenStreetMap", "Built (OpenStreetMap)", "#ffffff"), ("Built: coordinate table", "Built (coordinates in documents)", "#ffffff"), ("Built: read from a map", "Built (read off a map)", "#d1d5db"),
-       ("Planned: coordinate table", "Planned (coordinates in documents)", "#22d3a6"), ("Planned: read from a map", "Planned (read off a map, less exact)", "#fb923c"),
-       ("Planned: Victorian Government data", "Planned (Victorian Government)", "#60a5fa")]
+# How sure each turbine position is, in three words for the map; the full wording stays in the popup's details.
+POS = [("Built", "Built", "#ffffff"), ("Planned", "Planned", "#22d3a6"), ("Planned, approximate", "Planned, approximate position", "#fb923c")]
+STATUS = ("CASE WHEN position LIKE 'Built%' THEN 'Built' WHEN position = 'Planned: read from a map' THEN 'Planned, approximate' ELSE 'Planned' END")
 PARTS = [("Access track", "#eab308"), ("Cable", "#f472b6"), ("Power line", "#a78bfa"), ("Substation", "#ef4444"), ("Battery", "#22c55e"), ("Compound", "#94a3b8"), ("Met mast", "#38bdf8"), ("Other", "#d1d5db")]
 
 
@@ -39,28 +39,31 @@ def layers_for(state, present):
     src = lambda layer: {"root": "derived", "path": DATA, "layer": layer}
     out = [{
         "id": "wind-farm-layout-turbines", "source": src("turbines"), "geometry_type": "POINT", "minzoom": 3 if state == "aus" else 6, "maxzoom": 14,
-        "sql": "SELECT farm, turbine_id, position, source, layout_date, state, geom FROM {table}" + where,
-        "catalog": {"name": "Wind farm turbines (documents and OpenStreetMap)", "group": GROUP, "order": 0.2, "kind": "circle",
+        "sql": "SELECT farm, turbine_id, " + STATUS + " AS status, position, source, layout_date, state, geom FROM {table}" + where,
+        "catalog": {"name": "Wind farm turbines", "group": GROUP, "order": 0.2, "kind": "circle",
                     "defaultVisible": False, "defaultOpacity": 1.0,
-                    "style": {"color": "#22d3a6", "outline": "#111827", "outlineWidth": 1, "radius": 4,
-                              "categories": {"field": "position", "values": [{"value": v, "label": l, "color": c} for v, l, c in POS if v in present["pos"]]}},
-                    "identify": [{"field": f, "label": l} for f, l in [("farm", "Wind farm"), ("turbine_id", "Turbine"), ("position", "Position from"), ("source", "Source"), ("layout_date", "Date")]],
+                    "style": {"color": "#22d3a6", "outline": "#111827", "outlineWidth": 1.2, "radius": 4, "symbol": "turbine",
+                              "categories": {"field": "status", "values": [{"value": v, "label": l, "color": c} for v, l, c in POS if v in present["pos"]]}},
+                    "popupTitle": "farm", "popup": [{"field": "turbine_id", "label": "Turbine"}, {"field": "status", "label": "Status"}],
+                    "identify": [{"field": f, "label": l} for f, l in [("farm", "Wind farm"), ("turbine_id", "Turbine"), ("status", "Status"), ("position", "Position from"), ("source", "Source"), ("layout_date", "Date")]],
                     "attribution": CREDIT, "notes": NOTE}}, {
         "id": "wind-farm-layout-boundaries", "source": src("boundaries"), "minzoom": 3 if state == "aus" else 4, "maxzoom": 14,
-        "sql": "SELECT farm, owner, owner_note, owner_link, \"check\" AS check_result, stage, area_km2, stated_km2, n_turbines, turbines_inside_pct, method, source, link, note, state, geom FROM {table}" + where,
-        "catalog": {"name": "Wind farm boundaries (documents and official maps)", "group": GROUP, "order": 0.5, "kind": "fill",
+        "sql": "SELECT farm, owner, owner_note, owner_link, \"check\" AS check_result, upper(substr(stage, 1, 1)) || substr(stage, 2) AS stage, area_km2, stated_km2, NULLIF(n_turbines, 0) AS n_turbines, turbines_inside_pct, method, source, link, note, state, geom FROM {table}" + where,
+        "catalog": {"name": "Wind farm boundaries", "group": GROUP, "order": 0.5, "kind": "fill",
                     "defaultVisible": True, "defaultOpacity": 0.8,
-                    "style": {"color": "#22d3a6", "outlineWidth": 2, "fillOpacity": 0.15,
+                    "style": {"color": "#22d3a6", "outlineWidth": 2, "fillOpacity": 0.15, "marker": {"glyph": "turbine", "maxzoom": 10},
                               "categories": {"field": "check_result", "values": [{"value": v, "label": l, "color": c, "outline": o} for v, l, c, o in CHECKS if v in present["check"]]}},
+                    "popupTitle": "farm", "popup": [{"field": f, "label": l} for f, l in [("owner", "Owner"), ("stage", "Stage"), ("n_turbines", "Turbines"), ("area_km2", "Area (km²)"), ("check_result", "Boundary")]],
                     "identify": [{"field": f, "label": l} for f, l in [("farm", "Wind farm"), ("owner", "Owner"), ("owner_note", "About the owner"), ("owner_link", "Owner source"), ("link", "Document link"), ("stage", "Stage"), ("check_result", "Boundary check"), ("note", "Note"), ("source", "Source"), ("area_km2", "Area (km²)"), ("stated_km2", "Area in documents (km²)"), ("n_turbines", "Turbine points held"), ("turbines_inside_pct", "Turbines inside (%)"), ("method", "How it was made")]],
                     "attribution": CREDIT, "notes": NOTE}}]
     if present["parts"]:
         out.append({
             "id": "wind-farm-layout-parts", "source": src("parts"), "minzoom": 8, "maxzoom": 14,
             "sql": "SELECT farm, part, layout_stage, layout_date, confidence, source, state, geom FROM {table}" + where,
-            "catalog": {"name": "Wind farm tracks, cables and substations (read off plans)", "group": GROUP, "order": 0.7, "kind": "line",
+            "catalog": {"name": "Wind farm tracks and cables", "group": GROUP, "order": 0.7, "kind": "line",
                         "defaultVisible": False, "defaultOpacity": 1.0,
                         "style": {"color": "#eab308", "width": 1.5, "categories": {"field": "part", "values": [{"value": v, "label": v, "color": c} for v, c in PARTS if v in present["part"]]}},
+                        "popupTitle": "farm", "popup": [{"field": "part", "label": "Part"}, {"field": "confidence", "label": "Confidence"}],
                         "identify": [{"field": f, "label": l} for f, l in [("farm", "Wind farm"), ("part", "Part"), ("confidence", "Confidence"), ("layout_stage", "Layout stage"), ("layout_date", "Date"), ("source", "Source")]],
                         "attribution": CREDIT, "notes": "Read off plans in planning documents, mostly automatically. Many positions are low confidence and unchecked: see Confidence. Substations given as a point are drawn as a 60 m ring."}})
     return out
@@ -73,7 +76,7 @@ def present_in(state):
     b = pyogrio.read_dataframe(path, layer="boundaries", where=w, read_geometry=False)
     t = pyogrio.read_dataframe(path, layer="turbines", where=w, read_geometry=False)
     r = pyogrio.read_dataframe(path, layer="parts", where=w, read_geometry=False)
-    return {"check": set(b["check"]), "pos": set(t["position"]), "parts": len(r) > 0, "part": set(r["part"]),
+    return {"check": set(b["check"]), "pos": {"Built" if x.startswith("Built") else "Planned, approximate" if x == "Planned: read from a map" else "Planned" for x in t["position"]}, "parts": len(r) > 0, "part": set(r["part"]),
             "counts": {"wind-farm-layout-boundaries": len(b), "wind-farm-layout-turbines": len(t), "wind-farm-layout-parts": len(r)}}
 
 

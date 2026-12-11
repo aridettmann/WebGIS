@@ -2425,7 +2425,7 @@
     {
       "id": "wind-farm-layout-turbines",
       "oldId": null,
-      "name": "Wind farm turbines (documents and OpenStreetMap)",
+      "name": "Wind farm turbines",
       "group": "infrastructure-energy-generation",
       "order": 0.2,
       "kind": "circle",
@@ -2442,40 +2442,47 @@
         146.56736,
         -35.65884
       ],
-      "fileBytes": 655721,
+      "fileBytes": 683961,
       "defaultVisible": false,
       "defaultOpacity": 1.0,
       "style": {
         "color": "#22d3a6",
         "outline": "#111827",
-        "outlineWidth": 1,
+        "outlineWidth": 1.2,
         "radius": 4,
+        "symbol": "turbine",
         "categories": {
-          "field": "position",
+          "field": "status",
           "values": [
             {
-              "value": "Built: mapped in OpenStreetMap",
-              "label": "Built (OpenStreetMap)",
+              "value": "Built",
+              "label": "Built",
               "color": "#ffffff"
             },
             {
-              "value": "Planned: coordinate table",
-              "label": "Planned (coordinates in documents)",
+              "value": "Planned",
+              "label": "Planned",
               "color": "#22d3a6"
             },
             {
-              "value": "Planned: read from a map",
-              "label": "Planned (read off a map, less exact)",
+              "value": "Planned, approximate",
+              "label": "Planned, approximate position",
               "color": "#fb923c"
-            },
-            {
-              "value": "Planned: Victorian Government data",
-              "label": "Planned (Victorian Government)",
-              "color": "#60a5fa"
             }
           ]
         }
       },
+      "popupTitle": "farm",
+      "popup": [
+        {
+          "field": "turbine_id",
+          "label": "Turbine"
+        },
+        {
+          "field": "status",
+          "label": "Status"
+        }
+      ],
       "identify": [
         {
           "field": "farm",
@@ -2484,6 +2491,10 @@
         {
           "field": "turbine_id",
           "label": "Turbine"
+        },
+        {
+          "field": "status",
+          "label": "Status"
         },
         {
           "field": "position",
@@ -2505,7 +2516,7 @@
     {
       "id": "wind-farm-layout-boundaries",
       "oldId": null,
-      "name": "Wind farm boundaries (documents and official maps)",
+      "name": "Wind farm boundaries",
       "group": "infrastructure-energy-generation",
       "order": 0.5,
       "kind": "fill",
@@ -2522,13 +2533,17 @@
         146.64565,
         -35.57267
       ],
-      "fileBytes": 1690201,
+      "fileBytes": 1688002,
       "defaultVisible": true,
       "defaultOpacity": 0.8,
       "style": {
         "color": "#22d3a6",
         "outlineWidth": 2,
         "fillOpacity": 0.15,
+        "marker": {
+          "glyph": "turbine",
+          "maxzoom": 10
+        },
         "categories": {
           "field": "check_result",
           "values": [
@@ -2547,6 +2562,29 @@
           ]
         }
       },
+      "popupTitle": "farm",
+      "popup": [
+        {
+          "field": "owner",
+          "label": "Owner"
+        },
+        {
+          "field": "stage",
+          "label": "Stage"
+        },
+        {
+          "field": "n_turbines",
+          "label": "Turbines"
+        },
+        {
+          "field": "area_km2",
+          "label": "Area (km²)"
+        },
+        {
+          "field": "check_result",
+          "label": "Boundary"
+        }
+      ],
       "identify": [
         {
           "field": "farm",
@@ -2612,7 +2650,7 @@
     {
       "id": "wind-farm-layout-parts",
       "oldId": null,
-      "name": "Wind farm tracks, cables and substations (read off plans)",
+      "name": "Wind farm tracks and cables",
       "group": "infrastructure-energy-generation",
       "order": 0.7,
       "kind": "line",
@@ -2629,7 +2667,7 @@
         144.04938,
         -35.66619
       ],
-      "fileBytes": 46622,
+      "fileBytes": 46607,
       "defaultVisible": false,
       "defaultOpacity": 1.0,
       "style": {
@@ -2661,6 +2699,17 @@
           ]
         }
       },
+      "popupTitle": "farm",
+      "popup": [
+        {
+          "field": "part",
+          "label": "Part"
+        },
+        {
+          "field": "confidence",
+          "label": "Confidence"
+        }
+      ],
       "identify": [
         {
           "field": "farm",
@@ -2694,7 +2743,7 @@
     {
       "id": "solar-battery-layout-sites",
       "oldId": null,
-      "name": "Solar farm and battery sites (documents and official maps)",
+      "name": "Solar and battery sites",
       "group": "infrastructure-energy-generation",
       "order": 0.8,
       "kind": "fill",
@@ -2711,13 +2760,21 @@
         147.57274,
         -34.11727
       ],
-      "fileBytes": 1067745,
+      "fileBytes": 1067725,
       "defaultVisible": false,
       "defaultOpacity": 0.8,
       "style": {
         "color": "#facc15",
         "outlineWidth": 2,
         "fillOpacity": 0.2,
+        "marker": {
+          "glyph": "sun",
+          "byValue": {
+            "Battery": "battery",
+            "Solar and battery": "hybrid"
+          },
+          "maxzoom": 13
+        },
         "categories": {
           "field": "type",
           "values": [
@@ -2742,6 +2799,33 @@
           ]
         }
       },
+      "popupTitle": "project",
+      "popup": [
+        {
+          "field": "type",
+          "label": "Type"
+        },
+        {
+          "field": "owner",
+          "label": "Owner"
+        },
+        {
+          "field": "stage",
+          "label": "Stage"
+        },
+        {
+          "field": "mw",
+          "label": "MW"
+        },
+        {
+          "field": "mwh",
+          "label": "MWh"
+        },
+        {
+          "field": "area_km2",
+          "label": "Area (km²)"
+        }
+      ],
       "identify": [
         {
           "field": "project",
@@ -2870,9 +2954,10 @@
       "defaultOpacity": 1.0,
       "style": {
         "color": "#f3ff00",
-        "symbol": "triangle",
+        "symbol": "turbine",
         "radius": 5,
-        "outline": null,
+        "outline": "#111827",
+        "outlineWidth": 1.2,
         "categories": {
           "field": "project_status",
           "values": [
@@ -2956,7 +3041,7 @@
         }
       ],
       "attribution": "RenewMap (licensed)",
-      "notes": "Solid triangles coloured by status, 100% opaque, no halo (27 Oct). RenewMap's Australia-wide turbine file of 7 Dec 2026 (about 28,400 turbines; state, status and approval come from the matching project, blank for turbines whose project is not in the projects download). Cut at each state map's own border: the Victorian map shows Victorian turbines only. The existing-turbine spacing rule reads the same file (full, uncut).",
+      "notes": "Turbines coloured by status. RenewMap's Australia-wide turbine file of 7 Dec 2026 (about 28,400 turbines; state, status and approval come from the matching project, blank for turbines whose project is not in the projects download). Cut at each state map's own border: the Victorian map shows Victorian turbines only. The existing-turbine spacing rule reads the same file (full, uncut).",
       "colorSource": "old-v6.12",
       "built": true
     },

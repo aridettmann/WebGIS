@@ -99,7 +99,7 @@ import { wetlandActions } from '../wetlands/wetlandActions';
 import { wetlandCardHost } from '../wetlands/wetlandCardHost';
 import { WetlandMapPart, wetlandDisplay } from '../wetlands/wetlandInteraction';
 import { useSketchCursor } from '../editor/sketchCursor';
-import { dedupeHits, popupRows, webLink } from '../identify/identify';
+import { dedupeHits, popupCard, webLink, type FieldRow } from '../identify/identify';
 import { boundsIntersect, legendKey, type Bounds, type Presence } from '../legend/legend';
 import { SPECIES } from '../legend/categoryTicks';
 import { heavyShown } from '../safety/heavy';
@@ -134,7 +134,8 @@ import { sampleWords } from '../wind/windState';
 import { basemapById } from './basemaps';
 import { currentState } from '../state/states';
 import { collectValues, workSignature } from './backgroundWork';
-import { STATION_SYMBOL, SYMBOL_IMAGES, SYMBOL_IMAGE_SIZE, baseColor, catalogIdOf, mapLayerIds, sourceId } from './layerSpecs';
+import { STATION_SYMBOL, SYMBOL_IMAGES, SYMBOL_IMAGE_SIZE, baseColor, catalogIdOf, pointerLayerIds, sourceId } from './layerSpecs';
+import { TURBINE_RING_RADIUS, siteImage, siteImageIds, turbineImage } from './siteIcons';
 import { LayerSync, catalogEntry, type SyncEntry } from './layerSync';
 import { STATION_IMAGE_PREFIX, STATION_RING_RADIUS, stationImage } from './stationIcon';
 import { featureKey, hasPalette, paletteColor } from './shading';
@@ -184,7 +185,6 @@ const CLICKED_PROPERTY = 'overlay:clickedproperty';
 const HOVER_COLOR = '#ffd400';
 const IDENTIFY_COLOR = '#00b3ff';
 const CLICK_TOLERANCE_PX = 4;
-const POPUP_MAX_ROWS = 10;
 /** Hover outlines wait until the mouse has rested this long, so sweeping across features stays smooth. */
 const HOVER_SETTLE_MS = 30;
 
@@ -240,6 +240,34 @@ function symbolImage(shape: 'triangle' | 'square' | 'cross'): ImageData {
     ctx.fill();
   }
   return ctx.getImageData(0, 0, size, size);
+}
+
+/** Keeps a card clear of the side panel and the open legend; on a narrow map there is no room to avoid them. */
+function cardPadding(): { left: number; right: number } {
+  if (window.innerWidth < 1000) return { left: 0, right: 0 };
+  const legend = document.querySelector('.legend__body');
+  return { left: panelRoom(), right: legend ? window.innerWidth - legend.getBoundingClientRect().left + 8 : 0 };
+}
+
+/** A card's rows; a value that is only a web address becomes a link. */
+function fieldList(rows: readonly FieldRow[]): HTMLDListElement {
+  const list = document.createElement('dl');
+  for (const row of rows) {
+    list.appendChild(document.createElement('dt')).textContent = row.label;
+    const dd = list.appendChild(document.createElement('dd'));
+    const link = webLink(row.value);
+    if (!link) {
+      dd.textContent = row.value;
+      continue;
+    }
+    const a = dd.appendChild(document.createElement('a'));
+    a.href = link.href;
+    a.title = link.href;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.textContent = link.text;
+  }
+  return list;
 }
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
@@ -400,6 +428,8 @@ export class MapController {
     const map = this.map;
     map.addImage(SYMBOL_IMAGES.triangle!, symbolImage('triangle'), { sdf: true });
     map.addImage(SYMBOL_IMAGES.square!, symbolImage('square'), { sdf: true });
+    const turbine = turbineImage();
+    map.addImage(SYMBOL_IMAGES.turbine!, turbine.image, { sdf: true, pixelRatio: turbine.pixelRatio });
     map.addImage(DW_CROSS_IMAGE, symbolImage('cross'), { sdf: true });
     map.addSource(ANCHOR, { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
     map.addLayer({ id: ANCHOR, type: 'line', source: ANCHOR });
@@ -815,7 +845,7 @@ export class MapController {
       const turbineSources = [TB_POINTS, TB_LAND, TB_KEEPOUTS, TB_ELLIPSES, AP_BUFFER];
       const wetlandSources = [...WetlandMapPart.SOURCES, ...GridMapPart.SOURCES, ...LandownerMapPart.SOURCES, ...TopographyMapPart.SOURCES, ...RunwayMapPart.SOURCES, MEASURE];
       const before = [...editorSources, ...dwellingSources, ...turbineSources, ...wetlandSources].filter((id) => this.map.getSource(id));
-      this.addStationImages(entries);
+      this.addBadgeImages(entries);
       // Bird and bat drawings: drawn once when the layer is first shown, then added whenever the map lacks them.
       prepareFaunaIcons(this.map, entries, () => {
         cancelAnimationFrame(this.syncFrame);
@@ -1157,13 +1187,18 @@ export class MapController {
   }
 
   /**
-   * Terminal station badges (map/stationIcon.ts): one image per colour, added before the layer that uses it.
+   * Terminal station and project site badges (map/stationIcon.ts, map/siteIcons.ts): one image per colour, added before the layer that uses it.
    * A tile laid out while its image is missing never shows its stations, so this does not wait for MapLibre to ask.
    */
-  private addStationImages(entries: readonly SyncEntry[]): void {
+  private addBadgeImages(entries: readonly SyncEntry[]): void {
     for (const e of entries) {
       for (const spec of e.specs) {
         const id = spec.type === 'symbol' ? spec.layout?.['icon-image'] : undefined;
+        for (const site of siteImageIds(id)) {
+          if (this.map.hasImage(site)) continue;
+          const badge = siteImage(site);
+          this.map.addImage(site, badge.image, { pixelRatio: badge.pixelRatio });
+        }
         if (typeof id !== 'string' || !id.startsWith(STATION_IMAGE_PREFIX) || this.map.hasImage(id)) continue;
         const { image, pixelRatio } = stationImage(id.slice(STATION_IMAGE_PREFIX.length));
         this.map.addImage(id, image, { pixelRatio });
@@ -1181,7 +1216,8 @@ export class MapController {
     if (!target || !layer || !map.getSource(sourceId(layer.id))) return;
     // A station badge is larger than a dot: its ring goes round the badge (map/stationIcon.ts).
     // Bird and bat drawings: round the disc (reference/faunaMapIcons.ts).
-    const radius = layer.style?.symbol === STATION_SYMBOL ? (STATION_RING_RADIUS as ExpressionSpecification) : faunaHoverRadius(layer.id);
+    const symbol = layer.style?.symbol;
+    const radius = symbol === STATION_SYMBOL ? (STATION_RING_RADIUS as ExpressionSpecification) : symbol === 'turbine' ? (TURBINE_RING_RADIUS as ExpressionSpecification) : faunaHoverRadius(layer.id);
     highlightLayers(kind, color, casing, sourceId(layer.id), layer.source.sourceLayer, featureFilter(target), radius).forEach((spec) =>
       map.addLayer(spec),
     );
@@ -1236,7 +1272,7 @@ export class MapController {
 
   private query(geometry: PointLike | [PointLike, PointLike], layers: ResolvedLayer[]): MapGeoJSONFeature[] {
     if (layers.length === 0) return [];
-    return this.map.queryRenderedFeatures(geometry, { layers: layers.map((r) => mapLayerIds(r.layer)[0]!) });
+    return this.map.queryRenderedFeatures(geometry, { layers: layers.flatMap((r) => pointerLayerIds(r.layer)) });
   }
 
   /**
@@ -1621,7 +1657,7 @@ export class MapController {
     if (this.localClick(e)) return;
     const layers = this.queryable();
     const byId = new Map(layers.map((r) => [r.layer.id, r]));
-    const ids = [...this.aoiLayer(), ...layers.map((r) => mapLayerIds(r.layer)[0]!)];
+    const ids = [...this.aoiLayer(), ...layers.flatMap((r) => pointerLayerIds(r.layer))];
     const features = ids.length ? this.map.queryRenderedFeatures(e.point, { layers: ids }) : [];
     const outline = this.outlineAt(e.point);
     if (outline) return this.aoiPopup(e, outline);
@@ -1656,40 +1692,28 @@ export class MapController {
     const field = top.layer.style?.categories?.field;
     actions.selectLegendKey(legendKey(top.layer.id, field ? (painted.properties[field] as CategoryValue) : undefined));
 
-    const { popup, identify } = top.layer;
     // Native vegetation: the card names the community first (its own name heads the card; the rest follow).
     const community = isCommunityLayer(top.layer) && painted.properties.evc_name ? String(painted.properties.evc_name) : null;
-    const fields = popup?.length
-      ? popup
-      : identify?.length
-        ? identify
-        : Object.keys(painted.properties).map((name) => ({ field: name, label: name }));
-    const rows = popupRows(community ? fields.filter((f) => f.field !== 'evc_name') : fields, painted.properties).slice(0, POPUP_MAX_ROWS);
+    const card = popupCard(top.layer, painted.properties, community ? ['evc_name'] : []);
     this.setHighlight(CLICKED, IDENTIFY_COLOR, true, { layerId: top.layer.id, id: painted.id, properties: painted.properties });
     const content = document.createElement('div');
     const title = content.appendChild(document.createElement('div'));
     title.className = 'feature-popup__title';
-    title.textContent = community ?? top.layer.name;
-    if (community) {
+    title.textContent = community ?? card.title ?? top.layer.name;
+    if (community || card.title) {
       const sub = content.appendChild(document.createElement('p'));
-      sub.className = 'dw-card__where';
-      sub.textContent = 'Vegetation community (EVC, 2005 mapping) — not a plant species';
+      sub.className = community ? 'dw-card__where' : 'feature-popup__layer';
+      sub.textContent = community ? 'Vegetation community (EVC, 2005 mapping) — not a plant species' : top.layer.name;
     }
-    const list = content.appendChild(document.createElement('dl'));
-    for (const row of rows) {
-      list.appendChild(document.createElement('dt')).textContent = row.label;
-      const dd = list.appendChild(document.createElement('dd'));
-      const link = webLink(row.value);
-      if (!link) {
-        dd.textContent = row.value;
-        continue;
-      }
-      const a = dd.appendChild(document.createElement('a'));
-      a.href = link.href;
-      a.title = link.href;
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-      a.textContent = link.text;
+    this.popup.setPadding(cardPadding());
+    const list = content.appendChild(fieldList(card.main));
+    if (card.more.length) {
+      const more = content.appendChild(document.createElement('details'));
+      more.className = 'feature-popup__more';
+      more.appendChild(document.createElement('summary')).textContent = 'More details';
+      more.appendChild(fieldList(card.more));
+      // The card grew or shrank: let the map place it again so it stays in view.
+      more.addEventListener('toggle', () => this.popup.setLngLat(this.popup.getLngLat()));
     }
     const propPfi = top.layer.id === 'properties' ? (painted.properties.prop_pfi ?? painted.properties.pfi) : null;
     if (propPfi) void this.appendAddresses(content, String(propPfi));
@@ -1918,7 +1942,7 @@ export class MapController {
       return;
     }
     const layers = this.queryable().filter((r) => r.layer.style?.categories);
-    const ids = [...this.aoiLayer(), ...layers.map((r) => mapLayerIds(r.layer)[0]!)];
+    const ids = [...this.aoiLayer(), ...layers.flatMap((r) => pointerLayerIds(r.layer))];
     const feature = this.hoverPoint && ids.length ? this.map.queryRenderedFeatures(this.hoverPoint, { layers: ids })[0] : undefined;
     const outline = this.hoverPoint ? this.outlineAt(this.hoverPoint) : null;
     const aoiId = outline ?? (feature?.layer.id === AOI_FILL ? String(feature.properties.id) : null);

@@ -1,5 +1,7 @@
 // Types for catalog/layers.json (contract: docs/architecture.md, extended as noted below).
 
+import type { SiteGlyph } from '../map/siteIcons';
+
 export type LayerKind = 'fill' | 'line' | 'circle' | 'raster';
 export type CategoryValue = string | number;
 
@@ -41,7 +43,9 @@ export interface LayerStyle {
   opacity?: number;
   /** Point radius in pixels. */
   radius?: number;
-  /** Point symbol: 'triangle', or 'grid-station' (the terminal station badge, map/stationIcon.ts); otherwise a circle. */
+  /** Polygons: a round badge at each one up to zoom `maxzoom`, while its outline is too small to see (map/siteIcons.ts). `byValue`: another drawing per category value. */
+  marker?: { glyph: SiteGlyph; byValue?: Record<string, SiteGlyph>; maxzoom: number };
+  /** Point symbol: 'triangle', 'turbine', or 'grid-station' (the terminal station badge, map/stationIcon.ts); otherwise a circle. */
   symbol?: string;
   /** Dashed outline (line dash pattern in line widths), e.g. a broad study area. */
   dash?: number[];
@@ -98,6 +102,8 @@ export interface CatalogLayer {
   identify?: FieldLabel[];
   /** Proposed extension: fields for the compact popup on a plain map click. */
   popup?: FieldLabel[];
+  /** The field whose value heads the popup (a project's name) instead of the layer's name. */
+  popupTitle?: string;
   /** Proposed extension: always switched off when the app opens, whatever was saved. */
   forceOffOnOpen?: boolean;
   /** Position among its siblings (layers and sub-groups together): lower numbers are higher in the list. */

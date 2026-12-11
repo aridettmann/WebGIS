@@ -60,3 +60,27 @@ export function popupRows(fields: FieldLabel[], properties: Record<string, unkno
     .filter(({ field }) => properties[field] !== undefined && properties[field] !== null && properties[field] !== '')
     .map(({ field, label }) => ({ label, value: formatValue(properties[field]) }));
 }
+
+/** Cards with no short list of their own show this many rows, and keep any others under "More details". */
+const CARD_ROWS = 6;
+
+/**
+ * The card for a clicked feature: what heads it (the layer's `popupTitle` field), the few rows that matter, and the rest
+ * for the "More details" drop-down. `skip`: fields the card already shows elsewhere.
+ */
+export function popupCard(layer: CatalogLayer, properties: Record<string, unknown>, skip: readonly string[] = []): { title?: string; main: FieldRow[]; more: FieldRow[] } {
+  const { popup, popupTitle, identify } = layer;
+  const name = popupTitle === undefined ? undefined : properties[popupTitle];
+  const title = name === undefined || name === null || name === '' ? undefined : String(name);
+  const used = new Set([...skip, ...(title !== undefined ? [popupTitle!] : [])]);
+  const left = (fields: FieldLabel[]): FieldLabel[] => fields.filter((f) => !used.has(f.field));
+  const all = left(identify?.length ? identify : popup?.length ? popup : Object.keys(properties).map((field) => ({ field, label: field })));
+  const head = title !== undefined ? { title } : {};
+  if (popup?.length) {
+    const short = new Set(popup.map((f) => f.field));
+    return { ...head, main: popupRows(left(popup), properties), more: popupRows(all.filter((f) => !short.has(f.field)), properties) };
+  }
+  const rows = popupRows(all, properties);
+  // One row left over is not worth a drop-down.
+  return rows.length <= CARD_ROWS + 1 ? { ...head, main: rows, more: [] } : { ...head, main: rows.slice(0, CARD_ROWS), more: rows.slice(CARD_ROWS) };
+}

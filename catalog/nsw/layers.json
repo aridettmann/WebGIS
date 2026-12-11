@@ -1274,7 +1274,7 @@
     {
       "id": "wind-farm-layout-turbines",
       "oldId": null,
-      "name": "Wind farm turbines (documents and OpenStreetMap)",
+      "name": "Wind farm turbines",
       "group": "infrastructure-energy-generation",
       "order": 0.2,
       "kind": "circle",
@@ -1291,40 +1291,47 @@
         152.21895,
         -29.48673
       ],
-      "fileBytes": 1314015,
+      "fileBytes": 1367275,
       "defaultVisible": false,
       "defaultOpacity": 1.0,
       "style": {
         "color": "#22d3a6",
         "outline": "#111827",
-        "outlineWidth": 1,
+        "outlineWidth": 1.2,
         "radius": 4,
+        "symbol": "turbine",
         "categories": {
-          "field": "position",
+          "field": "status",
           "values": [
             {
-              "value": "Built: mapped in OpenStreetMap",
-              "label": "Built (OpenStreetMap)",
+              "value": "Built",
+              "label": "Built",
               "color": "#ffffff"
             },
             {
-              "value": "Built: coordinate table",
-              "label": "Built (coordinates in documents)",
-              "color": "#ffffff"
-            },
-            {
-              "value": "Planned: coordinate table",
-              "label": "Planned (coordinates in documents)",
+              "value": "Planned",
+              "label": "Planned",
               "color": "#22d3a6"
             },
             {
-              "value": "Planned: read from a map",
-              "label": "Planned (read off a map, less exact)",
+              "value": "Planned, approximate",
+              "label": "Planned, approximate position",
               "color": "#fb923c"
             }
           ]
         }
       },
+      "popupTitle": "farm",
+      "popup": [
+        {
+          "field": "turbine_id",
+          "label": "Turbine"
+        },
+        {
+          "field": "status",
+          "label": "Status"
+        }
+      ],
       "identify": [
         {
           "field": "farm",
@@ -1333,6 +1340,10 @@
         {
           "field": "turbine_id",
           "label": "Turbine"
+        },
+        {
+          "field": "status",
+          "label": "Status"
         },
         {
           "field": "position",
@@ -1354,7 +1365,7 @@
     {
       "id": "wind-farm-layout-boundaries",
       "oldId": null,
-      "name": "Wind farm boundaries (documents and official maps)",
+      "name": "Wind farm boundaries",
       "group": "infrastructure-energy-generation",
       "order": 0.5,
       "kind": "fill",
@@ -1371,13 +1382,17 @@
         152.24965,
         -29.46407
       ],
-      "fileBytes": 5484168,
+      "fileBytes": 5459162,
       "defaultVisible": true,
       "defaultOpacity": 0.8,
       "style": {
         "color": "#22d3a6",
         "outlineWidth": 2,
         "fillOpacity": 0.15,
+        "marker": {
+          "glyph": "turbine",
+          "maxzoom": 10
+        },
         "categories": {
           "field": "check_result",
           "values": [
@@ -1408,6 +1423,29 @@
           ]
         }
       },
+      "popupTitle": "farm",
+      "popup": [
+        {
+          "field": "owner",
+          "label": "Owner"
+        },
+        {
+          "field": "stage",
+          "label": "Stage"
+        },
+        {
+          "field": "n_turbines",
+          "label": "Turbines"
+        },
+        {
+          "field": "area_km2",
+          "label": "Area (km²)"
+        },
+        {
+          "field": "check_result",
+          "label": "Boundary"
+        }
+      ],
       "identify": [
         {
           "field": "farm",
@@ -1473,7 +1511,7 @@
     {
       "id": "wind-farm-layout-parts",
       "oldId": null,
-      "name": "Wind farm tracks, cables and substations (read off plans)",
+      "name": "Wind farm tracks and cables",
       "group": "infrastructure-energy-generation",
       "order": 0.7,
       "kind": "line",
@@ -1490,7 +1528,7 @@
         152.01523,
         -29.69914
       ],
-      "fileBytes": 2850888,
+      "fileBytes": 2850873,
       "defaultVisible": false,
       "defaultOpacity": 1.0,
       "style": {
@@ -1537,6 +1575,17 @@
           ]
         }
       },
+      "popupTitle": "farm",
+      "popup": [
+        {
+          "field": "part",
+          "label": "Part"
+        },
+        {
+          "field": "confidence",
+          "label": "Confidence"
+        }
+      ],
       "identify": [
         {
           "field": "farm",
@@ -1570,7 +1619,7 @@
     {
       "id": "solar-battery-layout-sites",
       "oldId": null,
-      "name": "Solar farm and battery sites (documents and official maps)",
+      "name": "Solar and battery sites",
       "group": "infrastructure-energy-generation",
       "order": 0.8,
       "kind": "fill",
@@ -1587,13 +1636,21 @@
         153.088,
         -28.54437
       ],
-      "fileBytes": 1817303,
+      "fileBytes": 1817282,
       "defaultVisible": false,
       "defaultOpacity": 0.8,
       "style": {
         "color": "#facc15",
         "outlineWidth": 2,
         "fillOpacity": 0.2,
+        "marker": {
+          "glyph": "sun",
+          "byValue": {
+            "Battery": "battery",
+            "Solar and battery": "hybrid"
+          },
+          "maxzoom": 13
+        },
         "categories": {
           "field": "type",
           "values": [
@@ -1618,6 +1675,33 @@
           ]
         }
       },
+      "popupTitle": "project",
+      "popup": [
+        {
+          "field": "type",
+          "label": "Type"
+        },
+        {
+          "field": "owner",
+          "label": "Owner"
+        },
+        {
+          "field": "stage",
+          "label": "Stage"
+        },
+        {
+          "field": "mw",
+          "label": "MW"
+        },
+        {
+          "field": "mwh",
+          "label": "MWh"
+        },
+        {
+          "field": "area_km2",
+          "label": "Area (km²)"
+        }
+      ],
       "identify": [
         {
           "field": "project",
@@ -1687,7 +1771,7 @@
     {
       "id": "solar-battery-layout-parts",
       "oldId": null,
-      "name": "Solar and battery site parts (panels, substations, connections)",
+      "name": "Solar and battery parts",
       "group": "infrastructure-energy-generation",
       "order": 0.9,
       "kind": "line",
@@ -1704,7 +1788,7 @@
         153.07835,
         -29.09107
       ],
-      "fileBytes": 171421,
+      "fileBytes": 171404,
       "defaultVisible": false,
       "defaultOpacity": 1.0,
       "style": {
@@ -1746,6 +1830,17 @@
           ]
         }
       },
+      "popupTitle": "project",
+      "popup": [
+        {
+          "field": "part",
+          "label": "Part"
+        },
+        {
+          "field": "accuracy_m",
+          "label": "Accuracy (m)"
+        }
+      ],
       "identify": [
         {
           "field": "project",
@@ -1801,9 +1896,10 @@
       "defaultOpacity": 1.0,
       "style": {
         "color": "#f3ff00",
-        "symbol": "triangle",
+        "symbol": "turbine",
         "radius": 5,
-        "outline": null,
+        "outline": "#111827",
+        "outlineWidth": 1.2,
         "categories": {
           "field": "project_status",
           "values": [

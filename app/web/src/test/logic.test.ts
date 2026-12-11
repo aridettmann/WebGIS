@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { dedupeHits, identifyRows, popupRows, webLink } from '../identify/identify';
+import { dedupeHits, identifyRows, popupCard, popupRows, webLink } from '../identify/identify';
 import { hexToHsv, hsvToHex, normaliseHex } from '../layers/color';
 import { boundsIntersect, categoriesToList, computeLegend, legendKey } from '../legend/legend';
-import { categoryFilter, colorValue, layerSpecs } from '../map/layerSpecs';
+import { catalogIdOf, categoryFilter, colorValue, layerSpecs, mapLayerIds, pointerLayerIds } from '../map/layerSpecs';
+import { siteImageIds } from '../map/siteIcons';
 import * as V from '../state/view';
 import { googleEarthUrl } from '../tools/googleEarth';
 import { catalog, layer } from './fixtures';
@@ -208,6 +209,39 @@ describe('identify and tools', () => {
     for (const text of ['Tilt Renewables', '', '—', 'see https://a.com', 'https://a.com and https://b.com', 'javascript:alert(1)', 'https://']) {
       expect(webLink(text)).toBeNull();
     }
+  });
+
+  it('heads a card with the project, shows the short list and keeps the rest for "More details"', () => {
+    const farm = layer({
+      id: 'wf',
+      popupTitle: 'farm',
+      popup: [{ field: 'owner', label: 'Owner' }, { field: 'mw', label: 'MW' }],
+      identify: [{ field: 'farm', label: 'Wind farm' }, { field: 'owner', label: 'Owner' }, { field: 'source', label: 'Source' }, { field: 'note', label: 'Note' }],
+    });
+    expect(popupCard(farm, { farm: 'Nonowie', owner: 'Acme', source: 'EIS p3', note: '' })).toEqual({
+      title: 'Nonowie',
+      main: [{ label: 'Owner', value: 'Acme' }],
+      more: [{ label: 'Source', value: 'EIS p3' }],
+    });
+    // No short list of its own: six rows, then the drop-down; nothing is dropped. One row left over just shows.
+    const card = (n: number) => popupCard(layer({ id: 'x', identify: undefined }), Object.fromEntries(Array.from({ length: n }, (_, i) => [`f${i}`, i + 1])));
+    expect([card(12).main.length, card(12).more.length]).toEqual([6, 6]);
+    expect([card(7).main.length, card(7).more.length]).toEqual([7, 0]);
+    expect(card(3).title).toBeUndefined();
+  });
+
+  it('gives a polygon layer with a marker a badge per category that answers clicks', () => {
+    const sites = layer({
+      id: 'sites',
+      kind: 'fill',
+      style: { color: '#facc15', marker: { glyph: 'sun', byValue: { Battery: 'battery' }, maxzoom: 13 }, categories: { field: 'type', values: [{ value: 'Solar', label: 'Solar', color: '#facc15' }, { value: 'Battery', label: 'Battery', color: '#c084fc' }] } },
+    });
+    const badge = layerSpecs(V.resolveLayer(sites, V.emptyView()), null)[2]! as unknown as { id: string; maxzoom: number; layout: Record<string, unknown> };
+    expect([badge.id, badge.maxzoom]).toEqual(['sites::marker', 13]);
+    expect(siteImageIds(badge.layout['icon-image'])).toEqual(['site-badge:sun:#facc15', 'site-badge:battery:#c084fc', 'site-badge:sun:#facc15']);
+    expect(mapLayerIds(sites)).toEqual(['sites', 'sites::outline', 'sites::marker']);
+    expect(pointerLayerIds(sites)).toEqual(['sites', 'sites::marker']);
+    expect(catalogIdOf('sites::marker')).toBe('sites');
   });
 
   it('builds a Google Earth link that pins the clicked point', () => {

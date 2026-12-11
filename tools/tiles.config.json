@@ -1200,9 +1200,10 @@
         "defaultOpacity": 1.0,
         "style": {
           "color": "#f3ff00",
-          "symbol": "triangle",
+          "symbol": "turbine",
           "radius": 5,
-          "outline": null,
+          "outline": "#111827",
+          "outlineWidth": 1.2,
           "categories": {
             "field": "project_status",
             "values": [
@@ -1286,7 +1287,7 @@
           }
         ],
         "attribution": "RenewMap (licensed)",
-        "notes": "Solid triangles coloured by status, 100% opaque, no halo (27 Oct). RenewMap's Australia-wide turbine file of 7 Dec 2026 (about 28,400 turbines; state, status and approval come from the matching project, blank for turbines whose project is not in the projects download). Cut at each state map's own border: the Victorian map shows Victorian turbines only. The existing-turbine spacing rule reads the same file (full, uncut).",
+        "notes": "Turbines coloured by status. RenewMap's Australia-wide turbine file of 7 Dec 2026 (about 28,400 turbines; state, status and approval come from the matching project, blank for turbines whose project is not in the projects download). Cut at each state map's own border: the Victorian map shows Victorian turbines only. The existing-turbine spacing rule reads the same file (full, uncut).",
         "order": 2,
         "colorSource": "old-v6.12"
       }
