@@ -192,8 +192,17 @@ export function withState(path: string, state: StateInfo = current): string {
 export const tilesBase = (state: StateInfo = current): string =>
   state.tilesUrl ? state.tilesUrl : `/tiles/${state.tiles ? `${state.tiles.replace(/^\/+|\/+$/g, '')}/` : ''}`;
 
-/** The URL folder of one layer's tile file: a Victorian tile reused by another state (`base: 'vic'`) comes from /tiles/. */
-export const layerTilesBase = (source: { base?: string }, state: StateInfo = current): string => (source.base === 'vic' ? '/tiles/' : tilesBase(state));
+/** The URL folder of one layer's tile file: a Victorian tile reused by another state (`base: 'vic'`) comes from /tiles/,
+ *  another state's (`base: 'nsw'`) from /tiles/nsw/, a personal layer (`base: 'personal'`, this computer only) from
+ *  /personal-tiles/. */
+export const layerTilesBase = (source: { base?: string }, state: StateInfo = current): string =>
+  source.base === 'vic'
+    ? '/tiles/'
+    : source.base === 'personal'
+      ? '/personal-tiles/'
+      : source.base && /^[a-z]{2,4}$/.test(source.base)
+        ? `/tiles/${source.base}/`
+        : tilesBase(state);
 
 /**
  * The header every API call carries outside Victoria: the state the page has open. The server keeps a private

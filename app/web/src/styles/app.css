@@ -3027,8 +3027,9 @@ summary.local-files__heading {
 .whats-new__title { margin: 0; font-size: var(--text-md); line-height: 1.4; }
 .whats-new__item.is-milestone .whats-new__title { font-weight: 700; }
 .whats-new__details { margin: 2px 0 0; color: var(--text-muted); font-size: var(--text-sm); line-height: 1.4; }
-.whats-new__section, .whats-new__new { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 999px; font-size: var(--text-xs); font-weight: 600; line-height: 18px; vertical-align: 1px; }
+.whats-new__section, .whats-new__new, .whats-new__states { display: inline-block; margin-right: 6px; padding: 0 6px; border-radius: 999px; font-size: var(--text-xs); font-weight: 600; line-height: 18px; vertical-align: 1px; }
 .whats-new__section { background: var(--surface-muted); color: var(--text-muted); }
+.whats-new__states { border: 1px solid var(--border, #c9ced6); color: var(--text-muted); line-height: 16px; } /* which state(s) the change is in */
 .whats-new__new { background: #a84300; color: #fff; } /* white on it 6:1 */
 .whats-new__foot { margin: 16px 0 0; color: var(--text-faint); font-size: var(--text-xs); }
 

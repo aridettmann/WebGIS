@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { UPDATES } from '../whatsNew/updates';
 import {
   LAST_SEEN_KEY,
+  UPDATE_STATES,
+  statesLabel,
   byDay,
   dayHeading,
   hasUnseen,
@@ -16,7 +18,7 @@ import {
   type Update,
 } from '../whatsNew/entries';
 
-const u = (date: string, title: string): Update => ({ date, title });
+const u = (date: string, title: string): Update => ({ date, states: 'all', title });
 
 describe("the What's new list", () => {
   it('has entries, each with a real date and a title', () => {
@@ -25,6 +27,16 @@ describe("the What's new list", () => {
       expect(isValidDate(e.date), e.date).toBe(true);
       expect(e.title.trim().length, e.date).toBeGreaterThan(0);
     }
+  });
+
+  it('says which state each change is in', () => {
+    for (const e of UPDATES) {
+      if (e.states === 'all') continue;
+      expect(e.states.length, `${e.date} ${e.title}`).toBeGreaterThan(0);
+      for (const s of e.states) expect(UPDATE_STATES, `${e.date} ${e.title}`).toContain(s);
+    }
+    expect(statesLabel({ states: 'all' })).toBe('All states');
+    expect(statesLabel({ states: ['qld', 'nsw'] })).toBe('QLD, NSW');
   });
 
   it('is written newest first, so a new line goes at the top', () => {

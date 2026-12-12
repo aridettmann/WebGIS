@@ -2,9 +2,15 @@
 // The pure parts: the entry shape, order, day groups, and which entries this browser has not seen yet.
 // The list itself is updates.ts; the button and panel are WhatsNew.tsx.
 
+/** The states an update is about (owner, 13 Dec 2026: "define what state the changes were made in"). */
+export type UpdateState = 'vic' | 'qld' | 'nsw' | 'sa' | 'wa' | 'aus';
+export const UPDATE_STATES: readonly UpdateState[] = ['vic', 'qld', 'nsw', 'sa', 'wa', 'aus'];
+
 export interface Update {
   /** The day it reached users, YYYY-MM-DD. */
   date: string;
+  /** Which state(s) the change is in: 'all' for the whole app, or a list such as ['vic'] or ['qld', 'nsw']. */
+  states: 'all' | readonly UpdateState[];
   /** One plain-English line: what users can now do, or what changed. */
   title: string;
   /** Optional second sentence or two. */
@@ -14,6 +20,11 @@ export interface Update {
   /** A landmark day (the app first shared with the team). */
   milestone?: boolean;
 }
+
+const STATE_LABELS: Record<UpdateState, string> = { vic: 'VIC', qld: 'QLD', nsw: 'NSW', sa: 'SA', wa: 'WA', aus: 'Australia' };
+
+/** The label shown on an entry: "All states", "VIC", "QLD, NSW". */
+export const statesLabel = (u: Pick<Update, 'states'>): string => (u.states === 'all' ? 'All states' : u.states.map((s) => STATE_LABELS[s]).join(', '));
 
 /** This browser's last seen entry (localStorage). */
 export const LAST_SEEN_KEY = 'webgis.whatsNew.lastSeen.v1';

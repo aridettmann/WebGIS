@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type ReactElement } from 'react';
 import { createPortal } from 'react-dom';
 import { Icon } from '../ui/icons';
 import { UPDATES } from './updates';
-import { byDay, dayHeading, hasUnseen, newestKey, newKeys, readLastSeen, updateKey, writeLastSeen } from './entries';
+import { byDay, dayHeading, hasUnseen, newestKey, newKeys, readLastSeen, statesLabel, updateKey, writeLastSeen } from './entries';
 
 export function WhatsNewButton(): ReactElement {
   const [dot, setDot] = useState(() => hasUnseen(UPDATES, readLastSeen()));
@@ -78,6 +78,7 @@ function WhatsNewPanel({ fresh, onClose }: { fresh: Set<string>; onClose: () => 
                     <li key={key} className={`whats-new__item${u.milestone ? ' is-milestone' : ''}`}>
                       <p className="whats-new__title">
                         {fresh.has(key) && <span className="whats-new__new">New</span>}
+                        <span className="whats-new__states" title="The state(s) this change is in">{statesLabel(u)}</span>
                         {u.section && <span className="whats-new__section">{u.section}</span>}
                         {u.title}
                       </p>

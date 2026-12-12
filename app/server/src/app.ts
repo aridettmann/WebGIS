@@ -24,6 +24,7 @@ import { DwellingIndex } from './dwellingIndex.ts';
 import { LandRulesIndex } from './landRulesIndex.ts';
 import type { ReferenceSources } from './referenceSources.ts';
 import { readCatalog } from './catalog.ts';
+import { PERSONAL_TILES_PREFIX, isPlainFile, readPersonalLayers, withPersonalGlossary, withPersonalLayers } from './personalLayers.ts';
 import { stateFiles, stateParam, statesForPicker } from './states.ts';
 import { PRIVATE_TILES_PREFIX, isLocalRequest, privateAoiRoots, privateTarget, readPrivateStates, requestScope, scopeOf } from './privateStates.ts';
 import { ELEVATION_FILE, registerTerrainRoutes } from './terrainRoutes.ts';
@@ -115,7 +116,9 @@ export async function buildApp(config: Config, user?: string, options: { referen
     const files = await stateFiles(config, stateParam(req.query), isLocalRequest(req));
     try {
       const own = await readCatalog(files.catalogPath, files.tilesDir, config.tilesDir);
-      return files.withVictoria ? withVictoria(own, await readCatalog(config.catalogPath, config.tilesDir)) : own;
+      const catalog = files.withVictoria ? withVictoria(own, await readCatalog(config.catalogPath, config.tilesDir)) : own;
+      const mine = isLocalRequest(req) ? await readPersonalLayers(config) : null;
+      return mine ? await withPersonalLayers(catalog as Parameters<typeof withPersonalLayers>[0], mine) : catalog;
     } catch (error) {
       const missing = (error as NodeJS.ErrnoException).code === 'ENOENT';
       throw new ApiError(
@@ -139,10 +142,12 @@ export async function buildApp(config: Config, user?: string, options: { referen
     const files = await stateFiles(config, stateParam(req.query), isLocalRequest(req));
     try {
       const own = JSON.parse(await readFile(files.glossaryPath, 'utf8')) as { layers?: { id?: string }[] };
-      if (!files.withVictoria) return own;
+      const mine = isLocalRequest(req) ? await readPersonalLayers(config) : null;
+      const personal = <T extends { layers?: { id?: string }[] }>(g: T): T => (mine ? withPersonalGlossary(g, mine) : g);
+      if (!files.withVictoria) return personal(own);
       const vic = JSON.parse(await readFile(join(dirname(config.catalogPath), 'glossary.json'), 'utf8')) as { layers?: { id?: string }[] };
       const ids = new Set((own.layers ?? []).map((l) => l.id));
-      return { ...own, layers: [...(own.layers ?? []), ...(vic.layers ?? []).filter((l) => !ids.has(l.id))] };
+      return personal({ ...own, layers: [...(own.layers ?? []), ...(vic.layers ?? []).filter((l) => !ids.has(l.id))] });
     } catch (error) {
       const missing = (error as NodeJS.ErrnoException).code === 'ENOENT';
       throw new ApiError(503, missing ? 'no-glossary' : 'unreadable', missing ? 'The layer glossary has not been built yet (python tools/build_glossary.py).' : 'The layer glossary could not be read.');
@@ -218,6 +223,15 @@ export async function buildApp(config: Config, user?: string, options: { referen
       const { state, file } = req.params as { state: string; file: string };
       const mine = isLocalRequest(req) ? (await readPrivateStates(config)).find((s) => s.id === state) : undefined;
       if (!mine || !/^[\w.-]+$/.test(file) || file.startsWith('.') || !existsSync(join(mine.tilesDir, file))) {
+        return reply.code(404).send({ error: { code: 'not-found', message: 'Not found.' } });
+      }
+      return reply.sendFile(file, mine.tilesDir);
+    });
+    // Personal layers' tiles (personalLayers.ts): /personal-tiles/<file>, to this computer only.
+    scope.get(`${PERSONAL_TILES_PREFIX}:file`, async (req, reply) => {
+      const { file } = req.params as { file: string };
+      const mine = isLocalRequest(req) ? await readPersonalLayers(config) : null;
+      if (!mine || !isPlainFile(file) || !existsSync(join(mine.tilesDir, file))) {
         return reply.code(404).send({ error: { code: 'not-found', message: 'Not found.' } });
       }
       return reply.sendFile(file, mine.tilesDir);

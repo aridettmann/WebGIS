@@ -777,6 +777,46 @@
    "licence": "Mixed: CC BY 4.0, ODbL, and facts read from third-party planning documents. Internal use; don't republish the documents.",
    "credit": "Planning documents; NSW Spatial Services lots and Queensland DCDB (CC BY 4.0); EPBC referrals, DCCEEW (CC BY); State of Victoria (CC BY 4.0); OpenStreetMap contributors (ODbL)",
    "notRecorded": []
+  },
+  {
+   "id": "submarine-cables",
+   "name": "Undersea telecommunication cables",
+   "group": "Constraints / Telecommunications",
+   "what": "Routes of the 16 international undersea telecommunication cables that land at Sydney and Perth, as published by ACMA in 2021.",
+   "kind": "Line",
+   "coverage": "Australia (cables landing at Sydney and Perth)",
+   "count": 16,
+   "cells": null,
+   "bytes": 2000095,
+   "crs": "EPSG:4326",
+   "publisher": "Geoscience Australia, from Australian Communications and Media Authority (ACMA) data; served by CSIRO",
+   "dataset": "Australia's Submarine Telecommunication Cable Locations 2021",
+   "obtained": "downloaded from https://www.cmar.csiro.au/geoserver/becrc/wfs (WFS GetFeature, GeoJSON)",
+   "obtainedDate": "2026-12-12",
+   "sourceFile": "E:\\WebGIS-data\\downloads\\aus\\submarine-cables-acma-2021-2026-12-12\\acma-submarine-cable-locations-2021.geojson",
+   "sourceFileDate": "2026-12-12",
+   "dataDate": "2021",
+   "dataDateFrom": "the dataset says current as of 2021",
+   "newestInData": null,
+   "builtDate": "2026-12-12",
+   "nature": "official",
+   "rely": "Cable routes as published in 2021, not survey grade, and only the 16 international cables landing at Sydney and Perth. Check with the cable owner and ACMA before any work at sea; ACMA protection zones off Sydney and Perth restrict activity near these cables. Preliminary prospecting information only.",
+   "landRules": [],
+   "sections": [],
+   "display": "built",
+   "updates": "No",
+   "refresh": "Download it again from https://www.cmar.csiro.au/geoserver/becrc/wfs?service=WFS&version=1.1.0&request=GetFeature&typeName=becrc:becrc_wp2_acma_submarine_cable_locations_2021&outputFormat=application/json&srsName=EPSG:4326 (a download needs the owner's approval), then run tools/cables/build_submarine_cables.py prepare, tiles and catalogue.",
+   "licence": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+   "credit": "Commonwealth of Australia (Australian Communications and Media Authority) 2021, compiled by Geoscience Australia, CC BY 4.0",
+   "sourceUrls": [
+    "https://www.cmar.csiro.au/geoserver/becrc/wfs?service=WFS&version=1.1.0&request=GetFeature&typeName=becrc:becrc_wp2_acma_submarine_cable_locations_2021&outputFormat=application/json&srsName=EPSG:4326"
+   ],
+   "sha256": [
+    "e3f217b90545f86bd4f92a058a70e27826e912673733229dc17498c149f9af72"
+   ],
+   "rating": "Old",
+   "ratingReason": "routes current as of 2021; newer cables are missing",
+   "notRecorded": []
   }
  ]
 }

@@ -2347,6 +2347,64 @@
       "built": true
     },
     {
+      "id": "submarine-cables",
+      "oldId": null,
+      "name": "Undersea telecommunication cables",
+      "group": "constraints-telecommunications",
+      "order": 3,
+      "kind": "line",
+      "source": {
+        "type": "pmtiles",
+        "file": "submarine-cables.pmtiles",
+        "sourceLayer": "submarine-cables"
+      },
+      "minzoom": 2,
+      "maxzoom": 12,
+      "bounds": [
+        -180.0,
+        -40.19598,
+        180.0,
+        21.54783
+      ],
+      "fileBytes": 2000095,
+      "defaultVisible": false,
+      "defaultOpacity": 1.0,
+      "style": {
+        "color": "#e879f9",
+        "width": 2,
+        "halo": "#3b0764",
+        "haloWidth": 1
+      },
+      "popupTitle": "cable",
+      "popup": [
+        {
+          "field": "abbrev",
+          "label": "Short name"
+        }
+      ],
+      "identify": [
+        {
+          "field": "cable",
+          "label": "Cable"
+        },
+        {
+          "field": "abbrev",
+          "label": "Short name"
+        },
+        {
+          "field": "data_date",
+          "label": "Route as of"
+        },
+        {
+          "field": "source",
+          "label": "Source"
+        }
+      ],
+      "attribution": "Commonwealth of Australia (Australian Communications and Media Authority) 2021, compiled by Geoscience Australia, CC BY 4.0",
+      "notes": "Cable routes as published in 2021, not survey grade, and only the 16 international cables landing at Sydney and Perth. Check with the cable owner and ACMA before any work at sea; ACMA protection zones off Sydney and Perth restrict activity near these cables.",
+      "built": true
+    },
+    {
       "id": "data-centres",
       "oldId": 454,
       "name": "Data centres (RenewMap)",

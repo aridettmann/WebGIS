@@ -87,7 +87,8 @@ export interface CatalogLayer {
   group: string | null;
   kind: LayerKind;
   /** base 'vic': a Victorian tile reused by a private state (from /tiles/, not that state's own folder). */
-  source: { type: 'pmtiles'; file: string; sourceLayer: string; base?: 'vic' };
+  /** base: 'vic' or another state id (that state's tiles), or 'personal' (this computer's personal layers). */
+  source: { type: 'pmtiles'; file: string; sourceLayer: string; base?: string };
   /** Zoom range present in the tile file. */
   minzoom?: number | null;
   maxzoom?: number | null;
